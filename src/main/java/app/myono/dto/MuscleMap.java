@@ -7,14 +7,14 @@ import java.util.Map;
 
 /**
  * «Cosa hai allenato» of one gym workout (10/12, Davide): the figure of the athlete's sex, front and back, with every
- * muscle group that worked coloured from sage to red by its share of the workout's reps (by tonnage until 16/12), red for
+ * muscle group that worked coloured from sage to red by its share of the workout ({@code MuscleShare}), red for
  * the group that worked most, and the groups in order under it.
  *
  * @param female  the female silhouette; the male one otherwise, also when the profile does not say (Davide, 10/12)
  * @param totalKg the workout's volume, rounded: what the muscles took (body weight where there is no load, twice one side
  *                at a time) plus the written loads of the exercises no muscle takes; the one number of the card, the page
  *                and the story (23/12). For a saved card, what its muscles take
- * @param groups  every group that worked, most reps first; empty means there is nothing to draw
+ * @param groups  every group that worked, the one that worked most first; empty means there is nothing to draw
  */
 public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
 
@@ -30,7 +30,7 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
      *
      * @param muscle  the catalogue's group
      * @param kg      its share of the tonnage, rounded
-     * @param percent its share of the workout's reps, rounded
+     * @param percent its share of the workout, rounded
      * @param colour  where it sits between sage and red, relative to the group that worked most
      */
     public record Group(CatalogExercise.Muscle muscle, long kg, int percent, String colour) {
@@ -39,6 +39,14 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         public String kgLabel(Locale locale) {
             return MuscleMap.kg(kg, locale);
         }
+    }
+
+    /**
+     * The group a muscle is listed under: the lats and the middle of the back are one, «Dorso» (29/12, Davide: apart, a workout
+     * of back read as two groups of little work). The catalogue and the recovery figure of the home keep them apart.
+     */
+    public static CatalogExercise.Muscle listed(CatalogExercise.Muscle muscle) {
+        return muscle == CatalogExercise.Muscle.LATS ? CatalogExercise.Muscle.MIDDLE_BACK : muscle;
     }
 
     /** The first {@code n} groups, for the list under the figure. */
@@ -76,23 +84,24 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         return MuscleFigure.drawn(female, "back".equals(view), striped).height();
     }
 
-    /** The groups that worked on one side of a figure, with their colour; the one with most reps is drawn last, on top. */
+    /** The groups that worked on one side of a figure, with their colour; the one that worked most is drawn last, on top. */
     public List<MuscleFigure.Shape> shapes(String view, boolean striped) {
         Map<CatalogExercise.Muscle, String> drawn = MuscleFigure.drawn(female, "back".equals(view), striped).paths();
         List<MuscleFigure.Shape> out = new ArrayList<>();
         for (int i = groups.size() - 1; i >= 0; i--) {
             Group group = groups.get(i);
-            String path = drawn.get(group.muscle());
-            if (path != null) {
-                out.add(new MuscleFigure.Shape(group.muscle(), path, group.colour()));
-            }
+            drawn.forEach((muscle, path) -> {
+                if (listed(muscle) == listed(group.muscle())) {
+                    out.add(new MuscleFigure.Shape(group.muscle(), path, group.colour()));
+                }
+            });
         }
         return out;
     }
 
     /** One group of the workout, by muscle; null when it did not work. */
     public Group group(CatalogExercise.Muscle muscle) {
-        return groups.stream().filter(g -> g.muscle() == muscle).findFirst().orElse(null);
+        return groups.stream().filter(g -> listed(g.muscle()) == listed(muscle)).findFirst().orElse(null);
     }
 
     /**

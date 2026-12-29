@@ -391,7 +391,7 @@ public class TrashRepository {
                    s.distance_m,
                    (SELECT count(*) FROM workout_exercise_notes n JOIN workout_set_logs l ON l.exercise_note_id = n.id
                     WHERE n.session_id = s.id AND l.completed) AS sets,
-                   (SELECT coalesce(sum(l.weight_kg * CAST(l.reps AS integer)), 0)
+                   (SELECT coalesce(sum(l.weight_kg * CAST(l.reps AS integer) * CASE WHEN n.single_limb THEN 2 ELSE 1 END), 0)
                     FROM workout_exercise_notes n JOIN workout_set_logs l ON l.exercise_note_id = n.id
                     WHERE n.session_id = s.id AND l.completed AND l.reps ~ '^[0-9]{1,4}$' AND l.weight_kg IS NOT NULL)
                        AS tonnage

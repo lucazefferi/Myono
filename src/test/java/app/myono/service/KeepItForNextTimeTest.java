@@ -190,6 +190,24 @@ class KeepItForNextTimeTest {
     }
 
     @Test
+    @DisplayName("un esercizio aggiunto e memorizzato porta nella scheda un lato alla volta, la variante e il gruppo")
+    void anAddedExerciseIsKeptAsItWasDone() {
+        WorkoutExerciseLog added = session.addExercise(UUID.randomUUID(), null, "Spinta strana");
+        added.addSet(UUID.randomUUID(), "10", new BigDecimal("20"), (short) 90).toggle();
+        added.singleLimb(true);
+        added.variant("con sbarra");
+        added.muscle("CHEST");
+        service.keepInPlan(athlete, sessionId, added.getId(), true);
+
+        service.finish(athlete, sessionId);
+
+        TrainingPlanExercise kept = plan.getExercises().get(1);
+        assertThat(kept.isSingleLimb()).isTrue();
+        assertThat(kept.getVariant()).isEqualTo("con sbarra");
+        assertThat(kept.getMuscle()).isEqualTo("CHEST");
+    }
+
+    @Test
     @DisplayName("la spunta non si scrive dove la riga non c'e'")
     void theTickNeedsTheRow() {
         service.keepInPlan(athlete, sessionId, todayBench.getId(), true);

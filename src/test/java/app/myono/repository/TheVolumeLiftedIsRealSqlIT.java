@@ -35,6 +35,8 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private WorkoutSessionRepository sessions;
     @Autowired private StoryFactsRepository story;
+    @Autowired private ActivityQueryRepository feed;
+    @Autowired private TrashRepository trash;
 
     private UUID athlete;
     private UUID session;
@@ -137,6 +139,32 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
                 """, UUID.randomUUID(), athlete, session.toString());
 
         assertThat(story.find(session, athlete).orElseThrow().exercisesDone()).isEqualTo(1);
+    }
+
+    /** 29/12, Davide: «verifica che il peso venga calcolato per due negli esercizi ad arto singolo». The map did, these did not. */
+    @Test
+    @DisplayName("a braccio o gamba singola i chili contano due volte: in elenco, sulla cartolina, nel feed e nel Cestino")
+    void oneSideAtATimeCountsTwice() {
+        set(1, "10", "20", true);      // 200 per lato
+        jdbc.update("UPDATE workout_exercise_notes SET single_limb = true WHERE id = ?", exercise);
+        UUID both = UUID.randomUUID();
+        jdbc.update("INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name) VALUES (?, ?, 2, 'Squat')",
+                both, session);
+        jdbc.update("""
+                INSERT INTO workout_set_logs (id, exercise_note_id, position, reps, weight_kg, completed)
+                VALUES (?, ?, 1, '5', 100, true)
+                """, UUID.randomUUID(), both);
+        jdbc.update("""
+                INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, calories)
+                VALUES (?, ?, 'IN_APP', ?, now(), 'STRENGTH', 3600, 412)
+                """, UUID.randomUUID(), athlete, session.toString());
+
+        assertThat(sessions.volumeLifted(session, athlete)).isEqualByComparingTo("900");
+        assertThat(new BigDecimal(sessions.volumesLifted(java.util.List.of(session), athlete).get(0)[1].toString()))
+                .isEqualByComparingTo("900");
+        assertThat(story.find(session, athlete).orElseThrow().volumeKg()).isEqualTo(900);
+        assertThat(feed.liftedIn(java.util.List.of(session), java.util.List.of(athlete)).get(session)).isEqualByComparingTo("900");
+        assertThat(trash.workoutFacts(athlete, null, session).tonnageKg()).isEqualByComparingTo("900");
     }
 
     /** «Attività recenti» reads fifteen sessions in one query: the same sum, by session, only the athlete's. */

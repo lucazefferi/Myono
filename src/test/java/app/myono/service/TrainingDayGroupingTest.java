@@ -181,7 +181,7 @@ class TrainingDayGroupingTest {
 
         assertThat(days.get(0).sessions().get(0).rowMuscles().groups())
                 .extracting(app.myono.dto.MuscleMap.Group::muscle)
-                .startsWith(app.myono.dto.CatalogExercise.Muscle.LATS)
+                .startsWith(app.myono.dto.CatalogExercise.Muscle.MIDDLE_BACK)
                 .doesNotContain(app.myono.dto.CatalogExercise.Muscle.CALVES);
         org.mockito.Mockito.verify(namedSports, org.mockito.Mockito.times(1)).of(ATHLETE, List.of("Canoa"));
     }

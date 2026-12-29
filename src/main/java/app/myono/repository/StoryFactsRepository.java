@@ -86,7 +86,8 @@ public class StoryFactsRepository {
                      WHERE s.user_id = a.user_id
                        AND s.id::text = """ + " " + ActivitySourceRepository.SESSION_BEHIND_A + " " + """
                        AND l.completed)::int AS exercises_done,
-                   (SELECT COALESCE(round(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg)), 0)
+                   (SELECT COALESCE(round(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg
+                                              * CASE WHEN n.single_limb THEN 2 ELSE 1 END)), 0)
                       FROM workout_set_logs l
                       JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
                       JOIN workout_sessions s ON s.id = n.session_id

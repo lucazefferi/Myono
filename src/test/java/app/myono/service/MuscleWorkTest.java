@@ -35,8 +35,8 @@ import app.myono.repository.WorkoutSessionRepository;
 
 /**
  * «Muscoli al lavoro» (10/12, Davide): the work of a workout shared among the muscles of its exercises, the main ones full
- * and the helping ones half. Since 23/12 (Luca) the share and the colour are the sets, each worth what it is against the
- * athlete's best in that exercise ({@link SetEffort}); the kilos stay as the volume, twice with «Gamba singola», with the
+ * and the helping ones half. Since 29/12 (Davide) the share and the colour are the sets, the reps, the kilos and the size of
+ * the muscle together ({@link MuscleShare}); beside them the kilos stay as the volume, twice with «Gamba singola», with the
  * body weight where there is no load.
  */
 class MuscleWorkTest {
@@ -93,37 +93,78 @@ class MuscleWorkTest {
         assertThat(noWeight.groups()).extracting(MuscleMap.Group::percent).containsExactly(100);
     }
 
+    /** A row, whose helping muscles take nothing from the back. */
+    private static final CatalogExercise ROW = exercise("rematore", CatalogExercise.Dose.REPS, List.of(Muscle.MIDDLE_BACK),
+            List.of(Muscle.LATS, Muscle.BICEPS, Muscle.SHOULDERS));
+
+    /** An exercise with these ticked sets, all the same. */
+    private WorkoutExerciseLog done(String name, int sets, String reps, String kg) {
+        WorkoutExerciseLog exercise = done(name, reps, kg);
+        for (int more = 1; more < sets; more++) {
+            exercise.addSet(UUID.randomUUID(), reps, kg == null ? null : new BigDecimal(kg), (short) 90).toggle();
+        }
+        return exercise;
+    }
+
+    private static Map<Muscle, Integer> percents(MuscleMap map) {
+        return map.groups().stream().collect(java.util.stream.Collectors.toMap(MuscleMap.Group::muscle, MuscleMap.Group::percent));
+    }
+
     /**
-     * 29/12, Davide, after a workout of back, arms and quadriceps: «Perché dorso e quad sono così bassi pur avendo così tanto
-     * volume??». The back was at 5% and the abdominals at 12% with as many sets: a set of rows was shared among four groups.
+     * 29/12, Davide: «Perché dorso e quad sono così bassi pur avendo così tanto volume??», then «Il calcolo deve considerare numero
+     * di serie, rep, volume, dimensione del muscolo». Six light sets at the cables keep the shoulders first, and three heavy
+     * sets of rows come right after, not at the bottom with the crunches.
      */
     @Test
-    @DisplayName("una serie di rematore vale per il dorso quanto una di crunch per gli addominali: chi aiuta non toglie niente")
-    void aSetCountsWholeOnItsMainMuscle() {
-        CatalogExercise row = exercise("rematore", CatalogExercise.Dose.REPS, List.of(Muscle.MIDDLE_BACK),
-                List.of(Muscle.LATS, Muscle.BICEPS, Muscle.SHOULDERS));
-        MuscleMap map = map(List.of(done("Rematore", "10", "60"), done("Crunch", "10", "20")),
-                Map.of("Rematore", row, "Crunch", CRUNCH), null).orElseThrow();
+    @DisplayName("spalle ai cavi prime per le tante serie, dorso secondo per il carico e la grandezza, addominali in fondo")
+    void aHeavyRowIsNotABackAtTheBottom() {
+        CatalogExercise raise = exercise("alzate", CatalogExercise.Dose.REPS, List.of(Muscle.SHOULDERS), List.of());
+        CatalogExercise curl = exercise("curl", CatalogExercise.Dose.REPS, List.of(Muscle.BICEPS), List.of());
 
-        Map<Muscle, Integer> percent = map.groups().stream()
-                .collect(java.util.stream.Collectors.toMap(MuscleMap.Group::muscle, MuscleMap.Group::percent));
-        assertThat(percent).containsEntry(Muscle.MIDDLE_BACK, 29).containsEntry(Muscle.ABDOMINALS, 29)
-                .containsEntry(Muscle.LATS, 14).containsEntry(Muscle.BICEPS, 14).containsEntry(Muscle.SHOULDERS, 14);
-        assertThat(map.groups()).filteredOn(group -> group.colour().equals("#e81c24")).extracting(MuscleMap.Group::muscle)
-                .containsExactlyInAnyOrder(Muscle.MIDDLE_BACK, Muscle.ABDOMINALS);
+        MuscleMap map = map(List.of(done("Rematore", 3, "10", "80"), done("Alzate", 6, "15", "10"), done("Crunch", 3, "15", "10"),
+                done("Curl", 3, "10", "20")), Map.of("Rematore", ROW, "Alzate", raise, "Crunch", CRUNCH, "Curl", curl), null)
+                .orElseThrow();
+
+        assertThat(map.groups()).extracting(MuscleMap.Group::muscle)
+                .containsExactly(Muscle.SHOULDERS, Muscle.MIDDLE_BACK, Muscle.BICEPS, Muscle.ABDOMINALS);
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).containsExactly(36, 27, 24, 13);
+    }
+
+    @Test
+    @DisplayName("una serie vale di più su un muscolo grande, e il dorso è una riga sola, disegnata con i dorsali")
+    void theBackIsOneRowAndBigger() {
+        MuscleMap map = map(List.of(done("Rematore", 3, "10", "80"), done("Crunch", 3, "15", null)),
+                Map.of("Rematore", ROW, "Crunch", CRUNCH), "75").orElseThrow();
+
+        assertThat(percents(map)).as("i crunch senza carico contano per le serie, non per i 3.375 chili del corpo")
+                .isEqualTo(Map.of(Muscle.MIDDLE_BACK, 41, Muscle.ABDOMINALS, 30, Muscle.BICEPS, 15, Muscle.SHOULDERS, 15));
+        assertThat(map.group(Muscle.MIDDLE_BACK).kg()).as("dorso e dorsali insieme: 1,5 su 2,5 dei 2.400").isEqualTo(1440L);
+        assertThat(map.group(Muscle.LATS)).isEqualTo(map.group(Muscle.MIDDLE_BACK));
+        assertThat(map.shapes("back", false)).filteredOn(shape -> shape.muscle() == Muscle.MIDDLE_BACK)
+                .as("le due forme della schiena, nello stesso colore").hasSize(2)
+                .allSatisfy(shape -> assertThat(shape.colour()).isEqualTo("#e81c24"));
+    }
+
+    @Test
+    @DisplayName("una serie di rematore vale intera per il dorso: chi aiuta non toglie niente")
+    void aSetCountsWholeOnItsMainMuscle() {
+        MuscleMap map = map(List.of(done("Rematore", "10", "60"), done("Crunch", "10", "20")),
+                Map.of("Rematore", ROW, "Crunch", CRUNCH), null).orElseThrow();
+
+        assertThat(percents(map)).isEqualTo(Map.of(Muscle.MIDDLE_BACK, 43, Muscle.ABDOMINALS, 28, Muscle.BICEPS, 15,
+                Muscle.SHOULDERS, 15));
         assertThat(map.groups()).as("the kg are shared: together they are the volume").extracting(MuscleMap.Group::kg)
-                .containsExactlyInAnyOrder(240L, 120L, 120L, 120L, 200L);
+                .containsExactlyInAnyOrder(360L, 120L, 120L, 200L);
         assertThat(map.totalKg()).isEqualTo(800);
     }
 
     /**
-     * 16/12, Luca: «risulta rosso solo petto perché ho fatto esercizi di forza mentre altro ho fatto esercizi bfr». Heavy
-     * and few reps must not outweigh light and many, and (23/12) light and many must not outweigh the rest either: a set is
-     * a set, whatever its kilos and its reps.
+     * 16/12, Luca: «risulta rosso solo petto perché ho fatto esercizi di forza mentre altro ho fatto esercizi bfr». By the
+     * kilos the light arms were a third of the workout after twice the sets of the bench; beside their sets they are half.
      */
     @Test
-    @DisplayName("le quote e il colore vanno con le serie: né i chili né le ripetizioni da soli fanno il più lavorato")
-    void setsNotKilosNorRepsDecideTheShare() {
+    @DisplayName("una panca pesante non lascia ferme le braccia allenate leggere: contano anche le serie")
+    void aHeavyBenchDoesNotHideTheArms() {
         CatalogExercise bench = exercise("panca", CatalogExercise.Dose.REPS, List.of(Muscle.CHEST), List.of());
         CatalogExercise curl = exercise("curl", CatalogExercise.Dose.REPS, List.of(Muscle.BICEPS), List.of());
         WorkoutExerciseLog curls = done("Curl", "30", "5");
@@ -132,10 +173,11 @@ class MuscleWorkTest {
         MuscleMap map = map(List.of(done("Panca", "5", "100"), curls), Map.of("Panca", bench, "Curl", curl), null)
                 .orElseThrow();
 
-        assertThat(map.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.BICEPS, Muscle.CHEST);
-        assertThat(map.groups()).extracting(MuscleMap.Group::percent).as("due serie contro una").containsExactly(67, 33);
-        assertThat(map.groups()).extracting(MuscleMap.Group::kg).containsExactly(300L, 500L);
-        assertThat(map.groups().get(0).colour()).as("il più lavorato a serie è rosso").isEqualTo("#e81c24");
+        assertThat(map.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.CHEST, Muscle.BICEPS);
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).as("una serie da 500 chili e due da 150")
+                .containsExactly(51, 49);
+        assertThat(map.groups()).extracting(MuscleMap.Group::kg).containsExactly(500L, 300L);
+        assertThat(map.groups().get(0).colour()).as("il più lavorato è rosso").isEqualTo("#e81c24");
     }
 
     /**
@@ -158,13 +200,14 @@ class MuscleWorkTest {
         Map<String, Double> bests = Map.of(ExerciseKey.slot(legs.key().value(), false, true), 80.0);
 
         MuscleMap measured = MuscleWork.of(List.of(legs, arms), e -> Optional.ofNullable(known.get(e.getExerciseName())),
-                e -> Map.of(), List.of(), b -> Optional.empty(), null, false, bests).orElseThrow();
+                e -> Map.of(), List.of(), b -> Optional.empty(), null, false,
+                new SetBests.Measure(bests, Map.of())).orElseThrow();
 
         assertThat(measured.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.BICEPS, Muscle.QUADRICEPS);
-        assertThat(measured.groups()).extracting(MuscleMap.Group::percent).as("4 serie contro 4 × 0,67").containsExactly(60, 40);
+        assertThat(measured.groups()).extracting(MuscleMap.Group::percent).as("4 serie contro 4 × 0,67, e i chili un terzo").containsExactly(52, 48);
         assertThat(measured.group(Muscle.QUADRICEPS).kg()).as("il volume resta quello sollevato").isEqualTo(1500L);
-        assertThat(map(List.of(legs, arms), known, null).orElseThrow().groups()).extracting(MuscleMap.Group::percent)
-                .as("senza storico l'allenamento si misura su sé stesso: quattro serie e quattro serie").containsExactly(50, 50);
+        assertThat(percents(map(List.of(legs, arms), known, null).orElseThrow())).as("senza storico si misura su sé stesso")
+                .isEqualTo(Map.of(Muscle.QUADRICEPS, 65, Muscle.BICEPS, 35));
     }
 
     @Test
@@ -177,9 +220,9 @@ class MuscleWorkTest {
                 .orElseThrow();
 
         assertThat(map.totalKg()).isEqualTo(320);
-        assertThat(map.group(Muscle.ABDOMINALS).percent()).as("una serie di crunch e una di affondi").isEqualTo(40);
-        assertThat(map.group(Muscle.QUADRICEPS).percent()).isEqualTo(40);
-        assertThat(map.group(Muscle.GLUTES).percent()).isEqualTo(20);
+        assertThat(map.group(Muscle.ABDOMINALS).percent()).as("una serie di crunch e una di affondi, su muscoli più grandi").isEqualTo(33);
+        assertThat(map.group(Muscle.QUADRICEPS).percent()).isEqualTo(44);
+        assertThat(map.group(Muscle.GLUTES).percent()).isEqualTo(22);
     }
 
     @Test
@@ -265,7 +308,7 @@ class MuscleWorkTest {
         assertThat(map.totalKg()).as("10 × 40, e 20 × 75 per tre giri").isEqualTo(400 + 4500);
         assertThat(map.groups()).extracting(MuscleMap.Group::muscle)
                 .containsExactly(Muscle.ABDOMINALS, Muscle.QUADRICEPS, Muscle.GLUTES);
-        assertThat(map.groups()).extracting(MuscleMap.Group::percent).as("tre giri contro una serie").containsExactly(67, 22, 11);
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).as("tre giri contro una serie").containsExactly(60, 27, 13);
         assertThat(MuscleWork.of(List.of(), e -> Optional.empty(), e -> Map.of(), List.of(thrusters),
                 b -> Optional.empty(), null, false)).as("un blocco senza esercizio del catalogo non porta niente").isEmpty();
     }
@@ -293,7 +336,7 @@ class MuscleWorkTest {
 
         assertThat(map.groups()).extracting(MuscleMap.Group::muscle)
                 .containsExactly(Muscle.QUADRICEPS, Muscle.ABDOMINALS, Muscle.GLUTES);
-        assertThat(map.groups()).extracting(MuscleMap.Group::percent).containsExactly(44, 33, 22);
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).containsExactly(48, 27, 24);
         assertThat(map.groups().get(0).colour()).as("il più lavorato è rosso").isEqualTo("#e81c24");
     }
 
@@ -304,9 +347,9 @@ class MuscleWorkTest {
                 planned("Il mio esercizio", 2, "30", "BICEPS", false)), Map.of("Squat bulgaro", SQUAT)).orElseThrow();
 
         // squat: 2 sets (quads 2, glutes 1), whatever the sides; hand-written: 2 sets on the biceps.
-        assertThat(map.group(Muscle.BICEPS).percent()).isEqualTo(40);
-        assertThat(map.group(Muscle.QUADRICEPS).percent()).isEqualTo(40);
-        assertThat(map.group(Muscle.GLUTES).percent()).isEqualTo(20);
+        assertThat(map.group(Muscle.BICEPS).percent()).isEqualTo(33);
+        assertThat(map.group(Muscle.QUADRICEPS).percent()).isEqualTo(44);
+        assertThat(map.group(Muscle.GLUTES).percent()).isEqualTo(22);
     }
 
     @Test
@@ -406,6 +449,29 @@ class MuscleWorkTest {
         assertThat(told.sessions()).as("quello aperto e basta non conta").isEqualTo(3);
     }
 
+    /** 29/12, Davide: a load well over the last times must show in the share of its group. */
+    @Test
+    @DisplayName("il record battuto del 20% alza la quota del suo gruppo, non i chili; la sagoma del recupero non lo conta")
+    void aBeatenRecordRaisesItsGroup() {
+        WorkoutSession before = workoutOn("2025-01-10T17:00:00Z");
+        WorkoutSession today = workoutOn("2026-06-01T17:00:00Z");
+        WorkoutExerciseLog bench = ticked(today, "Panca", 3, "10", "60");
+        ticked(today, "Squat", 3, "10", "60");
+        MuscleWork work = over(today);
+        String slot = ExerciseKey.slot(bench.key().value(), false, true);
+        when(bests.bestSets(any(), any(), any())).thenReturn(List.of(new SetBest(slot, today.getStartedAt(), 80, 60)));
+        MuscleMap plain = work.ofSessions(ATHLETE, ids(today), null, false).get(today.getId());
+
+        when(bests.bestSets(any(), any(), any())).thenReturn(List.of(new SetBest(slot, today.getStartedAt(), 80, 60),
+                new SetBest(slot, before.getStartedAt(), 66.7, 50)));
+        MuscleMap raised = work.ofSessions(ATHLETE, ids(today), null, false).get(today.getId());
+
+        assertThat(plain.group(Muscle.CHEST).percent()).isEqualTo(45);
+        assertThat(raised.group(Muscle.CHEST).percent()).as("10,69 su 21,6").isEqualTo(49);
+        assertThat(raised.group(Muscle.CHEST).kg()).as("il volume resta quello sollevato").isEqualTo(1800L);
+        assertThat(work.sets(today, Map.of(slot, 40.0))).as("la sagoma del recupero, con un meglio battuto").containsEntry(Muscle.CHEST, 3.0);
+    }
+
     @Test
     @DisplayName("ogni allenamento si misura con il meglio di prima di lui, non con quello di fine anno")
     void eachWorkoutAgainstTheBestsBeforeIt() {
@@ -416,12 +482,12 @@ class MuscleWorkTest {
         MuscleWork work = over(march, june);
         // The March set is a strength of 80: a whole set that day, three quarters against the 160 of June.
         when(bests.bestSets(any(), any(), any())).thenReturn(List.of(
-                new SetBest(ExerciseKey.slot(bench.key().value(), false, true), june.getStartedAt(), 160)));
+                new SetBest(ExerciseKey.slot(bench.key().value(), false, true), june.getStartedAt(), 160, 120)));
 
         MuscleMap map = work.ofAll(ATHLETE, ids(march, june), null, false).muscles();
 
-        assertThat(map.group(Muscle.CHEST).percent()).isEqualTo(50);
-        assertThat(map.group(Muscle.ABDOMINALS).percent()).isEqualTo(50);
+        assertThat(map.group(Muscle.CHEST).percent()).as("una serie intera su un muscolo grande").isEqualTo(57);
+        assertThat(map.group(Muscle.ABDOMINALS).percent()).isEqualTo(43);
         verify(bests).bestSets(ATHLETE, march.getStartedAt().minus(SetEffort.LOOK_BACK), june.getStartedAt().plusSeconds(1));
     }
 
@@ -437,7 +503,7 @@ class MuscleWorkTest {
         MuscleMap map = work.ofAll(ATHLETE, ids(shortOne, longOne), null, true).muscles();
 
         assertThat(map.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.CHEST, Muscle.ABDOMINALS);
-        assertThat(map.groups()).extracting(MuscleMap.Group::percent).as("tre serie contro una").containsExactly(75, 25);
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).as("tre serie contro una").containsExactly(80, 20);
         assertThat(map.female()).isTrue();
         verify(workouts, never()).volumesLifted(any(), any());
     }

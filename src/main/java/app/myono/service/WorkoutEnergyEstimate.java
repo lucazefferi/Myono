@@ -297,7 +297,8 @@ public class WorkoutEnergyEstimate {
                 if (!set.isCompleted()) {
                     continue;
                 }
-                Integer reps = countedReps(set.getReps());
+                Integer perSide = countedReps(set.getReps());
+                Integer reps = perSide == null ? null : perSide * (exercise.isSingleLimb() ? 2 : 1);
                 effort += SETUP_SECONDS_PER_SET
                         + (reps == null ? SECONDS_FOR_UNCOUNTED_SET : reps * SECONDS_PER_REP);
                 Short written = set.getRestSeconds() != null ? set.getRestSeconds()
