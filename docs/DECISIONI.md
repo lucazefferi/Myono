@@ -66687,8 +66687,8 @@ per quello che è: «10 km», «Gara trail».
 **I dettagli li legge il coach, non Java.** Un piano senza blocchi suoi aveva già la sua rilettura: ora ci trova anche la gara. Mezza e
 maratona no, perché le loro settimane sono della guida: con un dislivello o dei dettagli il coach le legge e sceglie **solo il giro delle
 corse dure** di costruzione e picco (`PlanReviewer.RACE_CONTRACT`) - salite per una mezza in salita -, e un giro senza soglia né ripetute
-non si prende. Le parole dell'atleta gli arrivano tra virgolette, come un dato. **La proposta dice cosa ne è stato**: «Corse dure per questa
-gara: salite, soglia», o che i dettagli vanno nella nota della gara.
+non si prende. Le parole dell'atleta gli arrivano tra virgolette, come un dato. **La proposta dice cosa ne è stato**: «Nelle settimane centrali le
+corse dure per questa gara sono: salite, soglia», o che i dettagli vanno nella nota della gara.
 
 **Non fatto apposta.** Hyrox ha una sola seduta dura e il suo blocco: i dettagli restano nella nota. Il dislivello non cambia da solo i
 chilometri né il lungo: quanto, è una regola per Davide. Spostare la gara in calendario non sposta il piano, com'era già.

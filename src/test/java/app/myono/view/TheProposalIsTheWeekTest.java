@@ -279,9 +279,9 @@ class TheProposalIsTheWeekTest {
         assertThat(TemplatePages.element(page(model), "class=\"typical-said\""))
                 .contains("Con 3 allenamenti a settimana resta fuori: Palestra, CrossFit.")
                 .contains("Parto da 20 km di corsa a settimana.").doesNotContain("Ne hai chiesti di più")
-                .doesNotContain("Corse dure").doesNotContain("nota della gara");
+                .doesNotContain("corse dure").doesNotContain("nota della gara");
         model.put("raceRuns", List.of("run.write.kind.HILLS", "run.write.kind.THRESHOLD"));
-        assertThat(TemplatePages.element(page(model), "class=\"typical-said\"")).contains("Corse dure per questa gara: salite, soglia.");
+        assertThat(TemplatePages.element(page(model), "class=\"typical-said\"")).contains("Nelle settimane centrali le corse dure per questa gara sono: salite, soglia.");
         model.put("raceRuns", List.of());
         model.put("raceNote", true);
         assertThat(TemplatePages.element(page(model), "class=\"typical-said\"")).contains("I dettagli che hai scritto vanno nella nota della gara.");

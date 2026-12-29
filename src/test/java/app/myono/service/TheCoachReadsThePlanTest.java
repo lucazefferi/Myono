@@ -362,7 +362,7 @@ class TheCoachReadsThePlanTest {
     @Test
     @DisplayName("un giro senza né soglia né ripetute non prepara il passo della gara: resta quello della guida, e così se il coach non risponde")
     void aTurnThatPreparesNothingIsNotTaken() {
-        for (String reply : List.of("{\"runs\":[\"hills\",\"fartlek\"]}", "{\"runs\":[]}", "non ho capito", "[]")) {
+        for (String reply : List.of("{\"runs\":[\"hills\",\"hills\",\"fartlek\",\"hills\",\"threshold\"]}", "{\"runs\":[\"hills\",\"fartlek\"]}", "{\"runs\":[]}", "non ho capito", "[]")) {
             answering(reply);
             assertThat(reviewer.review(ATHLETE, towards(RaceGoal.MARATHON, "Piatta"), cards, ASKED)).as(reply)
                     .isEqualTo(new PlanReviewer.Prepared(cards, PlanReview.NONE));

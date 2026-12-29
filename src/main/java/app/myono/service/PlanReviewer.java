@@ -189,8 +189,9 @@ public class PlanReviewer {
     static List<HardRun> turnOf(JsonNode node) {
         List<HardRun> turn = new ArrayList<>();
         node.forEach(one -> Optional.ofNullable(PlanReview.hardRun(one.asString(""))).ifPresent(turn::add));
-        return turn.contains(HardRun.THRESHOLD) || turn.contains(HardRun.INTERVALS)
-                ? List.copyOf(turn.subList(0, Math.min(PlanWishes.MOST_RUNS, turn.size()))) : List.of();
+        // Cut first: what the weeks follow is what has to hold one of the two.
+        List<HardRun> kept = List.copyOf(turn.subList(0, Math.min(PlanWishes.MOST_RUNS, turn.size())));
+        return kept.contains(HardRun.THRESHOLD) || kept.contains(HardRun.INTERVALS) ? kept : List.of();
     }
 
     private static long changed(GymDraft before, GymDraft after) {

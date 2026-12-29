@@ -28,7 +28,8 @@ import java.util.UUID;
  * @param wishes    the rules of the week they asked there
  * @param change    what their words change of the answers above
  */
-public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID eventId, List<DayOfWeek> days, List<SportType> sports, String sportName, List<UUID> cards, String gymWords,
+public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID eventId, List<DayOfWeek> days, List<SportType> sports,
+        String sportName, List<UUID> cards, String gymWords,
         PlanWishes wishes, PlanChange change) implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -56,7 +57,8 @@ public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID 
      */
     public PlanAnswers because(PlanReason why) {
         boolean same = why == reason;
-        return new PlanAnswers(userId, why, why == PlanReason.RACE && eventId == null ? race : null, null, same ? days : List.copyOf(trainable()), sports, sportName, cards,
+        return new PlanAnswers(userId, why, why == PlanReason.RACE && eventId == null ? race : null, null,
+                same ? days : List.copyOf(trainable()), sports, sportName, cards,
                 same ? gymWords : null, same ? wishes : null, same ? change : null);
     }
 
