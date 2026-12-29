@@ -19120,7 +19120,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    inquadratura … il box di testo subito sopra barra azioni rapide». The frame is as tall as what is left between the title and the
    bar: `--food-above` is what stands over it on the Home, `--food-bar` the bar. Every measure inside starts from the smallest phone
    (360 by 740, with the dial and the plan) and grows with `--air`; what is still left goes to the figures and to the rings, so the
-   box always ends just above the bar. `--screen` and not the unit itself: the keyboard shortens the page in the apps, and app.js
+   box always ends just above the bar. `--screen` and not the unit itself: the keyboard shortens the page in the apps, and meal-box.js
    holds the height while somebody writes, or the whole card would shrink under the finger. */
 #nutrition[data-on-home] { --food-above: 152px; --food-bar: 62px; scroll-margin-top: calc(var(--food-above) + var(--safe-top)); }
 :root[data-style="galassia"] #nutrition[data-on-home] { --food-above: 74px; --food-bar: 58px; }

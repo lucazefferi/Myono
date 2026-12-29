@@ -1308,6 +1308,7 @@ informativo senza vendor lock-in.
 > prima del 09/11, dal 14/11 dicono anche loro Myono. `docs/DECISIONI.md`, 2026-11-09 (3).
 > **[v4.548] (2026-11-13)** **«Registra un pasto» dal comando rapido**: la casella sale appena sopra la tastiera quando si apre,
 > e a fine stima la vista resta ferma sui numeri, che cambiano sul posto (sostituisce il ritorno alla carta intera della v4.519).
+> Dal 29/12 sale la casella e non la pagina: [v4.925].
 > `docs/DECISIONI.md`, 2026-11-13 (24).
 > **[v4.519] (2026-11-09)** **Dopo un pasto dalla Home la piega «Registra un pasto» si chiude** appena la stima arriva, e la
 > pagina sale alla carta «Alimentazione» intera, con i numeri nuovi (sostituisce la piega aperta della v4.517; «Dettagli
@@ -1865,6 +1866,9 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.925] (2026-12-29)** **«Alimentazione» sulla Home sta in un'inquadratura**, dal titolo alla casella del pasto subito sopra la barra.
+> Mentre si scrive la casella sta sopra la tastiera e la pagina non si muove; cresce fino a tre righe e Invio manda. Sostituisce [v4.548]
+> (`docs/DECISIONI.md`, 2026-12-29 (5)).
 > **[v4.924] (2026-12-29)** **«Quando e dove?» è a riquadri**, uno per il giorno, uno per il nome e uno per il luogo, con in cima la carta
 > della gara come starà in app, che si riempie mentre si scrive. Un giorno e «Fra 3 mesi» sono una risposta sola: vale l'ultima toccata
 > (`docs/DECISIONI.md`, 2026-12-29 (4)).

@@ -742,6 +742,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
 - 2026-12-29 (3) — Una gara non ha più l'ora né la durata
 - 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
+- 2026-12-29 (5) — «Alimentazione» in un'inquadratura, e la casella del pasto sopra la tastiera
 - 2026-12-29 (2) — La gara di un piano si chiede per intero
 - 2026-12-29 (1) — Un piano dice per quali sport è, e il trail resta trail
 - 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
@@ -66742,3 +66743,33 @@ si legge una volta, non due.
 Senza JavaScript la carta non si mostra: resterebbe com'era all'inizio.
 
 Prove: `TheNewPlanPagesRenderTest`, `ANewPlanAsksWhyAndWhenTest`, `TheRaceHasItsCardTest`, `mobile/tests/race-date.test.mjs`.
+
+## 2026-12-29 (5) — «Alimentazione» in un'inquadratura, e la casella del pasto sopra la tastiera
+
+Davide, 29/12, con un video dal telefono: *«Guarda che merda di UX! Deve sempre aprire con box testo sopra tastiera, box di testo si allunga
+se aumentano le righe fino a massimo 3 righe, la schermata completa deve stare in una inquadratura … il box di testo subito sopra barra azioni
+rapide»*.
+
+**Com'era.** La casella era più in basso dello schermo, sotto la barra. Per scriverci la pagina si scorreva da sola: finiva dietro i tasti, si
+vedeva solo dopo la prima lettera, e mandato il pasto la pagina saltava ai numeri. Il testo stava su una riga e il resto non si leggeva.
+
+**Adesso:**
+- **dal titolo alla casella è un'inquadratura**, e la casella sta subito sopra la barra. Le misure partono dal telefono più piccolo (360 × 740, con
+  il contatore e il pasto del piano) e crescono con lo schermo; quello che avanza va alle calorie e agli anelli. «Come sto andando?», i dettagli e
+  il pasto passato vengono dopo, scorrendo;
+- **mentre si scrive si sposta la casella, non la pagina** (`meal-box.js`): esce dal suo posto, che resta vuoto e alto uguale, e si ferma sopra
+  «Fatto», che sta sopra i tasti. Vale per le due tastiere: quella che copre la pagina (il browser) e quella che la accorcia (le app). Chiusa la
+  tastiera torna sopra la barra;
+- **cresce fino a tre righe**, poi il testo scorre dentro. Invio manda, come prima;
+- **mandato il pasto**, «Sto stimando…» prende il posto della riga e i numeri cambiano sul posto: la pagina è ferma prima, durante e dopo.
+
+**Un difetto trovato provando.** Da Calendario e Chat, «Registra un pasto» poteva arrivare sulla Home con la tastiera chiusa e la pagina a metà: la
+sezione appena arrivata è nascosta per un istante, e un campo nascosto rifiuta il fuoco. Ora si aspetta che si possa scrivere.
+
+**Limiti detti.** Una pagina che si apre da sola sulla casella (da Profilo) non la alza finché la tastiera non c'è: su iPhone può non arrivare. Su uno
+schermo basso come l'iPhone SE tutto ci sta con gli spazi al minimo; con la frase di un rifiuto la casella può passare sotto la barra, e allora la
+pagina si ferma sulla frase.
+
+Provato con un telefono simulato, tastiera compresa. Su un iPhone vero lo prova Davide.
+
+Prove: `TheMealBoxIsAlwaysInViewTest`, `TheMealArrivesAndWaitsInTheOpenTest`, `TheMealLogIsInTheMonitorTest`, `mobile/tests/meal-box.test.mjs`.
