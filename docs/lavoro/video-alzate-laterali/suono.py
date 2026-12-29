@@ -9,7 +9,7 @@ male=lambda t:(met(E,sub(105,44,.45),t,-13),met(E,tac(420),t,-20)); bene=lambda 
 for k in ('s1','a1','b1','c1','f1'): passa(g(k)-.22)
 met(E,tac(420),w('h2',5)-.05,-24);   # l'inizio e' informativo: niente colpo basso
 met(E,tac(1800),w('s1',0)+.62,-17); bene(w('s1',0)+.66)
-male(w('a2',5)); met(E,sof(.35),w('a3',0),-23); bene(w('a3',4)+.30); male(w('b2',2)+.25); met(E,sof(.35),w('b3',0)-.05,-23); bene(w('b3',8)); male(w('c1',7)); met(E,sof(.35),w('c2',0)-.05,-23); bene(w('c2',8)); met(E,sof(2.0,180,900),g('d1'),-27); bene(T['d1'][1])
+male(w('a2',5)); met(E,sof(.35),w('a3',0),-23); bene(w('a3',4)+.30); male(w('b2',8)); met(E,sof(.35),w('b3',0)-.05,-23); bene(w('b3',8)); male(w('c1',7)); met(E,sof(.35),w('c2',0)-.05,-23); bene(w('c2',8)); met(E,sof(2.0,180,900),g('d1'),-27); bene(T['d1'][1])
 [met(E,tac(1300+150*i),w('f1',7)-.05+i*.24,-21) for i in range(3)]; met(E,tac(1000),w('f1',8)-.05,-21); [met(E,tac(1600),w('f1',10)-.05+i*.62,-22) for i in range(2)]; met(E,sub(100,38,.8),g('f2')-.10,-11); bene(w('f2',3)-.03)
 # musica sobria: 96 battiti, la minore, cassa morbida, basso e un tappeto
 bt=60/96; ac=[(110,(220,261.6,329.6)),(87.3,(174.6,220,261.6)),(130.8,(196,261.6,329.6)),(98,(196,246.9,293.7))]; n=int(F/bt)+1
