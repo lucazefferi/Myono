@@ -73,7 +73,6 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
         assertThat(gym.created()).isTrue();
         Set<LocalDate> gymDays = daysOf(gym.planId());
         assertThat(gymDays).isNotEmpty();
-        Set<LocalDate> gymTests = testDaysOf(athlete);
         allHeavy(gym.planId());
 
         PlanProposals.Proposal skipped = proposals.propose(athlete, plan(SportType.RUNNING), null, Locale.ITALIAN);
@@ -124,8 +123,8 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
         calendar.write(athlete, run.planId(), Locale.ITALIAN);
         assertThat(daysOf(run.planId())).as("una riscrittura tiene la scelta").isEqualTo(runDays);
         calendar.write(athlete, gym.planId(), Locale.ITALIAN);
-        Set<LocalDate> tests = testDaysOf(athlete);
-        tests.removeAll(gymTests);
+        // The run's tests, by their plan: written again, the gym moves its own test away from the run's (29/12, a Tuesday).
+        Set<LocalDate> tests = testDaysOfPlan(run.planId());
         assertThat(daysOf(gym.planId()))
                 .as("e riscrivere la palestra non le toglie i giorni che la corsa ha preso accanto: solo quelli dei suoi test, "
                         + "che valgono come la seduta del loro giorno (05/11)")
@@ -145,6 +144,12 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
      */
     private void allHeavy(UUID planId) {
         jdbc.update("UPDATE planned_sessions SET hard = true WHERE macro_cycle_id = ?", planId);
+    }
+
+    private Set<LocalDate> testDaysOfPlan(UUID planId) {
+        return jdbc.queryForList("SELECT e.event_on FROM athlete_events e JOIN plan_events l ON l.event_id = e.id "
+                + "WHERE l.cycle_id = ? AND e.kind = 'TEST'", java.sql.Date.class, planId).stream()
+                .map(java.sql.Date::toLocalDate).collect(Collectors.toSet());
     }
 
     private Set<LocalDate> testDaysOf(UUID athlete) {
