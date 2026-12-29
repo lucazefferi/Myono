@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { browserTab } from './browser-tab.mjs';
 const require = createRequire(import.meta.url);
 const steps = require('../../src/main/resources/static/js/steps.js');
 
@@ -86,4 +87,154 @@ test('answers kept over a page the server has written again since are not given 
   assert.equal(steps.find(kept, '/piani/nuovo/giorni', NOW, 'b2'), null, 'a day added under the proposal is in the page, not in here');
   const plain = steps.put([], '/welcome/body', { name: ['Davide'] }, 1, NOW, null);
   assert.ok(steps.find(plain, '/welcome/body', NOW, undefined), 'a form without a version has only its answers');
+});
+
+/*
+ * The whole file on a page (29/12): with every listener taken away the functions above stayed green, the line that keeps one
+ * athlete's answers from the next one included.
+ */
+const DAYS = '/piani/nuovo/giorni';
+const CARDS = '/plans/new';
+const ZONE = '<body data-zone="Europe/Rome">';
+const days = ({ version = 'a1', token = 'one', friday = '' } = {}) => `${ZONE}
+  <form data-steps-keep data-steps-ends="" data-steps-version="${version}">
+    <input type="hidden" name="_csrf" value="${token}"><input type="hidden" name="picked" data-steps-kept>
+    <input type="checkbox" name="giorni" value="FRIDAY" ${friday}><input type="text" name="altro">
+  </form></body>`;
+const cards = ({ name = '', fresh = '' } = {}) => `${ZONE}<button data-steps-restart hidden>Ricomincia da capo</button>
+  <form ${fresh}><input type="text" name="name" value="${name}"></form></body>`;
+
+const FRIDAY = '[value="FRIDAY"]';
+const SPORT = '[name="altro"]';
+const NAME = '[name="name"]';
+
+/** A tab on the days page, with «Padel» typed and Friday ticked. */
+function answered() {
+  const site = { '/piani': ZONE + '</body>', '/login': '<body></body>', [DAYS]: days(), [CARDS]: cards() };
+  const tab = browserTab(site, ['steps.js'], { now: NOW });
+  tab.visit('/piani');
+  tab.visit(DAYS);
+  tab.type(SPORT, 'Padel');
+  tab.tick(FRIDAY);
+  return { site, tab };
+}
+const said = (tab) => [tab.$(SPORT).value, tab.$(FRIDAY).checked];
+
+/** As app.js opens a form of steps: on the step it is told, with an entry for each one before. */
+const open = (tab, own = 0) => tab.run(({ myonoSteps, document }) => {
+  const step = myonoSteps.open(document.querySelector('form'), own);
+  myonoSteps.lay(Array.from({ length: step }, (_, n) => n + 1));
+  return step;
+});
+const at = (tab) => tab.run(({ myonoSteps }) => myonoSteps.at());
+
+test('what is typed and not sent is there again, and so is what a script changed without saying it', () => {
+  const { tab } = answered();
+  tab.killed();
+  assert.deepEqual(said(tab), ['Padel', true], 'kept at every change: the phone closes the app without a word');
+  tab.$(FRIDAY).checked = false;
+  tab.visit('/piani');
+  tab.back();
+  assert.deepEqual(said(tab), ['Padel', false], 'kept once more as the page is left');
+});
+
+test('a hidden field of the page is not an answer, or an old token refuses the send; one that says so is', () => {
+  const { site, tab } = answered();
+  tab.$('[name="picked"]').value = 'squat';
+  site[DAYS] = days({ token: 'two' });
+  tab.reload();
+  assert.equal(tab.$('[name="_csrf"]').value, 'two');
+  assert.equal(tab.$('[name="picked"]').value, 'squat');
+});
+
+test('sent, the answers are over when another page arrives; refused, or held back by the page, they go on', () => {
+  for (const [what, send, left] of [
+    ['sent', (tab) => tab.submit('form', '/piani'), ['', false]],
+    ['refused: its own page again', (tab) => { tab.submit('form', DAYS); tab.visit('/piani'); }, ['Padel', true]],
+    ['held back by the page', (tab) => {
+      tab.$('form').addEventListener('submit', (event) => event.preventDefault());
+      tab.submit('form', '/piani');
+      tab.visit('/piani');
+    }, ['Padel', true]]]) {
+    const { tab } = answered();
+    send(tab);
+    tab.visit(DAYS);
+    assert.deepEqual(said(tab), left, what);
+  }
+});
+
+test('a page without an athlete forgets everything: whoever signs in next in the same tab finds nothing', () => {
+  const { tab } = answered();
+  tab.visit('/login');
+  tab.visit(DAYS);
+  assert.deepEqual(said(tab), ['', false]);
+});
+
+test('a page the server drew with other answers keeps its own, also when the browser had it in memory', () => {
+  const { site, tab } = answered();
+  tab.visit('/piani');
+  site[DAYS] = days({ version: 'b2' });
+  tab.visit(DAYS);
+  assert.deepEqual(said(tab), ['', false], 'the ones kept are from another version');
+
+  tab.submit('form', '/piani');
+  site[DAYS] = days({ version: 'c3', friday: 'checked' });
+  tab.back({ inMemory: true });
+  assert.deepEqual(said(tab), ['', true], 'the day added under the proposal: the page is asked again');
+
+  tab.visit(CARDS);
+  site[CARDS] = cards({ name: 'drawn again' });
+  tab.visit('/piani');
+  tab.back({ inMemory: true });
+  assert.equal(tab.$(NAME).value, '', 'a form without a version stays as it was');
+});
+
+test('a form the server has just written wins over the answers, on the step the server asks for', () => {
+  for (const [fresh, step, name] of [['data-steps-fresh="true"', 3, 'Dalla foto'], ['', 2, 'Gambe']]) {
+    const { site, tab } = answered();
+    tab.visit(CARDS);
+    open(tab);
+    tab.type(NAME, 'Gambe');
+    tab.run(({ myonoSteps }) => myonoSteps.forward(2));
+    site[CARDS] = cards({ name: 'Dalla foto', fresh });
+    tab.reload();
+    assert.equal(open(tab, 3), step, fresh);
+    assert.equal(tab.$(NAME).value, name, fresh);
+  }
+});
+
+test('every step is an entry: the phone and the page go back one, and a form reopened has them all under it', () => {
+  const { tab } = answered();
+  tab.visit(CARDS);
+  assert.equal(open(tab), 1);
+  tab.type(NAME, 'Gambe');
+  tab.run(({ myonoSteps }) => { myonoSteps.forward(2); myonoSteps.forward(3); });
+  tab.back();
+  assert.deepEqual([tab.path, at(tab)], [CARDS, 2], 'the phone');
+  assert.equal(tab.run(({ myonoSteps }) => myonoSteps.back(1)), true);
+  assert.deepEqual([tab.path, at(tab)], [CARDS, 1], 'the page');
+  assert.equal(tab.run(({ myonoSteps }) => myonoSteps.back(1)), false, 'the first step: «Indietro» leaves the page');
+
+  tab.run(({ myonoSteps }) => myonoSteps.forward(2));
+  tab.visit('/piani');
+  tab.visit(CARDS);
+  assert.deepEqual([open(tab), tab.$(NAME).value], [2, 'Gambe'], 'where it was left');
+  tab.back();
+  assert.deepEqual([tab.path, at(tab)], [CARDS, 1], 'the step before, not the page before');
+});
+
+test('«Ricomincia da capo» is there where answers were given back, and leaves neither them nor the steps walked', () => {
+  const { tab } = answered();
+  const command = '[data-steps-restart]';
+  tab.visit(CARDS);
+  open(tab);
+  assert.equal(tab.$(command).hidden, true, 'nothing was given back');
+  tab.type(NAME, 'Gambe');
+  tab.run(({ myonoSteps }) => { myonoSteps.forward(2); myonoSteps.forward(3); });
+  tab.reload();
+  assert.deepEqual([open(tab), tab.$(NAME).value, tab.$(command).hidden], [3, 'Gambe', false]);
+  tab.click(command);
+  assert.deepEqual([open(tab), tab.$(NAME).value, tab.$(command).hidden], [1, '', true]);
+  tab.back();
+  assert.equal(tab.path, DAYS, 'the page it was opened from: no step is left under the first');
 });

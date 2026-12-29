@@ -2941,7 +2941,7 @@ informativo senza vendor lock-in.
   > senza modello arrivava una scheda di ripiego, e la chat aveva uno scrittore suo che sapeva solo quanti giorni.* Ne
   > uscivano schede povere (il goblet squat come fondamentale di un intermedio, i piegamenti al posto della panca per chi
   > corre) e dei «Perché questa scheda» che non stavano in piedi. Ora **la strada è una per tutti gli ingressi** - la
-  > creazione guidata, la chat, le palestre che mancano a «Nuovo piano», la configurazione iniziale: il modello decide la
+  > creazione guidata, la chat, le palestre che mancano a «Nuovo piano» (fino al 28/12 anche la configurazione iniziale): il modello decide la
   > divisione, il nome e il giorno di ogni scheda, gli esercizi, l'ordine, serie, ripetizioni, recuperi, una nota per
   > esercizio e il perché. Riceve le regole di Davide come contesto (*«queste regole devono essere mantenute, ma devono
   > essere passate come contesto all'IA che fa la scheda»*), tutto il catalogo meno quello che per l'atleta è impossibile

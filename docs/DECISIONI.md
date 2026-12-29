@@ -66535,7 +66535,8 @@ dentro il suo comando, «Mettile lo stesso», senza una spiegazione sotto.
 «Il tuo piano si adatta a te» e il foglio che chiedeva di collegare due piani. In Home, per tutti, gli avvisi «Scegli un obiettivo» e
 «Aggiungi quanto ti muovi». Il modulo di prima esce dal codice, con i suoi due script, undici classi di prove e 169 testi per lingua.
 
-**Regole di allenamento scelte da Claude, da confermare con Davide**: dodici settimane senza una gara; 45 minuti di palestra per chi
+**Regole di allenamento scelte da Claude, da confermare con Davide**: dodici settimane senza una gara; «Diventare più
+forte» mette la palestra anche a chi nel profilo ha solo la corsa (prima uscivano tre corse), e si toglie con «Cambia»; 45 minuti di palestra per chi
 inizia e 60 per gli altri; sei sedute a settimana al massimo, cinque per chi inizia, e della stessa disciplina 3, 3, 4, 5 e 6
 dal primo livello all'ultimo; come si dividono (`WeekShare`: con quattro giorni due corse e due palestre, chi vuole forza tre palestre
 e una corsa); i tre livelli

@@ -170,6 +170,9 @@ class TheProposalIsTheWeekTest {
                 .as("per «fra 3 mesi» la domenica la sceglie Myono: la proposta la dice")
                 .contains("Fino alla gara: Mezza maratona, domenica 28 marzo.")
                 .contains("Uso 3 dei tuoi 5 giorni: gli altri sono per recuperare.").doesNotContain("settimane");
+        race.put("daysGiven", 4);
+        assertThat(TemplatePages.element(page(race), "<p class=\"typical-said\"")).as("one day left is one")
+                .contains("Uso 3 dei tuoi 4 giorni: l&#39;altro è per recuperare.");
     }
 
     /** Davide, 28/12: <i>«Tutte le settimane sono identiche»</i>; Luca, 21/12: «Metodo nel piano». */

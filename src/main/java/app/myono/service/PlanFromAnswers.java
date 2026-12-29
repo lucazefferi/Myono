@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -284,7 +285,8 @@ public final class PlanFromAnswers {
     /**
      * What this plan trains: the sports changed here, or the profile's; the race's own sport where it has one. A name that is
      * one of our sports is that sport («trail running»), and trail runs in a plan with other sports, which has the runs of the
-     * road. An obstacle race has a plan of its own, that already runs and lifts.
+     * road. An obstacle race has a plan of its own, that already runs and lifts. Who trains to get stronger lifts, also when the
+     * profile only runs: «Diventare più forte» wrote three runs a week. A choice made here is kept as it is.
      */
     public static Trained trainedFor(PlanAnswers answers, List<AthleteDiscipline> mine, AthleteEventView date) {
         RaceGoal goal = goalOf(answers, date);
@@ -323,6 +325,10 @@ public final class PlanFromAnswers {
             return new Trained(sports.contains(SportType.STRENGTH) ? List.of(SportType.RUNNING, SportType.STRENGTH)
                     : List.of(SportType.RUNNING), null);
         }
+        if (answers.reason() == PlanReason.STRONGER && answers.sports().isEmpty() && !sports.isEmpty()
+                && Collections.disjoint(sports, LIFTS)) {
+            sports.add(SportType.STRENGTH);
+        }
         if (sports.size() > 1) {
             if (sports.contains(SportType.OCR)) {
                 return new Trained(List.of(SportType.OCR), null);
@@ -333,6 +339,9 @@ public final class PlanFromAnswers {
         }
         return new Trained(sports.isEmpty() ? List.of(SportType.STRENGTH) : List.copyOf(sports), null);
     }
+
+    /** The sports whose plans lift weights on their own. */
+    private static final Set<SportType> LIFTS = EnumSet.of(SportType.STRENGTH, SportType.HYROX, SportType.CROSSFIT, SportType.OCR);
 
     /** Whether the plan leads to a race that is run and has no block of its own: a 5 or a 10 km, or one the date or its name says. */
     private static boolean runs(PlanAnswers answers, AthleteEventView date) {

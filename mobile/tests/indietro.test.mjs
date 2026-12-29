@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { browserTab } from './browser-tab.mjs';
 const require = createRequire(import.meta.url);
 const indietro = require('../../src/main/resources/static/js/indietro.js');
 
@@ -162,4 +163,76 @@ test('back goes through the browser history down to the page to go to, over the 
 
 test('the names follow the history: this page is written, the entries that are gone are dropped', () => {
   assert.deepEqual(indietro.named([{ key: 'a' }, { key: 'c' }], 1, { a: '/piani', b: '/piani/nuovo' }, '/chat'), { a: '/piani', c: '/chat' });
+});
+
+/*
+ * The whole file on its pages (29/12): the functions above were right while the arrow brought up again, with Android's «back»,
+ * the page just left, and the edge of the iPhone led from the first screen of the setup to the sign-in.
+ */
+const ARROW = '.arrow';
+const arrow = (inside) => `<body><div class="edge-back"></div><main class="app-shell">${inside}</main></body>`;
+/** An inner page, whose link is a fixed parent; the first question of a path, opened from anywhere; a question after another. */
+const inner = arrow('<a class="back-link arrow" href="/analisi">Indietro</a>');
+const first = arrow('<a class="arrow" data-back href="/piani">Indietro</a>');
+const after = (before) => arrow(`<a class="arrow" data-back data-back-exact="true" href="${before}">Indietro</a>`);
+const PAGES = { '/dashboard': arrow(''), '/programma': arrow(''), '/piani': arrow(''), '/login': arrow(''), '/analisi': inner,
+  '/analisi/referto/r1': inner, '/analisi/ferritin': inner, '/piani/nuovo': first, '/piani/nuovo/giorni': after('/piani/nuovo'),
+  '/welcome/body': arrow('<div class="onboarding" data-back-ends="true"></div>'), '/welcome/sports': after('/welcome/body') };
+
+function walked(pages, options) {
+  const tab = browserTab(PAGES, ['indietro.js'], options);
+  pages.forEach((page) => tab.visit(page));
+  return tab;
+}
+
+test('after the arrow the phone goes on back, and does not bring up again the page just left', () => {
+  for (const [pages, before, andBefore] of [
+    [['/dashboard', '/analisi/referto/r1', '/analisi/ferritin'], '/analisi/referto/r1', '/dashboard'],
+    [['/piani', '/piani/nuovo', '/piani/nuovo/giorni'], '/piani/nuovo', '/piani']]) {
+    const tab = walked(pages);
+    tab.click(ARROW);
+    assert.equal(tab.path, before);
+    tab.back();
+    assert.equal(tab.path, andBefore);
+  }
+});
+
+test('the arrow of a question is the question before, and that one leads to where the path was opened from', () => {
+  const tab = walked(['/programma', '/piani/nuovo/giorni']);
+  tab.click(ARROW);
+  assert.equal(tab.path, '/piani/nuovo', 'never opened: as the link says, not the page below');
+  tab.click(ARROW);
+  assert.equal(tab.path, '/programma', 'and not round between the two questions');
+});
+
+test('the arrow goes back where the browser does not tell its history, from a page it had in memory, and from a bookmark', () => {
+  const exams = ['/dashboard', '/analisi/referto/r1', '/analisi/ferritin'];
+  const untold = walked(exams, { tellsHistory: false });
+  untold.click(ARROW);
+  assert.equal(untold.path, '/analisi/referto/r1');
+
+  const remembered = walked(exams);
+  remembered.back({ inMemory: true });
+  remembered.click(ARROW);
+  assert.equal(remembered.path, '/dashboard');
+
+  const bookmark = walked(['/analisi/ferritin']);
+  bookmark.click(ARROW);
+  assert.equal(bookmark.path, '/analisi', 'nothing before: its own link');
+});
+
+test('from the edge the iPhone goes where the arrow goes, and nowhere from the first screen of the setup', () => {
+  const phone = (platform) => ({ capacitor: { isNativePlatform: () => true, getPlatform: () => platform } });
+  for (const [what, pages, platform, reach, lands] of [
+    ['the arrow of the page', ['/programma', '/piani/nuovo/giorni'], 'ios', 140, '/piani/nuovo'],
+    ['without an arrow, the page before', ['/dashboard', '/programma'], 'ios', 140, '/dashboard'],
+    ['the first screen of the setup, not the sign-in', ['/login', '/welcome/body'], 'ios', 140, '/welcome/body'],
+    ['let go too early', ['/dashboard', '/programma'], 'ios', 60, '/programma'],
+    ['Android has its own', ['/dashboard', '/programma'], 'android', 140, '/programma']]) {
+    const tab = walked(pages, phone(platform));
+    tab.fire('main', 'touchstart', { touches: [{ clientX: 6, clientY: 300 }] });
+    tab.fire('main', 'touchmove', { touches: [{ clientX: reach, clientY: 304 }] });
+    tab.fire('main', 'touchend', { changedTouches: [{ clientX: reach, clientY: 304 }] });
+    assert.equal(tab.path, lands, what);
+  }
 });

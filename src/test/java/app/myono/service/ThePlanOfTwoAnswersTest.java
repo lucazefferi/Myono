@@ -27,6 +27,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,6 +42,23 @@ class ThePlanOfTwoAnswersTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 28);
+
+    @Test
+    @DisplayName("«Diventare più forte» has the gym, also for a profile that only runs; not beside a sport that lifts, nor over a choice")
+    void whoWantsToBeStrongerLifts() {
+        PlanAnswers stronger = PlanAnswers.none(ATHLETE).because(PlanReason.STRONGER);
+        assertThat(PlanFromAnswers.trainedFor(stronger, only(SportType.RUNNING), null).sports())
+                .containsExactlyInAnyOrder(SportType.RUNNING, SportType.STRENGTH);
+        assertThat(PlanFromAnswers.trainedFor(stronger, only(SportType.HYROX), null).sports()).containsExactly(SportType.HYROX);
+        assertThat(PlanFromAnswers.trainedFor(stronger.on(List.of(DayOfWeek.MONDAY), List.of(SportType.RUNNING), null, null),
+                only(SportType.RUNNING, SportType.STRENGTH), null).sports()).as("chosen in «Cambia»").containsExactly(SportType.RUNNING);
+        assertThat(PlanFromAnswers.trainedFor(PlanAnswers.none(ATHLETE).because(PlanReason.FIT), only(SportType.RUNNING), null).sports())
+                .containsExactly(SportType.RUNNING);
+    }
+
+    private static List<AthleteDiscipline> only(SportType... sports) {
+        return Arrays.stream(sports).map(sport -> new AthleteDiscipline(sport, null, null, null)).toList();
+    }
 
     @Test
     @DisplayName("una gara di corsa si prepara correndo, anche con uno sport scritto a mano, un giorno solo o segnata in calendario")

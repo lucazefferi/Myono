@@ -1656,6 +1656,13 @@ dialog > p.muted,
   font-variant-numeric: tabular-nums;
 }
 .onboarding .onboarding-big-unit { align-self: flex-end; margin-bottom: 8px; font-size: 20px; color: var(--mut); }
+/* The number and its unit in the middle, under their name; − and + stay where they are at two digits and at three. */
+@supports (field-sizing: content) {
+  .onboarding .onboarding-big { width: 312px; margin-inline: auto; }
+  .onboarding .onboarding-big input { field-sizing: content; width: auto; min-width: 2ch; max-width: 160px; }
+  .onboarding .onboarding-big > :first-child:is(button) { margin-inline-end: auto; }
+  .onboarding .onboarding-big > :last-child:is(button) { margin-inline-start: auto; }
+}
 .onboarding .onboarding-dial-step {
   display: grid;
   place-items: center;

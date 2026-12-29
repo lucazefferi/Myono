@@ -98,7 +98,7 @@
                 <th:block th:if="${fewerThanAsked}"
                           th:text="#{plan.week.fewer}">You asked for more: this is what your days and the rest leave room for.</th:block>
                 <th:block th:if="${daysUsed > 0 and daysUsed < daysGiven}"
-                          th:text="#{plan.week.daysUsed(${daysUsed}, ${daysGiven})}">I use 3 of your 5 days: the others are for
+                          th:text="#{plan.week.daysUsed(${daysUsed}, ${daysGiven}, ${daysGiven - daysUsed})}">I use 3 of your 5 days: the others are for
                     recovering.</th:block>
             </p>
 
