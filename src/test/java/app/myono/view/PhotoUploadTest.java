@@ -103,7 +103,7 @@ class PhotoUploadTest {
         // campo del pasto. E' l'inciampo che questo progetto ha gia' fatto sette volte.
         String markup = read(NUTRITION).replaceAll("(?s)<!--.*?-->", " ");
         java.util.regex.Matcher marked = java.util.regex.Pattern
-                .compile("<input[^>]*data-chosen-name[^>]*>").matcher(markup);
+                .compile("<textarea[^>]*data-chosen-name[^>]*>").matcher(markup);
 
         assertThat(marked.find()).as("no field on the card is marked data-chosen-name").isTrue();
         assertThat(marked.group())
@@ -192,8 +192,8 @@ class PhotoUploadTest {
         String sheet = Files.readString(
                 Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", " ");
-        // Il campo di testo con la sua regola: la cascata non valuta [type="text"], quindi qui la regola resta.
-        assertThat(sheet).containsPattern("\\.meal-form input\\[type=\"text\"\\]\\s*\\{[^}]*flex:\\s*1\\s+1\\s+0");
+        // Il campo di testo con la sua regola: la cascata non valuta [name="meal"], quindi qui la regola resta.
+        assertThat(sheet).containsPattern("\\.meal-form textarea\\[name=\"meal\"\\]\\s*\\{[^}]*flex:\\s*1\\s+1\\s+0");
         String form = Files.readString(Path.of("src/main/resources/templates/fragments/nutrition-card.html"),
                 StandardCharsets.UTF_8);
         String meal = form.substring(form.indexOf("th:fragment=\"mealSheet\""));

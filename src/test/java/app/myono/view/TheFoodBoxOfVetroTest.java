@@ -72,23 +72,25 @@ class TheFoodBoxOfVetroTest {
     @DisplayName("la scala la disegna solo Vetro, attorno a un anello più piccolo; i nomi dei macro sono in maiuscolo senza icona")
     void theScaleIsVetros() throws IOException {
         Cascade css = Cascade.app();
-        List<Cascade.El> dial = food("galassia", "ul.macro-rings", "li.macro-ring.macro-carbs", "span.macro-ring-dial");
-        assertThat(value(css.winner(dial, "width", PHONE))).as("il quadrante con la scala").isEqualTo("76px");
+        List<Cascade.El> dial = food("galassia", "div.nutrition-frame", "ul.macro-rings", "li.macro-ring.macro-carbs", "span.macro-ring-dial");
+        assertThat(value(css.winner(dial, "--ring-side", PHONE))).as("il quadrante con la scala").isEqualTo("var(--ring, 76px)");
+        assertThat(value(css.winner(dial, "width", PHONE))).isEqualTo("var(--ring-side)");
         assertThat(value(css.winner(with(dial, "svg.macro-ring-scale"), "display", PHONE))).as("Vetro la disegna").isEqualTo("block");
-        assertThat(value(css.winner(with(dial, "svg"), "width", PHONE))).as("l'anello sta dentro la scala").isEqualTo("60px");
+        assertThat(value(css.winner(with(dial, "svg"), "inset", PHONE))).as("l'anello sta dentro la scala, a ogni misura")
+                .isEqualTo("calc(var(--ring-side) / 9.5)");
         assertThat(value(css.winner(with(with(dial, "svg.macro-ring-scale"), "circle.macro-ring-notches"), "stroke-dasharray", PHONE)))
                 .as("una tacca è un quarto del suo passo").isEqualTo(".25 .75");
         assertThat(css.winner(with(with(dial, "svg.macro-ring-scale"), "circle.macro-ring-notches.is-lit"), "stroke-dasharray", PHONE))
                 .as("le accese le conta il server, nell'attributo: il foglio non lo copre").isNull();
 
-        List<Cascade.El> name = food("galassia", "ul.macro-rings", "li.macro-ring.macro-carbs", "span.macro-name.macro-ring-name");
+        List<Cascade.El> name = food("galassia", "div.nutrition-frame", "ul.macro-rings", "li.macro-ring.macro-carbs", "span.macro-name.macro-ring-name");
         assertThat(value(css.winner(name, "text-transform", PHONE))).isEqualTo("uppercase");
         assertThat(value(css.winner(name, "font-size", PHONE))).as("anche in Home, dove una regola con l'id lo voleva a 13").isEqualTo("11px");
         assertThat(value(css.winner(with(name, "svg.ico"), "display", PHONE))).as("senza icona").isEqualTo("none");
 
-        List<Cascade.El> bento = food("bento", "ul.macro-rings", "li.macro-ring.macro-carbs", "span.macro-ring-dial");
+        List<Cascade.El> bento = food("bento", "div.nutrition-frame", "ul.macro-rings", "li.macro-ring.macro-carbs", "span.macro-ring-dial");
         assertThat(value(css.winner(with(bento, "svg.macro-ring-scale"), "display", PHONE))).as("Bento no").isEqualTo("none");
-        assertThat(value(css.winner(bento, "width", PHONE))).as("e il suo anello resta com'era").isEqualTo("64px");
+        assertThat(value(css.winner(bento, "--ring-side", PHONE))).as("e il suo anello resta com'era").isEqualTo("var(--ring, 64px)");
     }
 
     @Test
@@ -103,7 +105,7 @@ class TheFoodBoxOfVetroTest {
                 "div#comment-load.box-comment", "div.ai-feedback");
         assertThat(value(css.winner(says, "background", PHONE))).as("«Myono dice»").isEqualTo(darkBox);
 
-        List<Cascade.El> box = food("galassia", "div.nutrition-actions", "div#pasto.meal-log");
+        List<Cascade.El> box = food("galassia", "div.nutrition-frame", "div.meal-slot", "div#pasto.meal-log");
         assertThat(value(css.winner(box, "background", PHONE))).as("il box del pasto, lo stesso").isEqualTo(darkBox);
         assertThat(value(css.winner(box, "--ink", PHONE))).as("l'inchiostro della pagina, non quello di un pieno").isEqualTo("inherit");
         List<Cascade.El> row = with(with(with(box, "form.meal-form"), "div.meal-log-body"), "div.meal-row-fields");
@@ -114,7 +116,7 @@ class TheFoodBoxOfVetroTest {
         List<Cascade.El> send = with(row, "button.meal-send");
         assertThat(value(css.winner(send, "background", PHONE))).isEqualTo("none");
         assertThat(value(css.winner(send, "color", PHONE))).as("la freccia nel dettaglio").isEqualTo("var(--accent-2-text)");
-        assertThat(value(css.winner(with(with(row, "span.meal-field"), "input"), "background", PHONE))).as("il campo non ha un fondo suo")
+        assertThat(value(css.winner(with(row, "span.meal-field"), "background", PHONE))).as("il campo non ha un fondo suo")
                 .isEqualTo("none");
     }
 

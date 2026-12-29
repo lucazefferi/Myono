@@ -612,34 +612,43 @@ window.myonoSchermoAcceso = (function () {
 (function () {
   "use strict";
 
+  // [data-plan-autogrow] is a name on one line; [data-grows] a text whose tallest is in the style sheet (the meal, 29/12: three
+  // lines, then it scrolls). In both the return key does not break the line: with "send" it sends.
+  var GROWS = '[data-plan-autogrow], [data-grows]';
+
   function grow(field) {
     // Non disegnato: scrollHeight sarebbe zero, e l'altezza che scriveremmo un campo alto niente.
     // Meglio lasciare quella che ha: rows="1", una riga.
     if (!field.getClientRects().length) return;
     // Prima a zero: senza, l'altezza puo' solo salire, e cancellando una riga il campo resta alto.
     field.style.height = 'auto';
-    field.style.height = field.scrollHeight + 'px';
+    field.style.height = field.scrollHeight + field.offsetHeight - field.clientHeight + 'px';
   }
 
   function growAll(root) {
-    (root || document).querySelectorAll('[data-plan-autogrow]').forEach(grow);
+    (root || document).querySelectorAll(GROWS).forEach(grow);
   }
 
   document.addEventListener('input', function (event) {
     var field = event.target;
-    if (field && field.matches && field.matches('[data-plan-autogrow]')) grow(field);
+    if (field && field.matches && field.matches(GROWS)) grow(field);
   });
 
   document.addEventListener('keydown', function (event) {
-    if (event.key !== 'Enter') return;
+    if (event.key !== 'Enter' || event.isComposing) return;
     var field = event.target;
-    if (field && field.matches && field.matches('[data-plan-autogrow]')) event.preventDefault();
+    if (!field || !field.matches || !field.matches(GROWS)) return;
+    event.preventDefault();
+    if (field.getAttribute('data-grows') !== 'send' || !field.value.trim()) return;
+    // The button and not requestSubmit: while a meal is being estimated it is off, and a second return key sends nothing.
+    var send = field.form && field.form.querySelector('button[type="submit"]:not([hidden]):not(:disabled)');
+    if (send) send.click();
   });
 
   // E un campo arrivato fuori banda (il nome standard del catalogo, dopo un salvataggio).
   document.body.addEventListener('htmx:oobAfterSwap', function (event) {
     var campo = event.detail && event.detail.target;
-    if (campo && campo.matches && campo.matches('[data-plan-autogrow]')) grow(campo);
+    if (campo && campo.matches && campo.matches(GROWS)) grow(campo);
   });
 
   document.addEventListener('DOMContentLoaded', function () { growAll(); });
@@ -4868,7 +4877,7 @@ window.myonoDito = (function () {
 
   /*
     E UN'ANCORA SEGNATA VINCE SUL PIXEL DI PRIMA (02/11). «Pasto» della barra delle azioni porta a
-    /dashboard?pasto#macro-oggi, e dalla home stessa il percorso e' lo stesso: la pagina tornava dov'era,
+    /dashboard?pasto#nutrition, e dalla home stessa il percorso e' lo stesso: la pagina tornava dov'era,
     non sul pasto. Luca, con la cattura della schermata giusta: «Registra un pasto deve aprire esattamente
     questa schermata così, sempre». L'elemento che lo vuole porta data-anchor-wins (non ogni ancora: i
     rimandi dell'agenda portano un'ancora e vogliono il pixel di prima, qui sopra). Ci si va di colpo, e di
@@ -11846,45 +11855,28 @@ document.addEventListener('toggle', function (event) {
 
   var ATTESA_MS = 4000;
 
+  /**
+   * Only once it can be written in: the Home that arrives without a reload keeps the parts beside the first hidden until its tabs
+   * have started, and a hidden field refuses the focus. A slow phone landed under the bars with the keyboard closed (29/12).
+   */
   function casella() {
-    return document.querySelector('#pasto input[name="meal"]');
-  }
-
-  function apri(campo) {
-    var caselle = document.getElementById('macro-oggi');
-    if (caselle) caselle.scrollIntoView({ block: 'start', behavior: 'instant' });
-    campo.focus({ preventScroll: true });
-    sopraFino = Date.now() + 1500;
-    sopraLaTastiera();
+    var campo = document.querySelector('#pasto [name="meal"]');
+    return campo && campo.getClientRects().length && getComputedStyle(campo).visibility === 'visible' ? campo : null;
   }
 
   /*
-   * E LA CASELLA SOPRA LA TASTIERA (13/11, Luca con due catture dall'iPhone: «il comando rapido di inserimento pasto apre la
-   * foto a dx invece deve aprire la schermata a sx»). Le caselle andavano in cima e il fuoco non scorreva (preventScroll): la
-   * tastiera, aprendosi, copriva la riga del pasto. Mentre la tastiera si apre (la vista visibile si accorcia) la riga - la foto,
-   * la casella, la freccia - sale appena sopra di lei; le caselle in cima restano quanto ci stanno. Solo se la riga è coperta:
-   * su un telefono alto non si muove niente.
+   * The whole view of «Alimentazione», from its title to the box of the meal above the bar (29/12, Davide: «la schermata completa
+   * deve stare in una inquadratura»): the one place this module ever takes the page to. Until then it was the row of the rings,
+   * and the page jumped there under the keyboard. Who lifts the box above the keys is meal-box.js, and the page does not move.
    */
-  var sopraFino = 0;
-  /* L'altezza della barra con le frecce e la spunta che iOS mette sopra la tastiera, in punti. */
-  var BARRA_TASTIERA = 60;
-  function sopraLaTastiera() {
-    var campo = casella();
-    if (!campo || document.activeElement !== campo || !window.visualViewport) return;
-    var riga = campo.closest('.meal-row-fields') || campo;
-    var vista = window.visualViewport;
-    /* LA BARRA DELLA TASTIERA DI iOS (frecce e spunta, 18/11: Davide, «Foto 1 [...] è orribile, deve aprire come foto 2»): sta
-       sopra la tastiera ma dentro la vista visibile, e copriva la riga che il calcolo di prima credeva libera, 12 punti sopra il
-       fondo. Si lascia il suo posto (BARRA_TASTIERA). Solo la RIGA, non la carta intera (19/11, Davide, con la cattura della
-       pagina in fondo, sul piede, con la tastiera aperta: «carica pagina cosi, sto perdendo la pazienza»): con la carta intera
-       come misura lo scorrimento era piu' grande, e gli eventi della tastiera che arrivano di fila su iPhone, ognuno con la
-       misura di prima, lo sommavano fino al fondo della pagina. E a una posizione, non a uno scarto: ripetuta, arriva allo
-       stesso punto, e mai oltre il fondo. */
-    var coperta = riga.getBoundingClientRect().bottom - (vista.offsetTop + vista.height - BARRA_TASTIERA - 12);
-    if (coperta > 0) {
-      var fondo = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      window.scrollTo({ top: Math.min(window.scrollY + coperta, fondo), left: 0, behavior: 'instant' });
-    }
+  function inquadra() {
+    var carta = document.getElementById('nutrition');
+    if (carta) carta.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
+  function apri(campo) {
+    inquadra();
+    campo.focus({ preventScroll: true });
   }
 
   function chiudiLaBarra() {
@@ -11932,7 +11924,7 @@ document.addEventListener('toggle', function (event) {
   });
 
   // Arrivati con una pagina intera da «Pasto»: il fuoco alla casella. E di nuovo a pagina caricata: l'indirizzo porta
-  // l'ancora #macro-oggi, e quando la pagina finisce di caricare Chromium porta il fuoco all'ancora - che non lo prende -
+  // l'ancora #nutrition, e quando la pagina finisce di caricare Chromium porta il fuoco all'ancora - che non lo prende -
   // e lo toglie alla casella (misurato: il fuoco usciva un millisecondo prima di «load»).
   function allArrivo() {
     if (!/[?&]pasto(=|&|$)/.test(window.location.search)) return;
@@ -11946,21 +11938,13 @@ document.addEventListener('toggle', function (event) {
   }
 
   /*
-   * Mandato il pasto dalla piega della Home (Luca, 08/11 e 09/11, con il video e lo screenshot della carta intera). Mentre stima,
-   * la vista resta quella di «Pasto»: all'invio la tastiera si chiude - su iPhone la pagina restava scorsa dove l'aveva portata
-   * la tastiera - e i numeri tornano in cima. Appena la stima arriva, la piega del pasto si chiude e la vista RESTA FERMA sui
-   * numeri, che cambiano sul posto (13/11, Luca: «A fine upload del pasto la pagina si ricarica e fa uno scatto con scorrimento
-   * della schermata. No!»): fino al 13/11 la pagina saliva alla carta intera, 245 punti con lo scorrimento morbido, misurati nel
-   * banco, e sopra alla carta ridisegnata sembrava una pagina che si ricarica. Le caselle stanno dove stavano prima dello
-   * scambio, al punto. Un rifiuto non scambia la carta: la frase resta nella piega, aperta.
+   * Mandato il pasto (Luca, 08/11 e 09/11, con il video e lo screenshot della carta intera): la tastiera si chiude, la casella
+   * torna sopra la barra con «Sto stimando…» al posto di quello che c'era scritto, e quando la stima arriva i numeri cambiano sul
+   * posto (13/11, Luca: «A fine upload del pasto la pagina si ricarica e fa uno scatto con scorrimento della schermata. No!»).
+   * Prima, durante e dopo la pagina è alla stessa inquadratura. Un rifiuto non scambia la carta: la frase va nella casella.
    */
   var inquadraFino = 0;
   var allaCarta = false;
-
-  function inquadra() {
-    var caselle = document.getElementById('macro-oggi');
-    if (caselle) caselle.scrollIntoView({ block: 'start', behavior: 'instant' });
-  }
 
   function dalPasto(elemento) {
     return !!(elemento && elemento.closest && elemento.closest('#pasto form.meal-form'));
@@ -11970,13 +11954,16 @@ document.addEventListener('toggle', function (event) {
     if (!dalPasto(event.target)) return;
     var campo = casella();
     if (campo && document.activeElement === campo) campo.blur();
+    event.target.classList.add('is-sending');
     inquadraFino = Date.now() + 1500;
     inquadra();
+  });
+  document.addEventListener('htmx:afterRequest', function (event) {
+    if (dalPasto(event.target)) event.target.classList.remove('is-sending');
   });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', function () {
       if (Date.now() < inquadraFino) inquadra();
-      else if (Date.now() < sopraFino) sopraLaTastiera();
     });
   }
 
@@ -12034,11 +12021,8 @@ document.addEventListener('toggle', function (event) {
     if (!nuova || nuova.id !== 'nutrition' || !allaCarta) return;
     allaCarta = false;
     inquadraFino = 0;
-    // La carta intera, in cima (18/11, Davide, con la cattura della carta «Alimentazione» dalla testata ai due bottoni: «Dopo
-    // aver inserito un pasto scritto o delle foto deve rimandare a schermata così»): di colpo, e non morbido, come ogni
-    // inquadratura qui sopra - il pasto e' arrivato, la piega si e' chiusa, e si vede tutto quello che e' cambiato.
-    var carta = document.getElementById('nutrition');
-    if (carta) carta.scrollIntoView({ block: 'start', behavior: 'instant' });
+    // La carta intera, in cima (18/11, Davide: «Dopo aver inserito un pasto scritto o delle foto deve rimandare a schermata così»).
+    inquadra();
   });
 })();
 

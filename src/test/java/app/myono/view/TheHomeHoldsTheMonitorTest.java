@@ -96,7 +96,7 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(Cascade.app().winner(framed, "border", Cascade.Context.PHONE).value()).contains("var(--line)");
         // Dentro alla cornice i tre anelli stanno più stretti: otto punti fra le caselle (01/12; erano le quattro barre).
         List<Cascade.El> rings = new java.util.ArrayList<>(framed);
-        rings.addAll(Cascade.chain("ul.macro-rings"));
+        rings.addAll(Cascade.chain("div.nutrition-frame", "ul.macro-rings"));
         assertThat(Cascade.app().winner(rings, "gap", Cascade.Context.PHONE).value()).isEqualTo("8px");
         for (String monitor : List.of(home, diet)) {
             String outside = monitor.replace(TemplatePages.element(monitor, "<section class=\"nutrition-today\""), "");
@@ -111,7 +111,7 @@ class TheHomeHoldsTheMonitorTest {
         // Dal 01/12 tre anelli in tre colonne (il mock del box); erano quattro barre in due colonne.
         List<Cascade.El> stack = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
                 "section.nutrition-today");
-        List<Cascade.El> list = chain(stack, "ul.macro-rings");
+        List<Cascade.El> list = chain(chain(stack, "div.nutrition-frame"), "ul.macro-rings");
         List<Cascade.El> tile = chain(list, "li.macro-ring.macro-carbs");
         Cascade sheet = Cascade.app();
         assertThat(sheet.winner(list, "display",
@@ -135,7 +135,7 @@ class TheHomeHoldsTheMonitorTest {
         List<Cascade.El> container = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page");
         List<List<Cascade.El>> parts = List.of(container,
                 chain(container, "section.nutrition-today"),
-                chain(chain(container, "section.nutrition-today"), "ul.macro-rings"),
+                chain(chain(chain(container, "section.nutrition-today"), "div.nutrition-frame"), "ul.macro-rings"),
                 chain(chain(container, "section.nutrition-today"), "div#nutrition-coach"),
                 chain(chain(container, "section.nutrition-today"), "div.nutrition-meals"),
                 chain(chain(container, "section.nutrition-today"), "div.nutrition-more"));
@@ -197,7 +197,7 @@ class TheHomeHoldsTheMonitorTest {
         String diet = monitor(BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()));
 
         assertThat(home).isNotEmpty();
-        String fold = TemplatePages.element(home, "<div class=\"meal-log\" id=\"pasto\"");
+        String fold = TemplatePages.element(home, "<div class=\"meal-slot\"");
         String past = TemplatePages.element(home, "<div class=\"meal-past is-bar\"");
         String sheet = TheWeightSheetComesBackAsTypedTest.sheet(diet, "pasto");
         assertThat(fold).isNotEmpty();
@@ -229,7 +229,7 @@ class TheHomeHoldsTheMonitorTest {
     private static String toTheFoodPage(String markup) {
         // E lo storico (30/10) dice da quale pagina viene: il suo «da» è la pagina.
         // E dal 04/11 il segno della home (`data-on-home`), che le da' la cornice della carta sola.
-        return markup.replace(" data-on-home=\"si\"", "").replace("\"/dashboard\"", "\"/diet\"").replace("\"/dashboard?", "\"/diet?")
+        return markup.replace(" data-on-home=\"si\"", "").replace(" data-anchor-wins=\"si\"", "").replace("\"/dashboard\"", "\"/diet\"").replace("\"/dashboard?", "\"/diet?")
                 .replace("\"/dashboard#", "\"/diet#").replace("storico?da=home", "storico?da=diet")
                 // E dall'08/12 il livello del titolo dei pasti (revisione di accessibilita'): sulla home sta sotto l'h2 della carta,
                 // su /diet sotto l'h1 della pagina, e li' si legge di secondo livello.

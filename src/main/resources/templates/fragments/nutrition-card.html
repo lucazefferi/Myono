@@ -38,7 +38,9 @@
   looked for a button INSIDE the card's first element and found none - an error in the console on every
   visit, and nothing switched off while sending. Each sheet's form says what it switches off itself.
 */-->
-<div th:fragment="nutritionCard" id="nutrition" class="nutrition-page" th:data-on-home="${foodPage == '/dashboard'} ? 'si' : null"
+<!--/* data-anchor-wins, on the Home: «Pasto» of the action bar comes here, and has to arrive every time (Luca, 02/11; app.js,
+     «la pagina si ricorda dov'era»). */-->
+<div th:fragment="nutritionCard" id="nutrition" class="nutrition-page" th:data-on-home="${foodPage == '/dashboard'} ? 'si' : null" th:data-anchor-wins="${foodPage == '/dashboard'} ? 'si' : null"
      th:with="mealFold=${nutritionEstimateAvailable and foodPage == '/dashboard'}">
 
     <!--/* Dopo una X con lo script, la frase del Cestino con «Ripristina» (20/11): il layout non si ridisegna. */-->
@@ -57,6 +59,10 @@
              titolo (Luca: «togli il titoletto [...] intestazione l'immagine che ora è "dettagli alimentazione" ma col titolo
              Alimentazione»). Non si apre più: i pasti stanno nella tessera «Dettagli alimentazione», sopra i due comandi. Dal
              12/10 al 02/11 era la piega «Dettagli alimentazione», sotto il titoletto della home. */-->
+        <!--/* ONE VIEW (29/12, Davide, with a video: «la schermata completa deve stare in una inquadratura», the box of the meal «subito
+             sopra barra azioni rapide»): on the Home this frame is as tall as the space between the title and the bar, whatever the
+             phone, and the box of the meal is its last piece. What does not fit in a glance is under it. */-->
+        <div class="nutrition-frame">
         <div class="card next-planned week-plan nutrition-details" data-photo="food" th:if="${foodPage == '/dashboard'}">
             <div class="card-head">
                 <span class="card-eyebrow next-planned-head">
@@ -231,10 +237,8 @@
              nel suo colore - l'arco è la percentuale vera, oltre il cento resta pieno e il numero diventa arancione (macro-over,
              la regola è una, NutritionDay.Bar, Davide 25/09) - con il nome e «150 / 185 g» sotto. Erano quattro barre in due
              colonne dal 29/09, con le calorie in testa. Senza obiettivo l'anello è vuoto e resta la quantità.
-             `pathLength="100"`: l'arco è la percentuale, senza conti sul raggio.
-             id e data-anchor-wins: «Pasto» della barra delle azioni porta qui, e ci deve arrivare sempre (Luca, 02/11; app.js,
-             «la pagina si ricorda dov'era»). */-->
-        <ul class="macro-rings" id="macro-oggi" data-anchor-wins data-when-seen>
+             `pathLength="100"`: l'arco è la percentuale, senza conti sul raggio. */-->
+        <ul class="macro-rings" data-when-seen>
             <!--/* Ogni pastiglia apre lo storico e batte da sola al tocco (10/12): l'attributo sulla casella, non sull'elenco. */-->
             <li th:each="macro : ${nutrition.macros()}" class="macro-ring"
                 th:attr="data-opens-history=@{${foodPage}(settimana=true)} + '#settimana'"
@@ -272,39 +276,6 @@
                 </span>
             </li>
         </ul>
-
-        <!--/*
-          ---------- the athlete's own targets: the row under the bars it sets ----------
-
-          Luca, 06/10, with /diet and then the home's monitor: «Rimetti comandi per impostare manualmente i cap dei macro»,
-          «Anche in Homepage qua». The row was there, but out of sight: on the home inside the closed «Dettagli
-          alimentazione» (30/09), on /diet at the foot of the page, under the meals. Now it sits under the four tiles whose
-          ceilings it writes, on both pages, once. A row of the food (`nutrition-more`, the same tile as the seven days), a
-          link to its parameter, so without a script the server sends the sheet open.
-
-          Three states under the name: the athlete's own, worked out from the profile, and nothing to work them out from
-          (no weight on the profile).
-        */-->
-        <!--/* Sulla home gli obiettivi stanno dentro «Dettagli alimentazione» (02/11, «imposta i tuoi obiettivi diventa un'opzione
-             dentro la card dettagli alimentazione»): qui solo sulla pagina del cibo. Lo stesso frammento in tutti e due i posti. */-->
-        <th:block th:unless="${foodPage == '/dashboard'}">
-        <div class="nutrition-more" th:fragment="targetsRow">
-            <ul class="record-list">
-                <li class="record-tile body-row">
-                    <a class="record-open" th:href="@{${foodPage}(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
-                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
-                        <span class="record-head">
-                            <span class="record-what" th:text="#{nutrition.targets.edit}">Set my targets</span>
-                            <span class="record-sub"
-                                  th:text="${nutrition.targets().custom()} ? #{nutrition.targets.sub.custom}
-                                           : (${nutrition.targets().exist()} ? #{nutrition.targets.sub.estimated} : #{nutrition.targets.sub.none})">
-                                Worked out from weight, height and age</span>
-                        </span>
-                    </a>
-                </li>
-            </ul>
-        </div>
-        </th:block>
 
         <!--/*
           ---------- log a meal, behind a "+": on the home ----------
@@ -385,17 +356,54 @@
                 <span class="nutrition-next-meal" th:text="#{diet.today.none}">No recipe for today</span>
             </span>
         </div>
-        <div class="nutrition-actions">
         <!--/* LA CASELLA DEL PASTO SEMPRE APERTA (Luca, 07/12, con la cattura della piega aperta e la riga cerchiata: «Box di
              testo, icona foto e invio sempre aperti nel box alimentazione, elimina le scritte sopra e sotto»). Era una
              <details> «Registra un pasto» che si apriva sulla riga, con sotto «Registra un pasto passato» e «Con le quantità,
              anche a occhio.»: ora la tessera è la riga - la foto, la casella, la freccia - e il pasto passato sta in fondo al
              box, al posto di «Dettagli alimentazione», che è salito accanto a «Come sto andando?». L'id resta #pasto: la barra
-             delle azioni ci dà il fuoco, e un rifiuto ci scrive la frase. */-->
-        <div class="meal-log" id="pasto" th:if="${mealFold}">
+             delle azioni ci dà il fuoco, e un rifiuto ci scrive la frase. Dal 29/12 è l'ultima cosa dell'inquadratura, e mentre ci
+             si scrive sta sopra la tastiera (app.js, «La casella del pasto sopra la tastiera»): il posto glielo tiene `meal-slot`. */-->
+        <div class="meal-slot" th:if="${mealFold}">
+        <div class="meal-log" id="pasto">
             <th:block th:replace="~{fragments/nutrition-card :: mealForm(true)}"></th:block>
             <th:block th:replace="~{fragments/nutrition-card :: mealCamera}"></th:block>
         </div>
+        </div>
+        </div>
+        <!--/*
+          ---------- the athlete's own targets: the row under the bars it sets ----------
+
+          Luca, 06/10, with /diet and then the home's monitor: «Rimetti comandi per impostare manualmente i cap dei macro»,
+          «Anche in Homepage qua». The row was there, but out of sight: on the home inside the closed «Dettagli
+          alimentazione» (30/09), on /diet at the foot of the page, under the meals. Now it sits under the four tiles whose
+          ceilings it writes, on both pages, once. A row of the food (`nutrition-more`, the same tile as the seven days), a
+          link to its parameter, so without a script the server sends the sheet open.
+
+          Three states under the name: the athlete's own, worked out from the profile, and nothing to work them out from
+          (no weight on the profile).
+        */-->
+        <!--/* Sulla home gli obiettivi stanno dentro «Dettagli alimentazione» (02/11, «imposta i tuoi obiettivi diventa un'opzione
+             dentro la card dettagli alimentazione»): qui solo sulla pagina del cibo. Lo stesso frammento in tutti e due i posti. */-->
+        <th:block th:unless="${foodPage == '/dashboard'}">
+        <div class="nutrition-more" th:fragment="targetsRow">
+            <ul class="record-list">
+                <li class="record-tile body-row">
+                    <a class="record-open" th:href="@{${foodPage}(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{nutrition.targets.edit}">Set my targets</span>
+                            <span class="record-sub"
+                                  th:text="${nutrition.targets().custom()} ? #{nutrition.targets.sub.custom}
+                                           : (${nutrition.targets().exist()} ? #{nutrition.targets.sub.estimated} : #{nutrition.targets.sub.none})">
+                                Worked out from weight, height and age</span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        </th:block>
+
+        <div class="nutrition-actions">
 
         <!--/*
           The coach on the food, on request and stored: since 01/12 only on request, with the button (Davide:
@@ -814,12 +822,14 @@
                 </svg>
             </label>
             <span class="meal-field">
-                <input type="text" name="meal" th:maxlength="${T(app.myono.dto.TextLimits).MEAL_TEXT}"
-                       autocomplete="off" data-chosen-name
-                       th:value="${refused ? mealTyped : mealPrefill}"
+                <!--/* One line that becomes two and three while it is written, then it scrolls inside (29/12, Davide: «si allunga se
+                     aumentano le righe, fino a massimo 3 righe»). Enter sends, as it did when this was an input (app.js, data-grows). */-->
+                <textarea name="meal" rows="1" th:maxlength="${T(app.myono.dto.TextLimits).MEAL_TEXT}"
+                       autocomplete="off" enterkeyhint="send" data-chosen-name data-grows="send"
+                       th:text="${refused ? mealTyped : mealPrefill}"
                        th:attr="placeholder=${folded} ? #{nutrition.log.placeholder.home} : #{nutrition.log.placeholder},
                                 aria-label=${folded} ? #{nutrition.log.placeholder.home} : #{nutrition.log.placeholder},
-                                data-many=#{photo.chosen.many}">
+                                data-many=#{photo.chosen.many}"></textarea>
                 <!--/* The way out of the photo, inside the box that names it; type="button", or it would send
                      the meal instead of dropping the photo. */-->
                 <button type="button" class="meal-photo-clear" data-chosen-clear hidden

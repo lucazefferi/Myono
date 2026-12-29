@@ -43,6 +43,9 @@ import app.myono.dto.MealLogged;
  */
 class TheMealLogIsInTheMonitorTest {
 
+    /** The field with words in it. */
+    private static final String WRITTEN = "name=\"meal\"[^>]*>[^<]";
+
     /** La casella del pasto, dal suo tag d'apertura alla chiusura. */
     private static String fold(String page) {
         return TemplatePages.element(page, "<div class=\"meal-log\" id=\"pasto\"");
@@ -63,7 +66,7 @@ class TheMealLogIsInTheMonitorTest {
         assertThat(today.indexOf("class=\"macro-rings\"")).isPositive().as("sotto gli anelli").isLessThan(today.indexOf("class=\"meal-log\""));
         assertThat(today).as("non è più una piega (07/12)").doesNotContain("<details class=\"meal-log\"");
         assertThat(fold).doesNotContain("<summary").doesNotContain("meal-log-plus").doesNotContain("Registra un pasto<");
-        assertThat(opening(TemplatePages.element(fold, "<input type=\"text\" name=\"meal\"")))
+        assertThat(opening(TemplatePages.element(fold, "<textarea name=\"meal\"")))
                 .as("in grigio nella casella (Luca, 07/12: «Dentro il box di testo, in grigio \"inserisci pasto\"»)")
                 .contains("placeholder=\"Inserisci pasto\"").contains("aria-label=\"Inserisci pasto\"");
         assertThat(fold).as("niente scritte sotto").doesNotContain("meal-help").doesNotContain("class=\"meal-past");
@@ -96,9 +99,13 @@ class TheMealLogIsInTheMonitorTest {
         assertThat(field).as("poi la casella").isGreaterThan(camera);
         assertThat(send).as("poi l'invio, sulla stessa riga").isGreaterThan(field);
         assertThat(row).containsPattern("<input type=\"file\" id=\"meal-photo\" name=\"photo\" accept=\"image/\\*\" multiple[^>]*>");
-        String text = opening(TemplatePages.element(row, "<input type=\"text\" name=\"meal\""));
+        String text = opening(TemplatePages.element(row, "<textarea name=\"meal\""));
         assertThat(text).as("il nome della foto nel segnaposto, il valore vuoto: viaggia al modello come parole")
-                .contains("data-chosen-name").contains("placeholder=\"Inserisci pasto\"").doesNotContainPattern("value=\"[^\"]");
+                .contains("data-chosen-name").contains("placeholder=\"Inserisci pasto\"");
+        assertThat(row).doesNotContainPattern(WRITTEN);
+        // Since 29/12 a text that grows to three lines, and the return key still sends (Davide: «si allunga se aumentano le
+        // righe, fino a massimo 3 righe»).
+        assertThat(text).contains("rows=\"1\"").contains("data-grows=\"send\"").contains("enterkeyhint=\"send\"");
         assertThat(TemplatePages.element(row, "<button type=\"button\" class=\"meal-photo-clear\""))
                 .as("la X grigia: non spedisce, nascosta finché non c'è una foto").contains("data-chosen-clear").contains(" hidden");
         assertThat(form).containsPattern("<button class=\"btn btn-primary meal-analyse\" type=\"submit\" hidden");
@@ -112,13 +119,13 @@ class TheMealLogIsInTheMonitorTest {
         String fold = fold(refused);
         assertThat(TemplatePages.element(fold, "<div id=\"pasto-error\""))
                 .containsPattern("<p class=\"alert alert-error\" data-arrive-here>Non è stato possibile fare la stima");
-        assertThat(fold).contains("value=\"pasta al pomodoro\"");
+        assertThat(fold).contains(">pasta al pomodoro</textarea>");
 
         assertThat(fold(new HomePages().render(Map.of(), "pasto", "true"))).as("?pasto, senza script").isNotEmpty();
         String targets = fold(new HomePages().render(Map.of("nutritionError", "nutrition.targets.error.range",
                 "nutritionSheet", "obiettivi")));
         assertThat(targets).as("un rifiuto degli obiettivi non scrive nella casella").doesNotContain("alert-error")
-                .doesNotContainPattern("name=\"meal\"[^>]*value=\"[^\"]");
+                .doesNotContainPattern(WRITTEN);
     }
 
     @Test
@@ -131,7 +138,7 @@ class TheMealLogIsInTheMonitorTest {
         String card = BodyPages.Food.card(swap.getModelAndView().getViewName(), swap.getModelAndView().getModel());
         // Fino al 02/10 restava aperta, con il parere del coach sul pasto sotto al modulo: tolto (Luca, «Elimina questo
         // commento automatico che parte a ogni caricamento di un pasto»). Il pasto è nelle cifre sopra.
-        assertThat(fold(card)).doesNotContainPattern("name=\"meal\"[^>]*value=\"[^\"]");
+        assertThat(fold(card)).doesNotContainPattern(WRITTEN);
         assertThat(card).doesNotContain("meal-advice");
 
         when(food.nutrition.log(eq(BodyPages.ATHLETE), any(), any(), any())).thenReturn(MealLogged.failed("nutrition.error.providerDown"));
@@ -197,7 +204,7 @@ class TheMealLogIsInTheMonitorTest {
     @DisplayName("la grafica: la macchina fotografica e l'invio bottoni della casa")
     void theHouseSigns() throws IOException {
         List<Cascade.El> fold = Cascade.chain("html", "body", "main.app-shell", "div#nutrition.nutrition-page",
-                "section.nutrition-today", "div.nutrition-actions", "div#pasto.meal-log");
+                "section.nutrition-today", "div.nutrition-frame", "div.meal-slot", "div#pasto.meal-log");
         List<Cascade.El> row = with(with(with(fold, "form.meal-form"), "div.meal-log-body"), "div.meal-row-fields");
         List<Cascade.El> camera = with(row, "label.meal-photo");
         List<Cascade.El> send = with(row, "button.meal-send");
