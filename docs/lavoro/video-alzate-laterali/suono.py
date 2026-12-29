@@ -8,7 +8,7 @@ sof=lambda d=.28,a=300,b=2800:(lambda t:fl(rg.normal(0,1,len(t)),a,b)*np.sin(np.
 male=lambda t:(met(E,sub(105,44,.45),t,-13),met(E,tac(420),t,-20)); bene=lambda t:(met(E,nota(660),t,-22),met(E,nota(990),t+.07,-24)); passa=lambda t:met(E,sof(),t-.14,-24)
 for k in ('s1','a1','b1','c1','f1'): passa(g(k)-.22)
 met(E,sub(90,36,.9),w('h2',3)-.05,-9); male(w('h2',5)-.05); met(E,tac(1800),w('s1',0)+.62,-17); bene(w('s1',0)+.66)
-male(w('a2',5)); met(E,sof(.35),w('a3',0),-23); bene(w('a3',4)+.30); male(w('b2',2)+.25); met(E,sof(.35),w('b3',0)-.05,-23); bene(w('b3',5)); male(w('c1',7)); met(E,sof(.35),w('c2',0)-.05,-23); bene(w('c2',8)); met(E,sof(2.0,180,900),g('d1'),-27); bene(T['d1'][1])
+male(w('a2',5)); met(E,sof(.35),w('a3',0),-23); bene(w('a3',4)+.30); male(w('b2',2)+.25); met(E,sof(.35),w('b3',0)-.05,-23); bene(w('b3',8)); male(w('c1',7)); met(E,sof(.35),w('c2',0)-.05,-23); bene(w('c2',8)); met(E,sof(2.0,180,900),g('d1'),-27); bene(T['d1'][1])
 [met(E,tac(1300+150*i),w('f1',7)-.05+i*.24,-21) for i in range(3)]; met(E,tac(1000),w('f1',8)-.05,-21); [met(E,tac(1600),w('f1',10)-.05+i*.62,-22) for i in range(2)]; met(E,sub(100,38,.8),g('f2')-.10,-11); bene(w('f2',3)-.03)
 # musica sobria: 96 battiti, la minore, cassa morbida, basso e un tappeto
 bt=60/96; ac=[(110,(220,261.6,329.6)),(87.3,(174.6,220,261.6)),(130.8,(196,261.6,329.6)),(98,(196,246.9,293.7))]; n=int(F/bt)+1
@@ -20,6 +20,6 @@ for i in range(n):
     if i%2: met(B,fl(rg.normal(0,1,int(.09*SR)),1200,5200)*np.exp(-ts(.09)*45),t,-27)
     for h in (.5,): met(B,fl(rg.normal(0,1,int(.03*SR)),6500,12000)*np.exp(-ts(.03)*160),t+h*bt,-33)
 V=np.zeros(N)
-for k in T: f=wave.open(f'voci/{k}.wav'); v=sg.resample_poly(np.frombuffer(f.readframes(f.getnframes()),np.int16)/32768,2,1); v=v*.15/np.sqrt(np.mean(v[np.abs(v)>.02]**2)); i=int(g(k)*SR); m=min(len(v),N-i); V[i:i+m]+=v[:m]
+for k in T: f=wave.open(f'voci/{k}.wav'); v=np.frombuffer(f.readframes(f.getnframes()),np.int16)/32768; i=int((g(k)-.05)*SR); v=v[max(0,-i):]; i=max(0,i); m=min(len(v),N-i); V[i:i+m]+=v[:m]   # Giulio entra com'e'
 d=np.clip(np.sqrt(sg.fftconvolve(V**2,np.ones(2400)/2400,'same').clip(0))/.05,0,1); d=sg.fftconvolve(d,np.hanning(9600)/np.hanning(9600).sum(),'same').clip(0,1); x=V+E*10**(-2.5*d/20)*.8+B*.75*10**(-6*d/20); a=int(.6*SR); x[-a:]*=np.linspace(1,0,a)
 o=wave.open('col.wav','wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((np.clip(x*.5,-1,1)*32767).astype(np.int16).tobytes()); o.close(); print('suono',round(F,1))

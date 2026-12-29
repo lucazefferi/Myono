@@ -1,4 +1,4 @@
 Video "Alzate laterali" (29/12): il personaggio dei disegni dell'app, snodato e animato.
-Ordine: voce.py (voce di prova Kokoro + tempi delle parole), pezzi.py (ritaglia Side_Lateral_Raise-1.webp in pezzi), tempi.py, suono.py, monta.sh uscita.mp4
+Ordine: eleven/leggi.py e b3.py (letture di Giulio, gia' pagate), taglia.py, pezzi.py (ritaglia Side_Lateral_Raise-1.webp), tempi.py, suono.py, monta.sh uscita.mp4 1 (1 = 1080x1920, .5 = anteprima). voce.py e' la voce gratuita di prova.
 Serve accanto: Side_Lateral_Raise-0/1.webp e poppins-latin-600-normal.woff2 (da static/), logo.png (dal logo rosa-ciano), kokoro-v1.0.onnx e voices-v1.0.bin (release di kokoro-onnx), parakeet-tdt-0.6b-v3-int8 (release di sherpa-onnx).
 Lo script parlato e' in voce.py, lista L.
