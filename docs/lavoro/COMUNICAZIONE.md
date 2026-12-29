@@ -64,6 +64,48 @@ forte, o la volta dopo non ci crede nessuno. In un cartone la domanda in sospeso
 silenzio prima di una battuta è una scelta, e resta. Una sola richiesta, la stessa a metà e alla fine. Il gancio non promette mai
 salute: vale la regola sul tono qui sopra.
 
+### Un educativo corto: lo schema da provare dopo «Alzate laterali»
+
+Salvato il 29/12 (Davide: *«Salva tutti questi spunti per il futuro»*). «Alzate laterali» dura 41 secondi: tre errori, senza battute,
+con l'omino dei disegni dell'app. È il primo dato a favore degli educativi puliti, ed è **un video solo**.
+
+**Misurato** (sera del 29/12):
+
+| | 20:18 | 21:01 |
+|---|---|---|
+| Visualizzazioni | 645 | 1.323 |
+| Salti | 38,1% | 41,7% |
+| Condivisioni | 1,2% | 0,6% |
+| «Mi piace» | 2,2% | 1,8% |
+| Salvataggi | 1,4% | 1,2% |
+| Tempo medio | 12 s | 12 s |
+| Nuovi follower | 1 | 1 |
+
+- **Non si giudica la sera stessa.** Alle 20:18 la curva era piatta e sembrava finita; 43 minuti dopo le visualizzazioni erano
+  raddoppiate. Il conto si fa il giorno dopo.
+- **I salvataggi tengono, le condivisioni no**: con il doppio delle visualizzazioni il tasso si è dimezzato, quindi di condivisioni
+  nuove non ne sono arrivate quasi. Instagram elenca i tassi in ordine di importanza, e le condivisioni sono seconde, dopo i salti.
+- **Dove se ne vanno** (letto a occhio dalla curva delle 20:19): nei primi 4 secondi si scende al 50%; su «Seguici, e le correggiamo adesso»,
+  secondi 5-7, dal 46% al 37%; nei tre errori, 7-34, il calo è lento, fino al 20%; quando arriva Myono, 34-36, si crolla al 7%.
+
+**Da provare nel prossimo**, circa 28 secondi:
+
+| Secondi | Cosa succede |
+|---|---|
+| 0-3 | l'errore in atto, con un movimento grande dal primo fotogramma |
+| 3-9 | il primo errore |
+| 9-17 | il secondo errore, poi «Mandalo a chi le fa così» |
+| 17-24 | il terzo errore |
+| 24-28 | Myono, in una frase |
+
+- **L'invito a mandarlo nomina a chi**, e sta a metà: alla chiusura ne restano 7 su 100. Si ripete nella didascalia.
+- **Una richiesta sola a voce.** Se è «Mandalo», «Seguici» sta solo nella didascalia; e comunque mai prima di aver dato qualcosa.
+- **Corto, ma non di corsa**: si taglia il testo, non il respiro. Fra una frase e l'altra al massimo mezzo secondo (sul
+  «Fenicottero» le pause fino a due secondi sembravano un video fermo).
+- **Non si promuove a pagamento mentre cresce da solo.**
+- **Soglie sentite e non verificate**: «60-70% di visione» e «2-3% di condivisioni» per esplodere. Nessuna fonte trovata, quindi non
+  sono un obiettivo: il confronto è con i nostri reel precedenti.
+
 ## Un video nuovo, passo per passo
 
 La strada fatta con «Secco», da ripetere (Davide, 26/12: salvata *«come guida per altri»*).
