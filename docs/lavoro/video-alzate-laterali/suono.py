@@ -1,0 +1,25 @@
+import json,wave,numpy as np,scipy.signal as sg
+J=json.load(open('tempi.json')); T,W,F=J['T'],J['W'],J['FINE']; SR=48000; N=int(F*SR); g=lambda k:T[k][0]; w=lambda k,i:W[k][i]; rg=np.random.default_rng(3); E=np.zeros(N); B=np.zeros(N)
+ts=lambda d:np.arange(int(d*SR))/SR; fl=lambda x,a,b:sg.sosfilt(sg.butter(2,[a,b],'band',fs=SR,output='sos'),x); lp=lambda x,b:sg.sosfilt(sg.butter(2,b,'low',fs=SR,output='sos'),x)
+def met(Z,x,t,db):
+    i=max(0,int(t*SR)); n=min(len(x),N-i)
+    if n>0: Z[i:i+n]+=x[:n]/max(1e-6,np.abs(x).max())*10**(db/20)
+sof=lambda d=.28,a=300,b=2800:(lambda t:fl(rg.normal(0,1,len(t)),a,b)*np.sin(np.pi*t/d)**2)(ts(d)); sub=lambda f0,f1,d:(lambda t:np.sin(2*np.pi*np.cumsum(f0+(f1-f0)*(t/d)**.5)/SR)*np.exp(-t*4.5)*np.minimum(1,t/.004))(ts(d)); tac=lambda f=1500:(lambda t:np.sin(2*np.pi*f*t)*np.exp(-t*120)+fl(rg.normal(0,1,len(t)),1500,6000)*np.exp(-t*260)*.5)(ts(.08)); nota=lambda f,d=.9:(lambda t:(np.sin(2*np.pi*f*t)+.35*np.sin(2*np.pi*2*f*t)*np.exp(-t*3))*np.exp(-t*4.5)*np.minimum(1,t/.006))(ts(d))
+male=lambda t:(met(E,sub(105,44,.45),t,-13),met(E,tac(420),t,-20)); bene=lambda t:(met(E,nota(660),t,-22),met(E,nota(990),t+.07,-24)); passa=lambda t:met(E,sof(),t-.14,-24)
+for k in ('s1','a1','b1','c1','f1'): passa(g(k)-.22)
+met(E,sub(90,36,.9),w('h2',3)-.05,-9); male(w('h2',5)-.05); met(E,tac(1800),w('s1',0)+.62,-17); bene(w('s1',0)+.66)
+male(w('a2',5)); met(E,sof(.35),w('a3',0),-23); bene(w('a3',4)+.30); male(w('b2',2)+.25); met(E,sof(.35),w('b3',0)-.05,-23); bene(w('b3',5)); male(w('c1',7)); met(E,sof(.35),w('c2',0)-.05,-23); bene(w('c2',8)); met(E,sof(2.0,180,900),g('d1'),-27); bene(T['d1'][1])
+[met(E,tac(1300+150*i),w('f1',7)-.05+i*.24,-21) for i in range(3)]; met(E,tac(1000),w('f1',8)-.05,-21); [met(E,tac(1600),w('f1',10)-.05+i*.62,-22) for i in range(2)]; met(E,sub(100,38,.8),g('f2')-.10,-11); bene(w('f2',3)-.03)
+# musica sobria: 96 battiti, la minore, cassa morbida, basso e un tappeto
+bt=60/96; ac=[(110,(220,261.6,329.6)),(87.3,(174.6,220,261.6)),(130.8,(196,261.6,329.6)),(98,(196,246.9,293.7))]; n=int(F/bt)+1
+for i in range(n):
+    t=i*bt; m=(i//8)%4; f0,ch=ac[m]
+    if i%8==0:
+        d=8*bt+.6; u=ts(d); pad=sum(sg.sawtooth(2*np.pi*f*u*(1+k)) for f in ch for k in (-.0025,.0025)); met(B,lp(pad,700)*np.minimum(1,u/.8)*np.minimum(1,(d-u)/.8),t,-25)
+    met(B,sub(120,44,.30),t,-14 if i%2==0 else -30); u=ts(bt*.9); met(B,lp(np.sin(2*np.pi*f0/2*u)+.4*sg.square(2*np.pi*f0/2*u),260)*np.exp(-u*2.2)*np.minimum(1,u/.01),t,-19)
+    if i%2: met(B,fl(rg.normal(0,1,int(.09*SR)),1200,5200)*np.exp(-ts(.09)*45),t,-27)
+    for h in (.5,): met(B,fl(rg.normal(0,1,int(.03*SR)),6500,12000)*np.exp(-ts(.03)*160),t+h*bt,-33)
+V=np.zeros(N)
+for k in T: f=wave.open(f'voci/{k}.wav'); v=sg.resample_poly(np.frombuffer(f.readframes(f.getnframes()),np.int16)/32768,2,1); v=v*.15/np.sqrt(np.mean(v[np.abs(v)>.02]**2)); i=int(g(k)*SR); m=min(len(v),N-i); V[i:i+m]+=v[:m]
+d=np.clip(np.sqrt(sg.fftconvolve(V**2,np.ones(2400)/2400,'same').clip(0))/.05,0,1); d=sg.fftconvolve(d,np.hanning(9600)/np.hanning(9600).sum(),'same').clip(0,1); x=V+E*10**(-2.5*d/20)*.8+B*.75*10**(-6*d/20); a=int(.6*SR); x[-a:]*=np.linspace(1,0,a)
+o=wave.open('col.wav','wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((np.clip(x*.5,-1,1)*32767).astype(np.int16).tobytes()); o.close(); print('suono',round(F,1))
