@@ -69,6 +69,21 @@ class WorkoutSessionTest {
     }
 
     @Test
+    @DisplayName("ten repetitions of «10-15» and 100 seconds of «90-120» are the plan followed (29/12)")
+    void insideTheRangeIsThePlan() {
+        WorkoutSetLog set = session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Curl alla macchina")
+                .addSet(UUID.randomUUID(), "10-15", kg("20"), (short) 90);
+        set.planUpTo((short) 120);
+
+        set.update("10", kg("20"), (short) 100);
+        assertThat(set.isDeviated()).isFalse();
+        set.update("9", kg("20"), (short) 100);
+        assertThat(set.isDeviated()).isTrue();
+        set.update("15", kg("20"), (short) 121);
+        assertThat(set.isDeviated()).isTrue();
+    }
+
+    @Test
     @DisplayName("toggling a completed set is reversible")
     void togglingIsReversible() {
         WorkoutExerciseLog bench = session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Panca piana");

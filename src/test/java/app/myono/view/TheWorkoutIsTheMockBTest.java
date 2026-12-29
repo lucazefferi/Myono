@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -102,8 +103,16 @@ class TheWorkoutIsTheMockBTest {
             assertThat(half(sheet, grid, empty, "g.plan-tick-half.is-full", "path.plan-tick-sign", "fill")).isEqualTo("none");
             assertThat(half(sheet, grid, empty, "g.plan-tick-half.is-full", "path.plan-tick-sign", "stroke"))
                     .isEqualTo("var(--on-accent-2)");
-            assertThat(half(sheet, grid, "button.plan-tick.is-halves.is-done", "g.plan-tick-half.is-full", "path", "fill"))
-                    .as("sulla pillola di una serie fatta, il vetro bianco delle sue scatole").isEqualTo("rgb(255 255 255 / .35)");
+            // «La spunta di "solo braccio" perde bordo nero, mettilo anche lì» (29/12, Davide): on the pill, the coin of the others.
+            String done = "button.plan-tick.is-halves.is-done";
+            assertThat(half(sheet, grid, done, "g.plan-tick-half.is-full", "path", "fill")).isEqualTo("transparent");
+            for (String tick : java.util.List.of(empty, done)) {
+                assertThat(half(sheet, grid, tick, "g.plan-tick-half.is-full", "path", "stroke")).as(tick).isEqualTo("var(--frame)");
+            }
+            for (String property : java.util.List.of("background", "box-shadow")) {
+                assertThat(sheet.winner(chain(grid, done), property, PHONE).value()).as(property)
+                        .isEqualTo(sheet.winner(chain(grid, "button.plan-tick.is-done"), property, PHONE).value());
+            }
         }
     }
 
@@ -142,5 +151,24 @@ class TheWorkoutIsTheMockBTest {
     void theCardAsksHowHard() throws IOException {
         String html = Files.readString(CARD, StandardCharsets.UTF_8);
         assertThat(html).contains("th:fragment=\"effortField(name, effort)\"").contains("data-effort-why");
+    }
+
+    @Test
+    @DisplayName("la mano di «Modificato rispetto al piano»: in alto a destra, 44 per il dito, e un tocco sul fumetto lo chiude invece di arrivare sotto")
+    void theHandIsInTheCorner() throws IOException {
+        Cascade sheet = Cascade.app();
+        for (String root : List.of("html[data-style=bento]", "html[data-style=galassia]")) {
+            List<Cascade.El> hand = Cascade.chain(root, "body", "details.card.session-exercise.is-current[open]",
+                    "details.explain.session-changed");
+            assertThat(sheet.winner(hand, "position", Cascade.Context.PHONE).value()).isEqualTo("absolute");
+            assertThat(Cascade.px(sheet.winner(hand, "top", Cascade.Context.PHONE))).isEqualTo(8);
+            assertThat(Cascade.px(sheet.winner(hand, "right", Cascade.Context.PHONE))).isEqualTo(8);
+            List<Cascade.El> tap = Cascade.chain(root, "body", "details.card.session-exercise.is-current[open]",
+                    "details.explain.session-changed", "summary");
+            assertThat(Cascade.px(sheet.winner(tap, "width", Cascade.Context.PHONE))).isEqualTo(44);
+            assertThat(Cascade.px(sheet.winner(tap, "height", Cascade.Context.PHONE))).isEqualTo(44);
+            assertThat(sheet.winner(Cascade.chain(root, "body", "div.fumetto.is-list"), "pointer-events", Cascade.Context.PHONE)
+                    .value()).isEqualTo("auto");
+        }
     }
 }

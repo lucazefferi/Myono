@@ -1866,6 +1866,10 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.931] (2026-12-29)** **In seduta, un esercizio fatto diversamente dalla scheda ha una mano che scrive** in alto a destra, al posto della
+> scritta «Modificato rispetto al piano»: toccata, un fumetto dice cosa chiedeva la scheda → cosa è stato fatto, e in quali serie. Dentro
+> l'intervallo («10-15», «90-120») la scheda è seguita, anche per il coach (`docs/DECISIONI.md`, 2026-12-29 (13)). Una seduta aperta
+> durante un rilascio si ricarica da sola al primo salvataggio (`docs/DECISIONI.md`, 2026-12-29 (14)).
 > **[v4.930] (2026-12-29)** **In seduta la spunta si accende al tocco** e la pagina non si muove; con un lato alla volta il recupero
 > parte dopo il secondo lato. **La testata dell'esercizio in corso**: foto, nome, variante e «Al posto di…», poi «Come si fa»,
 > «Sostituisci», «+ Variante» e «Trend» in una riga di quattro, poi le serie da fare con il RIR e la casella «Gamba singola». Sotto le

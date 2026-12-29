@@ -861,7 +861,9 @@ il selettore del comando, e `data-fold-body` se il comando non è un `<summary>`
 alla volta»*). Una «?» si scrive come sempre, `<details class="explain">` con la spiegazione in `.explain-body` (o `<p>` nella
 testata): e' app.js («Le «?» sono fumetti») a non aprire la piega e a mettere il testo in un fumetto figlio di `<body>`, largo
 quanto la carta che porta la «?» (fuori da una carta, la riga che la porta; mai meno di 260 punti: con la «?» come
-riferimento era una striscia di 22, 26/10). Quindi: **niente spiegazione fatta di HTML** (passa come testo), niente regole che allarghino o
+riferimento era una striscia di 22, 26/10). Quindi: **niente spiegazione fatta di HTML** (passa come testo; un elenco da leggere,
+come i cambiamenti dalla scheda in seduta, porta `data-explain-list` e passa con le sue righe: il fumetto prende il dito e il tocco lo chiude,
+29/12), niente regole che allarghino o
 spostino qualcosa quando una `.explain` e' `[open]` (con lo script non lo e' mai), e **niente fumetto dentro alla carta**: provato,
 le carte lo tagliavano e le tessere accanto gli passavano sopra. Senza script resta la piega nel flusso. **E il fumetto dice a cosa serve il riquadro, in una frase, non come funziona** (04/11,
 Luca: *«non dobbiamo spiegare all'utente le logiche ma solo a cosa gli serve l'app»*): le soglie, le formule e le eccezioni

@@ -82,14 +82,17 @@ public class LocaleConfig implements WebMvcConfigurer {
     private final TouchInterceptor touches;
     private final app.myono.security.AdminGate adminGate;
     private final AppOpenInterceptor opens;
+    private final PageFilesInterceptor pageFiles;
 
     public LocaleConfig(PersistLanguageInterceptor persistLanguage, OnboardingGate onboardingGate,
-            TouchInterceptor touches, app.myono.security.AdminGate adminGate, AppOpenInterceptor opens) {
+            TouchInterceptor touches, app.myono.security.AdminGate adminGate, AppOpenInterceptor opens,
+            PageFilesInterceptor pageFiles) {
         this.persistLanguage = persistLanguage;
         this.onboardingGate = onboardingGate;
         this.touches = touches;
         this.adminGate = adminGate;
         this.opens = opens;
+        this.pageFiles = pageFiles;
     }
 
     @Bean
@@ -133,5 +136,7 @@ public class LocaleConfig implements WebMvcConfigurer {
         registry.addInterceptor(opens).excludePathPatterns(AppOpenInterceptor.NOT_AN_OPENING);
         // I gesti che salvano qualcosa: i consigli della home aspettano che l'atleta abbia smesso (04/11).
         registry.addInterceptor(touches);
+        // Which app.css and app.js go with a piece of a page (29/12).
+        registry.addInterceptor(pageFiles);
     }
 }

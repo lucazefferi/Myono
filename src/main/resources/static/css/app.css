@@ -2822,10 +2822,12 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 .session-exercise .session-grid > .session-grid-h:nth-child(4) { color: var(--accent-text); }
 /* ONE ARM OR ONE LEG AT A TIME (28/12, Davide: «una sola spunta divisa in due da linea a 45 gradi con minimo spazio tra le
    due metà e ogni tocco ne riempe mezza»). The svg draws the two halves, each with its half of the sign, so the button under
-   it keeps the size and nothing else: no face, no edge, no shadow. A full half is the detail colour, like a tick; on the
-   pill of a done set both are the white glass of its boxes. */
-.session-exercise .session-grid-kg > .plan-tick.is-halves,
-.session-exercise .session-grid-kg > .plan-tick.is-halves:active { border: 0; background: none; box-shadow: none; }
+   it keeps the size and nothing else: no face, no edge, no shadow. A full half is the detail colour, like a tick, with the dark
+   ring a tick has («la spunta di "solo braccio" perde bordo nero, mettilo anche lì», 29/12). On the pill of a done set the button
+   is the same coin as the other ticks, and the halves are only that ring, cut in two. */
+.session-exercise .session-grid-kg > .plan-tick.is-halves { border: 0; }
+.session-exercise .session-grid-kg > .plan-tick.is-halves:not(.is-done) { background: none; box-shadow: none; }
+.session-exercise .session-grid-kg > .plan-tick.is-halves.is-done { --button-bevel: 0 0 0 0 transparent; }
 .plan-tick.is-halves > svg { width: 100%; height: 100%; }
 .plan-tick-half > path {
   fill: transparent;
@@ -2839,10 +2841,9 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   stroke-width: 2.6;
   stroke-linecap: round;
 }
-.plan-tick-half.is-full > path { fill: var(--accent-2); stroke: var(--accent-2); }
+.plan-tick-half.is-full > path { fill: var(--accent-2); stroke: var(--frame); }
 .plan-tick-half.is-full > .plan-tick-sign { fill: none; stroke: var(--on-accent-2); }
-.plan-tick.is-done > svg > .is-full > path { fill: rgb(255 255 255 / .35); stroke: rgb(255 255 255 / .5); }
-.plan-tick.is-done > svg > .is-full > .plan-tick-sign { fill: none; stroke: var(--on-accent-2); }
+.plan-tick.is-done > svg > .is-full > path { fill: transparent; }
 /* The pen beside the name of an exercise added in the workout (21/12): drawn at 32, taken at 44. */
 .session-rename-open {
   position: relative;
@@ -3189,18 +3190,17 @@ label.session-keep {
   /* Nel colore dell'applicazione: senza, il quadratino e' quello azzurro del sistema operativo. */
   accent-color: var(--accent-text);
 }
-.badge-deviated {
-  flex: 0 0 auto;
-  border-radius: 999px;
-  padding: 4px 8px;
-  border: 1px solid var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-}
+/* Changed from the plan (29/12, Davide: «metti una icona in alto a dx con mano con penna»): the hand that writes in the corner of
+   the open card, 44 to touch, and the name keeps clear of it. It was a pill under the name, a line more on the head. */
+.session-exercise > .session-changed { position: absolute; top: 8px; right: 8px; z-index: 1; margin: 0; padding: 0; border: 0; }
+.session-exercise > .session-changed > summary { justify-content: center; width: 44px; height: 44px; margin: 0; color: var(--accent-text); }
+.session-changed > summary > .ico { width: 24px; height: 24px; }
+.session-exercise[open]:has(> .session-changed:not([hidden])) > summary { padding-right: 40px; }
+/* What was there, the arrow, what is there now: one line per change. */
+.session-changes-title { display: block; }
+.session-change { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: baseline; gap: 8px; margin-top: 4px; }
+.session-change-what { font-family: var(--cond); font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; }
+.session-change-how { font-size: 16px; font-variant-numeric: tabular-nums; }
 
 /* ---------- when a session happened ----------
    Folded away under the workout's heading: the default is right for anyone tracking at the gym,
@@ -8115,6 +8115,8 @@ body button.gauge-open:active { box-shadow: none; }
 /* Sul viola pieno il nero fa 3,3 a 1, poco per un paragrafo: il fondo si schiarisce verso il bianco come le cifre viola (--accent-ink
    nel tema scuro), resta viola, e il nero sale a circa 8 a 1. Scritto e non preso da --accent-ink, che nel tema chiaro si scuriva. */
 :root[data-accent="chrome"] .fumetto { background: color-mix(in srgb, var(--accent) 55%, white); }
+/* A list to read stops the finger: a tap on it closes it, and does not reach the command it covers. */
+.fumetto.is-list { pointer-events: auto; }
 .explain.has-fumetto .explain-mark { border-color: var(--accent-line); color: var(--accent-text); }
 
 /* The readiness state: a summary with a body like every other explainer. Never a flex item sized to
@@ -22810,6 +22812,9 @@ details.session-exercise[open] > summary > .session-source > .badge-from {
 }
 details.session-exercise[open]:not(.is-current) .session-ex-sub { display: flex; }
 details.session-exercise[open]:not(.is-current) .session-ex-sub > .session-ex-dots { margin-left: auto; }
+/* Its head already says «3 × 10-15»: the row of the chips stays only for the box of the single side, or it was 76 empty points over
+   the sets (29/12, on a finished exercise). */
+details.session-exercise[open]:not(.is-current) .session-ex-chips:not(:has(> .session-single)),
 details.session-exercise[open]:not(.is-current) .session-ex-chip,
 details.session-exercise[open]:not(.is-current) .session-ex-effort,
 details.session-exercise[open]:not(.is-current) .exercise-order { display: none; }

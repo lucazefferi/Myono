@@ -679,6 +679,10 @@ window.myonoSchermoAcceso = (function () {
  * lei apre il suo chiudendo questo. Si chiude con la stessa «?», con un tocco ovunque, con Esc, quando la pagina cambia larghezza e prima
  * che HTMX sostituisca un pezzo di pagina: un fumetto rimasto appeso a una «?» che non c'e' piu'
  * coprirebbe la pagina senza niente per chiuderlo. Il testo passa come testo, mai come HTML.
+ *
+ * A LIST (`data-explain-list`: what was changed from the plan, 29/12, Davide: «in un fumetto che si apre e si chiude toccandolo o
+ * toccando fuori») goes over as cloned elements, with its lines, and takes the finger: the tap on it closes it. When a field
+ * that saves itself brings back a new list, the balloon that was open on the old one opens on the new.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -709,7 +713,10 @@ window.myonoSchermoAcceso = (function () {
     var foglio = piega.closest('dialog[open]');
     var casa = foglio || document.body;
     if (fumetto.parentNode !== casa) casa.appendChild(fumetto);
-    fumetto.textContent = testo.textContent.trim().replace(/\s+/g, ' ');
+    var elenco = testo.hasAttribute('data-explain-list');
+    fumetto.classList.toggle('is-list', elenco);
+    fumetto.textContent = elenco ? '' : testo.textContent.trim().replace(/\s+/g, ' ');
+    if (elenco) Array.prototype.forEach.call(testo.children, function (riga) { fumetto.appendChild(riga.cloneNode(true)); });
     fumetto.hidden = false;
 
     var segno = piega.querySelector(':scope > summary');
@@ -752,7 +759,18 @@ window.myonoSchermoAcceso = (function () {
     if (event.key === 'Escape') chiudi();
   });
   window.addEventListener('resize', chiudi);
-  document.body.addEventListener('htmx:beforeSwap', chiudi);
+  document.body.addEventListener('htmx:beforeSwap', function (event) {
+    // A field that saves itself swaps nothing under the balloon. (`detail.elt` is where the answer goes, not who asked.)
+    var richiesta = event.detail && event.detail.requestConfig;
+    var campo = richiesta && richiesta.elt;
+    if (!campo || !campo.getAttribute || campo.getAttribute('hx-swap') !== 'none') chiudi();
+  });
+  document.body.addEventListener('htmx:oobAfterSwap', function () {
+    if (!padrone || padrone.isConnected) return;
+    var nuova = document.getElementById(padrone.id);
+    chiudi();
+    if (nuova && !nuova.hidden) apri(nuova);
+  });
 })();
 
 /* ---------------------------------------------------------------------------
@@ -3702,25 +3720,15 @@ window.myonoDito = (function () {
   "use strict";
 
   function uguali(scritto, piano) {
-    var a = parseFloat(scritto.replace(',', '.'));
-    var b = parseFloat(piano.replace(',', '.'));
-    if (!isNaN(a) && !isNaN(b)) return a === b;
+    // «10-15» followed with ten is not a change (29/12): the same rule as PlannedRange.java.
+    var intervallo = piano.match(/^\s*(\d{1,4})\s*[-–]\s*(\d{1,4})\s*$/);
+    if (intervallo && /^\s*\d{1,4}\s*$/.test(scritto)) return +scritto >= +intervallo[1] && +scritto <= +intervallo[2];
+    // Numbers only when both are nothing else: parseFloat reads «10+2» as 10.
+    var numero = /^\s*\d+([.,]\d+)?\s*$/;
+    if (numero.test(scritto) && numero.test(piano)) {
+      return parseFloat(scritto.replace(',', '.')) === parseFloat(piano.replace(',', '.'));
+    }
     return scritto.trim() === piano.trim();
-  }
-
-  /*
-   * E il segno "modificato rispetto al piano", che e' la stessa domanda fatta all'esercizio intero.
-   *
-   * "Deve apparire anche se inserisci un valore differente al piano, non c'e' bisogno di usare la
-   * spunta." Il server lo sapeva gia' - hasDeviation() non ha mai guardato la spunta - ma lo diceva
-   * solo ridisegnando la carta, e la carta non viene piu' ridisegnata: il segno arrivava alla prima
-   * spunta premuta, cioe' sembrava che a farlo comparire fosse la spunta. La spunta dice un'altra
-   * cosa, e una sola: se quella serie e' stata fatta.
-   */
-  function segno(carta) {
-    var badge = carta.querySelector('.badge-deviated');
-    if (!badge) return;
-    badge.hidden = !carta.querySelector('.session-cell.is-changed');
   }
 
   document.addEventListener('input', function (event) {
@@ -3729,14 +3737,12 @@ window.myonoDito = (function () {
     var cella = campo.closest('.session-cell');
     var piano = cella ? cella.querySelector('.session-plan') : null;
     // Il trattino e' un segno, non un valore: dice che il piano per questa colonna non c'era.
-    // Confrontarci dentro quello che si scrive accenderebbe il piano - e con lui "modificato
-    // rispetto al piano" - su una colonna che un piano non ce l'ha mai avuto.
+    // Confrontarci dentro quello che si scrive accenderebbe il piano su una colonna che un piano non
+    // ce l'ha mai avuto.
     if (!piano || piano.classList.contains('is-none')) return;
     // Un valore che il campo non prende non e' un cambiamento: non si salva, e il numero acceso sopra
     // a «1025» diceva «cambiato» di un carico rimasto quello di prima (26/09, verifica browser D6).
     cella.classList.toggle('is-changed', campo.checkValidity() && !uguali(campo.value, piano.textContent));
-    var carta = campo.closest('.session-exercise');
-    if (carta) segno(carta);
   });
 })();
 
@@ -9527,6 +9533,9 @@ window.myonoDito = (function () {
     event.detail.parameters[tick.name] = tick.value;
   });
 
+  /** For who would reload the page: a tick that waits has not left yet. */
+  window.myonoTicksWaiting = function () { return waiting.length > 0; };
+
   document.addEventListener('htmx:afterRequest', function (event) {
     var form = event.detail && event.detail.elt;
     // Also the other buttons of the form («Aggiungi serie»), when a tick waits for them.
@@ -9534,6 +9543,72 @@ window.myonoDito = (function () {
         || waiting.some(function (one) { return one.tick.form === form; }))) return;
     form.classList.remove('is-ticking');
     if (!event.detail.successful) putBack();
+  });
+})();
+
+/* ---------------------------------------------------------------------------
+ * A workout open while Myono is released.
+ *
+ * Davide, 29/12, one minute after a release and an hour into a workout: «Guarda che merda», on the new card of an exercise in the
+ * style sheet of before, its commands scattered. The page of a workout stays open for the whole of it, and every tick brings back
+ * a card written by the server of now. So every answer to htmx says which app.css and app.js go with it (`X-Page-Files`,
+ * PageFilesInterceptor), and when they are not the ones of this page the workout is reloaded instead of taking the card in. What
+ * was tapped is saved, the fields save themselves, and the rest goes on from its instant (localStorage). Home, Calendar and Chat
+ * already did it going from one to the other (`releaseOf`, 03/12).
+ *
+ * NEVER OVER SOMETHING A RELOAD WOULD LOSE: a sheet open, another request in flight, a tick that waits, a text not sent yet. Then
+ * the card is taken as it is, and the next save tries again. Not on «Termina» either: its answer is the end of the workout, which
+ * is seen once. And once per release, or a page kept by a cache would reload for ever.
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  var RELOADED = 'myonoReleased';
+  var WRITTEN = 'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), textarea';
+
+  function pathOf(element, attribute) {
+    return element ? new URL(element.getAttribute(attribute), window.location.href).pathname : '';
+  }
+
+  /** The style sheet and the script a page is dressed in: their addresses, with the fingerprints of their content. */
+  window.myonoPageFiles = function (root) {
+    return pathOf(root.querySelector('link[rel="stylesheet"][href*="/css/app"]'), 'href') + ' '
+        + pathOf(root.querySelector('script[src*="/js/app"]'), 'src');
+  };
+
+  /**
+   * Whether a reload would lose something that is not in the request that just came back. `sender` is who asked
+   * (`requestConfig.elt`), never `detail.elt`: that is the card the answer goes to, and it holds the text not sent yet.
+   */
+  function somethingToLose(sender) {
+    var apart = function (one) { return one !== sender && !sender.contains(one) && !one.contains(sender); };
+    var menu = document.getElementById('menu-toggle');
+    return !!document.querySelector('dialog[open]') || !!(menu && menu.checked)
+        || !!(window.myonoTicksWaiting && window.myonoTicksWaiting())
+        || Array.prototype.some.call(document.querySelectorAll('.htmx-request'), apart)
+        || Array.prototype.some.call(document.querySelectorAll(WRITTEN), function (field) {
+          // A field with a save of its own is sent when it is left. The one the finger just entered keeps its keyboard.
+          return apart(field) && (field === document.activeElement
+              || !field.hasAttribute('hx-post') && field.value !== field.defaultValue);
+        });
+  }
+
+  document.addEventListener('htmx:beforeSwap', function (event) {
+    var detail = event.detail || {};
+    var theirs = detail.xhr && detail.xhr.getResponseHeader ? detail.xhr.getResponseHeader('X-Page-Files') : null;
+    if (!theirs || theirs === window.myonoPageFiles(document)
+        || !document.querySelector('.session-top .session-counter[data-session-running]')) return;
+    var asked = detail.requestConfig || {};
+    if (!asked.elt || detail.xhr.status !== 200 || asked.verb === 'get' || /\/finish$/.test(asked.path || '')) return;
+    if (somethingToLose(asked.elt)) return;
+    try {
+      if (window.sessionStorage.getItem(RELOADED) === theirs) return;
+      window.sessionStorage.setItem(RELOADED, theirs);
+    } catch (noMemory) {
+      return;
+    }
+    detail.shouldSwap = false;
+    window.location.reload();
   });
 })();
 
@@ -11499,15 +11574,12 @@ document.addEventListener('toggle', function (event) {
   }
 
   /**
-   * What a page is dressed in: the addresses of app.css and app.js, with their fingerprints, and since 23/12 the style. The home
+   * What a page is dressed in: app.css and app.js, with their fingerprints (myonoPageFiles), and since 23/12 the style. The home
    * has another page for each style, so an app left open in Bento while the account passed to Vetro, from another phone or with
    * V299, dressed one in the clothes of the other.
    */
   function releaseOf(root) {
-    var css = root.querySelector('link[rel="stylesheet"][href*="/css/app"]');
-    var js = root.querySelector('script[src*="/js/app"]');
-    return (css ? percorsoDi(css.getAttribute('href')) : '') + ' ' + (js ? percorsoDi(js.getAttribute('src')) : '')
-        + ' ' + root.documentElement.getAttribute('data-style');
+    return window.myonoPageFiles(root) + ' ' + root.documentElement.getAttribute('data-style');
   }
 
   // Dopo il prossimo disegno: il fotogramma parte, e il lavoro subito dietro. Una pagina nascosta non disegna, e lo

@@ -112,9 +112,48 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note,
         return SetDescription.kg(coachRaiseStepKg, locale);
     }
 
-    /** Whether anything in this exercise was actually done differently from the plan. */
-    public boolean hasDeviation() {
-        return sets.stream().anyMatch(WorkoutSetLogView::isDeviated);
+    /**
+     * What was done differently from the plan, for the balloon of the hand that writes (29/12, Davide: «fa vedere cosa c'era prima
+     * e cosa è stato messo dopo con freccia»): one line per change, with the sets that share it. Only where the plan said
+     * something: a load written where it asked none is the plan filled in, not changed.
+     */
+    public List<Change> changes(java.util.Locale locale) {
+        java.util.Map<List<String>, List<Integer>> found = new java.util.LinkedHashMap<>();
+        note(found, "plan.field.repsShort", WorkoutSetLogView::repsDiffer, WorkoutSetLogView::plannedReps,
+                WorkoutSetLogView::reps);
+        note(found, "plan.field.weight", WorkoutSetLogView::weightDiffers, set -> set.plannedWeightForDisplay(locale),
+                set -> set.weightForInput(locale));
+        note(found, "plan.field.restShort", WorkoutSetLogView::restDiffers, WorkoutSetLogView::plannedRestLabel,
+                set -> set.restSeconds() == null ? null : set.restSeconds().toString());
+        return found.entrySet().stream().map(each -> new Change(each.getKey().get(0), each.getKey().get(1),
+                each.getKey().get(2), each.getValue().size() == sets.size() ? null
+                        : each.getValue().stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(", "))))
+                .toList();
+    }
+
+    private void note(java.util.Map<List<String>, List<Integer>> found, String label,
+            java.util.function.Predicate<WorkoutSetLogView> differs,
+            java.util.function.Function<WorkoutSetLogView, String> planned,
+            java.util.function.Function<WorkoutSetLogView, String> done) {
+        for (int i = 0; i < sets.size(); i++) {
+            WorkoutSetLogView set = sets.get(i);
+            if (differs.test(set)) {
+                String now = done.apply(set);
+                found.computeIfAbsent(List.of(label, planned.apply(set), now == null || now.isBlank() ? "—" : now),
+                        key -> new java.util.ArrayList<>()).add(i + 1);
+            }
+        }
+    }
+
+    /**
+     * One change from the plan.
+     *
+     * @param label the message key of what changed: repetitions, load, rest
+     * @param from  what the plan asked
+     * @param to    what was done, «—» when it was emptied
+     * @param sets  the sets it is on, «1, 3»; null when it is on all of them
+     */
+    public record Change(String label, String from, String to, String sets) {
     }
 
     /** The sets actually ticked off, for the recap of a finished workout. */

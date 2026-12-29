@@ -299,7 +299,10 @@ tocca lo schermo resta fresca (`rinfresca`). Misurato con il dito, telefono simu
 fotogramma (DECISIONI 2026-11-09 (12)).
 **E una pagina di un altro rilascio non si scambia** (03/12, `releaseOf`): se `app.css` o `app.js` della pagina nuova hanno
 un'altra impronta, si carica intera - un'app aperta durante un deploy vestiva il contenuto nuovo con lo stile e lo script
-vecchi. Dal 23/12 conta anche `data-style`: la Home ha una pagina per stile. **Una pagina pronta risponde al suo indirizzo intero**
+vecchi. Dal 23/12 conta anche `data-style`: la Home ha una pagina per stile. **Lo stesso per la seduta** (29/12): ogni risposta a htmx dice i
+suoi due file (`X-Page-Files`), e se non sono quelli della pagina (`myonoPageFiles`) la seduta si ricarica invece di prendere la carta, mai
+sopra qualcosa che andrebbe perso; un pezzo nuovo della seduta che tiene in pagina qualcosa di non salvato si aggiunge a
+`somethingToLose` (DECISIONI 2026-12-29 (14)). **Una pagina pronta risponde al suo indirizzo intero**
 (`chiaveDi`), non al percorso: `/dashboard` pronta apriva «Oggi» anche per `?tab=feed`. Un parametro nuovo della Home che dice solo dove
 aprirla va in `DOVE_SI_APRE`, uno che cambia quello che il server disegna no. **E gli avvisi che lo scambio cambia sono quelli sopra al
 `<main>`** (`avvisiDelGuscio`): la Home ha i suoi dentro (DECISIONI 2026-12-23 (2)). **E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo

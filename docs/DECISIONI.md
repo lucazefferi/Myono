@@ -755,6 +755,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
 - 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
 - 2026-12-29 (12) — «Ieri hai allenato il gomito con abductor machine»: la frase nomina solo quello che ha caricato quella zona
+- 2026-12-29 (13) — Seduta: una mano che scrive al posto di «Modificato rispetto al piano», e il fumetto con prima → dopo
+- 2026-12-29 (14) — Una seduta aperta durante un rilascio si ricarica da sola al primo salvataggio
+- 2026-12-29 (16) — La spunta di «Gamba singola» ha l'anello scuro delle altre, e un esercizio concluso non ha una fascia vuota
 - 2026-12-29 (11) — In seduta la spunta risponde al dito, il recupero aspetta il secondo lato, e la testata dell'esercizio è bassa
 - 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
 - 2026-12-28 (14) — Le barre ondulate escono: ogni barra di avanzamento è a tacche, come le calorie
@@ -66939,3 +66942,46 @@ Ora ogni cosa fatta si porta le sue zone, e la frase nomina solo quello che ha c
 (`RecentlyTrained.Done.on`). Se il consiglio c'è o no, e quanto abbassa, non cambia.
 
 Prova: `GymPainTest.onlyWhatLoadedTheZoneIsNamed`.
+
+## 2026-12-29 (13) — Seduta: una mano che scrive al posto di «Modificato rispetto al piano», e il fumetto con prima → dopo
+
+La scritta sotto il nome allungava la testata e non diceva cosa fosse cambiato. Davide: *«toglilo e metti una icona in alto a dx con mano
+con penna in mano, tipo che scrive, al posto di quello e toccandola fa vedere cosa c'era prima e cosa è stato messo dopo con freccia»*,
+*«in un fumetto che si apre e si chiude toccandolo o toccando fuori»*.
+
+Il fumetto ha una riga per cambiamento, con le serie che lo hanno: «RIP 10-15 → 8, serie 1, 3». È quello dei «?», che per un elenco
+(`data-explain-list`) porta le righe e prende il dito: il tocco lo chiude e non arriva al comando sotto. Un campo che si salva da solo non
+ridisegna la carta, e si riporta solo la mano (`hx-select-oob`). Il disegno è «writing hand» di Fluent Emoji High Contrast, licenza MIT.
+
+**E compariva quasi sempre, a torto.** Il confronto era fra due testi, quindi 10 ripetizioni di «10-15» erano «modificate», e il coach leggeva
+«(changed)» accanto alla serie. Ora dentro l'intervallo la scheda è seguita, per le ripetizioni e per il recupero «90-120»
+(`PlannedRange`, e la stessa regola in app.js). Un carico scritto dove la scheda non ne chiede resta un cambiamento per il coach e non per la
+carta, che non avrebbe un «prima» da mostrare.
+
+Prove: `WhatChangedFromThePlanTest`, `PlannedRangeTest`, `WorkoutSessionTest`, `TheWorkoutIsTheMockBTest`, `the-plan-lights-up.test.mjs`.
+
+## 2026-12-29 (14) — Una seduta aperta durante un rilascio si ricarica da sola al primo salvataggio
+
+Un minuto dopo un rilascio, con la seduta aperta da un'ora, la carta di un esercizio è diventata un mucchio di comandi sparsi: la spunta
+aveva riportato la carta nuova dentro il foglio di stile di prima. Home, Calendario e Chat si difendono dal 03/12 (`releaseOf`); la seduta no,
+ed è la pagina che resta aperta più a lungo.
+
+Ogni risposta a htmx ora dice con quali `app.css` e `app.js` va (`X-Page-Files`, `PageFilesInterceptor`). Se non sono quelli della pagina, la
+seduta si ricarica invece di prendere la carta: quello che è stato toccato è già salvato, e il recupero riparte dal suo istante. Non succede
+con un foglio aperto, un'altra richiesta in volo o un testo non ancora mandato (si riprova al salvataggio dopo), né su «Termina allenamento», e al
+più una volta per rilascio.
+
+**Non fatto apposta**: le altre pagine, che cambiano alla prima navigazione. E una pagina aperta con una versione precedente a questa non ha
+lo script: vale dal rilascio successivo.
+
+Prove: `released-meanwhile.test.mjs`, `PageFilesInterceptorTest`, `TheStyleSheetsTravelWithoutCommentsIT`.
+
+## 2026-12-29 (16) — La spunta di «Gamba singola» ha l'anello scuro delle altre, e un esercizio concluso non ha una fascia vuota
+
+Davide: *«La spunta di "solo braccio" perde bordo nero, mettilo anche lì»*. Sulla riga di una serie fatta la spunta divisa in due era un disco
+piatto con il filo bianco. Ora è la stessa moneta delle altre, con l'anello scuro tagliato in due, e la prima metà riempita ha lo stesso anello.
+
+Nella stessa cattura, sotto i comandi di un esercizio concluso c'erano 68 punti vuoti: la riga di «4 × 6-8», nascosta perché la testata lo dice
+già, teneva il suo posto. Ora la riga c'è solo se ha la casella del lato singolo.
+
+Prova: `TheWorkoutIsTheMockBTest`.
