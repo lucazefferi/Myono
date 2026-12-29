@@ -2,7 +2,7 @@ import cv2,numpy as np
 K=6; H=480; im=cv2.imread('Side_Lateral_Raise-1.webp'); b=im.astype(int); bg=((b[...,0]>195)&(b[...,1]>150)&(b[...,2]>135)&(b[...,0]-b[...,2]>12)); n,l=cv2.connectedComponents(bg.astype(np.uint8),connectivity=4); out=np.zeros((H,H),np.uint8)
 for i in set(l[0])|set(l[:,0])|set(l[:,-1])|{l[250,240],l[430,240],l[380,240]}:
     if i: out[l==i]=1
-big=cv2.resize(im,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC); big=cv2.bilateralFilter(big,13,40,9); s=cv2.GaussianBlur(big,(0,0),4); big=np.clip(big.astype(float)*2.0-s.astype(float),0,255).astype(np.uint8)
+big=cv2.resize(im,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC); big=cv2.medianBlur(big,9); big=cv2.bilateralFilter(big,13,34,9); s=cv2.GaussianBlur(big,(0,0),4.5); big=np.clip(big.astype(float)*2.0-s.astype(float),0,255).astype(np.uint8)
 a=cv2.GaussianBlur(cv2.resize((1-out)*255,None,fx=K,fy=K,interpolation=cv2.INTER_CUBIC),(0,0),6); a=np.clip((a.astype(float)-165)*6,0,255); B=np.dstack([big,a]).astype(np.uint8); yy,xx=np.mgrid[0:H*K,0:H*K]/K
 P=lambda p:cv2.fillPoly(np.zeros((H*K,H*K),np.uint8),[np.int32(np.array(p)*K)],1).astype(bool)
 sx=P([(0,60),(150,60),(178,96),(190,99.5),(200,104),(205,112),(205.5,120),(203,135),(199,151),(192,152),(160,160),(0,190)]); gom=np.hypot(xx-134,yy-121)<15.5
