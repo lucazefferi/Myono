@@ -66917,8 +66917,8 @@ risponde, tutto torna com'era.
 **Il recupero** parte quando la serie è fatta: con «Braccio singolo» o «Gamba singola», al secondo lato. Dal 28/12 partiva a tutti e due e
 diceva «poi l'altra gamba». Il primo lato ferma il recupero che correva ancora, perché la serie nuova è cominciata.
 
-**La testata.** Da 305 a 233 punti prima delle serie: foto più piccola, e accanto nome, variante e «Al posto di…», uno sotto l'altro;
-sotto, quattro comandi uguali in una riga, «Variante» compreso; poi una riga sola con quello che c'è da fare («4 × 6-8 per gamba», RIR) e
+**La testata.** Da 305 a 233 punti prima delle serie: foto più piccola, e accanto nome, variante (in bianco, solo quello che ha scritto l'atleta) e «Al posto di…», uno sotto l'altro;
+sotto, quattro comandi uguali in una riga, «+ Variante» compreso; poi una riga sola con quello che c'è da fare («4 × 6-8 per gamba», RIR) e
 la casella del lato singolo. I «?» di «Sostituisci» e di «Variante» non sono spariti: stanno dove si sceglie, nel foglio e nella casella.
 
 **Sotto le serie** «Copia serie» e «Aggiungi serie» stanno affiancati. La scritta è più corta perché «Copia serie precedente» in mezzo

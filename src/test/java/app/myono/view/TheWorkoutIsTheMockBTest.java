@@ -68,6 +68,16 @@ class TheWorkoutIsTheMockBTest {
                 .contains("> :is(.session-row-n, .session-row-x)[data-next]::after {");
     }
 
+    @Test
+    @DisplayName("la variante sotto il nome è bianca come lui (Davide, 29/12: «Variante sotto titolo in bianco»)")
+    void theVariantIsWhiteLikeTheName() throws IOException {
+        Cascade sheet = Cascade.app();
+        for (String root : java.util.List.of("html[data-style=bento]", "html[data-style=galassia]")) {
+            String[] name = {root, "body", "details.session-exercise.is-current[open]", "summary", "span.session-exercise-name"};
+            assertThat(sheet.winner(chain(name, "span.session-exercise-variant"), "color", PHONE).value()).isEqualTo("var(--ink)");
+        }
+    }
+
     /**
      * 23/12, Luca, with three sets done at one arm: «Braccio singolo non si illuminano le serie concluse». The grid of the two
      * ticks was left out of the pill; since 28/12 there is no such grid (Davide: «Braccio singolo sparisce il rest»): the row

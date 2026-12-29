@@ -52,7 +52,7 @@ class AVariantIsReadUnderTheNameTest {
         String page = new TrackerPages().with(workout).open(workout.id()).page();
 
         assertThat(recapRow(page, "Panca piana con bilanciere")).as("the name alone, and the variant on its line")
-                .contains("<small class=\"session-recap-variant\">variante braccio singolo</small>")
+                .contains("<small class=\"session-recap-variant\">braccio singolo</small>")
                 .doesNotContain("Panca piana con bilanciere · braccio singolo");
         assertThat(recapRow(page, "Lat machine")).as("no variant, no line").doesNotContain("session-recap-variant");
         assertThat(sheet()).as("each line is cut by its own dots: a long name never hides the variant")
@@ -71,7 +71,7 @@ class AVariantIsReadUnderTheNameTest {
                 .replaceAll("\\s+", " ");
 
         String line = "<small class=\"plan-create-exercise-summary-variant\" data-plan-create-summary-variant"
-                + " data-variant-of=\"Panca piana con bilanciere\">variante braccio singolo</small>";
+                + " data-variant-of=\"Panca piana con bilanciere\">braccio singolo</small>";
         assertThat(form).as("under the name of its row").contains(line);
         assertThat(form.split("data-plan-create-summary-variant", -1).length - 1).as("only the row that has one").isEqualTo(1);
         assertThat(form.indexOf(line)).as("the first row, not the second").isLessThan(form.indexOf("Lat machine"));

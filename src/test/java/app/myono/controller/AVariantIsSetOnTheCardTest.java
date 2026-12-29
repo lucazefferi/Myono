@@ -48,7 +48,7 @@ class AVariantIsSetOnTheCardTest {
 
         String plain = card(page, pushdown.id());
         String at = "/sessions/" + workout.id() + "/exercises/" + pushdown.id() + "/variante";
-        assertThat(plain).as("one of the commands of the row").contains("<span>Variante</span>")
+        assertThat(plain).as("one of the commands of the row (29/12: «+ variante»)").contains("<span>+ Variante</span>")
                 .doesNotContain("session-exercise-variant").doesNotContain("is-on");
         assertThat(plain).as("the box is bound like the column, and sends the card back alone")
                 .contains("name=\"variant\"").contains("maxlength=\"40\"").contains("action=\"" + at + "\"")
@@ -59,8 +59,8 @@ class AVariantIsSetOnTheCardTest {
                 .contains(">presa inversa</button>").doesNotContain("Nessuna variante");
 
         String varied = card(page, oneArm.id());
-        assertThat(varied).as("under the name of the exercise")
-                .contains("<span class=\"session-exercise-variant\">variante braccio singolo</span>");
+        assertThat(varied).as("under the name of the exercise, only what the athlete wrote (29/12, Davide)")
+                .contains("<span class=\"session-exercise-variant\">braccio singolo</span>");
         // 29/12, Davide: «dopo, variante appare sotto a nome esercizio»: the command does not say it a second time.
         assertThat(varied).doesNotContain("Variante: braccio singolo").contains("<summary class=\"session-tool is-on\">")
                 .contains("value=\"braccio singolo\"")

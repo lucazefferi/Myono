@@ -1868,7 +1868,7 @@ informativo senza vendor lock-in.
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
 > **[v4.930] (2026-12-29)** **In seduta la spunta si accende al tocco** e la pagina non si muove; con un lato alla volta il recupero
 > parte dopo il secondo lato. **La testata dell'esercizio in corso**: foto, nome, variante e «Al posto di…», poi «Come si fa»,
-> «Sostituisci», «Variante» e «Trend» in una riga di quattro, poi le serie da fare con il RIR e la casella «Gamba singola». Sotto le
+> «Sostituisci», «+ Variante» e «Trend» in una riga di quattro, poi le serie da fare con il RIR e la casella «Gamba singola». Sotto le
 > serie «Copia serie» e «Aggiungi serie» stanno affiancati (`docs/DECISIONI.md`, 2026-12-29 (11)). **L'avviso «Ieri hai allenato…»** nomina solo
 > gli esercizi, la gara o la disciplina che hanno caricato quella zona (`docs/DECISIONI.md`, 2026-12-29 (12)).
 > **[v4.929] (2026-12-29)** **Una seduta in programma è un giorno, senza un'ora**: nessun modulo la chiede, nessuna pagina la mostra e il
@@ -3452,7 +3452,7 @@ informativo senza vendor lock-in.
   > riaprono (Luca: *«che siano fastidiosi finché non vengono risolti»*). `docs/DECISIONI.md`, 2026-12-24 (4).
   > **[v4.876] (2026-12-24)** **Un esercizio ha le sue varianti**: in seduta «Imposta una variante» (dalla [v4.930] «Variante», nella riga dei comandi, con il «?» dentro la casella) apre una casella di testo
   > libero (al più 40 caratteri) con un «?» accanto e le varianti già usate a un tocco. La variante tiene la foto e i muscoli
-  > dell'esercizio e ne porta il nome - «variante braccio singolo» su una riga sua sotto il nome in seduta, nel riepilogo e
+  > dell'esercizio e ne porta il nome - «braccio singolo» (fino alla [v4.930] «variante braccio singolo») su una riga sua sotto il nome in seduta, nel riepilogo e
   > nella riga della scheda, «Push down al cavo · braccio singolo» nel titolo del trend e nei record - e ha lo storico, i
   > record e il trend suoi; la scheda la ricorda per la prossima «Esegui» (V302). `docs/DECISIONI.md`, 2026-12-24 (5).
   > **[v4.877] (2026-12-24)** **«Cosa hai allenato» pesa ogni serie per quanto è stata dura**: una serie vale da mezza a una
