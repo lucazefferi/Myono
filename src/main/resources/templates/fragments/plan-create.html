@@ -319,13 +319,13 @@
   ---------- l'elenco degli esercizi dell'editor ----------
 
   Della creazione guidata (il passo «Scheda», sopra) e dal 04/12 della scheda di palestra salvata, in bozza fino a «Salva
-  modifiche» (plan-builder :: builder, DA-FARE §120): le righe strette, una carta per esercizio con le serie, «+ Aggiungi
+  modifiche» (plan-builder :: builder, DA-FARE §120): le righe di 64 punti, una carta per esercizio con le serie, «+ Aggiungi
   esercizio» dal catalogo. Senza parametri, con ${draft} dal modello; sulla scheda salvata anche ${draftIds} e ${draftSetIds},
   gli id delle voci e delle serie, che «Applica a questa» usa per riscriverle, e dopo un rifiuto ${draftOpen}, la carta da
   aprire perché la frase si legga accanto al campo.
 */-->
 <th:block th:fragment="exerciseEditor">
-        <!--/* Le righe strette (04/12, Luca: «E scheda palestra a righe strette»): una riga per esercizio, un esercizio aperto alla
+        <!--/* Una riga per esercizio (04/12; da 64 punti dal 29/12), un esercizio aperto alla
              volta (app.js, wireAccordion); aperto da sé solo quando è uno. */-->
         <div class="plan-create-exercise-list is-glance" data-plan-create-exercise-list
              th:attr="data-rows-still=${rowsStill} ? 'still' : null">
@@ -520,6 +520,8 @@
             <span class="plan-new-plus" aria-hidden="true">+</span>
             <span th:text="#{plan.exercise.add}">Add exercise</span>
         </button>
+        <!--/* Why the button is off, only when it is (29/12): app.js, updateControls. */-->
+        <p class="muted" data-plan-create-most hidden th:text="#{plan.exercise.most}">A workout holds up to 30 exercises.</p>
 
         <!--/*
           Gli stampi che lo script clona per una riga in più. Un <template> non si disegna, quindi i

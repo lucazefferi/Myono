@@ -66,13 +66,12 @@ public class TrainingPlanService {
     private static final int MAX_PLANS_FOR_COACH = 10;
 
     /**
-     * Hard bounds for a schedule written in one go - by the model, by the creation wizard, from a
-     * photograph - rechecked when it is stored. Not the builder's: there a schedule grows a row at a
-     * time, up to what a session holds ({@link WorkoutSessionService#MAX_EXERCISES_PER_SESSION}),
-     * and its full save keeps every row that ceiling lets exist.
+     * Hard bounds for a schedule written in one go - by the model, by the creation wizard, from a photograph - rechecked when it
+     * is stored. The exercises have no number of their own (29/12): a schedule holds what a session holds
+     * ({@link WorkoutSessionService#MAX_EXERCISES_PER_SESSION}). They stopped at 12, so a photographed card of 12 came with
+     * «Aggiungi esercizio» already off, and a longer one lost its last exercises in silence.
      */
     private static final int MAX_COACH_PLANS_PER_DRAFT = 6;
-    private static final int MAX_EXERCISES_PER_PLAN = 12;
     private static final int MAX_SETS_PER_EXERCISE = 12;
 
     private final TrainingPlanRepository plans;
@@ -1003,7 +1002,7 @@ public class TrainingPlanService {
 
         for (PlanSaveForm.ExerciseRow row : form.getExercises()) {
             if (row == null || row.getName() == null || row.getName().isBlank()
-                    || addedExercises >= MAX_EXERCISES_PER_PLAN) {
+                    || addedExercises >= WorkoutSessionService.MAX_EXERCISES_PER_SESSION) {
                 continue;
             }
 
@@ -1088,7 +1087,7 @@ public class TrainingPlanService {
                 if (row == null || row.getName() == null || row.getName().isBlank()) {
                     continue;
                 }
-                if (exercises.size() >= MAX_EXERCISES_PER_PLAN) {
+                if (exercises.size() >= WorkoutSessionService.MAX_EXERCISES_PER_SESSION) {
                     break;
                 }
                 List<ScannedSet> sets = new ArrayList<>();
@@ -1145,7 +1144,7 @@ public class TrainingPlanService {
         }
         for (CoachPlanDraft draft : drafts) {
             if (draft == null || draft.exercises() == null || draft.exercises().isEmpty()
-                    || draft.exercises().size() > MAX_EXERCISES_PER_PLAN
+                    || draft.exercises().size() > WorkoutSessionService.MAX_EXERCISES_PER_SESSION
                     || draft.exercises().stream().anyMatch(exercise ->
                             exercise == null || exercise.name() == null
                                     || exercise.name().isBlank() || exercise.sets() == null
@@ -1772,7 +1771,7 @@ public class TrainingPlanService {
         List<ScannedExercise> rows = new ArrayList<>();
         for (ScannedExercise exercise : scanned) {
             if (exercise == null || exercise.name() == null || exercise.name().isBlank()
-                    || rows.size() >= MAX_EXERCISES_PER_PLAN) {
+                    || rows.size() >= WorkoutSessionService.MAX_EXERCISES_PER_SESSION) {
                 continue;
             }
             List<ScannedSet> sets = new ArrayList<>();

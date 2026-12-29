@@ -84,9 +84,10 @@ public class ScheduleVisionService {
     /**
      * Enough for a long schedule of compact JSON. The default (700, tuned for a chat answer) cut
      * long schedules off mid-object, and a truncated reply is unparseable — the athlete would have
-     * been told their photo was unreadable when in fact it had been read perfectly.
+     * been told their photo was unreadable when in fact it had been read perfectly. 5000 since 29/12: a schedule holds
+     * thirty exercises, and thirty of four sets are about 3500 tokens. Only what the model writes is paid.
      */
-    private static final int MAX_REPLY_TOKENS = 2500;
+    private static final int MAX_REPLY_TOKENS = 5000;
 
     private static final String INSTRUCTIONS = """
             You are reading photographs or screenshots of a gym training schedule. When there is

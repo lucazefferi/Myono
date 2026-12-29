@@ -55,10 +55,10 @@ class AMealFromTheChatOpensTheSheetTest {
 
         String sheet = TheWeightSheetComesBackAsTypedTest.sheet(BodyPages.render("diet/index",
                 diet.get(Map.of(), "pasto", "true", "dalla", replyId.toString()).model()), "pasto");
-        assertThat(TheBodyWeightTakesACommaTest.field(sheet, "meal")).contains("value=\"un panino\"");
+        assertThat(TheBodyWeightTakesACommaTest.mealIn(sheet)).isEqualTo("un panino");
 
         String plain = TheWeightSheetComesBackAsTypedTest.sheet(BodyPages.render("diet/index",
                 diet.get(Map.of(), "pasto", "true").model()), "pasto");
-        assertThat(TheBodyWeightTakesACommaTest.field(plain, "meal")).contains("value=\"\"");
+        assertThat(TheBodyWeightTakesACommaTest.mealIn(plain)).isEmpty();
     }
 }
