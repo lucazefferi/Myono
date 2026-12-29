@@ -7,7 +7,8 @@ def met(Z,x,t,db):
 sof=lambda d=.28,a=300,b=2800:(lambda t:fl(rg.normal(0,1,len(t)),a,b)*np.sin(np.pi*t/d)**2)(ts(d)); sub=lambda f0,f1,d:(lambda t:np.sin(2*np.pi*np.cumsum(f0+(f1-f0)*(t/d)**.5)/SR)*np.exp(-t*4.5)*np.minimum(1,t/.004))(ts(d)); tac=lambda f=1500:(lambda t:np.sin(2*np.pi*f*t)*np.exp(-t*120)+fl(rg.normal(0,1,len(t)),1500,6000)*np.exp(-t*260)*.5)(ts(.08)); nota=lambda f,d=.9:(lambda t:(np.sin(2*np.pi*f*t)+.35*np.sin(2*np.pi*2*f*t)*np.exp(-t*3))*np.exp(-t*4.5)*np.minimum(1,t/.006))(ts(d))
 male=lambda t:(met(E,sub(105,44,.45),t,-13),met(E,tac(420),t,-20)); bene=lambda t:(met(E,nota(660),t,-22),met(E,nota(990),t+.07,-24)); passa=lambda t:met(E,sof(),t-.14,-24)
 for k in ('s1','a1','b1','c1','f1'): passa(g(k)-.22)
-met(E,sub(90,36,.9),w('h2',3)-.05,-9); male(w('h2',5)-.05); met(E,tac(1800),w('s1',0)+.62,-17); bene(w('s1',0)+.66)
+met(E,tac(420),w('h2',5)-.05,-24);   # l'inizio e' informativo: niente colpo basso
+met(E,tac(1800),w('s1',0)+.62,-17); bene(w('s1',0)+.66)
 male(w('a2',5)); met(E,sof(.35),w('a3',0),-23); bene(w('a3',4)+.30); male(w('b2',2)+.25); met(E,sof(.35),w('b3',0)-.05,-23); bene(w('b3',8)); male(w('c1',7)); met(E,sof(.35),w('c2',0)-.05,-23); bene(w('c2',8)); met(E,sof(2.0,180,900),g('d1'),-27); bene(T['d1'][1])
 [met(E,tac(1300+150*i),w('f1',7)-.05+i*.24,-21) for i in range(3)]; met(E,tac(1000),w('f1',8)-.05,-21); [met(E,tac(1600),w('f1',10)-.05+i*.62,-22) for i in range(2)]; met(E,sub(100,38,.8),g('f2')-.10,-11); bene(w('f2',3)-.03)
 # musica sobria: 96 battiti, la minore, cassa morbida, basso e un tappeto
