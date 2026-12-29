@@ -11,12 +11,17 @@ import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.AthleteNow;
 import app.myono.dto.DisciplineMix;
+import app.myono.dto.GymBrief;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanNoteSaid;
 import app.myono.dto.PlanWishes;
 import app.myono.dto.ProposedWeek;
+import app.myono.dto.TextLimits;
 import app.myono.model.EventKind;
+import app.myono.model.Experience;
+import app.myono.model.GymPlace;
+import app.myono.model.PlanPurpose;
 import app.myono.model.PlanRace;
 import app.myono.model.PlanReason;
 import app.myono.model.RaceGoal;
@@ -222,6 +227,169 @@ class ThePlanOfTwoAnswersTest {
         assertThat(runs.weeklyKm(ATHLETE, now)).isEqualByComparingTo("42");
         verify(weeks, org.mockito.Mockito.atLeastOnce()).since(eq(ATHLETE),
                 eq(TODAY.minusWeeks(4).atStartOfDay(rome).toInstant()), eq(rome));
+    }
+
+    /** A second «Cambia qualcosa» undid a part of the first, and the proposal said nothing: the last word wins only where they disagree. */
+    @Test
+    @DisplayName("una seconda richiesta tiene tutto quello che chiedeva la prima: le regole, i numeri, il posto e le parole sulla palestra")
+    void theSecondWordsJoinTheFirst() {
+        PlanWishes rules = new PlanWishes(Set.of(DayOfWeek.WEDNESDAY), Map.of(DayOfWeek.SUNDAY, SportType.RUNNING), Set.of(DayOfWeek.MONDAY), true,
+                true, Map.of(DayOfWeek.FRIDAY, Set.of(SportType.STRENGTH)), List.of(PlanWishes.HardRun.THRESHOLD));
+        PlanChange change = new PlanChange(Set.of(DayOfWeek.SATURDAY), 4, Map.of(SportType.RUNNING, 2), 45, 8, GymPlace.BODYWEIGHT, true, 40);
+        PlanAnswers both = fit(4).then("niente panca", rules, change).then("una palestra", PlanWishes.NONE, times(SportType.STRENGTH, 1));
+        assertThat(both.wishes()).isEqualTo(rules);
+        assertThat(both.change()).isEqualTo(new PlanChange(Set.of(DayOfWeek.SATURDAY), 4, Map.of(SportType.RUNNING, 2, SportType.STRENGTH, 1),
+                45, 8, GymPlace.BODYWEIGHT, true, 40));
+        assertThat(both.gymWords()).as("la seconda non parlava delle schede").isEqualTo("niente panca");
+        PlanChange gym = new PlanChange(null, null, null, null, null, null, true, null);
+        assertThat(both.then("più petto", PlanWishes.NONE, gym).gymWords()).as("chi scrive le schede legge tutte e due")
+                .contains("niente panca", "più petto");
+        PlanAnswers longer = both.then("x".repeat(2 * TextLimits.GYM_PREFERENCES), PlanWishes.NONE, gym);
+        assertThat(longer.then("più petto", PlanWishes.NONE, gym).gymWords())
+                .as("troppo lunghe, cadono le più vecchie").hasSize(2 * TextLimits.GYM_PREFERENCES).endsWith("più petto");
+    }
+
+    @Test
+    @DisplayName("«anzi, il mercoledì posso»: l'ultima parola ridà un giorno tolto, uno sport vietato, un giorno in più, e un numero che non basta")
+    void theLastWordGivesBack() {
+        DayOfWeek wednesday = DayOfWeek.WEDNESDAY;
+        PlanAnswers without = fit(4).then("mercoledì no", new PlanWishes(Set.of(wednesday), Map.of(), Set.of()), PlanChange.NONE);
+        assertThat(without.then("anzi, il mercoledì posso", PlanWishes.NONE, on(wednesday)).trainable()).contains(wednesday);
+        PlanWishes runs = new PlanWishes(Set.of(), Map.of(wednesday, SportType.RUNNING), Set.of());
+        PlanWishes neverRuns = new PlanWishes(Set.of(), Map.of(), Set.of(), false, false, Map.of(wednesday, Set.of(SportType.RUNNING)));
+        assertThat(without.then("mercoledì corsa", runs, PlanChange.NONE).wishes()).as("uno sport in quel giorno lo ridà").isEqualTo(runs);
+        assertThat(fit(4).then("mai corsa", neverRuns, PlanChange.NONE).then("mercoledì corsa", runs, PlanChange.NONE).wishes()).isEqualTo(runs);
+        assertThat(fit(4).then("mercoledì corsa", runs, PlanChange.NONE).then("mai corsa", neverRuns, PlanChange.NONE).wishes())
+                .isEqualTo(neverRuns);
+        PlanAnswers saturday = fit(4).then("sabato sì", PlanWishes.NONE, on(DayOfWeek.SATURDAY)).then("sabato no",
+                new PlanWishes(Set.of(DayOfWeek.SATURDAY), Map.of(), Set.of()), PlanChange.NONE);
+        assertThat(saturday.change().on()).isEmpty();
+        PlanAnswers more = fit(4).then("tre allenamenti", PlanWishes.NONE, new PlanChange(null, 3, null, null, null, null, false, null))
+                .then("corri quattro volte", PlanWishes.NONE, times(SportType.RUNNING, 4));
+        assertThat(mix(more, null)).as("quattro corse non stanno in tre allenamenti: vale il quattro").isEqualTo(Map.of(SportType.RUNNING, 4));
+    }
+
+    @Test
+    @DisplayName("cambiati gli sport sulla pagina dei giorni, le volte chieste per quelli di prima non contano più")
+    void theTimesGoWithTheirSports() {
+        PlanAnswers runs = fit(4).then("corri tre volte", PlanWishes.NONE, times(SportType.RUNNING, 3));
+        assertThat(mix(runs, null)).containsEntry(SportType.RUNNING, 3);
+        assertThat(mix(runs.on(days(4), List.of(SportType.RUNNING, SportType.STRENGTH, SportType.WALKING), null, null), null))
+                .isEqualTo(Map.of(SportType.RUNNING, 2, SportType.STRENGTH, 1, SportType.WALKING, 1));
+        PlanAnswers football = fit(4).on(days(4), List.of(SportType.OTHER), "Calcio", null)
+                .then("tre volte", PlanWishes.NONE, times(SportType.OTHER, 3));
+        assertThat(request(football, null, null).daysPerWeek()).isEqualTo((short) 3);
+        assertThat(request(football.on(days(4), List.of(SportType.OTHER), "Padel", null), null, null).daysPerWeek())
+                .as("un altro sport scritto a mano ha le sue due").isEqualTo((short) 2);
+    }
+
+    /** What the seventeen steps asked comes from the profile: read wrong, it is a plan written for somebody else. */
+    @Test
+    @DisplayName("il livello, il passo e il posto del profilo fanno il piano: le sedute, i minuti in palestra e con che cosa; le parole vincono sul posto")
+    void whatTheProfileSaysMakesThePlan() {
+        AthleteDiscipline newLifter = level(SportType.STRENGTH, Experience.JUST_STARTED, null);
+        List<AthleteDiscipline> runner = List.of(newLifter, level(SportType.RUNNING, Experience.TWO_TO_FOUR, 285));
+        PlanAnswers onlyRuns = fit(1).on(List.of(DayOfWeek.values()), List.of(SportType.RUNNING), null, null);
+        assertThat(known(onlyRuns, runner, null).daysPerWeek()).as("il livello della corsa, non quello della palestra").isEqualTo((short) 5);
+        assertThat(known(onlyRuns, List.of(level(SportType.SWIMMING, Experience.OVER_FIVE, null), newLifter), null).daysPerWeek())
+                .as("mai fatta: come lo sport che pratica da meno").isEqualTo((short) 3);
+
+        GymBrief starting = known(fit(4), runner, GymPlace.HOME_DUMBBELLS).gym().asked();
+        assertThat(starting.minutes()).as("chi inizia in palestra ha sedute più corte")
+                .isLessThan(known(fit(4), List.of(level(SportType.STRENGTH, Experience.TWO_TO_FOUR, null)), null).gym().asked().minutes());
+        assertThat(starting.place()).isEqualTo(GymPlace.HOME_DUMBBELLS);
+        PlanAnswers bodyweight = fit(4).then("a corpo libero", PlanWishes.NONE,
+                new PlanChange(null, null, null, null, null, GymPlace.BODYWEIGHT, false, null));
+        assertThat(known(bodyweight, runner, GymPlace.HOME_DUMBBELLS).gym().asked().place()).isEqualTo(GymPlace.BODYWEIGHT);
+
+        PlanAnswers marathon = towards(PlanRace.MARATHON, null).on(List.of(DayOfWeek.values()), List.of(), null, null);
+        assertThat(known(marathon, runner, null).pace()).as("il chilometro secco del profilo").isEqualTo((short) 285);
+        assertThat(known(marathon, runner, null).daysPerWeek()).isEqualTo((short) 6);
+        assertThat(known(marathon, List.of(level(SportType.RUNNING, Experience.JUST_STARTED, null)), null).daysPerWeek())
+                .as("chi comincia ha due giorni di riposo anche verso una maratona").isEqualTo((short) 5);
+    }
+
+    @Test
+    @DisplayName("ogni ragione chiede il suo piano: lo scopo, la gara con il suo nome, le settimane, la partenza")
+    void everyReasonAsksItsPlan() {
+        PlanBookService.Request tenKm = request(towards(PlanRace.KM10, null).on(days(3), List.of(), null, null), null, null);
+        assertThat(tenKm.purposes()).containsExactly(PlanPurpose.RACE);
+        assertThat(tenKm.raceName()).as("entra in calendario con la sua distanza").isEqualTo("10 km");
+        assertThat(tenKm.weeks()).as("finisce il giorno della gara").isNull();
+        PlanBookService.Request lakes = request(towards(PlanRace.OTHER, "Corsa dei tre laghi").on(days(3), List.of(), null, null), null, null);
+        assertThat(lakes.raceName()).isEqualTo("Corsa dei tre laghi");
+        PlanBookService.Request leaner = request(fit(3).because(PlanReason.LEANER).then("dalla prossima settimana",
+                new PlanWishes(Set.of(), Map.of(), Set.of(), false, true), PlanChange.NONE), null, null);
+        assertThat(leaner.purposes()).containsExactly(PlanPurpose.IMPROVE_SPORT);
+        assertThat(leaner.weeks()).isPositive();
+        assertThat(leaner.fromNextWeek()).isTrue();
+        assertThat(tenKm.fromNextWeek()).isFalse();
+        AthleteEventView healed = new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(20), EventKind.SURGERY, "Operazione", null, null, 20,
+                null, null, null, false);
+        assertThat(request(fit(3).forTheDate(PlanReason.HEALED, healed.id()), healed, null).purposes()).containsExactly(PlanPurpose.INJURY_RETURN);
+    }
+
+    @Test
+    @DisplayName("cosa allena un piano: lo sport della gara, quello scritto a mano nel profilo, l'OCR da solo, il trail corso su strada accanto ad altri")
+    void whatEachPlanTrains() {
+        AthleteEventView trail = race("Trail del Conero", SportType.TRAIL);
+        assertThat(PlanFromAnswers.trainedFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, trail.id()), BOTH, trail).sports())
+                .containsExactly(SportType.TRAIL);
+        List<AthleteDiscipline> football = List.of(BOTH.get(0), new AthleteDiscipline(SportType.OTHER, null, null, null, "Calcio"));
+        assertThat(PlanFromAnswers.trainedFor(fit(3), football, null)).isEqualTo(new PlanFromAnswers.Trained(List.of(), "Calcio"));
+        assertThat(PlanFromAnswers.trainedFor(chosen(SportType.RUNNING, SportType.OCR), BOTH, null).sports()).containsExactly(SportType.OCR);
+        assertThat(PlanFromAnswers.trainedFor(chosen(SportType.TRAIL, SportType.STRENGTH), BOTH, null).sports())
+                .containsExactlyInAnyOrder(SportType.RUNNING, SportType.STRENGTH);
+        assertThat(PlanFromAnswers.trainedFor(chosen(SportType.TRAIL), BOTH, null).sports()).containsExactly(SportType.TRAIL);
+        PlanAnswers marathon = towards(PlanRace.MARATHON, null).on(days(3), List.of(), null, null);
+        assertThat(PlanFromAnswers.leftOut(PlanFromAnswers.trainedFor(marathon, BOTH, null), request(marathon, null, null)))
+                .as("il blocco di una maratona ha già la sua palestra: niente «non ci stanno tutti e due»").isEmpty();
+    }
+
+    @Test
+    @DisplayName("uno sport scritto a mano tiene i giorni liberi e la partenza; le regole sulle corse e sulla palestra accanto restano fuori, e si dice")
+    void aSportOfTheirsKeepsItsDays() {
+        PlanWishes rules = new PlanWishes(Set.of(DayOfWeek.WEDNESDAY), Map.of(DayOfWeek.SUNDAY, SportType.RUNNING), Set.of(DayOfWeek.MONDAY), true, true);
+        PlanAnswers football = fit(4).on(days(4), List.of(SportType.OTHER), "Calcio", null).then("…", rules, PlanChange.NONE);
+        PlanNoteReader.Read taken = PlanFromAnswers.takenBy(football, new PlanFromAnswers.Trained(List.of(), "Calcio"), null);
+        assertThat(taken.wishes()).isEqualTo(new PlanWishes(Set.of(DayOfWeek.WEDNESDAY), Map.of(), Set.of(), false, true));
+        assertThat(taken.left()).isTrue();
+        assertThat(request(football, null, null).daysOff()).contains(DayOfWeek.WEDNESDAY).doesNotContain(DayOfWeek.MONDAY);
+    }
+
+    @Test
+    @DisplayName("un allenamento solo a settimana cade nel giorno che ha nominato, non nell'ultimo che ha")
+    void theOneWorkoutIsOnTheDayNamed() {
+        PlanAnswers one = fit(3).then("un allenamento, il mercoledì corsa",
+                new PlanWishes(Set.of(), Map.of(DayOfWeek.WEDNESDAY, SportType.RUNNING), Set.of()),
+                new PlanChange(null, 1, null, null, null, null, false, null));
+        assertThat(request(one, null, null).daysOff()).hasSize(6).doesNotContain(DayOfWeek.WEDNESDAY);
+    }
+
+    private static PlanAnswers fit(int days) {
+        return PlanAnswers.none(ATHLETE).because(PlanReason.FIT).on(days(days), List.of(), null, null);
+    }
+
+    private static PlanAnswers chosen(SportType... sports) {
+        return fit(3).on(days(3), List.of(sports), null, null);
+    }
+
+    private static PlanChange times(SportType sport, int times) {
+        return new PlanChange(null, null, Map.of(sport, times), null, null, null, false, null);
+    }
+
+    private static PlanChange on(DayOfWeek day) {
+        return new PlanChange(Set.of(day), null, null, null, null, null, false, null);
+    }
+
+    private static AthleteDiscipline level(SportType sport, Experience years, Integer flatKilometre) {
+        return new AthleteDiscipline(sport, null, null,
+                new AthleteDiscipline.Level(null, flatKilometre, null, null, null, null, null, null, null, years));
+    }
+
+    /** The plan of these answers for an athlete with this profile. */
+    private static PlanBookService.Request known(PlanAnswers answers, List<AthleteDiscipline> mine, GymPlace place) {
+        return PlanFromAnswers.requestOf(answers, mine, null, place, null, TODAY, null);
     }
 
     private static PlanAnswers towards(PlanRace race, String name) {

@@ -13,19 +13,19 @@ const tile = (sport, name, ticked = '') => `<label class="plan-tile"><input type
   <span class="plan-tile-name"> ${name} </span></label>`;
 
 /** The page of an athlete who runs and goes to the gym, with two cards; a race with a block of its own has no sheet. */
-const page = (sheets) => `<body data-zone="Europe/Rome"><form id="plan-days" data-steps-keep data-steps-ends="">
+const page = (sheets, lifts = 'data-lifts=""') => `<body data-zone="Europe/Rome"><form id="plan-days" data-steps-keep data-steps-ends="">
   ${WEEK.map((day) => `<input type="checkbox" name="giorni" value="${day}">`).join('')}
   <p data-days-said>${[0, 1, 2, 3, 4, 5, 6, 7].map((n) => `<span data-days="${n}" ${n ? 'hidden' : ''}>giorni: ${n}</span>`).join('')}</p>
   <span data-sports-said data-and=" e " data-mine="Corsa e Palestra">Corsa e Palestra</span>
-  ${sheets ? `<p data-cards-line><span data-cards-said data-one="una scelta" data-many="%N% scelte"></span></p>
+  ${sheets ? `<p data-cards-line ${lifts}><span data-cards-said data-one="una scelta" data-many="%N% scelte"></span></p>
   <dialog id="cosa-alleni"><button class="orb-x" type="button" data-sheet-close>x</button>
     ${tile('RUNNING', 'Corsa', 'checked')}${tile('STRENGTH', 'Palestra', 'checked')}${tile('OTHER', 'Altro')}
     <input type="text" name="altro"><button class="btn" type="button" data-sheet-close>Fatto</button></dialog>
   <dialog id="mie-schede"><input type="checkbox" name="scheda" value="legs"><input type="checkbox" name="scheda" value="back"></dialog>` : ''}
   </form></body>`;
 
-function open(sheets = true) {
-  const tab = browserTab({ [DAYS]: page(sheets), '/piani': '<body data-zone="Europe/Rome"></body>' }, ['steps.js', 'plan-days.js']);
+function open(sheets = true, lifts = undefined) {
+  const tab = browserTab({ [DAYS]: page(sheets, lifts), '/piani': '<body data-zone="Europe/Rome"></body>' }, ['steps.js', 'plan-days.js']);
   tab.visit(DAYS);
   return tab;
 }
@@ -54,6 +54,14 @@ test('the page says the days, the sports and the cards that are ticked, at every
     answer();
     assert.deepEqual(read(tab), words, String(answer));
   }
+});
+
+test('with nothing ticked, the cards are offered only where the profile has the gym', () => {
+  const tab = open(true, '');
+  tab.tick(is('STRENGTH'));
+  assert.equal(read(tab)[2], null);
+  tab.tick(is('RUNNING'));
+  assert.equal(read(tab)[2], null, 'the sports are the profile\'s, and it only runs');
 });
 
 test('the words follow the answers that come back with the page, not the ones the server drew', () => {

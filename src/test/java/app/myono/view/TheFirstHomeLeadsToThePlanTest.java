@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -20,6 +21,7 @@ import app.myono.controller.ConsentsController;
 import app.myono.model.PhoneRead;
 import app.myono.model.UserAccount;
 import app.myono.model.UserAccount.HomeAsk;
+import app.myono.repository.HealthConsentRepository;
 import app.myono.service.HealthConsentService;
 import app.myono.service.LabService;
 import java.time.Duration;
@@ -115,6 +117,40 @@ class TheFirstHomeLeadsToThePlanTest {
         MockMvcBuilders.standaloneSetup(new ConsentsController(consents, chosen.users, chosen.currentUser, mock(LabService.class)))
                 .build().perform(get("/consensi").param("da", "home")).andExpect(model().attribute("back", "/dashboard"));
         verify(chosen.users).choosePhoneReads(BodyPages.ATHLETE);
+    }
+
+    /** The only way out of a sheet that does not close: without it every new athlete was back on the guide, for ever. */
+    @Test
+    @DisplayName("«Crea il mio piano» porta alle domande e la guida è vista; «Più tardi» la chiude solo dalla seconda volta")
+    void theGuideHasAWayOut() throws Exception {
+        HomePages home = new HomePages();
+        when(home.users.homeAskOf(eq(BodyPages.ATHLETE), anyBoolean())).thenReturn(HomeAsk.PLAN_GUIDE);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(home.controller).build();
+        mvc.perform(post("/dashboard/guida-piano")).andExpect(redirectedUrl("/dashboard"));
+        mvc.perform(post("/dashboard/guida-piano").param("vai", "dopo")).andExpect(redirectedUrl("/dashboard"));
+        verify(home.users, never()).endThePlanGuide(any());
+        verify(home.users, never()).followThePlanGuide(any());
+        mvc.perform(post("/dashboard/guida-piano").param("vai", "piano")).andExpect(redirectedUrl("/piani/nuovo"));
+        verify(home.users).followThePlanGuide(BodyPages.ATHLETE);
+
+        when(home.users.homeAskOf(eq(BodyPages.ATHLETE), anyBoolean())).thenReturn(HomeAsk.PLAN_GUIDE_AGAIN);
+        mvc.perform(post("/dashboard/guida-piano")).andExpect(redirectedUrl("/dashboard"));
+        verify(home.users, never()).endThePlanGuide(any());
+        mvc.perform(post("/dashboard/guida-piano").param("vai", "dopo")).andExpect(redirectedUrl("/dashboard"));
+        verify(home.users).endThePlanGuide(BodyPages.ATHLETE);
+    }
+
+    @Test
+    @DisplayName("«Collega» scrive un consenso per ogni lettura del telefono, e le accende tutte")
+    void oneYesIsEveryConsent() throws Exception {
+        HomePages home = new HomePages();
+        HealthConsentRepository rows = mock(HealthConsentRepository.class);
+        MockMvcBuilders.standaloneSetup(new ConsentsController(new HealthConsentService(rows, true), home.users, home.currentUser,
+                mock(LabService.class))).build().perform(post("/consensi/tutti").param("risposta", "si")).andExpect(redirectedUrl("/dashboard"));
+        for (PhoneRead read : PhoneRead.CONSENTED) {
+            verify(rows, atLeastOnce()).grant(eq(BodyPages.ATHLETE), eq(read.consentScope()), any());
+            verify(rows, atLeastOnce()).switchTo(eq(BodyPages.ATHLETE), eq(read), eq(true), any());
+        }
     }
 
     @Test

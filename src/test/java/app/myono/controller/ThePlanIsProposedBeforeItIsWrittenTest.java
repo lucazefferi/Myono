@@ -3,6 +3,7 @@ package app.myono.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -21,8 +22,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
+import app.myono.dto.AthleteEventView;
+import app.myono.dto.PlanCard;
+import app.myono.dto.ProposedWeek;
 import app.myono.exception.NotFoundException;
 import app.myono.model.BesideChoice;
+import app.myono.model.EventKind;
+import app.myono.model.SportType;
 import app.myono.service.AthleteEventService;
 import app.myono.service.PlanBookService;
 import app.myono.service.PlanCalendar;
@@ -85,6 +91,40 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
                 .isEqualTo("training/plan-days");
         assertThat(days.get("chosenDays")).isEqualTo(List.of("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY"));
         verify(plan.book, never()).create(any(), any());
+    }
+
+    @Test
+    @DisplayName("la proposta nomina la gara del suo piano: quella del calendario toccata, o quella nuova che si segna; un piano senza gara nessuna")
+    void theRaceIsOnItsPlan() {
+        AthleteEventView test = date(EventKind.TEST, "Test 5 km", 100);
+        AthleteEventView half = date(EventKind.RACE, "Mezza di Firenze", 90);
+        AthleteEventView later = date(EventKind.RACE, "Maratona di Roma", 95);
+        when(plan.events.view(any(), eq(half.id()), any())).thenReturn(Optional.of(half));
+        plan.because("RACE");
+        plan.questions.towards(half.id().toString(), null, null, null, null, plan.session, new RedirectAttributesModelMap());
+        assertThat(raceShown(List.of(later, half, test))).as("la sua, non l'ultima").isEqualTo(half);
+        plan.questions.towards(null, "MARATHON", null, "3", null, plan.session, new RedirectAttributesModelMap());
+        assertThat(raceShown(List.of(half, test))).as("una gara, non il test").isEqualTo(half);
+        plan.because("FIT");
+        assertThat(raceShown(List.of(half))).isNull();
+    }
+
+    private static AthleteEventView date(EventKind kind, String title, int daysAway) {
+        return new AthleteEventView(UUID.randomUUID(), NewPlanForTests.TODAY.plusDays(daysAway), kind, title, null, SportType.RUNNING, daysAway,
+                null, null, null, false);
+    }
+
+    /** The race the proposal shows for a plan with these dates. */
+    private Object raceShown(List<AthleteEventView> dates) {
+        PlanCard card = new PlanCard(NewPlanForTests.PLAN, "Piano", List.of("race"), null, null, "28 dic", "28 mar",
+                true, true, false, false, 1, 12, dates);
+        when(plan.proposals.propose(any(), any(), any(), any())).thenReturn(new PlanProposals.Proposal(
+                new PlanBookService.Outcome(NewPlanForTests.PLAN, null, null, 16, 0, 0), card, ProposedWeek.NONE, List.of(), null, null));
+        plan.on("MONDAY", "WEDNESDAY", "SUNDAY");
+        plan.runTheJobs();
+        ExtendedModelMap shown = new ExtendedModelMap();
+        assertThat(plan.page(shown)).isEqualTo("training/plan-proposal");
+        return shown.get("planRace");
     }
 
     /**

@@ -10,6 +10,7 @@ on:
     # native-voice.js too (25/11): it is the page's side of the native voice of the Android app, and its test is in mobile/tests.
     paths: ['mobile/**', 'src/**/health*', 'src/main/resources/static/js/run.js',
             'src/main/resources/static/js/native-voice.js', 'src/main/resources/static/js/steps.js',
+            'src/main/resources/static/js/indietro.js', 'src/main/resources/static/js/plan-days.js',
             '.github/workflows/mobile.yml']
   # A mano da main (Luca, 22/11: «crea la spunta anche per Android e per iOS»): si sceglie quale piattaforma
   # costruire e pubblicare. Una sola spunta compila solo quella (i minuti macOS sono i piu' cari); nessuna spunta

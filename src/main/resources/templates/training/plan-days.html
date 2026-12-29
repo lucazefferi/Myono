@@ -41,15 +41,18 @@
 
                 <!--/* What the plan trains, in one line. A race with a block of its own, or a sport, has those: nothing to change. */-->
                 <p class="day-with"
-                   th:with="said=${#strings.listJoin(#messages.listMsg(trainedKeys), #messages.msg('plan.days.and'))}">
-                    <span data-sports-said th:attr="data-and=#{plan.days.and}, data-mine=${trained.written() ?: said}"
+                   th:with="said=${#strings.listJoin(#messages.listMsg(trainedKeys), #messages.msg('plan.days.and'))},
+                            mine=${#strings.listJoin(#messages.listMsg(profileKeys), #messages.msg('plan.days.and'))}">
+                    <span data-sports-said th:attr="data-and=#{plan.days.and}, data-mine=${profile.written() ?: mine}"
                           th:text="${trained.written() ?: said}">Running · Gym</span>
                     <button class="day-change" type="button" data-sheet-open="cosa-alleni" th:unless="${ownBlock}"
                             th:text="#{plan.days.change}">Change</button>
                 </p>
                 <p class="day-with" data-cards-line th:unless="${gymCards.isEmpty()}"
-                   th:with="chosen=${answers.cards().size()}, lifts=${#lists.contains(trained.sports(), T(app.myono.model.SportType).STRENGTH)}"
-                   th:attr="hidden=${lifts} ? null : 'hidden'">
+                   th:with="chosen=${answers.cards().size()}, lifts=${#lists.contains(trained.sports(), T(app.myono.model.SportType).STRENGTH)},
+                            mineLift=${#lists.contains(profile.sports(), T(app.myono.model.SportType).STRENGTH)}"
+                   th:attr="hidden=${lifts} ? null : 'hidden',
+                            data-lifts=${mineLift} ? 'true' : null">
                     <button class="day-change" type="button" data-sheet-open="mie-schede"
                             th:text="#{plan.days.cards}">Use my own gym cards</button>
                     <span data-cards-said th:attr="data-one=#{plan.days.cards.one}, data-many=#{plan.days.cards.many}"

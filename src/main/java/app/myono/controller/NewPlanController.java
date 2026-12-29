@@ -207,7 +207,11 @@ public class NewPlanController {
         if (answers.eventId() != null && date == null) {
             return refused("trainingPlan.error.event", answers, redirect);
         }
-        PlanFromAnswers.Trained trained = PlanFromAnswers.trainedFor(answers, users.getDisciplines(userId), date);
+        List<AthleteDiscipline> mine = users.getDisciplines(userId);
+        PlanFromAnswers.Trained trained = PlanFromAnswers.trainedFor(answers, mine, date);
+        // What the plan trains when nothing is ticked in «Cosa alleni?», as the server reads it.
+        PlanFromAnswers.Trained profile = PlanFromAnswers.trainedFor(
+                answers.on(List.copyOf(answers.trainable()), List.of(), null, answers.cards()), mine, date);
         // A race with a block of its own has its own sports: there is nothing to change, and no card of the athlete in it.
         // So has a race of a sport of its own; and a race that is run trains running, with the gym or without.
         List<SportType> choices = PlanFromAnswers.choicesFor(answers, date);
@@ -217,13 +221,19 @@ public class NewPlanController {
         model.addAttribute("chosenDays", answers.trainable().stream().map(DayOfWeek::name).toList());
         model.addAttribute("weekdays", WeekdayChoice.week(locale));
         model.addAttribute("trained", trained);
-        model.addAttribute("trainedKeys", trained.sports().stream().map(sport -> "sport." + sport.name().toLowerCase(Locale.ROOT)).toList());
+        model.addAttribute("trainedKeys", keysOf(trained));
+        model.addAttribute("profile", profile);
+        model.addAttribute("profileKeys", keysOf(profile));
         model.addAttribute("ownBlock", choices.isEmpty());
         model.addAttribute("sportChoices", choices);
         model.addAttribute("canWriteSport", choices.equals(SportType.declarable()));
         model.addAttribute("gymCards", choices.contains(SportType.STRENGTH) ? book.gymCards(userId, locale) : List.of());
         return page("training/plan-days", answers.reason() == PlanReason.RACE ? 3 : 2, answers,
                 answers.reason() == PlanReason.RACE ? RACE : WHY, model);
+    }
+
+    private static List<String> keysOf(PlanFromAnswers.Trained trained) {
+        return trained.sports().stream().map(sport -> "sport." + sport.name().toLowerCase(Locale.ROOT)).toList();
     }
 
     /**

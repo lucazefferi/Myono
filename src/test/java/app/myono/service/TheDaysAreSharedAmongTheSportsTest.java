@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -36,13 +37,23 @@ class TheDaysAreSharedAmongTheSportsTest {
         assertThat(total(List.of(SportType.WALKING), 7, Experience.OVER_FIVE)).isEqualTo(6);
     }
 
+    /** The numbers Davide is asked to confirm (DECISIONI 2026-12-28 (17)): one that moves by mistake is seen here. */
     @Test
-    @DisplayName("uno sport solo non passa le sedute che il suo livello regge")
+    @DisplayName("uno sport solo non passa le sedute che il suo livello regge; una camminata si fa ogni giorno del piano, da subito")
     void aLevelCarriesItsSessions() {
-        assertThat(total(List.of(SportType.RUNNING), 6, Experience.JUST_STARTED)).isEqualTo(3);
-        assertThat(total(List.of(SportType.RUNNING), 6, Experience.ONE_TO_TWO)).isEqualTo(4);
+        assertThat(Stream.of(Experience.values()).map(years -> total(List.of(SportType.RUNNING), 6, years))).containsExactly(3, 3, 4, 5, 6);
+        assertThat(total(List.of(SportType.WALKING), 5, Experience.JUST_STARTED)).isEqualTo(5);
         assertThat(total(List.of(SportType.STRENGTH), 6, Experience.OVER_FIVE)).isEqualTo(6);
         assertThat(total(List.of(SportType.RUNNING), 6, null)).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("chi comincia ha due giorni di riposo, tranne quando le sedute le chiede per nome: quattro corse e due palestre sono sei")
+    void theSessionsNamedPassTheRestOfWhoIsStarting() {
+        Map<SportType, Integer> asked = Map.of(SportType.RUNNING, 4, SportType.STRENGTH, 2);
+        assertThat(said(WeekShare.of(RUN_AND_GYM, 6, Lean.EVEN, all(Experience.JUST_STARTED), asked, Map.of()))).isEqualTo("RUNNING 4, STRENGTH 2");
+        assertThat(said(WeekShare.of(RUN_AND_GYM, 5, Lean.EVEN, all(Experience.JUST_STARTED), asked, Map.of()))).as("mai più dei giorni")
+                .isEqualTo("RUNNING 4, STRENGTH 1");
     }
 
     @Test

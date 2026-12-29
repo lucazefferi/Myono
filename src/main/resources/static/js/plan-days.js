@@ -40,8 +40,8 @@
       var said = cards.querySelector('[data-cards-said]');
       said.textContent = n === 0 ? '' : n === 1 ? said.getAttribute('data-one')
         : said.getAttribute('data-many').replace('%N%', String(n));
-      // Without the gym among the sports there is no session for a card.
-      cards.hidden = sports.length > 0 && !sports.some(function (one) { return one.value === 'STRENGTH'; });
+      // Without the gym among the sports there is no session for a card; with nothing ticked they are the profile's.
+      cards.hidden = sports.length ? !sports.some(function (one) { return one.value === 'STRENGTH'; }) : !cards.hasAttribute('data-lifts');
     }
   }
 

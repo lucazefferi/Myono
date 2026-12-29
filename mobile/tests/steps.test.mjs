@@ -238,3 +238,23 @@ test('«Ricomincia da capo» is there where answers were given back, and leaves 
   tab.back();
   assert.equal(tab.path, DAYS, 'the page it was opened from: no step is left under the first');
 });
+
+test('«Ricomincia da capo» is there also where a form is opened again half way, until the next step', () => {
+  const { tab } = answered();
+  tab.visit(CARDS);
+  open(tab);
+  tab.type(NAME, 'Gambe');
+  tab.run(({ myonoSteps }) => myonoSteps.forward(2));
+  tab.visit('/piani');
+  tab.visit(CARDS);
+  assert.deepEqual([open(tab), tab.$('[data-steps-restart]').hidden], [2, false]);
+  tab.run(({ myonoSteps }) => myonoSteps.forward(3));
+  assert.equal(tab.$('[data-steps-restart]').hidden, true, 'the answers are good');
+});
+
+test('a page of one form refused by the server shows what the server wrote', () => {
+  const { site, tab } = answered();
+  site[DAYS] = days().replace('data-steps-keep', 'data-steps-keep data-steps-fresh').replace('name="altro"', 'name="altro" value="Pade"');
+  tab.reload();
+  assert.equal(tab.$(SPORT).value, 'Pade');
+});

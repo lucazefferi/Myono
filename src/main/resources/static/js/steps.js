@@ -187,8 +187,9 @@
    */
   function open(form, own) {
     opened = form;
-    var walked = form.hasAttribute('data-steps-fresh') ? null : at();
-    var before = walked !== null || !own ? find(read(), here(), Date.now(), versionOf(form)) : null;
+    var fresh = form.hasAttribute('data-steps-fresh');
+    var walked = fresh ? null : at();
+    var before = !fresh && (walked !== null || !own) ? find(read(), here(), Date.now(), versionOf(form)) : null;
     if (!before) return own || 1;
     restore(form, before.values);
     offerRestart(form);
@@ -203,7 +204,6 @@
   }
 
   function mark(step, depth, push) {
-    if (push && command) command.hidden = true;
     try {
       var state = { myonoStep: step, myonoDepth: depth };
       if (push) window.history.pushState(state, '');
@@ -214,8 +214,12 @@
   /** The step of the entry in view, or null on a page that has none yet. */
   function at() { var now = entry(); return now ? now.myonoStep : null; }
 
-  /** Forward: a new entry. */
-  function forward(step) { var now = entry(); mark(step, now ? now.myonoDepth + 1 : 1, true); }
+  /** Forward: a new entry. The step taken says that the answers given back are good: «Ricomincia da capo» goes. */
+  function forward(step) {
+    var now = entry();
+    if (command) command.hidden = true;
+    mark(step, now ? now.myonoDepth + 1 : 1, true);
+  }
 
   /** The same entry, on another step: a jump the history has no entry for. */
   function stay(step) { var now = entry(); mark(step, now ? now.myonoDepth : 0, false); }

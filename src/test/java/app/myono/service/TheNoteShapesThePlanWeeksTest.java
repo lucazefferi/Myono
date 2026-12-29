@@ -1,24 +1,38 @@
 package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.Prompt;
 
 import app.myono.TestJson;
 import app.myono.dto.DisciplineMix;
+import app.myono.dto.GymBrief;
+import app.myono.dto.PlanChange;
 import app.myono.dto.PlanWishes;
+import app.myono.model.GymPlace;
 import app.myono.model.PlanPurpose;
 import app.myono.model.SportType;
 
@@ -32,6 +46,7 @@ class TheNoteShapesThePlanWeeksTest {
 
     private static final LocalDate MONDAY = LocalDate.of(2026, 11, 2);
     private static final DisciplineMix MIX = DisciplineMix.read("RUNNING:2,STRENGTH:2,SWIMMING:1");
+    private static final List<SportType> RUN_AND_GYM = List.of(SportType.RUNNING, SportType.STRENGTH);
     private static final PlanWishes LUCA = new PlanWishes(Set.of(),
             Map.of(DayOfWeek.SUNDAY, SportType.RUNNING, DayOfWeek.MONDAY, SportType.STRENGTH), Set.of(DayOfWeek.THURSDAY));
 
@@ -210,6 +225,75 @@ class TheNoteShapesThePlanWeeksTest {
         assertThat(PlanNoteReader.instructions(List.of(SportType.RUNNING))).contains("\"never\"").contains("Domenica mai palestra");
         assertThat(PlanWishes.read(read.withoutOff().column())).isEqualTo(read.withoutOff());
         assertThat(read.withoutOff().column()).isEqualTo("SUNDAY!=STRENGTH");
+    }
+
+    /** «Cambia qualcosa» (28/12): with any one key unread, the athlete paid for a reading that changed nothing. */
+    @Test
+    @DisplayName("ogni chiave di «Cambia qualcosa» arriva al piano: i giorni, le volte, i minuti, le settimane, i chilometri, dove, la palestra")
+    void everyKeyOfAChangeIsRead() {
+        PlanNoteReader reader = new PlanNoteReader(mock(CoachClient.class), mock(AiBudgetGuard.class), TestJson.mapper());
+        PlanNoteReader.Read read = reader.parse("""
+                {"off":["monday"],"on":["saturday","monday"],"sports":[{"day":"sunday","sport":"running"}],"never":[],"easy":[],
+                 "apart":false,"nextWeek":false,"runs":[],"total":4,"times":[{"sport":"running","times":3},{"sport":"strength","times":1}],
+                 "minutes":45,"weeks":8,"km":40,"place":"home_dumbbells","gym":true,"left":false}""", RUN_AND_GYM);
+        assertThat(read.change()).as("la domenica della corsa è un giorno in più, il lunedì tolto no").isEqualTo(new PlanChange(
+                Set.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY), 4, Map.of(SportType.RUNNING, 3, SportType.STRENGTH, 1), 45, 8,
+                GymPlace.HOME_DUMBBELLS, true, 40));
+        assertThat(read.left()).as("capito tutto").isFalse();
+        PlanNoteReader.Read none = reader.parse("""
+                {"off":[],"on":[],"sports":[],"total":0,"times":[],"minutes":null,"weeks":null,"km":0,"place":null,"gym":false,"left":false}""",
+                RUN_AND_GYM);
+        assertThat(none.nothing()).isTrue();
+        assertThat(none.left()).as("zero e null sono «niente», non una richiesta lasciata fuori").isFalse();
+    }
+
+    /** «Togli la palestra e corri quattro volte» became four runs beside the same gym, without a word. */
+    @Test
+    @DisplayName("quello che il piano non può prendere non entra, e la lettura lo dice: sei corse, uno sport che non c'è, un numero fuori misura")
+    void whatIsOutOfRangeIsLeftAndSaid() {
+        PlanNoteReader reader = new PlanNoteReader(mock(CoachClient.class), mock(AiBudgetGuard.class), TestJson.mapper());
+        for (String asked : List.of("\"times\":[{\"sport\":\"running\",\"times\":" + (DisciplineMix.MOST_PER_DISCIPLINE + 1) + "}]",
+                "\"times\":[{\"sport\":\"strength\",\"times\":0}]", "\"times\":[{\"sport\":\"swimming\",\"times\":2}]",
+                "\"sports\":[{\"day\":\"sunday\",\"sport\":\"swimming\"}]", "\"never\":[{\"day\":\"someday\",\"sport\":\"running\"}]",
+                "\"total\":" + (GymBrief.MOST_DAYS + 1), "\"minutes\":50", "\"weeks\":" + (PlanBookService.MOST_WEEKS + 1), "\"weeks\":1",
+                "\"km\":400", "\"place\":\"the park\"", "\"left\":true")) {
+            PlanNoteReader.Read read = reader.parse("{" + asked + "}", RUN_AND_GYM);
+            assertThat(read.nothing()).as(asked + ": niente di preso").isTrue();
+            assertThat(read.left()).as(asked + ": e si dice").isTrue();
+        }
+    }
+
+    /** «Una corsa in meno» and «più corte» are counted from the plan the athlete sees: without it the number is a guess. */
+    @Test
+    @DisplayName("chi legge le parole ha davanti il piano com'è, e la spiegazione di ogni chiave con cui può rispondere")
+    void theReaderSeesThePlanAsItIs() {
+        List<Prompt> sent = new ArrayList<>();
+        ChatModel model = prompt -> {
+            sent.add(prompt);
+            return new ChatResponse(List.of(new Generation(new AssistantMessage("{\"total\":2}"))));
+        };
+        CoachClient coach = mock(CoachClient.class);
+        when(coach.withoutTools()).thenReturn(Optional.of(ChatClient.builder(model).build()));
+        AiBudgetGuard budget = mock(AiBudgetGuard.class);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
+        when(budget.reserve(any(), any())).thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+        PlanNoteReader.Now now = new PlanNoteReader.Now(RUN_AND_GYM, List.of(new DisciplineMix.Part(SportType.RUNNING, 2),
+                new DisciplineMix.Part(SportType.STRENGTH, 1)), null, Set.of(DayOfWeek.FRIDAY, DayOfWeek.MONDAY), 45, 12);
+
+        PlanNoteReader.Read read = new PlanNoteReader(coach, budget, TestJson.mapper()).read(UUID.randomUUID(), now, "un allenamento in meno");
+
+        assertThat(read.change().total()).isEqualTo(2);
+        assertThat(sent).as("una lettura sola").hasSize(1);
+        assertThat(sent.get(0).getUserMessage().getText()).contains("running strength").contains("trains on monday friday")
+                .contains("running 2 a week").contains("strength 1 a week").contains("45 minutes").contains("12 weeks")
+                .contains("un allenamento in meno");
+        for (String key : List.of("off", "on", "sports", "never", "easy", "apart", "nextWeek", "runs", "total", "times", "km", "minutes", "weeks",
+                "place", "gym", "left")) {
+            assertThat(sent.get(0).getSystemMessage().getText()).as(key).contains("\"" + key + "\":").contains("- \"" + key + "\": ");
+        }
+        assertThat(PlanNoteReader.thePlan(new PlanNoteReader.Now(List.of(SportType.OTHER), List.of(new DisciplineMix.Part(SportType.OTHER, 2)),
+                "Calcio", Set.of(DayOfWeek.MONDAY), 60, null))).as("uno sport scritto a mano ha il suo nome, e verso una gara non ci sono settimane")
+                .contains("other (Calcio)").contains("other 2 a week").doesNotContain("weeks long");
     }
 
     private static String doc(String name) throws java.io.IOException {

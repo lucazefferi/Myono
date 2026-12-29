@@ -1,6 +1,7 @@
 package app.myono.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
@@ -51,8 +52,8 @@ class TheProposalShowsItsCardsTest {
         assertThat(plan.page(waiting)).isEqualTo("training/plan-proposal-wait");
         assertThat(waiting.getAttribute("planWait")).isEqualTo(true);
         assertThat(waiting.getAttribute("planCardNow")).as("«Scrivo la scheda 1»").isEqualTo(1);
-        assertThat(waiting.getAttribute("otherReady")).as("no running session in this week").isEqualTo(List.of());
-        assertThat(waiting.getAttribute("readyOffset")).isEqualTo(0);
+        assertThat(waiting.getAttribute("otherReady")).as("the two runs of the week are written at once").asInstanceOf(LIST).hasSize(2);
+        assertThat(waiting.getAttribute("readyOffset")).as("the gym cards count after them").isEqualTo(2);
         var writing = new ExtendedModelMap();
         assertThat(polled(null, writing, new MockHttpServletResponse())).isEqualTo("training/plan-proposal-wait :: polled");
         assertThat(writing.getAttribute("planFinal")).isNull();

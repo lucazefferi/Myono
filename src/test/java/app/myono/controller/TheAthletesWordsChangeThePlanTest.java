@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -26,6 +27,7 @@ import app.myono.dto.GymDraft;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanNoteSaid;
 import app.myono.dto.PlanWishes;
+import app.myono.model.GymPlace;
 import app.myono.model.SportType;
 import app.myono.service.PlanBookService;
 import app.myono.service.PlanNoteReader;
@@ -285,6 +287,83 @@ class TheAthletesWordsChangeThePlanTest {
         assertThat(joined.get("understood")).isEqualTo(List.of());
         assertThat(say("mercoledì no")).containsEntry("changeError", "plan.change.notHere");
         verify(plan.reader, never()).read(any(), any(), any());
+    }
+
+    /** Every «Cambia» was refused after «Sostituisci», because the question about the other plan came back. */
+    @Test
+    @DisplayName("«Sostituisci», «Mettile lo stesso» e «Non metterle» restano anche dopo «Cambia qualcosa»")
+    void theChoicesGivenOnTheWayStay() {
+        plan.questions.on(List.of("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY"), null, null, null, "sostituisci", plan.session,
+                new RedirectAttributesModelMap());
+        reads(off(DayOfWeek.WEDNESDAY), PlanChange.NONE, false);
+        assertThat(say("mercoledì no")).isEmpty();
+        assertThat(plan.request().daysOff()).as("la settimana è un'altra").contains(DayOfWeek.WEDNESDAY);
+        assertThat(plan.request().choice()).isEqualTo(PlanBookService.Choice.REPLACE);
+        assertThat(plan.request().besideOthers()).as("chi non ha scelto niente non ha scelto").isFalse();
+
+        for (String choice : List.of("true", "senza-dure")) {
+            plan.proposal.beside(choice, plan.session, new RedirectAttributesModelMap());
+            assertThat(say("mercoledì no")).isEmpty();
+            assertThat(plan.request().besideOthers()).as(choice).isTrue();
+            assertThat(plan.request().hardBesideOk()).as(choice).isEqualTo("true".equals(choice));
+        }
+    }
+
+    @Test
+    @DisplayName("le schede che non si sono potute scrivere si riscrivono al cambio dopo, anche se il cambio non parla di palestra")
+    void theCardsThatFailedAreWrittenAgain() {
+        plan.writesCards(GymDraft.problem("plan.write.error.unavailable"));
+        reads(PlanWishes.NONE, new PlanChange(null, null, Map.of(SportType.STRENGTH, 3), null, null, null, false, null), false);
+        say("tre palestre");
+        page();
+        plan.writesCards(cards);
+        clearInvocations(plan.proposals);
+        reads(new PlanWishes(Set.of(), Map.of(DayOfWeek.SUNDAY, SportType.RUNNING), Set.of()), PlanChange.NONE, false);
+        say("la domenica corro");
+        page();
+        verify(plan.proposals).propose(any(), any(), eq(cards), any());
+    }
+
+    @Test
+    @DisplayName("le parole sulle schede hanno la loro spunta: i minuti, dove, cosa c'è dentro, e la partenza dalla prossima settimana")
+    void theWordsOnTheCardsAreTicked() {
+        reads(new PlanWishes(Set.of(), Map.of(), Set.of(), false, true),
+                new PlanChange(null, null, null, 45, null, GymPlace.BODYWEIGHT, true, null), false);
+        say("dalla prossima settimana, 45 minuti a corpo libero, con più dorso");
+        assertThat(said()).containsExactlyInAnyOrder("minutes", "place", "gym", "nextWeek");
+        assertThat(page().get("understood")).asList().extracting("sportKey").contains("gym.place.bodyweight");
+    }
+
+    /** «Uso 4 giorni su 5» was wrong after a day was added, and said beside a week emptied by another workout. */
+    @Test
+    @DisplayName("i giorni che usa contano quelli aggiunti; con sedute saltate per altri allenamenti la frase dei giorni e quella delle volte non ci sono")
+    void theDaysUsedAreTheOnesOfTheWeek() {
+        reads(PlanWishes.NONE, new PlanChange(Set.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY), 7, null, null, null, null,
+                false, null), false);
+        say("tutti i giorni");
+        ExtendedModelMap whole = page();
+        assertThat(whole.get("daysUsed")).as("un giorno di riposo resta").isEqualTo(6L);
+        assertThat(whole.get("daysGiven")).isEqualTo(7);
+        assertThat(whole.get("fewerThanAsked")).isEqualTo(true);
+        plan.answers(new PlanBookService.Outcome(NewPlanForTests.PLAN, null, null, 14, 2, 0));
+        ExtendedModelMap busy = page();
+        assertThat(busy.get("daysUsed").toString()).isEqualTo("0");
+        assertThat(busy.get("fewerThanAsked")).isEqualTo(false);
+    }
+
+    @Test
+    @DisplayName("«parto da 20 km a settimana» si dice per il blocco di una gara, e non più quando i chilometri li ha detti lui")
+    void theKilometresItStartsFrom() {
+        assertThat(page().get("startKm")).as("senza una gara non c'è un blocco").isNull();
+        plan.because("RACE");
+        plan.questions.towards(null, "MARATHON", null, "6", null, plan.session, new RedirectAttributesModelMap());
+        plan.on("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY");
+        assertThat(page().get("startKm")).asInstanceOf(InstanceOfAssertFactories.BIG_DECIMAL).isPositive()
+                .isEqualByComparingTo(plan.request().baselineKm());
+        reads(PlanWishes.NONE, new PlanChange(null, null, null, null, null, null, false, 40), false);
+        say("corro già 40 km");
+        assertThat(page().get("startKm")).isNull();
+        assertThat(said()).containsExactly("km");
     }
 
     private ExtendedModelMap page() {
