@@ -89,7 +89,9 @@ class AFormSendsWhatItsHandlerReadsTest {
                         AthleteEventController.class, "edit"),
                 // «Nuovo piano» in due domande (28/12): la gara, i giorni e quello che si scrive sotto la proposta.
                 new Pair("training/plan-why.html", null, NewPlanController.class, "because"),
-                new Pair("training/plan-race.html", null, NewPlanController.class, "towards"),
+                new Pair("training/plan-race.html", null, NewPlanController.class, "which"),
+                new Pair("training/plan-race-kind.html", null, NewPlanController.class, "isOf"),
+                new Pair("training/plan-race-date.html", null, NewPlanController.class, "dated"),
                 new Pair("training/plan-sports.html", null, NewPlanController.class, "training"),
                 new Pair("training/plan-days.html", null, NewPlanController.class, "on"),
                 new Pair("training/plan-proposal.html", "id=\"cambia\"", PlanProposalController.class, "change"),

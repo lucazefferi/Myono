@@ -85,7 +85,7 @@ class APastDateIsNotChangedTest {
         AthleteEventService events = mock(AthleteEventService.class);
         AthleteResultService results = mock(AthleteResultService.class);
         UUID run = UUID.randomUUID();
-        when(events.change(eq(ATHLETE), eq(run), any(), any(), any(), any(), any(), any(), any()))
+        when(events.change(eq(ATHLETE), eq(run), any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(AthleteEventService.Change.PAST);
         when(results.record(eq(ATHLETE), eq(run), any(), any())).thenReturn(AthleteResultService.Outcome.WRITTEN);
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
@@ -94,7 +94,7 @@ class APastDateIsNotChangedTest {
                 currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30);
 
         RedirectAttributesModelMap onlyTheResult = new RedirectAttributesModelMap();
-        String back = controller.edit(run, null, null, null, null, null, null, null, null, "storico", "0", "1",
+        String back = controller.edit(run, null, null, null, null, null, null, null, null, null, null, null, "storico", "0", "1",
                 "1", "47", "10", "21,1", null, null, null, null, null, null, null, null, null, null, null, null,
                 onlyTheResult);
         assertThat(back).isEqualTo("redirect:/storico/gare#elenco");
@@ -102,7 +102,7 @@ class APastDateIsNotChangedTest {
         verify(results).record(eq(ATHLETE), eq(run), any(), any());
 
         RedirectAttributesModelMap theDate = new RedirectAttributesModelMap();
-        controller.edit(run, TODAY.plusDays(2), "RACE", "Mezza", null, "RUNNING", null, null, null, "programma", null,
+        controller.edit(run, TODAY.plusDays(2), "RACE", "Mezza", null, "RUNNING", null, null, null, null, null, null, "programma", null,
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
                 theDate);
         assertThat(theDate.getFlashAttributes().get("raceError")).isEqualTo("event.error.past");

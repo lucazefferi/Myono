@@ -101,9 +101,10 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
         AthleteEventView later = date(EventKind.RACE, "Maratona di Roma", 95);
         when(plan.events.view(any(), eq(half.id()), any())).thenReturn(Optional.of(half));
         plan.because("RACE");
-        plan.questions.towards(half.id().toString(), null, null, null, null, plan.session, new RedirectAttributesModelMap());
+        plan.tapped(half.id().toString(), new RedirectAttributesModelMap());
         assertThat(raceShown(List.of(later, half, test))).as("la sua, non l'ultima").isEqualTo(half);
-        plan.questions.towards(null, "MARATHON", null, "3", null, plan.session, new RedirectAttributesModelMap());
+        plan.tapped(NewPlanController.ANOTHER, new RedirectAttributesModelMap());
+        plan.runs("MARATHON", null, "3", null);
         assertThat(raceShown(List.of(half, test))).as("una gara, non il test").isEqualTo(half);
         plan.because("FIT");
         assertThat(raceShown(List.of(half))).isNull();

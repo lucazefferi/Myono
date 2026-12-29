@@ -292,7 +292,7 @@ public class ProgrammeService {
     public List<WeekProgramme> programme(UUID userId) {
         return cycles.current(userId)
                 .map(cycle -> ProgrammeWriter.write(cycle.getGoal(), cycles.blockFor(userId),
-                        cycle.getRaceOn(), setupOf(cycle), cycle.wishes()))
+                        cycle.getRaceOn(), setupOf(cycle), cycle.wishes(), cycle.review().runs()))
                 .orElse(List.of());
     }
 

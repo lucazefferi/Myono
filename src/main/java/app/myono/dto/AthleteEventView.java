@@ -28,7 +28,20 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         /** La corsa scelta dall'atleta per questa gara, o null (V133). */
         UUID activityId,
         /** Vero quando l'ha scelta l'atleta, anche «nessuna»; falso quando vale la regola automatica. */
-        boolean activityChosen) {
+        boolean activityChosen,
+        /** Where it is and how long (29/12); never null. */
+        RaceCourse course) {
+
+    public AthleteEventView {
+        course = course == null ? RaceCourse.NONE : course;
+    }
+
+    /** A date that says neither its place nor its length. */
+    public AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, String title, String note,
+            app.myono.model.SportType sport, long daysAway, java.time.LocalTime startsAt, Short expectedMinutes,
+            UUID activityId, boolean activityChosen) {
+        this(id, eventOn, kind, title, note, sport, daysAway, startsAt, expectedMinutes, activityId, activityChosen, null);
+    }
 
     /**
      * "20 SET 2026", e il mese scritto invece che numerato.
@@ -51,7 +64,7 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
                 event.getTitle(), event.getNote(), event.getSport(),
                 ChronoUnit.DAYS.between(today, event.getEventOn()),
                 event.getStartsAt(), event.getExpectedMinutes(),
-                event.getActivityId(), event.isActivityChosen());
+                event.getActivityId(), event.isActivityChosen(), event.course());
     }
 
     /**

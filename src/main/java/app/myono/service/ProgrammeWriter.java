@@ -2,6 +2,7 @@ package app.myono.service;
 
 import app.myono.dto.CycleWeek;
 import app.myono.dto.PlanWishes;
+import app.myono.dto.PlanWishes.HardRun;
 import app.myono.dto.PlannedDay;
 import app.myono.dto.ProgrammeSetup;
 import app.myono.dto.WeekProgramme;
@@ -108,11 +109,16 @@ public final class ProgrammeWriter {
     /** What one week leaves to the next: the rungs, the last loading week and the last long runs (20/12). */
     private static final class Carry {
         private final RaceSessions.Climb climb = new RaceSessions.Climb();
+        private final List<HardRun> turn;
         private double lastLoad = -1;
         private boolean afterDeload;
         private final ArrayDeque<BigDecimal> longs = new ArrayDeque<>(4);
         private CyclePhase phase;
         private int loads;
+
+        private Carry(List<HardRun> turn) {
+            this.turn = turn;
+        }
     }
 
     // ---------------------------------------------------------------- i passi
@@ -195,12 +201,18 @@ public final class ProgrammeWriter {
      */
     public static List<WeekProgramme> write(RaceGoal goal, List<CycleWeek> block,
             LocalDate raceOn, ProgrammeSetup setup, PlanWishes wishes) {
+        return write(goal, block, raceOn, setup, wishes, List.of());
+    }
+
+    /** @param turn the hard runs the coach chose for this race ({@link RaceSessions#quality}), or none */
+    public static List<WeekProgramme> write(RaceGoal goal, List<CycleWeek> block,
+            LocalDate raceOn, ProgrammeSetup setup, PlanWishes wishes, List<HardRun> turn) {
         if (goal == null || block == null || block.isEmpty() || setup == null) {
             return List.of();
         }
         PlanWishes asked = wishes == null ? PlanWishes.NONE : wishes;
         List<WeekProgramme> programme = new ArrayList<>(block.size());
-        Carry carry = new Carry();
+        Carry carry = new Carry(turn == null ? List.of() : List.copyOf(turn));
         for (CycleWeek week : block) {
             WeekProgramme written = wished(writeOne(goal, week, positionInPhase(block, week), raceOn, setup, carry),
                     asked, setup.unavailable());
@@ -479,7 +491,7 @@ public final class ProgrammeWriter {
                 .max(BigDecimal.valueOf(6));
 
         RaceSessions.Quality quality = capped(
-                RaceSessions.quality(week.phase(), week.deload(), carry.loads, carry.climb, flat, easyPace),
+                RaceSessions.quality(week.phase(), week.deload(), carry.loads, carry.climb, flat, easyPace, carry.turn),
                 planned, longRun);
         BigDecimal qualityKm = BigDecimal.valueOf(quality.km()).setScale(1, RoundingMode.HALF_UP);
 

@@ -2,6 +2,7 @@ package app.myono.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.math.BigDecimal;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -22,18 +23,19 @@ import org.junit.jupiter.api.Test;
 
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.PlanAnswers;
+import app.myono.dto.RaceAnswer;
 import app.myono.dto.PlanCard;
 import app.myono.service.PlanFromAnswers;
 import app.myono.dto.PlanGymCard;
 import app.myono.dto.WeekdayChoice;
 import app.myono.model.EventKind;
-import app.myono.model.PlanRace;
+import app.myono.model.RaceDistance;
 import app.myono.model.PlanReason;
 import app.myono.model.SportType;
 import app.myono.view.Cascade.Context;
 
 /**
- * The pages of «Nuovo piano», rendered whole: «Perché ti alleni?», «Quale gara?», «Cosa vuoi allenare?» (29/12) and «Che giorni puoi?» (28/12). They took the
+ * The pages of «Nuovo piano», rendered whole: «Perché ti alleni?», the ones of a race, «Cosa vuoi allenare?» (29/12) and «Che giorni puoi?» (28/12). They took the
  * place of a form of up to sixteen steps, where testers got lost (<i>«troppo macchinoso»</i>).
  */
 class TheNewPlanPagesRenderTest {
@@ -86,56 +88,96 @@ class TheNewPlanPagesRenderTest {
     }
 
     @Test
-    @DisplayName("«Quale gara?»: quelle in calendario sono un tocco; una nuova è la distanza e fra quanto, o il suo giorno")
-    void theRace() {
+    @DisplayName("«Quale gara?»: quelle in calendario sono un tocco, e l'ultima riga è un'altra gara")
+    void whichRace() {
         var marked = new AthleteEventView(RACE, LocalDate.of(2027, 3, 28), EventKind.RACE, "Mezza di Firenze", null, SportType.RUNNING, 90,
                 null, null, null, false);
-        Map<String, Object> model = shell(PlanAnswers.none(ATHLETE).towards(PlanRace.HALF, null, 3, null), "/piani/nuovo");
+        Map<String, Object> model = shell(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, RACE, null), "/piani/nuovo");
         model.put("races", List.of(marked));
-        model.put("raceChoices", PlanRace.values());
+        String page = page("training/plan-race", model);
+        assertThat(all("<button class=\"race-pick\" type=\"submit\" name=\"segnata\" value=\"([^\"]+)\"", page))
+                .containsExactly(RACE.toString(), "nuova");
+        assertThat(page).contains("Mezza di Firenze").contains(">28 MAR 2027<").contains("Un&#39;altra gara").doesNotContain("onboarding-go");
+        assertThat(all("(aria-current=\"true\")", page)).as("quella di prima è segnata").hasSize(1);
+    }
+
+    private static Map<String, Object> kind(RaceAnswer race, SportType otherSport) {
+        Map<String, Object> model = shell(PlanAnswers.none(ATHLETE).towards(race), "/piani/nuovo");
+        model.put("race", race);
+        model.put("raceSports", List.of(SportType.RUNNING, SportType.TRAIL, SportType.HYROX, SportType.OCR, SportType.CROSSFIT));
+        model.put("otherSport", otherSport);
+        model.put("distances", RaceDistance.values());
+        model.put("version", "b2");
+        return model;
+    }
+
+    /** Davide, 29/12: <i>«una sola schermata per disciplina ed eventuali distanze + box per scrivere dettagli sulla gara»</i>. */
+    @Test
+    @DisplayName("«Che gara è?»: lo sport a tessere, le distanze della strada, i chilometri e il dislivello, e i dettagli scritti o dettati")
+    void whatRaceItIs() {
+        String page = page("training/plan-race-kind", kind(RaceAnswer.NONE.is(SportType.RUNNING, null, RaceDistance.HALF, null, null,
+                "Tanti ponti"), null));
+        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"", page)).containsExactly("RUNNING", "TRAIL", "HYROX", "OCR", "CROSSFIT", "OTHER");
+        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"[^>]*checked", page)).containsExactly("RUNNING");
+        assertThat(all("(?s)name=\"distanza\" value=\"[A-Z0-9]+\"[^>]*>\\s*<span>([^<]+)</span>", page))
+                .containsExactly("5 km", "10 km", "Mezza", "Maratona", "Altra distanza");
+        assertThat(all("name=\"distanza\" value=\"([A-Z0-9]+)\"[^>]*checked", page)).containsExactly("HALF");
+        assertThat(page).containsPattern("name=\"km\" inputmode=\"decimal\"").contains("name=\"salita\"").contains("name=\"altro\"")
+                .containsPattern("(?s)<textarea[^>]*name=\"dettagli\"[^>]*maxlength=\"300\"[^>]*>Tanti ponti</textarea>")
+                .contains("data-dictate").contains(">Avanti<")
+                .as("quello che uno sport non chiede è nascosto: un vincolo del browser fermerebbe l'invio in silenzio").doesNotContain("required")
+                .as("quello che il browser aveva tenuto vale solo su questa versione, e non lo rimette da sé")
+                .containsPattern("<form[^>]*autocomplete=\"off\"[^>]*data-steps-keep[^>]*data-steps-version=\"b2\"");
+
+        String theirs = page("training/plan-race-kind", kind(RaceAnswer.NONE.is(SportType.OTHER, "Duathlon", null, new BigDecimal("30.5"),
+                null, null), null));
+        assertThat(theirs).containsPattern("name=\"altro\" value=\"Duathlon\"[^>]*maxlength=\"60\"").containsPattern("name=\"km\"[^>]*value=\"30,5\"");
+        String lake = page("training/plan-race-kind", kind(RaceAnswer.NONE.is(SportType.SWIMMING, null, null, null, null, null),
+                SportType.SWIMMING));
+        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"[^>]*checked", lake)).as("lo sport di una data del calendario c'è, anche se qui non si offre")
+                .containsExactly("SWIMMING");
+    }
+
+    /** Davide, 29/12: <i>«una schermata per nome data e luogo»</i>. */
+    @Test
+    @DisplayName("«Quando e dove?»: il giorno, o fra quanti mesi per chi non lo sa; il nome e il luogo sono facoltativi")
+    void whenAndWhereItIs() {
+        Map<String, Object> model = shell(PlanAnswers.none(ATHLETE).because(PlanReason.RACE), "/piani/nuovo/gara/tipo");
         model.put("months", PlanAnswers.MONTHS);
         model.put("firstDay", LocalDate.of(2026, 12, 29));
         model.put("lastDay", LocalDate.of(2028, 12, 28));
-        model.put("version", "b2");
-        String page = page("training/plan-race", model);
+        model.put("version", "d4");
+        model.put("race", RaceAnswer.NONE);
+        String page = page("training/plan-race-date", model);
+        assertThat(all("(?s)name=\"fra\" value=\"[a-z0-9]+\"[^>]*>\\s*<span>([^<]+)</span>", page))
+                .containsExactly("So il giorno", "Fra 2 mesi", "Fra 3 mesi", "Fra 6 mesi");
+        assertThat(all("name=\"fra\" value=\"([a-z0-9]+)\"[^>]*checked", page)).as("si parte dal giorno").containsExactly("giorno");
+        assertThat(page).containsPattern("<input type=\"date\" name=\"giorno\"[^>]*min=\"2026-12-29\"[^>]*max=\"2028-12-28\"")
+                .containsPattern("name=\"nome\"[^>]*maxlength=\"120\"").containsPattern("name=\"luogo\"[^>]*maxlength=\"120\"").contains(">Avanti<")
+                .doesNotContain("required")
+                .containsPattern("<form[^>]*autocomplete=\"off\"[^>]*data-steps-keep[^>]*data-steps-version=\"d4\"");
 
-        String known = TemplatePages.element(page, "<form class=\"race-marked\"");
-        assertThat(known).containsPattern("<button class=\"race-pick\" type=\"submit\" name=\"segnata\" value=\"" + RACE + "\"")
-                .contains("Mezza di Firenze").contains(">28 MAR 2027<");
-        String fresh = page.substring(page.indexOf(known) + known.length());
-        assertThat(all("(?s)name=\"gara\" value=\"[A-Z0-9]+\"[^>]*>\\s*<span>([^<]+)</span>", fresh))
-                .containsExactly("5 km", "10 km", "Mezza", "Maratona", "Hyrox", "Un&#39;altra");
-        assertThat(fresh).containsPattern("name=\"gara\" value=\"HALF\"[^>]*checked").containsPattern("name=\"fra\" value=\"3\"[^>]*checked")
-                .containsPattern("<input type=\"date\" name=\"giorno\"[^>]*min=\"2026-12-29\"[^>]*max=\"2028-12-28\"")
-                .contains("maxlength=\"120\"").contains(">Avanti<")
-                .as("il nome e il giorno si vedono solo quando servono: un vincolo del browser fermerebbe l'invio in silenzio")
-                .doesNotContain("required");
-        assertThat(fresh).as("quello che il browser aveva tenuto vale solo su questa versione, e non lo rimette da sé")
-                .containsPattern("<form[^>]*data-steps-keep[^>]*data-steps-version=\"b2\"")
-                .containsPattern("<form[^>]*autocomplete=\"off\"[^>]*data-steps-keep");
-
-        model.put("races", List.of());
-        model.put("answers", PlanAnswers.none(ATHLETE).towards(PlanRace.OTHER, "Corsa dei tre laghi", null, LocalDate.of(2027, 4, 11)));
+        model.put("race", RaceAnswer.NONE.at("Corsa dei tre laghi", "Mantova", null, LocalDate.of(2027, 4, 11)));
         model.put("planError", "plan.race.error.day");
-        String again = page("training/plan-race", model);
-        assertThat(again).doesNotContain("race-marked").contains("value=\"Corsa dei tre laghi\"").contains("value=\"2027-04-11\"")
-                .containsPattern("name=\"fra\" value=\"giorno\"[^>]*checked")
+        assertThat(page("training/plan-race-date", model)).contains("value=\"Corsa dei tre laghi\"").contains("value=\"Mantova\"")
+                .contains("value=\"2027-04-11\"").containsPattern("name=\"fra\" value=\"giorno\"[^>]*checked")
                 .contains("Scegli il giorno della gara: da domani, entro due anni.");
-
-        model.put("answers", PlanAnswers.none(ATHLETE).towards(PlanRace.OTHER, "Corsa dei tre laghi", 3, null));
-        assertThat(page("training/plan-race", model)).as("il giorno rifiutato non è nelle risposte, ma la sua casella resta aperta")
-                .containsPattern("name=\"fra\" value=\"giorno\"[^>]*checked").doesNotContainPattern("name=\"fra\" value=\"3\"[^>]*checked");
+        model.put("race", RaceAnswer.NONE.at(null, null, 3, null));
+        assertThat(all("name=\"fra\" value=\"([a-z0-9]+)\"[^>]*checked", page("training/plan-race-date", model))).containsExactly("3");
     }
 
-    /** The name of a race of theirs and its day are drawn only when they are asked for, by the sheet alone. */
+    /** What a sport does not need is not on its screen: only the sheet hides it, and each case is one line there. */
     @Test
-    @DisplayName("il nome si chiede solo con «Un'altra», il giorno solo con «So già il giorno»")
+    @DisplayName("ogni sport mostra solo le sue domande: le distanze per la corsa, i chilometri dove servono, il dislivello per il trail")
     void whatIsAskedOnlyWhenItApplies() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(css).containsPattern("\\.race-asked[^{}]*\\{[^}]*display:\\s*none")
-                .containsPattern(":has\\([^)]*value=\"OTHER\"\\]:checked\\)[^{}]*\\.is-name[^{}]*\\{")
-                .containsPattern(":has\\([^)]*value=\"giorno\"\\]:checked\\)[^{}]*\\.is-day[^{}]*\\{");
+                .containsPattern(":has\\([^)]*value=\"giorno\"\\]:checked\\)[^{}]*\\.is-day[^{}]*\\{")
+                .containsPattern("name=\"sport\"\\]\\[value=\"RUNNING\"\\]:checked\\) \\.is-distance \\{[^}]*display: grid")
+                .containsPattern("name=\"sport\"\\]\\[value=\"OTHER\"\\]:checked\\) \\.is-name,")
+                .containsPattern("name=\"distanza\"\\]\\[value=\"OTHER\"\\]:checked\\) \\.is-km,")
+                .containsPattern("name=\"sport\"\\]\\[value=\"TRAIL\"\\]:checked\\) \\.is-climb \\{[^}]*display: block");
     }
 
     private static List<String> keysOf(PlanFromAnswers.Trained trained) {

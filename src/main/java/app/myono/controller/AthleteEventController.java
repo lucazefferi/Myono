@@ -13,6 +13,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.myono.dto.EventDuration;
 import app.myono.dto.Pages;
+import app.myono.dto.RaceCourse;
 import app.myono.dto.RaceResultForm;
 import app.myono.model.EventKind;
 import app.myono.model.SportType;
@@ -89,6 +90,9 @@ public class AthleteEventController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
             @RequestParam(required = false) String expectedMinutes,
             @RequestParam(required = false) String expectedHours,
+            @RequestParam(required = false) String raceKm,
+            @RequestParam(required = false) String raceClimb,
+            @RequestParam(required = false) String place,
             @RequestParam(required = false) String from,
             RedirectAttributes redirect) {
 
@@ -107,6 +111,10 @@ public class AthleteEventController {
         if (!duration.readable()) {
             return addRefused("event.error.duration", fromHistory, plan, redirect);
         }
+        RaceCourse course = RaceCourse.typed(raceKm, raceClimb, place);
+        if (course == null) {
+            return addRefused("event.error.course", fromHistory, plan, redirect);
+        }
         EventKind what = EventKind.from(kind);
         // Una gara dice il suo sport (M6, 01/11): senza, valeva come una corsa per tutti - la vigilia, il giorno dopo, la
         // corsa all'ora della gara - e una gara di nuoto spostava le corse. Il campo lo chiede lo script; questo e' il confine.
@@ -114,7 +122,7 @@ public class AthleteEventController {
             return addRefused("event.error.sport", fromHistory, plan, redirect);
         }
         var saved = events.add(userId, eventOn, what, title, note,
-                discipline(sport), startsAt, duration.inMinutes());
+                discipline(sport), startsAt, duration.inMinutes(), course);
 
         if (saved.isEmpty()) {
             return addRefused("event.error.incomplete", fromHistory, plan, redirect);
@@ -204,6 +212,9 @@ public class AthleteEventController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
             @RequestParam(required = false) String expectedMinutes,
             @RequestParam(required = false) String expectedHours,
+            @RequestParam(required = false) String raceKm,
+            @RequestParam(required = false) String raceClimb,
+            @RequestParam(required = false) String place,
             @RequestParam(required = false) String from,
             @RequestParam(required = false) String p,
             @RequestParam(required = false) String withResult,
@@ -230,6 +241,12 @@ public class AthleteEventController {
         if (!duration.readable()) {
             return editRefused(eventId, "event.error.duration", from, page, redirect);
         }
+        RaceCourse course = RaceCourse.typed(raceKm, raceClimb, place);
+        if (course == null) {
+            return editRefused(eventId, "event.error.course", from, page, redirect);
+        }
+        // The sheet of a race already run sends its result and not these: what it does not say stays.
+        boolean said = raceKm != null || raceClimb != null || place != null;
         RaceResultForm result = "1".equals(withResult)
                 ? new RaceResultForm(hours, minutes, seconds, distanceKm, heartRate, elevation, resultNote)
                 : null;
@@ -247,7 +264,7 @@ public class AthleteEventController {
         }
         UUID userId = currentUser.get().id();
         var changed = events.change(userId, eventId, eventOn,
-                EventKind.from(kind), title, note, discipline(sport), startsAt, duration.inMinutes());
+                EventKind.from(kind), title, note, discipline(sport), startsAt, duration.inMinutes(), said ? course : null);
         // Il risultato dopo la data, con il tipo appena salvato: una gara diventata «Intervento» non ne chiede uno, e il
         // servizio lo lascia (NOT_FOUND). La corsa dell'orologio scelta, come in recordResult, solo con il risultato scritto.
         // Una data passata non si corregge (04/11), ma com'è andata sì: il foglio di una gara corsa manda solo il risultato,

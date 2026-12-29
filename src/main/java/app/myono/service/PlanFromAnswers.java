@@ -7,12 +7,15 @@ import app.myono.dto.GymBrief;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanWishes;
+import app.myono.dto.RaceAnswer;
+import app.myono.dto.RaceBrief;
+import app.myono.dto.TextLimits;
 import app.myono.dto.ProposedWeek;
 import app.myono.dto.SportCardBrief;
 import app.myono.model.Experience;
 import app.myono.model.GymPlace;
-import app.myono.model.PlanRace;
 import app.myono.model.PlanReason;
+import app.myono.model.RaceDistance;
 import app.myono.model.RaceGoal;
 import app.myono.model.SportType;
 import java.math.BigDecimal;
@@ -96,7 +99,7 @@ public final class PlanFromAnswers {
                 (short) perWeek, change.km() != null ? BigDecimal.valueOf(change.km()) : goal == null ? null : kmOf(mine, runKm),
                 goal == null ? null : paceOf(mine), wishes.nextWeek(), off, choice,
                 mixed ? new DisciplineMix(share) : DisciplineMix.NONE, gymOf(answers, change, mine, share, place), wishes,
-                false, false);
+                false, false).towards(race ? RaceBrief.of(answers.race()) : RaceBrief.NONE);
     }
 
     /**
@@ -269,8 +272,9 @@ public final class PlanFromAnswers {
 
     /** The day of a race the calendar does not have: the one said, or the Sunday the months lead to. */
     public static LocalDate raceDayOf(PlanAnswers answers, LocalDate today) {
-        return answers.raceOn() != null ? answers.raceOn() : answers.months() == null ? null
-                : today.plusMonths(answers.months()).with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+        RaceAnswer race = answers.race();
+        return race.on() != null ? race.on() : race.months() == null ? null
+                : today.plusMonths(race.months()).with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
     }
 
     /**
@@ -295,6 +299,10 @@ public final class PlanFromAnswers {
         RaceGoal goal = goalOf(answers, date);
         if (goal != null) {
             return new Trained(sportsOf(goal), null);
+        }
+        if (answers.reason() == PlanReason.RACE && answers.race().sport() == SportType.OTHER) {
+            // A race of a sport the app does not have: its plan is that sport's, with the run and the gym beside it.
+            return new Trained(List.of(), answers.race().sportName());
         }
         SportType run = runOf(answers, date);
         SportType own = ownSport(answers, date);
@@ -369,16 +377,15 @@ public final class PlanFromAnswers {
     private static final List<SportType> TOWARDS_A_RUN = List.of(SportType.RUNNING, SportType.TRAIL, SportType.STRENGTH);
 
     /**
-     * How the race of these answers is run, road or trail, when it has no block of its own: a 5 or a 10 km, or one the date or
-     * its name says. Null for every other plan. Its plan always trains it, whatever is ticked.
+     * How the race of these answers is run, road or trail, when it has no block of its own: a 5 or a 10 km, a trail. Null for
+     * every other plan. Its plan always trains it, whatever is ticked.
      */
     public static SportType runOf(PlanAnswers answers, AthleteEventView date) {
         if (answers.reason() != PlanReason.RACE || goalOf(answers, date) != null) {
             return null;
         }
         SportType own = ownSport(answers, date);
-        return own == SportType.RUNNING || own == SportType.TRAIL ? own
-                : date == null && answers.race() != null && answers.race().distance() != null ? SportType.RUNNING : null;
+        return own == SportType.RUNNING || own == SportType.TRAIL ? own : null;
     }
 
     /**
@@ -393,15 +400,29 @@ public final class PlanFromAnswers {
             return TOWARDS_A_RUN;
         }
         SportType own = ownSport(answers, date);
-        return answers.reason() == PlanReason.RACE && own != null && SportType.declarable().contains(own) ? List.of()
+        return answers.reason() == PlanReason.RACE && own != null
+                && (own == SportType.OTHER || SportType.declarable().contains(own)) ? List.of()
                 : SportType.declarable();
     }
 
-    /** The sport of the race itself: the one of the date, or of the name written by hand; null for none of ours. */
+    /** The sport of the race itself, as it was said for this plan, or the one of the date. */
     private static SportType ownSport(PlanAnswers answers, AthleteEventView date) {
-        return date != null ? date.sport()
-                : answers.race() == PlanRace.OTHER ? SportCardBrief.ours(answers.raceName()).map(SportCardBrief.Ours::sport).orElse(null)
-                : null;
+        return answers.race().sport() != null ? answers.race().sport() : date == null ? null : date.sport();
+    }
+
+    /**
+     * A race of the calendar as «Che gara è?» opens on it (29/12): the sport and the length of its date, and where that has
+     * none what its name says, «Mezza di Verona». The athlete sees it chosen, and says the rest.
+     */
+    public static RaceAnswer raceOf(AthleteEventView date) {
+        RaceGoal named = goalOf(date.title(), date.sport());
+        SportType sport = date.sport() != null ? date.sport() : named == RaceGoal.HYROX ? SportType.HYROX
+                : named != null ? SportType.RUNNING : null;
+        BigDecimal km = date.course().km();
+        RaceDistance far = sport != SportType.RUNNING ? null : km != null ? RaceDistance.of(km)
+                : named == RaceGoal.HALF_MARATHON ? RaceDistance.HALF : named == RaceGoal.MARATHON ? RaceDistance.MARATHON : null;
+        return RaceAnswer.NONE.is(sport, sport == SportType.OTHER ? TextLimits.clip(date.title(), TextLimits.TRAINING_PLAN_SPORT) : null, far,
+                far == null || far == RaceDistance.OTHER ? km : null, date.course().climb(), date.note());
     }
 
     /** What the block of a race trains: it runs and lifts, and Hyrox has its stations. */
@@ -419,10 +440,8 @@ public final class PlanFromAnswers {
 
     /** The race with a block of its own these answers lead to, or null: that block has its own sports and its own weeks. */
     public static RaceGoal goalOf(PlanAnswers answers, AthleteEventView date) {
-        return answers.reason() != PlanReason.RACE ? null : date != null ? goalOf(date.title(), date.sport())
-                : answers.race() == null ? null
-                : answers.race() == PlanRace.OTHER ? goalOf(answers.raceName(), ownSport(answers, null))
-                : answers.race().goal();
+        return answers.reason() != PlanReason.RACE ? null : answers.race().sport() != null ? answers.race().goal()
+                : date != null ? goalOf(date.title(), date.sport()) : null;
     }
 
     /** The race the generator counts back from, by its sport or by its name; null for any other. */
@@ -438,8 +457,13 @@ public final class PlanFromAnswers {
                 : MARATHON.matcher(name).find() ? RaceGoal.MARATHON : null;
     }
 
+    /** The name written; a sport the app does not have is said there, because its date has no other place for it. */
     private static String raceNameOf(PlanAnswers answers) {
-        return answers.race() == PlanRace.OTHER ? answers.raceName() : answers.race().distance();
+        String name = answers.race().name();
+        String sport = answers.race().sport() == SportType.OTHER ? answers.race().sportName() : null;
+        return name == null || name.isBlank() ? sport
+                : sport == null || name.toLowerCase(Locale.ROOT).contains(sport.toLowerCase(Locale.ROOT)) ? name
+                : name.strip() + " · " + sport;
     }
 
     private static WeekShare.Lean leanOf(PlanAnswers answers, AthleteEventView date) {

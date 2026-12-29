@@ -1687,13 +1687,29 @@ dialog > p.muted,
 .onboarding form.race-marked { flex: none; display: grid; gap: 8px; margin-bottom: 24px; }
 .onboarding .step-ask { margin: 0; padding: 24px 0 8px; font-size: 18px; font-weight: 500; line-height: 24px; letter-spacing: 0;
   text-transform: none; color: var(--ink); }
-.onboarding .race-when { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.onboarding .race-when { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border: 0; }
 .onboarding .race-on-a-day { grid-column: 1 / -1; }
-.onboarding .race-asked, .onboarding .plan-other-name { display: none; margin: 16px 0 0; font-family: var(--sans); font-size: 16px;
+.onboarding .race-asked, .onboarding .race-said, .onboarding .plan-other-name { display: none; margin: 16px 0 0; font-family: var(--sans); font-size: 16px;
   letter-spacing: 0; text-transform: none; color: var(--mut); }
-.onboarding form:has(input[value="OTHER"]:checked) .race-asked.is-name,
+.onboarding .race-said,
 .onboarding form:has(input[value="giorno"]:checked) .race-asked.is-day,
 .onboarding .plan-sports:has(input[value="OTHER"]:checked) .plan-other-name { display: block; }
+
+/* «Che gara è?»: a length only where the sport has one to say. On the road it is touched, and written when it is none of those;
+   a trail has its climb too; Hyrox and CrossFit are always as long as they are. */
+.onboarding .race-kind > .sport-tiles { margin: 0; }
+.onboarding .race-kind .is-distance { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border: 0; }
+.onboarding .race-numbers { display: flex; gap: 8px; }
+.onboarding .race-numbers > .race-asked { flex: 1 1 0; min-width: 0; }
+.onboarding .race-kind:has(input[name="sport"][value="RUNNING"]:checked) .is-distance { display: grid; }
+.onboarding .race-kind:has(input[name="sport"][value="OTHER"]:checked) .is-name,
+.onboarding .race-kind:has(input[name="sport"][value="TRAIL"]:checked) .is-km,
+.onboarding .race-kind:has(input[name="sport"][value="OCR"]:checked) .is-km,
+.onboarding .race-kind:has(input[name="sport"][value="OTHER"]:checked) .is-km,
+.onboarding .race-kind:has(input[name="sport"][value="RUNNING"]:checked):has(input[name="distanza"][value="OTHER"]:checked) .is-km,
+.onboarding .race-kind:has(input[name="sport"][value="TRAIL"]:checked) .is-climb { display: block; }
+.onboarding .race-kind .plan-change-field { margin-bottom: 24px; }
+.onboarding .race-date > .race-said:last-of-type { margin-bottom: 24px; }
 
 /* «Cosa vuoi allenare?»: the tiles of every other choice of a sport (.plan-tile), without the browser's frame of a group. */
 .onboarding .plan-sports > .sport-tiles { margin: 0 0 24px; padding: 0; border: 0; }

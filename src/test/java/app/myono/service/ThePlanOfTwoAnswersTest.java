@@ -1,5 +1,6 @@
 package app.myono.service;
 
+import app.myono.dto.RaceAnswer;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -22,7 +23,7 @@ import app.myono.model.EventKind;
 import app.myono.model.Experience;
 import app.myono.model.GymPlace;
 import app.myono.model.PlanPurpose;
-import app.myono.model.PlanRace;
+import app.myono.model.RaceDistance;
 import app.myono.model.PlanReason;
 import app.myono.model.RaceGoal;
 import app.myono.model.SportType;
@@ -68,15 +69,15 @@ class ThePlanOfTwoAnswersTest {
     @Test
     @DisplayName("una gara di corsa si prepara correndo, anche con uno sport scritto a mano, un giorno solo o segnata in calendario")
     void aRaceThatIsRunIsRun() {
-        PlanAnswers football = towards(PlanRace.KM10, null).on(days(4), List.of(SportType.RUNNING, SportType.OTHER), "Calcio", null);
+        PlanAnswers football = towards(RaceDistance.KM10, null).on(days(4), List.of(SportType.RUNNING, SportType.OTHER), "Calcio", null);
         assertThat(PlanFromAnswers.trainedFor(football, List.of(), null).sports()).containsExactly(SportType.RUNNING);
-        PlanAnswers byHand = towards(PlanRace.OTHER, "Corsa di Natale").on(days(3), List.of(SportType.OTHER), "Calcio", null);
+        PlanAnswers byHand = towards(RaceDistance.OTHER, "Corsa di Natale").on(days(3), List.of(SportType.OTHER), "Calcio", null);
         assertThat(PlanFromAnswers.trainedFor(byHand, List.of(), null).written()).isNull();
 
-        assertThat(mix(towards(PlanRace.KM5, null).on(days(1), List.of(), null, null), null)).as("con un giorno solo si corre")
+        assertThat(mix(towards(RaceDistance.KM5, null).on(days(1), List.of(), null, null), null)).as("con un giorno solo si corre")
                 .isEqualTo(Map.of(SportType.RUNNING, 1));
         AthleteEventView genoa = race("10 km di Genova", SportType.RUNNING);
-        assertThat(mix(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, genoa.id()).on(days(1), List.of(), null, null), genoa))
+        assertThat(mix(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, genoa.id(), PlanFromAnswers.raceOf(genoa)).on(days(1), List.of(), null, null), genoa))
                 .as("e così verso una segnata in calendario").isEqualTo(Map.of(SportType.RUNNING, 1));
         assertThat(mix(PlanAnswers.none(ATHLETE).because(PlanReason.FIT).on(days(1), List.of(), null, null), null))
                 .as("senza una gara il giorno solo è della palestra").isEqualTo(Map.of(SportType.STRENGTH, 1));
@@ -93,7 +94,7 @@ class ThePlanOfTwoAnswersTest {
             assertThat(PlanFromAnswers.goalOf(other, null)).as(other).isNull();
         }
         assertThat(PlanFromAnswers.goalOf("Trail 21 km", SportType.TRAIL)).isNull();
-        assertThat(PlanFromAnswers.goalOf(towards(PlanRace.OTHER, "Trail 21 km"), null)).as("scritta a mano").isNull();
+        assertThat(PlanFromAnswers.goalOf(towards(RaceDistance.OTHER, "Trail 21 km"), null)).as("scritta a mano").isNull();
     }
 
     @Test
@@ -101,12 +102,12 @@ class ThePlanOfTwoAnswersTest {
     void onlyTheSportsThePlanCanTake() {
         List<SportType> runsAndGym = List.of(SportType.RUNNING, SportType.TRAIL, SportType.STRENGTH);
         AthleteEventView trail = race("Trail del Conero", SportType.TRAIL);
-        assertThat(PlanFromAnswers.choicesFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, trail.id()), trail))
+        assertThat(PlanFromAnswers.choicesFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, trail.id(), PlanFromAnswers.raceOf(trail)), trail))
                 .as("un trail si corre: le corse e la palestra").isEqualTo(runsAndGym);
         AthleteEventView crossfit = race("Open", SportType.CROSSFIT);
-        assertThat(PlanFromAnswers.choicesFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, crossfit.id()), crossfit)).isEmpty();
-        assertThat(PlanFromAnswers.choicesFor(towards(PlanRace.HALF, null), null)).isEmpty();
-        assertThat(PlanFromAnswers.choicesFor(towards(PlanRace.KM5, null), null)).isEqualTo(runsAndGym);
+        assertThat(PlanFromAnswers.choicesFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, crossfit.id(), PlanFromAnswers.raceOf(crossfit)), crossfit)).isEmpty();
+        assertThat(PlanFromAnswers.choicesFor(towards(RaceDistance.HALF, null), null)).isEmpty();
+        assertThat(PlanFromAnswers.choicesFor(towards(RaceDistance.KM5, null), null)).isEqualTo(runsAndGym);
         assertThat(PlanFromAnswers.choicesFor(PlanAnswers.none(ATHLETE).because(PlanReason.FIT), null)).isEqualTo(SportType.declarable());
     }
 
@@ -197,7 +198,7 @@ class ThePlanOfTwoAnswersTest {
         assertThat(left.apart()).isTrue();
         assertThat(left.sports()).isEmpty();
         assertThat(left.never()).isEmpty();
-        PlanAnswers back = said.forTheDate(PlanReason.BACK, UUID.randomUUID());
+        PlanAnswers back = said.forTheDate(PlanReason.BACK, UUID.randomUUID(), null);
         assertThat(back.days()).as("i giorni sono suoi, e lo seguono").containsExactly(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY,
                 DayOfWeek.SATURDAY);
         assertThat(back.wishes()).isEqualTo(PlanWishes.NONE);
@@ -209,7 +210,7 @@ class ThePlanOfTwoAnswersTest {
     @Test
     @DisplayName("il blocco di una gara parte dai chilometri del profilo, poi da quelli delle ultime settimane se sono di più")
     void theKilometresOfTheBlock() {
-        PlanAnswers marathon = towards(PlanRace.MARATHON, null).on(days(4), List.of(), null, null);
+        PlanAnswers marathon = towards(RaceDistance.MARATHON, null).on(days(4), List.of(), null, null);
         assertThat(request(marathon, null, null).baselineKm()).isEqualByComparingTo("20");
         assertThat(request(marathon, null, BigDecimal.valueOf(42)).baselineKm()).isEqualByComparingTo("42");
         assertThat(request(marathon, null, BigDecimal.valueOf(6)).baselineKm()).as("un telefono collegato ieri ne sa una parte")
@@ -306,7 +307,7 @@ class ThePlanOfTwoAnswersTest {
                 new PlanChange(null, null, null, null, null, GymPlace.BODYWEIGHT, false, null));
         assertThat(known(bodyweight, runner, GymPlace.HOME_DUMBBELLS).gym().asked().place()).isEqualTo(GymPlace.BODYWEIGHT);
 
-        PlanAnswers marathon = towards(PlanRace.MARATHON, null).on(List.of(DayOfWeek.values()), List.of(), null, null);
+        PlanAnswers marathon = towards(RaceDistance.MARATHON, null).on(List.of(DayOfWeek.values()), List.of(), null, null);
         assertThat(known(marathon, runner, null).pace()).as("il chilometro secco del profilo").isEqualTo((short) 285);
         assertThat(known(marathon, runner, null).daysPerWeek()).isEqualTo((short) 6);
         assertThat(known(marathon, List.of(level(SportType.RUNNING, Experience.JUST_STARTED, null)), null).daysPerWeek())
@@ -316,11 +317,13 @@ class ThePlanOfTwoAnswersTest {
     @Test
     @DisplayName("ogni ragione chiede il suo piano: lo scopo, la gara con il suo nome, le settimane, la partenza")
     void everyReasonAsksItsPlan() {
-        PlanBookService.Request tenKm = request(towards(PlanRace.KM10, null).on(days(3), List.of(), null, null), null, null);
+        PlanBookService.Request tenKm = request(towards(RaceDistance.KM10, null).on(days(3), List.of(), null, null), null, null);
         assertThat(tenKm.purposes()).containsExactly(PlanPurpose.RACE);
-        assertThat(tenKm.raceName()).as("entra in calendario con la sua distanza").isEqualTo("10 km");
+        assertThat(tenKm.raceName()).as("senza un nome suo lo dà chi la segna in calendario, dalla sua distanza").isNull();
+        assertThat(tenKm.race().course().km()).isEqualByComparingTo("10");
+        assertThat(tenKm.race().sport()).isEqualTo(SportType.RUNNING);
         assertThat(tenKm.weeks()).as("finisce il giorno della gara").isNull();
-        PlanBookService.Request lakes = request(towards(PlanRace.OTHER, "Corsa dei tre laghi").on(days(3), List.of(), null, null), null, null);
+        PlanBookService.Request lakes = request(towards(RaceDistance.OTHER, "Corsa dei tre laghi").on(days(3), List.of(), null, null), null, null);
         assertThat(lakes.raceName()).isEqualTo("Corsa dei tre laghi");
         PlanBookService.Request leaner = request(fit(3).because(PlanReason.LEANER).then("dalla prossima settimana",
                 new PlanWishes(Set.of(), Map.of(), Set.of(), false, true), PlanChange.NONE), null, null);
@@ -330,14 +333,14 @@ class ThePlanOfTwoAnswersTest {
         assertThat(tenKm.fromNextWeek()).isFalse();
         AthleteEventView healed = new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(20), EventKind.SURGERY, "Operazione", null, null, 20,
                 null, null, null, false);
-        assertThat(request(fit(3).forTheDate(PlanReason.HEALED, healed.id()), healed, null).purposes()).containsExactly(PlanPurpose.INJURY_RETURN);
+        assertThat(request(fit(3).forTheDate(PlanReason.HEALED, healed.id(), null), healed, null).purposes()).containsExactly(PlanPurpose.INJURY_RETURN);
     }
 
     @Test
     @DisplayName("cosa allena un piano: lo sport della gara, quello scritto a mano nel profilo, l'OCR da solo, il trail anche accanto ad altri")
     void whatEachPlanTrains() {
         AthleteEventView trail = race("Trail del Conero", SportType.TRAIL);
-        assertThat(PlanFromAnswers.trainedFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, trail.id()), BOTH, trail).sports())
+        assertThat(PlanFromAnswers.trainedFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, trail.id(), PlanFromAnswers.raceOf(trail)), BOTH, trail).sports())
                 .as("il trail della gara, con la palestra e la corsa del profilo").containsExactly(SportType.TRAIL, SportType.RUNNING, SportType.STRENGTH);
         List<AthleteDiscipline> football = List.of(BOTH.get(0), new AthleteDiscipline(SportType.OTHER, null, null, null, "Calcio"));
         assertThat(PlanFromAnswers.trainedFor(fit(3), football, null)).isEqualTo(new PlanFromAnswers.Trained(List.of(), "Calcio"));
@@ -345,7 +348,7 @@ class ThePlanOfTwoAnswersTest {
         assertThat(PlanFromAnswers.trainedFor(chosen(SportType.TRAIL, SportType.STRENGTH), BOTH, null).sports())
                 .containsExactly(SportType.TRAIL, SportType.STRENGTH);
         assertThat(PlanFromAnswers.trainedFor(chosen(SportType.TRAIL), BOTH, null).sports()).containsExactly(SportType.TRAIL);
-        PlanAnswers marathon = towards(PlanRace.MARATHON, null).on(days(3), List.of(), null, null);
+        PlanAnswers marathon = towards(RaceDistance.MARATHON, null).on(days(3), List.of(), null, null);
         assertThat(PlanFromAnswers.leftOut(PlanFromAnswers.trainedFor(marathon, BOTH, null), request(marathon, null, null)))
                 .as("il blocco di una maratona ha già la sua palestra: niente «non ci stanno tutti e due»").isEmpty();
     }
@@ -396,8 +399,13 @@ class ThePlanOfTwoAnswersTest {
         return PlanFromAnswers.requestOf(answers, mine, null, place, null, TODAY, null);
     }
 
-    private static PlanAnswers towards(PlanRace race, String name) {
-        return PlanAnswers.none(ATHLETE).because(PlanReason.RACE).towards(race, name, 3, null);
+    private static PlanAnswers towards(RaceDistance race, String name) {
+        return towards(RaceAnswer.NONE.is(SportType.RUNNING, null, race, race.km() == null ? BigDecimal.valueOf(15) : null, null, null)
+                .at(name, null, 3, null));
+    }
+
+    private static PlanAnswers towards(RaceAnswer race) {
+        return PlanAnswers.none(ATHLETE).because(PlanReason.RACE).towards(race);
     }
 
     private static AthleteEventView race(String title, SportType sport) {

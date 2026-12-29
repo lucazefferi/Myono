@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.myono.dto.ActivitySummary;
 import app.myono.dto.AthleteEventView;
+import app.myono.dto.RaceCourse;
 import app.myono.dto.RaceRun;
 import app.myono.dto.ResultView;
 import app.myono.model.AthleteEvent;
@@ -233,6 +234,14 @@ public class AthleteEventService {
     public java.util.Optional<UUID> add(UUID userId, LocalDate when, EventKind kind,
             String title, String note, SportType sport,
             java.time.LocalTime startsAt, Short expectedMinutes) {
+        return add(userId, when, kind, title, note, sport, startsAt, expectedMinutes, null);
+    }
+
+    /** The same, with where the race is and how long (29/12). */
+    @Transactional
+    public java.util.Optional<UUID> add(UUID userId, LocalDate when, EventKind kind,
+            String title, String note, SportType sport, java.time.LocalTime startsAt, Short expectedMinutes,
+            RaceCourse course) {
         if (when == null || title == null || title.isBlank()) {
             return java.util.Optional.empty();
         }
@@ -243,6 +252,7 @@ public class AthleteEventService {
         // repository finto, che è esattamente come si è rotto un test la prima volta.
         AthleteEvent event = new AthleteEvent(userId, when, kind, name, extra, sport);
         event.planTiming(startsAt, minutesWithin(expectedMinutes));
+        event.describeCourse(course);
         events.save(event);
         giveTheTestItsSession(userId, event);
         // La stessa invalidazione delle sedute: la lettura del coach cambia, quindi va rifatta.
@@ -402,11 +412,37 @@ public class AthleteEventService {
         PAST
     }
 
-    /** La stessa, con l'ora e la durata. */
+    /**
+     * What an athlete says of the race of a new plan, on its date (29/12): the sport, the place, the length, and the details
+     * as its note. A part left empty erases nothing: the date can have been written with more.
+     */
+    @Transactional
+    public void tell(UUID userId, UUID eventId, SportType sport, RaceCourse course, String details) {
+        if (eventId == null) {
+            return;
+        }
+        events.findByIdAndUserId(eventId, userId).filter(event -> event.getKind().canHaveAResult()).ifPresent(event -> {
+            event.correct(event.getEventOn(), event.getKind(), event.getTitle(),
+                    details == null || details.isBlank() ? event.getNote() : trimmed(details, TextLimits.EVENT_NOTE),
+                    sport == null ? event.getSport() : sport);
+            event.describeCourse(course == null ? event.course() : course.over(event.course()));
+            dashboard.invalidate(userId);
+        });
+    }
+
+    /** The correction of a date that says nothing of its place and its length: they stay as they were. */
     @Transactional
     public Change change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
             String title, String note, SportType sport,
             java.time.LocalTime startsAt, Short expectedMinutes) {
+        return change(userId, eventId, when, kind, title, note, sport, startsAt, expectedMinutes, null);
+    }
+
+    /** @param course where it is and how long, as its sheet says them; null when the caller does not speak of them */
+    @Transactional
+    public Change change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
+            String title, String note, SportType sport,
+            java.time.LocalTime startsAt, Short expectedMinutes, RaceCourse course) {
         LocalDate today = clock.today(userId);
         return events.findByIdAndUserId(eventId, userId).map(event -> {
             // Prima di tutto il resto: una data passata non si corregge, nemmeno con un modulo incompleto (04/11).
@@ -436,7 +472,8 @@ public class AthleteEventService {
             }
             giveTheTestItsSession(userId, event);
             event.planTiming(startsAt, minutesWithin(expectedMinutes));
-                dashboard.invalidate(userId);
+            event.describeCourse(course == null ? event.course() : course);
+            dashboard.invalidate(userId);
             return Change.CHANGED;
         }).orElse(Change.NOT_FOUND);
     }
@@ -664,6 +701,16 @@ public class AthleteEventService {
         line.append(" \"").append(event.getTitle())
                 .append("\" on ").append(event.getEventOn())
                 .append(" — ").append(when);
+        RaceCourse course = event.course();
+        if (course.km() != null) {
+            line.append(". Distance: ").append(course.km().toPlainString()).append(" km");
+        }
+        if (course.climb() != null) {
+            line.append(". Climb: ").append(course.climb()).append(" m");
+        }
+        if (course.place() != null) {
+            line.append(". Place: \"").append(course.place()).append('"');
+        }
         if (event.getNote() != null) {
             line.append(". Their note: \"").append(event.getNote()).append('"');
         }

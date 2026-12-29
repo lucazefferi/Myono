@@ -151,6 +151,27 @@ class NewPlanForTests {
         return questions.because(why, session, new RedirectAttributesModelMap());
     }
 
+    /** A race on the road that is not in the calendar, on its two pages; answers where the last one sends. */
+    String runs(String distance, String name, String when, String day) {
+        String next = race("RUNNING", null, distance, "OTHER".equals(distance) ? "15" : null, null, null, new RedirectAttributesModelMap());
+        return next.endsWith(NewPlanController.RACE_DATE) ? date(name, null, when, day, new RedirectAttributesModelMap()) : next;
+    }
+
+    /** «Quale gara?»: one of the calendar, or {@link NewPlanController#ANOTHER}. */
+    String tapped(String race, RedirectAttributesModelMap redirect) {
+        return questions.which(race, session, redirect);
+    }
+
+    /** «Che gara è?». */
+    String race(String sport, String written, String distance, String km, String climb, String details, RedirectAttributesModelMap redirect) {
+        return questions.isOf(sport, written, distance, km, climb, details, session, redirect);
+    }
+
+    /** «Quando e dove?». */
+    String date(String name, String place, String when, String day, RedirectAttributesModelMap redirect) {
+        return questions.dated(name, place, when, day, session, redirect);
+    }
+
     /** «Che giorni puoi?», with the sports of the profile and no card of the athlete's. */
     String on(String... days) {
         return on(List.of(days), null, null, null, new RedirectAttributesModelMap());

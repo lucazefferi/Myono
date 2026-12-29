@@ -186,7 +186,7 @@ class TheAthletesWordsChangeThePlanTest {
         PlanWishes rules = new PlanWishes(Set.of(), Map.of(), Set.of(DayOfWeek.MONDAY), true, false, Map.of(),
                 List.of(PlanWishes.HardRun.INTERVALS));
         plan.because("RACE");
-        plan.questions.towards(null, "MARATHON", null, "6", null, plan.session, new RedirectAttributesModelMap());
+        plan.runs("MARATHON", null, "6", null);
         plan.on("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY");
         reads(rules, all, false);
         assertThat(say("tante cose")).isEmpty();
@@ -356,7 +356,7 @@ class TheAthletesWordsChangeThePlanTest {
     void theKilometresItStartsFrom() {
         assertThat(page().get("startKm")).as("senza una gara non c'è un blocco").isNull();
         plan.because("RACE");
-        plan.questions.towards(null, "MARATHON", null, "6", null, plan.session, new RedirectAttributesModelMap());
+        plan.runs("MARATHON", null, "6", null);
         plan.on("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY");
         assertThat(page().get("startKm")).asInstanceOf(InstanceOfAssertFactories.BIG_DECIMAL).isPositive()
                 .isEqualByComparingTo(plan.request().baselineKm());

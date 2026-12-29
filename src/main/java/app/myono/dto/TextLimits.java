@@ -145,6 +145,10 @@ public final class TextLimits {
     public static final int EVENT_TITLE = 120;
     /** La nota di una data segnata. */
     public static final int EVENT_NOTE = 300;
+    /** Where a race is: {@code athlete_events.place} (V309). */
+    public static final int EVENT_PLACE = 120;
+    /** The metres uphill of a race, up to 30000. */
+    public static final int EVENT_CLIMB = 5;
 
     // ---------- allenamento ----------
 

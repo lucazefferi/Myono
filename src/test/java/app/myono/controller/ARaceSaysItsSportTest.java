@@ -1,5 +1,6 @@
 package app.myono.controller;
 
+import app.myono.dto.RaceCourse;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -50,19 +51,19 @@ class ARaceSaysItsSportTest {
     @DisplayName("segnare una gara senza sport: niente si scrive, e il foglio dice di sceglierlo; un evento senza va bene")
     void aNewRaceWithoutItsSportIsRefused() {
         AthleteEventService events = mock(AthleteEventService.class);
-        when(events.add(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(UUID.randomUUID()));
+        when(events.add(any(), any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(UUID.randomUUID()));
         AthleteEventController controller = controller(events);
 
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-        controller.add(DAY, "RACE", "Gara del parco", null, "", null, null, null, null, refused);
+        controller.add(DAY, "RACE", "Gara del parco", null, "", null, null, null, null, null, null, null, refused);
         assertThat(refused.getFlashAttributes().get("eventError")).isEqualTo("event.error.sport");
-        verify(events, never()).add(any(), any(), any(), any(), any(), any(), any(), any());
+        verify(events, never()).add(any(), any(), any(), any(), any(), any(), any(), any(), any());
 
-        controller.add(DAY, "OTHER", "Matrimonio", null, "", null, null, null, "piano", new RedirectAttributesModelMap());
-        controller.add(DAY, "RACE", "Gara del parco", null, "SWIMMING", null, null, null, "piano",
+        controller.add(DAY, "OTHER", "Matrimonio", null, "", null, null, null, null, null, null, "piano", new RedirectAttributesModelMap());
+        controller.add(DAY, "RACE", "Gara del parco", null, "SWIMMING", null, null, null, null, null, null, "piano",
                 new RedirectAttributesModelMap());
-        verify(events).add(ATHLETE, DAY, EventKind.OTHER, "Matrimonio", null, null, null, null);
-        verify(events).add(ATHLETE, DAY, EventKind.RACE, "Gara del parco", null, SportType.SWIMMING, null, null);
+        verify(events).add(ATHLETE, DAY, EventKind.OTHER, "Matrimonio", null, null, null, null, RaceCourse.NONE);
+        verify(events).add(ATHLETE, DAY, EventKind.RACE, "Gara del parco", null, SportType.SWIMMING, null, null, RaceCourse.NONE);
     }
 
     @Test

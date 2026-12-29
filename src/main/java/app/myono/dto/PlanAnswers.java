@@ -1,11 +1,9 @@
 package app.myono.dto;
 
-import app.myono.model.PlanRace;
 import app.myono.model.PlanReason;
 import app.myono.model.SportType;
 import java.io.Serializable;
 import java.time.DayOfWeek;
-import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -20,10 +18,7 @@ import java.util.UUID;
  *
  * @param userId    whose answers they are: a session never hands them to another athlete
  * @param reason    «Perché ti alleni?», or null before the first answer
- * @param race      «Quale gara?», or null for a race already marked and for a plan without one
- * @param raceName  the name written for a race that is none of ours
- * @param months    «Fra quanto?», when the day is not known
- * @param raceOn    the day of the race, when it is known
+ * @param race      the race, from «Che gara è?» and «Quando e dove?»; {@link RaceAnswer#NONE} for a plan without one
  * @param eventId   the date of the calendar the plan is for: a race already marked, or the return it was opened from
  * @param days      «Che giorni puoi?», in the order of the week
  * @param sports    «Cosa vuoi allenare?», the sports of this plan; empty for the ones of the profile, as they were found there
@@ -33,8 +28,7 @@ import java.util.UUID;
  * @param wishes    the rules of the week they asked there
  * @param change    what their words change of the answers above
  */
-public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String raceName, Integer months, LocalDate raceOn,
-        UUID eventId, List<DayOfWeek> days, List<SportType> sports, String sportName, List<UUID> cards, String gymWords,
+public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID eventId, List<DayOfWeek> days, List<SportType> sports, String sportName, List<UUID> cards, String gymWords,
         PlanWishes wishes, PlanChange change) implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -43,6 +37,7 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
     public static final List<Integer> MONTHS = List.of(2, 3, 6);
 
     public PlanAnswers {
+        race = race == null ? RaceAnswer.NONE : race;
         days = days == null ? List.of() : List.copyOf(new TreeSet<>(days));
         sports = sports == null ? List.of() : List.copyOf(new LinkedHashSet<>(sports));
         cards = cards == null ? List.of() : List.copyOf(new LinkedHashSet<>(cards));
@@ -52,7 +47,7 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
 
     /** Nothing answered yet. */
     public static PlanAnswers none(UUID userId) {
-        return new PlanAnswers(userId, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        return new PlanAnswers(userId, null, null, null, null, null, null, null, null, null, null);
     }
 
     /**
@@ -60,23 +55,24 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
      * asked under the proposal of the one before does not follow, except the days, which are the athlete's.
      */
     public PlanAnswers because(PlanReason why) {
-        boolean race = why == PlanReason.RACE;
         boolean same = why == reason;
-        return new PlanAnswers(userId, why, race ? this.race : null, race ? raceName : null, race ? months : null,
-                race ? raceOn : null, null, same ? days : List.copyOf(trainable()), sports, sportName, cards,
+        return new PlanAnswers(userId, why, why == PlanReason.RACE && eventId == null ? race : null, null, same ? days : List.copyOf(trainable()), sports, sportName, cards,
                 same ? gymWords : null, same ? wishes : null, same ? change : null);
     }
 
-    /** A race that is not in the calendar yet: its day, or in how many months. */
-    public PlanAnswers towards(PlanRace chosen, String name, Integer inMonths, LocalDate on) {
-        return new PlanAnswers(userId, PlanReason.RACE, chosen, chosen == PlanRace.OTHER ? name : null,
-                on == null ? inMonths : null, on, null, days, sports, sportName, cards, gymWords, wishes, change);
+    /** What is said of the race, of the calendar or not. */
+    public PlanAnswers towards(RaceAnswer said) {
+        return new PlanAnswers(userId, PlanReason.RACE, said, eventId, days, sports, sportName, cards, gymWords, wishes, change);
     }
 
-    /** A date of the calendar: the race the plan ends on, or the return it starts from. The words follow as in {@link #because}. */
-    public PlanAnswers forTheDate(PlanReason why, UUID event) {
+    /**
+     * A date of the calendar: the race the plan ends on, or the return it starts from. The words follow as in {@link #because}.
+     *
+     * @param known what the date says of its race, for the screen that asks it; null for a return
+     */
+    public PlanAnswers forTheDate(PlanReason why, UUID event, RaceAnswer known) {
         PlanAnswers one = because(why);
-        return new PlanAnswers(userId, why, null, null, null, null, event, one.days, sports, sportName, cards, one.gymWords,
+        return new PlanAnswers(userId, why, known, event, one.days, sports, sportName, cards, one.gymWords,
                 one.wishes, one.change);
     }
 
@@ -93,7 +89,7 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
     public PlanAnswers on(List<DayOfWeek> chosen, List<SportType> trained, String written, List<UUID> mine) {
         boolean asFound = Set.copyOf(chosen).equals(trainable()) && Set.copyOf(trained).equals(Set.copyOf(sports))
                 && Objects.equals(written, sportName);
-        return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, chosen, trained, written, mine,
+        return new PlanAnswers(userId, reason, race, eventId, chosen, trained, written, mine,
                 gymWords, wishes.within(chosen), asFound ? change.withoutOn() : change.withoutDays());
     }
 
@@ -107,8 +103,7 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
     }
 
     private PlanAnswers with(String words, PlanWishes rules, PlanChange asked) {
-        return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, days, sports, sportName, cards, words,
-                rules, asked);
+        return new PlanAnswers(userId, reason, race, eventId, days, sports, sportName, cards, words, rules, asked);
     }
 
     /** The days this plan can use: the ones ticked, with the ones added under the proposal and without the ones taken back. */
@@ -120,9 +115,8 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
         return all;
     }
 
-    /** Whether the race page has its answer. */
+    /** Whether the screens of the race have their answer: a race of the calendar has its day. */
     public boolean raceKnown() {
-        return eventId != null || race != null && (months != null || raceOn != null)
-                && (race != PlanRace.OTHER || raceName != null && !raceName.isBlank());
+        return race.knowsWhat() && (eventId != null || race.knowsWhen());
     }
 }

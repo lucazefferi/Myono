@@ -310,9 +310,12 @@
                   th:text="${raceCard.monthLabel(#locale)}">OTT</span></span><span
             th:text="${raceCard.sportSuffix() != null} ? #{'race.card.name.' + ${raceCard.sportSuffix()}} : #{race.card.name}">Gara corsa</span></h3>
         <span class="race-card-name" th:text="${raceCard.title()}">10k Sestri Levante</span>
+        <span class="race-card-place" th:if="${raceCard.course().place() != null}" th:text="${raceCard.course().place()}">Sestri Levante</span>
         <!--/* Ora e durata prevista: quello che c'e', separati dal punto che scrive il foglio di stile. La disciplina e' nel
              titolo dal 09/11. */-->
-        <span class="race-card-facts">
+        <span class="race-card-facts" th:with="course=${raceCard.course()}">
+            <span th:if="${course.km() != null}" th:text="#{race.card.km(${course.kmAsWritten(#locale)})}">21.1 km</span>
+            <span th:if="${course.climb() != null}" th:text="#{race.card.climb(${course.climb()})}">300 m up</span>
             <span th:if="${raceCard.startsAt() != null}"
                   th:text="#{next.planned.at(${raceCard.startsAtLabel()})}">at 9:30</span>
             <span th:if="${raceCard.expectedMinutes() != null}"

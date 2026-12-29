@@ -1,11 +1,13 @@
 package app.myono.model;
 
+import app.myono.dto.RaceCourse;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -74,6 +76,17 @@ public class AthleteEvent {
     @Column(name = "expected_minutes")
     private Short expectedMinutes;
 
+    /** Where it is, in the athlete's words (29/12, V309); null for a date that has no race to run. */
+    @Column(name = "place", length = 120)
+    private String place;
+
+    @Column(name = "distance_km", precision = 7, scale = 3)
+    private BigDecimal distanceKm;
+
+    /** The metres uphill. */
+    @Column(name = "climb_m")
+    private Integer climbMetres;
+
     /**
      * La corsa che l'atleta ha scelto per questa gara nel foglio del risultato, o null (04/10, V133).
      *
@@ -121,6 +134,18 @@ public class AthleteEvent {
         boolean timed = kind.canHaveAResult();
         this.startsAt = timed ? start : null;
         this.expectedMinutes = timed ? minutes : null;
+    }
+
+    /** Where it is and how long: only for a race or a test, like {@link #planTiming}, and after {@link #correct} as well. */
+    public void describeCourse(RaceCourse course) {
+        RaceCourse said = course == null || !kind.canHaveAResult() ? RaceCourse.NONE : course;
+        this.place = said.place();
+        this.distanceKm = said.km();
+        this.climbMetres = said.climb();
+    }
+
+    public RaceCourse course() {
+        return new RaceCourse(distanceKm, climbMetres, place);
     }
 
     /**

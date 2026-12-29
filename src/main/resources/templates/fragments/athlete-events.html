@@ -238,6 +238,7 @@
 */-->
 <th:block th:fragment="eventFields(idPrefix, event)"
           th:with="chosenSport=${event != null ? event.sport() : null},
+                   course=${event != null ? event.course() : T(app.myono.dto.RaceCourse).NONE},
                    hoursPart=${event != null ? event.expectedHoursPart() : null},
                    minutesPart=${event != null ? event.expectedMinutesPart() : null}">
     <!--/* Cinque tipi e non una casella di testo: il tipo cambia cosa se ne fa il coach -
@@ -324,13 +325,14 @@
         */-->
         <div data-event-sport th:with="declarable=${T(app.myono.model.SportType).declarable()},
                                          sportLabel=${idPrefix + 'sport-label'},
-                                         chosenId=${chosenSport != null} ? ${chosenSport.id()} : null"
+                                         chosenId=${chosenSport != null} ? ${chosenSport.id()} : null,
+                                         outside=${chosenSport != null and !declarable.contains(chosenSport)} ? ${chosenSport} : null"
              th:attr="data-missing-message=#{event.error.sport}">
             <p class="event-sport-label" th:id="${sportLabel}" th:text="#{event.field.sport}">Which one</p>
             <!--/* Le tessere di tutte le scelte (08/12, Luca: «ovunque dove si sceglie una disciplina»; fino ad allora una
                  tendina), con «Nessuna in particolare» per prima. Obbligatoria solo per la gara: lo scrive app.js sulle
                  tessere quando cambia il tipo. */-->
-            <th:block th:replace="~{fragments/sport-tiles :: tiles(${declarable}, ${chosenId}, null, false, 'event.sport.none',
+            <th:block th:replace="~{fragments/sport-tiles :: tiles(${declarable}, ${chosenId}, ${outside}, false, 'event.sport.none',
                     false, ${sportLabel})}"></th:block>
         </div>
 
@@ -355,6 +357,20 @@
           rifiuto nuovo che nessuno ha deciso.
         */-->
         <div data-event-timing>
+            <!--/* Where it is and how long (29/12, Davide: «sport, eventuale distanza, data, luogo … per la card in app»): the same
+                 a new plan asks for its race, to be corrected here. Text boxes with the shape the server reads. */-->
+            <label th:for="${idPrefix} + 'place'" th:text="#{event.field.place}">Where is it</label>
+            <input th:id="${idPrefix} + 'place'" name="place" type="text" autocomplete="off" th:value="${course.place()}"
+                   th:maxlength="${T(app.myono.dto.TextLimits).EVENT_PLACE}">
+            <label th:for="${idPrefix} + 'km'" th:text="#{event.field.km}">How many kilometres</label>
+            <input th:id="${idPrefix} + 'km'" name="raceKm" type="text" inputmode="decimal" autocomplete="off"
+                   th:value="${course.kmAsWritten(#locale)}" th:maxlength="${T(app.myono.dto.TextLimits).RESULT_DISTANCE_KM}"
+                   th:pattern="${T(app.myono.dto.RaceResultForm).DISTANCE_PATTERN}" th:title="#{result.field.distance.shape}">
+            <label th:for="${idPrefix} + 'climb'" th:text="#{event.field.climb}">Climb in metres</label>
+            <input th:id="${idPrefix} + 'climb'" name="raceClimb" type="text" inputmode="numeric" autocomplete="off"
+                   th:value="${course.climb()}" th:maxlength="${T(app.myono.dto.TextLimits).EVENT_CLIMB}"
+                   th:pattern="${T(app.myono.dto.RaceCourse).CLIMB_PATTERN}" th:title="#{event.field.climb.shape}">
+
             <label th:for="${idPrefix} + 'start'" th:text="#{event.field.startsAt}">Start time</label>
             <input th:id="${idPrefix} + 'start'" name="startsAt" type="time" th:value="${event != null ? event.startsAt() : null}">
 

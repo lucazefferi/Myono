@@ -1278,7 +1278,7 @@ public class PlanCalendar {
         var setup = ProgrammeService.setupOf(plan);
         var weeks = ProgrammeWriter.write(plan.getGoal(),
                 Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup,
-                plan.wishes());
+                plan.wishes(), plan.review().runs());
         // I giorni senza sedute dure chiesti sotto la proposta (05/11): né il test né una dura spostata ci vanno.
         Set<DayOfWeek> easy = plan.wishes().easy();
         Set<LocalDate> closedToHard = beside.closedToHard(taken);

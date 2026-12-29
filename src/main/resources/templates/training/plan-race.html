@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <!--
-  «Quale gara?», between the two questions, only for who prepares one (28/12, NewPlanController). The races already in the
-  calendar come first and a tap goes on; a new one is its distance and in how many months, or its day. The name of a race that
-  is none of these and the day show only when they are asked for (app.css), with no constraint of the browser: the server says
-  what is missing.
+  «Quale gara?», only for who has a race in the calendar (28/12; of its own since 29/12): a tap on it, or on another one, and
+  the next page asks what race it is (plan-race-kind).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -19,7 +17,7 @@
 
         <div class="step-body">
             <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
-            <form class="race-marked" th:unless="${races.isEmpty()}" th:action="@{/piani/nuovo/gara}" method="post" data-send-once>
+            <form class="race-marked" th:action="@{/piani/nuovo/gara}" method="post" data-send-once>
                 <button class="race-pick" type="submit" name="segnata" th:each="race : ${races}" th:value="${race.id()}"
                         th:attr="aria-current=${race.id() == answers.eventId()} ? 'true' : null">
                     <span class="race-pick-ico" aria-hidden="true"><span
@@ -27,37 +25,10 @@
                     <span class="race-pick-what" th:text="${race.title()}">Rome Half</span>
                     <span class="race-pick-when" th:text="${race.dayLabel(#locale)}">16 NOV 2026</span>
                 </button>
-            </form>
-
-            <form th:action="@{/piani/nuovo/gara}" method="post" autocomplete="off" data-send-once data-steps-keep data-steps-ends=""
-                  th:attr="data-steps-version=${version}">
-                <fieldset class="programme-kinds">
-                    <legend class="sr-only" th:text="#{plan.race.heading}">Which race?</legend>
-                    <label class="programme-pill" th:each="race : ${raceChoices}">
-                        <input type="radio" name="gara" th:value="${race.name()}" th:checked="${race == answers.race()}">
-                        <span th:text="${race.distance()} ?: #{'plan.race.' + ${race.messageSuffix()}}">Half</span>
-                    </label>
-                </fieldset>
-                <label class="race-asked is-name"><span th:text="#{plan.race.name}">What is it called?</span>
-                    <input type="text" name="nome" th:value="${answers.raceName()}" autocomplete="off"
-                           th:maxlength="${T(app.myono.dto.TextLimits).EVENT_TITLE}"></label>
-
-                <fieldset class="programme-kinds race-when">
-                    <legend class="step-ask" th:text="#{plan.race.when}">How far off?</legend>
-                    <label class="programme-pill" th:each="many : ${months}">
-                        <input type="radio" name="fra" th:value="${many}"
-                               th:checked="${answers.raceOn() == null and planError != 'plan.race.error.day' and many == answers.months()}">
-                        <span th:text="#{plan.race.months(${many})}">2 months</span>
-                    </label>
-                    <label class="programme-pill race-on-a-day">
-                        <input type="radio" name="fra" value="giorno" th:checked="${answers.raceOn() != null or planError == 'plan.race.error.day'}">
-                        <span th:text="#{plan.race.day}">I know the day</span>
-                    </label>
-                </fieldset>
-                <label class="race-asked is-day"><span th:text="#{plan.race.on}">The day of the race</span>
-                    <input type="date" name="giorno" th:value="${answers.raceOn()}" th:min="${firstDay}" th:max="${lastDay}"></label>
-
-                <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.race.go}">Next</button>
+                <button class="race-pick" type="submit" name="segnata" value="nuova">
+                    <span class="race-pick-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('plus')}"></span></span>
+                    <span class="race-pick-what" th:text="#{plan.race.another}">Another race</span>
+                </button>
             </form>
         </div>
     </div>
