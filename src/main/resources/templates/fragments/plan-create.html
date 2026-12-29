@@ -361,7 +361,7 @@
                         <small class="plan-create-exercise-summary-variant" data-plan-create-summary-variant
                                th:if="${rowVariants != null and exRow.index < #lists.size(rowVariants) and rowVariants[exRow.index] != null}"
                                th:attr="data-variant-of=${ex.name()}"
-                               th:text="#{session.variant.line(${rowVariants[exRow.index]})}">variante braccio singolo</small>
+                               th:text="${rowVariants[exRow.index]}">braccio singolo</small>
                         <!--/* «4 × 4-6» when every set has the same repetitions, «· RIR 2» or «· CED» only on the open card
                              (21/12, the mock of RIR and CED): the closed list says what is done, the open card how hard. */-->
                         <span class="plan-create-exercise-summary-line"><span class="plan-create-exercise-summary-meta"

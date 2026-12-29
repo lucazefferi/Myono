@@ -7574,8 +7574,8 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
   cursor: pointer;
 }
 .session-variant-chip.is-none { color: var(--mut); }
-/* The variant under the name of the exercise: a line of its own in the accent, smaller than the name. */
-.session-exercise-variant { flex: 0 0 100%; font-size: 15px; line-height: 1.2; font-weight: 400; color: var(--accent-text); }
+/* The variant under the name of the exercise: a line of its own, white like the name (29/12, Davide) and smaller. */
+.session-exercise-variant { flex: 0 0 100%; font-size: 15px; line-height: 1.2; font-weight: 400; color: var(--ink); }
 /* Le etichette dei moduli della carta sono occhielli maiuscoli (RIP, KG, NOTA): queste due sono caselle da leggere. */
 .session-exercise label.session-single,
 .session-exercise label.session-keep-note {

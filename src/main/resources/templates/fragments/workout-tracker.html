@@ -456,7 +456,7 @@
                     <span class="session-recap-name">
                         <span class="session-recap-label" th:text="${exercise.exerciseName()}">Crunch</span>
                         <small class="session-recap-variant" th:if="${exercise.variant() != null}"
-                               th:text="#{session.variant.line(${exercise.variant()})}">variante braccio singolo</small>
+                               th:text="${exercise.variant()}">braccio singolo</small>
                     </span>
                     <span class="session-recap-meta" th:with="lifted=${exercise.liftedLabel(#locale)}"
                           th:text="#{session.recap.sets(${exercise.doneCount()}, ${exercise.setCount()})}
@@ -945,7 +945,7 @@
                 <span class="session-exercise-label" th:text="${exercise.exerciseName()}">Panca piana</span>
                 <!--/* The variant the exercise is done in today (23/12), under its name: it has a history of its own. */-->
                 <span class="session-exercise-variant" th:if="${exercise.variant() != null}"
-                      th:text="#{session.variant.line(${exercise.variant()})}">variante braccio singolo</span>
+                      th:text="${exercise.variant()}">braccio singolo</span>
                 <!--/* The pen beside the name of an exercise added here (21/12): it opens the field to rename it, which is
                      hidden once the exercise has a name. A tap on it does not fold the card (app.js). */-->
                 <button class="session-rename-open" type="button" data-rename-open
@@ -1103,7 +1103,7 @@
                               usedBefore=${variantsUsed != null ? variantsUsed.get(exercise.id()) : null}">
                 <summary class="session-tool" th:classappend="${exercise.variant() != null} ? 'is-on'">
                     <th:block th:replace="~{fragments/icons :: icon('sliders')}"></th:block>
-                    <span th:text="#{session.tool.variant}">Variante</span>
+                    <span th:text="#{session.tool.variant}">+ Variante</span>
                 </summary>
                 <div class="session-variant-box">
                     <form method="post" th:action="${variantAt}" th:hx-post="${variantAt}"
