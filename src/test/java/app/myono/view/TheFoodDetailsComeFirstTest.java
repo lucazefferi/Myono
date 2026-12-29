@@ -32,10 +32,11 @@ class TheFoodDetailsComeFirstTest {
         String actions = TemplatePages.element(page, "<div class=\"nutrition-actions\"");
         assertThat(actions.indexOf("<details class=\"nutrition-fold\"")).as("i dettagli fra i comandi, dopo la domanda")
                 .isGreaterThan(actions.indexOf("class=\"nutrition-ask\""));
-        assertThat(actions.indexOf("class=\"nutrition-ask\"")).as("la domanda sotto la casella del pasto")
-                .isGreaterThan(actions.indexOf("<div class=\"meal-log\" id=\"pasto\""));
-        assertThat(actions.indexOf("<div class=\"meal-log\" id=\"pasto\"")).isGreaterThanOrEqualTo(0);
-        assertThat(page.indexOf("class=\"nutrition-actions\"")).as("i comandi sotto gli anelli")
-                .isGreaterThan(page.indexOf("class=\"macro-rings\""));
+        // Since 29/12 the box of the meal closes the view that ends above the bar, and the commands come after it.
+        String view = TemplatePages.element(page, "<div class=\"nutrition-frame\"");
+        assertThat(view.indexOf("<div class=\"meal-log\" id=\"pasto\"")).as("la casella sotto gli anelli, nella stessa inquadratura")
+                .isGreaterThan(view.indexOf("class=\"macro-rings\""));
+        assertThat(page.indexOf("class=\"nutrition-actions\"")).as("i comandi sotto la casella del pasto")
+                .isGreaterThan(page.indexOf(view) + view.length() - 1);
     }
 }

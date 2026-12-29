@@ -1153,13 +1153,13 @@
 <nav class="actions-bar" id="actions-bar" th:if="${chrome == true and duringSetup == null and barHidden == null}"
      th:attr="aria-label=#{nav.actions}">
     <!--/* Il pasto: la piega del pasto nel monitor della home, con il testo e la foto (Luca: «inserisci un pasto > rimanda
-         a scheda per inserire testo o foto del pasto»), aperta e con sopra le quattro caselle di oggi (#macro-oggi):
+         a scheda per inserire testo o foto del pasto»), aperta, nell'inquadratura intera di «Alimentazione» (#nutrition):
          «Registra un pasto deve aprire esattamente questa schermata così, sempre» (02/11). */-->
     <!--/* Each command has its box above it, saying what it is for (14/12, Luca: «sopra alle icone c'è un box della stessa
          dimensione che spiega a cosa servono quei comandi»). A sibling, not inside the tile: the gesture picks tiles only. */-->
     <p class="actions-hint" aria-hidden="true"><b th:text="#{nav.actions.meal.title}">Meal</b><span
        th:text="#{nav.actions.meal.hint}">Upload or take a photo, or write what you eat</span></p>
-    <a class="mic-fab actions-tile" th:href="@{/dashboard(pasto='')} + '#macro-oggi'"
+    <a class="mic-fab actions-tile" th:href="@{/dashboard(pasto='')} + '#nutrition'"
        th:attr="aria-label=#{nav.actions.meal},title=#{nav.actions.meal}">
         <span th:replace="~{fragments/icons :: icon('meal')}"></span>
         <span class="actions-word only-vetro" aria-hidden="true" th:text="#{nav.actions.meal}">Log a meal</span>
@@ -1317,6 +1317,8 @@
 <script th:src="@{/js/pieghe.js}" defer></script>
 <!--/* The tabs of the home (14/12): the tab without a new page, the edge swipe, the frame of the open part, the feed. */-->
 <script th:src="@{/js/home-tabs.js}" defer></script>
+<!--/* The box of the meal above the keyboard (29/12). Here and not on the Home: the Home also arrives without a reload. */-->
+<script th:src="@{/js/meal-box.js}" defer></script>
 <script th:src="@{/js/dot-field.js}" defer></script>
 </body>
 </html>

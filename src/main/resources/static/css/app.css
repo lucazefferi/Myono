@@ -5893,7 +5893,6 @@ section[id],
 dialog[id],
 #nutrition,
 #pasto,
-#macro-oggi,
 #checkin-errore,
 #checkin-say,
 #chat-errore,
@@ -9554,24 +9553,24 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .nutrition-dial-needle.is-right { --from: -30deg; }
 @keyframes dial-settle { from { transform: rotate(var(--from)); } }
 @keyframes dial-light { from { opacity: 0; } }
-/* What it is made of: eaten, resting, active. */
+/* What it is made of: eaten, resting, active, each on one line with its figure (29/12: two lines did not leave room for the box). */
 .nutrition-spent {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 16px 0 0;
-  padding-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-top: 8px;
   border-top: 1px solid var(--line-soft);
 }
-.nutrition-spent > div { padding: 0 16px; border-left: 1px solid var(--line-soft); }
-.nutrition-spent > :first-child { padding-left: 0; border-left: 0; }
-.nutrition-spent dt { font-family: var(--cond); font-size: 10.5px; letter-spacing: .6px; line-height: 16px; text-transform: uppercase; color: var(--mut); }
-.nutrition-spent dd { margin: 0; font-size: 17px; line-height: 24px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.nutrition-spent > div { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.nutrition-spent dt { font-family: var(--cond); font-size: 10.5px; letter-spacing: .6px; line-height: 20px; text-transform: uppercase; color: var(--mut); }
+.nutrition-spent dd { margin: 0; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; color: var(--ink); }
 .nutrition-gap.is-deficit .nutrition-gap-kcal { color: var(--accent-2-text); }
 .nutrition-gap.is-surplus .nutrition-gap-kcal { color: var(--over); }
 /* Tre caselle in fila, una per macro: l'anello con la percentuale dentro, il nome con la sua icona, «150 / 185 g». */
 .macro-rings { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .macro-ring { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 4px; text-align: center; }
-.macro-ring-dial { position: relative; display: block; width: 64px; height: 64px; }
+.macro-ring-dial { --ring-side: var(--ring, 64px); position: relative; display: block; width: var(--ring-side); height: var(--ring-side); }
 .macro-ring-dial svg { display: block; width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
 /* Un pelo più sottili (Luca, 02/12, DA-FARE §119): 4,3 su 44 è un tratto da 6,25 punti sull'anello da 64, era 7,3. */
 .macro-ring-dial circle { fill: none; stroke-width: 4.3; }
@@ -9765,14 +9764,43 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 }
 /* flex-basis 0 e non auto: con la base automatica il campo parte largo quanto il proprio segnaposto e
    spinge fuori la macchina fotografica. Da zero, si prende quello che resta. */
-.meal-field { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: center; }
-.meal-form input[type="text"] { flex: 1 1 0; min-width: 0; margin: 0; }
+.meal-field {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--field);
+}
+.meal-field:focus-within { border-color: var(--accent-line); }
+.meal-form textarea[name="meal"] {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  /* Three lines at the most, and the field scrolls (29/12); the height of each line is app.js's (data-grows). */
+  max-height: calc(3 * 24px + 2 * var(--meal-pad));
+  --meal-pad: 12px;
+  margin: 0;
+  /* The air above and below is border and not padding: the text scrolls through a padding, and a fourth line looked out of it.
+     The frame is the field's (.meal-field). */
+  border: 0 solid transparent;
+  border-block-width: var(--meal-pad);
+  border-radius: inherit;
+  padding-block: 0;
+  background: none;
+  line-height: 24px;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
 /* La X sta DENTRO alla casella, all'estremo destro, e il testo le lascia il posto invece di
    passarci sotto. Il padding vale solo quando c'e' una foto: a casella vuota quei trenta pixel
    sarebbero un rientro senza motivo. Due classi e un elemento, quindi batte la regola globale
    input[type="text"], che e' una classe in meno - e' la trappola di casa sulla specificita', e
    qui si vince nominando l'antenato invece di allungare il nome della classe. */
-.meal-field input.has-photo { padding-right: 32px; }
+.meal-field textarea.has-photo { padding-right: 32px; }
 /* Grigia e piccola, come chiesto: e' una via d'uscita, non un comando da premere per primo.
    L'antenato nel selettore non e' un vezzo: button[class] da' a ogni bottone con una classe la
    faccia metallica e pesa esattamente quanto .meal-photo-clear da solo, e a parita' vince quella
@@ -9827,7 +9855,7 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 }
 .meal-field .meal-mic svg,
 .replan-field .replan-mic svg { display: block; }
-.meal-field.has-dictate input:not(.has-photo) { padding-right: 48px; }
+.meal-field.has-dictate textarea:not(.has-photo) { padding-right: 48px; }
 .meal-field .meal-photo-clear:not([hidden]) ~ .meal-mic { display: none; }
 .meal-field .meal-mic.is-listening::after,
 .replan-field .replan-mic.is-listening::after {
@@ -9848,7 +9876,7 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
    scuro, che e' quello che fa --ink in tutti e due i temi. La classe la mette app.js quando il
    file viene scelto, e la toglie quando viene levato; senza script il segnaposto resta quello che
    era e il modulo funziona come prima. */
-.meal-form input.has-photo::placeholder { color: var(--ink); opacity: 1; }
+.meal-form textarea.has-photo::placeholder { color: var(--ink); opacity: 1; }
 /* La textarea della correzione, nel suo foglio: una frase con due alimenti e i loro grammi. */
 .meal-edit-form textarea {
   width: 100%;
@@ -18686,7 +18714,7 @@ input.meal-past-date { margin: 8px 0 0; }
 /* Il corpo: la riga, poi «Analizza foto» quando c'e' una foto. Sotto, lo spazio per il fianco da quattro dei bottoni della
    riga. Dal 07/12 sulla home la riga e' tutta la tessera, sempre aperta (nutrition-card): sedici sopra e sotto. */
 .meal-log-body { padding: 4px 0 8px; }
-.nutrition-actions > .meal-log .meal-log-body { padding: 16px 0; }
+.meal-slot > .meal-log .meal-log-body { padding: 4px 0; }
 .meal-log .meal-analyse { margin: 16px 0 0; }
 
 /* ---------- LA FOTOCAMERA DEL PASTO (07/12) ----------
@@ -19162,12 +19190,13 @@ label.error-page-menu {
 .bento-tile,
 .condition-numbers .tile,
 .today-slide,
-.nutrition-today > .nutrition-head,
-.nutrition-today > .macro-rings > .macro-ring,
-.nutrition-today > .nutrition-next,
+.nutrition-frame > .nutrition-head,
+.nutrition-frame > .macro-rings > .macro-ring,
+.nutrition-frame > .nutrition-next,
 .nutrition-today > .nutrition-meals,
 .nutrition-today > .nutrition-more .record-tile,
 .nutrition-today > .meal-past.is-bar,
+.meal-slot > .meal-log,
 .nutrition-actions > *,
 .nutrition-actions > #nutrition-coach > .box-comment,
 .next-workout .week-cycle,
@@ -19634,24 +19663,82 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
     var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
-#nutrition[data-on-home] > .nutrition-today > .nutrition-details {
+#nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .nutrition-details {
   margin: 0;
   border: 0;
   border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0;
   box-shadow: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent);
 }
-#nutrition[data-on-home] > .nutrition-today > .nutrition-head,
-#nutrition[data-on-home] > .nutrition-today > .macro-rings,
-#nutrition[data-on-home] > .nutrition-today > .nutrition-next,
+#nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .nutrition-head,
+#nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .macro-rings,
+#nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .nutrition-next,
 #nutrition[data-on-home] > .nutrition-today > .meal-past.is-bar,
 #nutrition[data-on-home] > .nutrition-today > .nutrition-actions { margin-inline: 16px; }
-#nutrition[data-on-home] > .nutrition-today > .nutrition-head { margin-top: 0; }
+#nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .nutrition-head { margin-top: 0; }
 /* Dentro alla cornice le tre caselle degli anelli hanno 32 punti in meno: otto fra le caselle, e sotto i 375 il nome a 13
    («Carboidrati» con l'icona a 360). */
-#nutrition[data-on-home] > .nutrition-today > .macro-rings { gap: 8px; }
+#nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .macro-rings { gap: 8px; }
+/* ---------- ONE VIEW (29/12) ----------
+   Davide, with a video of the box of the meal under the bar and then under the keyboard: «la schermata completa deve stare in una
+   inquadratura … il box di testo subito sopra barra azioni rapide». The frame is as tall as what is left between the title and the
+   bar: `--food-above` is what stands over it on the Home, `--food-bar` the bar. Every measure inside starts from the smallest phone
+   (360 by 740, with the dial and the plan) and grows with `--air`; what is still left goes to the figures and to the rings, so the
+   box always ends just above the bar. `--screen` and not the unit itself: the keyboard shortens the page in the apps, and meal-box.js
+   holds the height while somebody writes, or the whole card would shrink under the finger. */
+#nutrition[data-on-home] { --food-above: 152px; --food-bar: 62px; scroll-margin-top: calc(var(--food-above) + var(--safe-top)); }
+:root[data-style="galassia"] #nutrition[data-on-home] { --food-above: 74px; --food-bar: 58px; }
+#nutrition[data-on-home] > .nutrition-today > .nutrition-frame {
+  --screen: 100svh;
+  --air: clamp(0px, calc((var(--screen) - 740px) / 24), 8px);
+  --ring: calc(56px + 3 * var(--air));
+  gap: calc(8px + var(--air));
+  min-height: calc(var(--screen) - var(--food-above) - var(--safe-top) - var(--barra-giu) - var(--food-bar) - 8px);
+}
+:root[data-style="galassia"] #nutrition[data-on-home] > .nutrition-today > .nutrition-frame { --ring: calc(56px + 5 * var(--air)); }
+#nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .nutrition-details { padding-block: 4px 0; overflow: visible; }
+:root[data-style="galassia"] #nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .nutrition-details { padding-top: 16px; }
+#nutrition[data-on-home] .nutrition-details > .card-head { margin: 0; }
+#nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .nutrition-head { flex: 1 0 auto; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding: calc(8px + var(--air)) 16px; }
+#nutrition[data-on-home] .nutrition-dial { width: calc(76px + 3 * var(--air)); }
+#nutrition[data-on-home] .nutrition-progress { margin-top: 8px; }
+#nutrition[data-on-home] .nutrition-progress-sub { margin-top: 4px; }
+#nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .macro-rings { flex: 1 0 auto; }
+#nutrition[data-on-home] .macro-ring { justify-content: space-evenly; gap: 4px; padding: calc(8px + var(--air)) 4px; }
+#nutrition[data-on-home] .macro-ring-name { line-height: 16px; }
+#nutrition[data-on-home] .macro-ring-amount { line-height: 20px; }
+#nutrition[data-on-home] .nutrition-next { padding: calc(8px + var(--air) / 2) 16px; }
+#nutrition[data-on-home] .nutrition-next-text { gap: 0; }
+/* The name and the hour of the meal beside «Prossimo dal piano», whole: at 402 they were «Cena · 2…». */
+#nutrition[data-on-home] :is(.nutrition-next-sum, .nutrition-next.is-empty) { gap: 8px; }
+#nutrition[data-on-home] .nutrition-next-head { gap: 4px; }
+#nutrition[data-on-home] .nutrition-next-eyebrow { font-size: 10.5px; letter-spacing: .6px; }
+#nutrition[data-on-home] .nutrition-next:not([open]) .nutrition-next-dishes { -webkit-line-clamp: 1; line-clamp: 1; }
+#nutrition[data-on-home] .meal-slot { margin-inline: 16px; }
+/* The box above the keys while somebody writes in it (meal-box.js says where), and the bars of the foot give way: under the keys in
+   the app for iPhone already, above them on a phone that shortens the page. */
+.meal-log.is-raised {
+  position: fixed;
+  z-index: 60;
+  left: var(--raised-left);
+  bottom: var(--raised-foot);
+  width: var(--raised-width);
+}
+html:has(.meal-log.is-raised) :is(.bottom-bar, .bar-glass, .actions-bar) { visibility: hidden; }
+/* With two lines and three the camera, the microphone and the arrow stay on the last one. */
+.meal-slot .meal-row-fields { align-items: flex-end; }
+.meal-slot .meal-field .meal-mic { bottom: 2px; }
+/* While it is estimated the wait takes the place of the row, as tall as it: the page does not move under the answer. */
+.meal-slot .meal-form.is-sending :is(.meal-row-fields, .meal-analyse) { display: none; }
+.meal-slot #meal-status { min-height: 48px; margin: 0; }
+.meal-slot #pasto-error > .alert { margin: 4px 0 8px; padding: 8px 16px; font-size: 14px; line-height: 20px; }
 @media (max-width: 374px) { #nutrition[data-on-home] > .nutrition-today .macro-ring-name { font-size: 13px; } }
+@media (max-width: 379px) {
+  #nutrition[data-on-home] .nutrition-next { padding-inline: 8px; }
+  #nutrition[data-on-home] .nutrition-next-eyebrow { font-size: 10px; letter-spacing: .2px; }
+}
+@media (max-height: 700px) {
+  :root[data-style="galassia"] #nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .nutrition-details { padding-top: 8px; }
+}
 
 /* LE CARTE SOTTO LA SETTIMANA (06/12, Luca: «Inglobiamo queste due box, in programma diventa "piano di allenamento"»): il
    check-up, i test, le sedute, i risultati e la gara, dentro «Piano di allenamento» fra «Riorganizza la settimana» e le date
@@ -19943,7 +20030,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    alta quanto la domanda. La riga e' scritta: la seconda dopo la casella del pasto, la prima senza. Il parere, quando c'e',
    viene dopo. */
 .nutrition-actions:has(> .nutrition-fold[open]) > :is(.nutrition-ask, .nutrition-fold) { grid-row: 1; }
-.nutrition-actions:has(> .meal-log):has(> .nutrition-fold[open]) > :is(.nutrition-ask, .nutrition-fold) { grid-row: 2; }
 /* La colonna scritta anche lei: con la riga scritta e la colonna libera la griglia non trova una cella vuota e ne apre una terza
    (vista nel banco: la tessera stretta in una colonna, la domanda in una nuova). */
 .nutrition-actions:has(> .nutrition-fold[open]) > .nutrition-ask {
@@ -20045,8 +20131,9 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    in due colonne, «Registra un pasto» e il parere del coach affiancati, i pasti di oggi, e le righe dei sette
    giorni e degli obiettivi - ognuna con il materiale del bento (`.bento-tile`: due punti di fianco, luce in alto a
    sinistra). `section.nutrition-today` non e' piu' una `.card`: e' il contenitore, e non disegna niente. */
-.nutrition-today { display: flex; flex-direction: column; gap: 16px; }
-.nutrition-today > .nutrition-head { padding: 16px; }
+.nutrition-today,
+.nutrition-frame { display: flex; flex-direction: column; gap: 16px; }
+.nutrition-frame > .nutrition-head { padding: 16px; }
 /* Le due righe (i sette giorni, gli obiettivi) sono due tessere, non una tessera con due righe dentro. Dal 06/10 stanno in due
    contenitori `.nutrition-more`: gli obiettivi subito sotto le barre, i sette giorni sotto i pasti. */
 .nutrition-today > .nutrition-more .record-list { display: flex; flex-direction: column; gap: 16px; }
@@ -20075,7 +20162,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    alimentazione» resta affiancata), la casella del pasto, e «Dettagli alimentazione» aperta (07/12). La domanda e' centrata
    nella sua regola, sotto. */
 .nutrition-actions > .nutrition-ask:first-child:not(:has(~ .nutrition-fold)),
-.nutrition-actions > .meal-log,
 .nutrition-actions > .nutrition-fold[open] { grid-column: 1 / -1; }
 /* «Come sto andando finora?» e' piena nel colore di dettaglio della tavolozza (`--accent-2`, il 10% del 60/30/10: il ciano
    del rosa, il ghiaccio del viola, il blu del verde), come «Registra un pasto» accanto e' piena nel principale (Luca, 14/10,
@@ -20105,12 +20191,12 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .nutrition-actions > #nutrition-coach { display: contents; }
 .nutrition-actions > #nutrition-coach > .box-comment { grid-column: 1 / -1; margin: 0; padding: 16px 16px; border: 0; }
 .nutrition-actions > #nutrition-coach > .box-comment.is-empty { display: none; }
-.nutrition-actions > .meal-log { padding: 0 16px; --solid: var(--accent); background: var(--accent); border-color: transparent; }
+.meal-slot > .meal-log { padding: 0 16px; --solid: var(--accent); background: var(--accent); border-color: transparent; }
 /* Sui telefoni da 360 la casella sempre aperta ha 92 punti per scrivere, e «Inserisci pasto» ne chiede 96: si tagliava in
    «Inserisci past» (07/12, nel banco). Otto punti di bordo invece di sedici le danno lo spazio. */
-@media (max-width: 374px) { .nutrition-actions > .meal-log { padding: 0 8px; } }
+@media (max-width: 374px) { .meal-slot > .meal-log { padding: 0 8px; } }
 /* Il velo dell'accento sulla testata, dall'angolo in alto a sinistra, come il mock. */
-.nutrition-today > .nutrition-head {
+.nutrition-frame > .nutrition-head {
   background:
     radial-gradient(120% 150% at 0 0, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
     color-mix(in srgb, var(--surface-2) 80%, transparent);
@@ -20154,7 +20240,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    segnaposto, il bordo del campo (Luca, 29/09, con lo screenshot: «testo e bordi del campo di testo devono essere
    neri»). Il rosa su rosa non si leggeva. Le stesse variabili che leggono i campi e le note, rimesse per questa tessera
    sola: l'inchiostro e' `--on-accent`, il campo un velo di bianco, il bordo un velo dello stesso inchiostro. */
-.nutrition-actions > .meal-log {
+.meal-slot > .meal-log {
   --ink: var(--on-accent);
   --ink-2: var(--on-accent);
   --mut: color-mix(in srgb, var(--on-accent) 82%, transparent);
@@ -20165,15 +20251,15 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
   --field: rgba(255, 255, 255, .3);
   color: var(--on-accent);
 }
-:root:not([data-theme="light"]) .nutrition-actions > .meal-log label.meal-photo { color: #f2f3f7; }
-.nutrition-actions > .meal-log ::placeholder { color: color-mix(in srgb, var(--on-accent) 62%, transparent); opacity: 1; }
+:root:not([data-theme="light"]) .meal-slot > .meal-log label.meal-photo { color: #f2f3f7; }
+.meal-slot > .meal-log ::placeholder { color: color-mix(in srgb, var(--on-accent) 62%, transparent); opacity: 1; }
 /* A sentence under its field is in the ink of the card: the red of an error is lost on the accent (23/12). */
-.nutrition-actions > .meal-log .field-error { color: var(--ink); }
+.meal-slot > .meal-log .field-error { color: var(--ink); }
 /* Spento dentro alla tessera del pasto (13/11, Luca con la cattura di «Analizza foto» mentre stima: «il bottone si scurisce
    così»). La faccia di .btn:disabled e' scura, pensata per il fondo della pagina: sul rosa diventava un blocco viola con la
    scritta scura dentro, illeggibile. Qui lo spento e' il velo del campo, piatto, con l'inchiostro della piega un po' spento:
    si legge, e non sembra premibile. */
-.nutrition-actions > .meal-log .btn:disabled {
+.meal-slot > .meal-log .btn:disabled {
   border-color: var(--line-soft);
   background: var(--field);
   color: var(--mut2);
@@ -20570,7 +20656,7 @@ h2.home-section-title {
    1 sul suo fondo. */
 #sezione-allenamenti h2.home-section-title { color: var(--ink); }
 #sezione-programma > h2.home-section-title { color: var(--accent-2-text); }
-.nutrition-today > .nutrition-details { margin-top: calc(var(--stacco-sezione) - 16px); }
+.nutrition-frame > .nutrition-details { margin-top: calc(var(--stacco-sezione) - 16px); }
 /* «Come va?» (lotto 3 del dolore, 06/10), con le pillole della chat (pain-pills :: scale, che porta con sé le sue
    regole). Dal 14/10 sta in «Oggi», al posto di «Myono dice» (readiness-hero), finché il numero non è detto: non è più
    una carta sua ma una parte della carta di «Oggi», con lo stacco del commento che sostituisce.
@@ -22916,10 +23002,10 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="bento"] .macro-picks .macro-pick[aria-pressed="true"],
 :root[data-style="bento"] button.plan-new:not(:disabled),
 :root[data-style="bento"] .next-commands .manual-entry-plus,
-:root[data-style="bento"] .nutrition-actions > .meal-log,
+:root[data-style="bento"] .meal-slot > .meal-log,
 :root[data-style="bento"] .nutrition-actions > .nutrition-ask,
-:root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo,
-:root[data-style="bento"] .nutrition-actions > .meal-log .meal-send:not(:disabled),
+:root[data-style="bento"] .meal-slot > .meal-log label.meal-photo,
+:root[data-style="bento"] .meal-slot > .meal-log .meal-send:not(:disabled),
 :root[data-style="bento"] .chat-action-choices .pain-check .btn:not(:disabled),
 :root[data-style="bento"] .chat-voice-bar[data-state="listening"] .chat-voice-orb,
 :root[data-style="bento"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
@@ -22979,15 +23065,15 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* I quadratini e i comandi piccoli della piega, un alone piu' corto: sono alti 32-44 punti, e quello dei bottoni li avvolgeva. */
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
 :root[data-style="bento"] .next-commands .manual-entry-plus,
-:root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo,
-:root[data-style="bento"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
+:root[data-style="bento"] .meal-slot > .meal-log label.meal-photo,
+:root[data-style="bento"] .meal-slot > .meal-log .meal-send:not(:disabled) {
   box-shadow:
     0 0 8px -3px color-mix(in srgb, var(--vetro) 60%, transparent),
     inset 0 1px 0 rgb(255 255 255 / .35);
 }
 /* Dentro alle due tessere della carta Alimentazione l'inchiostro torna chiaro (in Bento e' scuro, sul pieno), e il segno
    prende il colore del vetro schiarito. */
-:root[data-style="bento"] .nutrition-actions > .meal-log,
+:root[data-style="bento"] .meal-slot > .meal-log,
 :root[data-style="bento"] .nutrition-actions > .nutrition-ask {
   --ink: var(--on-vetro);
   --ink-2: var(--on-vetro);
@@ -23000,15 +23086,14 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .nutrition-actions .nutrition-ask .waiting-sheet,
 :root[data-style="bento"] .nutrition-actions .nutrition-ask .waiting-sheet { --wait-cut: rgb(14 15 26); }
 /* La tessera del pasto: il campo e' un velo chiaro sul vetro con il filo del colore; lo spento della piega legge gli stessi gettoni. */
-:root[data-style="bento"] .nutrition-actions > .meal-log {
+:root[data-style="bento"] .meal-slot > .meal-log {
   --line: color-mix(in srgb, var(--vetro) 55%, transparent);
   --line-soft: color-mix(in srgb, var(--vetro) 30%, transparent);
   --field: rgb(255 255 255 / .06);
 }
-:root[data-style="bento"] .nutrition-actions > .meal-log ::placeholder { color: color-mix(in srgb, var(--on-vetro) 70%, transparent); }
-:root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo { color: var(--on-vetro); }
-:root[data-style="bento"] .nutrition-actions > .meal-log .meal-field input,
-:root[data-style="bento"] .nutrition-actions > .meal-log .meal-field textarea { border-color: var(--line-soft); }
+:root[data-style="bento"] .meal-slot > .meal-log ::placeholder { color: color-mix(in srgb, var(--on-vetro) 70%, transparent); }
+:root[data-style="bento"] .meal-slot > .meal-log label.meal-photo { color: var(--on-vetro); }
+:root[data-style="bento"] .meal-slot > .meal-log .meal-field { border-color: var(--line-soft); }
 
 /* ---------- IL BOX DEL CIBO IN GALASSIA (01/12, dal mock approvato) ----------
    La barra delle calorie effettive va dal dettaglio all'accento, e i tre anelli dei macro hanno l'alone del loro colore: la
@@ -24237,8 +24322,8 @@ main[data-home-tab] .home-slide > #sezione-allenamenti::before {
   mask-composite: intersect;
 }
 /* The pan of the food: its card becomes the face of the open part. */
-main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-details { background: none; }
-main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-details::before {
+main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-frame > .nutrition-details { background: none; }
+main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-frame > .nutrition-details::before {
   -webkit-mask-image: radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%), linear-gradient(to bottom, transparent, #000 48px);
   mask-image: radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%), linear-gradient(to bottom, transparent, #000 48px);
   -webkit-mask-composite: source-in;
@@ -25630,7 +25715,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 :root[data-style="galassia"] .week-panel > .week-strip,
 :root[data-style="galassia"] #in-programma .card,
 :root[data-style="galassia"] .next-commands > .manual-entry-open,
-:root[data-style="galassia"] .nutrition-today > .nutrition-head,
+:root[data-style="galassia"] .nutrition-frame > .nutrition-head,
 :root[data-style="galassia"] .nutrition-today .macro-ring { border-color: var(--glass-rim); background: var(--glass-tile) border-box; }
 /* An event of the plan and the note of the week keep their own rim: a race is framed in the accent, a verdict has its stripe. */
 :root[data-style="galassia"] .next-workout .record-tile.event-row > .record-open,
@@ -25647,7 +25732,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 /* The photo of a card ends in the glass: on the navy its black met black, on the glass its edge was a line. */
 :root[data-style="galassia"] .week-plan[data-photo]::before,
 :root[data-style="galassia"] main[data-home-tab] .home-slide > :is(#sezione-programma, #sezione-allenamenti)::before,
-:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-details::before {
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-frame > .nutrition-details::before {
   -webkit-mask: linear-gradient(90deg, transparent, #000 62%), linear-gradient(180deg, #000 var(--photo-full, 44%), transparent var(--photo-foot, 100%));
   -webkit-mask-composite: source-in;
   mask: linear-gradient(90deg, transparent, #000 62%), linear-gradient(180deg, #000 var(--photo-full, 44%), transparent var(--photo-foot, 100%));
@@ -25660,7 +25745,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 /* The sheets of the check-up end at 90 of its 125 pixels. */
 :root[data-style="galassia"] .week-plan[data-photo="checkup"]::before { --photo-foot: 72%; }
 :root[data-style="galassia"] main[data-home-tab] .home-slide > :is(#sezione-programma, #sezione-allenamenti)::before,
-:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-details::before { border-top-right-radius: 27px; }
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-frame > .nutrition-details::before { border-top-right-radius: 27px; }
 
 /* ---------- the feed ---------- */
 :root[data-style="galassia"] main[data-home-tab] .home-slide > #sezione-feed { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -25734,7 +25819,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 :root[data-style="galassia"] .week-panel .week-day:not(.week-day-today):not(.is-open) { box-shadow: none; }
 :root[data-style="galassia"] #in-programma .card,
 :root[data-style="galassia"] .next-commands > .manual-entry-open,
-:root[data-style="galassia"] .nutrition-today > .nutrition-head,
+:root[data-style="galassia"] .nutrition-frame > .nutrition-head,
 :root[data-style="galassia"] .nutrition-today .macro-ring,
 :root[data-style="galassia"] .nutrition-actions > :is(.nutrition-fold, .nutrition-ask) { border-radius: 24px; }
 
@@ -25742,8 +25827,8 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
    Luca, of the two proposals before it: «il box nero non è male ma replica il box myono dice della Home», then «Alimentare
    variante c1 ma vanno adattati anche il bottone come sto andando e gli altri». A ring sits inside a scale of forty notches,
    lit up to its percentage; the meal box is the dark box of «Myono dice»; the commands beside it are dark too. */
-:root[data-style="galassia"] .macro-ring-dial { width: 76px; height: 76px; }
-:root[data-style="galassia"] .macro-ring-dial > svg:not(.macro-ring-scale) { position: absolute; inset: 8px; width: 60px; height: 60px; }
+:root[data-style="galassia"] .macro-ring-dial { --ring-side: var(--ring, 76px); }
+:root[data-style="galassia"] .macro-ring-dial > svg:not(.macro-ring-scale) { position: absolute; inset: calc(var(--ring-side) / 9.5); width: auto; height: auto; }
 /* A dash is a quarter of its step: the turn puts the first notch upright at the top. */
 :root[data-style="galassia"] .macro-ring-dial > .macro-ring-scale { display: block; position: absolute; inset: 0; rotate: -91.125deg; }
 :root[data-style="galassia"] .macro-ring-dial :is(.macro-ring-track, .macro-ring-arc) { stroke-width: 3.2; }
@@ -25764,7 +25849,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 :root[data-style="galassia"] .macro-ring-amount { font-size: 20px; }
 
 /* The ink of the page again: the rules of every style darken it for a box filled with a colour. */
-:root[data-style="galassia"] .nutrition-actions > .meal-log,
+:root[data-style="galassia"] .meal-slot > .meal-log,
 :root[data-style="galassia"] .nutrition-actions > .nutrition-ask {
   --ink: inherit;
   --ink-2: inherit;
@@ -25774,7 +25859,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
   color: var(--ink);
   box-shadow: none;
 }
-:root[data-style="galassia"] .nutrition-actions > .meal-log {
+:root[data-style="galassia"] .meal-slot > .meal-log {
   --line: inherit;
   --line-soft: inherit;
   --field: inherit;
@@ -25783,31 +25868,32 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 /* THE DARK CARD WITH THE LIT EDGE, where Myono speaks: «Myono dice» (23/12), the box of the meal (24/12) and the coach's summary
    of a finished workout (28/12, Davide: «Scheda nera con bordo colorato»). One rule: three copies would drift. */
 :root[data-style="galassia"] #comment-load .ai-feedback,
-:root[data-style="galassia"] .nutrition-actions > .meal-log,
+:root[data-style="galassia"] .meal-slot > .meal-log,
 :root[data-style="galassia"] .session-comment-card {
   border: 1.5px solid transparent;
   border-radius: 28px;
   background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;
   box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 50%, transparent);
 }
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-log-body { padding: 0; }
-:root[data-style="galassia"] .nutrition-actions > .meal-log ::placeholder { color: color-mix(in srgb, var(--ink) 60%, transparent); }
+:root[data-style="galassia"] .meal-slot > .meal-log .meal-log-body { padding: 0; }
+:root[data-style="galassia"] .meal-slot > .meal-log ::placeholder { color: color-mix(in srgb, var(--ink) 60%, transparent); }
 /* The camera in the accent and the arrow in the detail, each a ring: the two ends of the rim of the box. */
-:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
+:root[data-style="galassia"] .meal-slot > .meal-log label.meal-photo,
+:root[data-style="galassia"] .meal-slot > .meal-log .meal-send:not(:disabled) {
   border: 1px solid color-mix(in srgb, var(--accent) 75%, transparent);
   border-radius: 50%;
   background: none;
   box-shadow: none;
   color: var(--accent-text);
 }
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
+:root[data-style="galassia"] .meal-slot > .meal-log .meal-send:not(:disabled) {
   border-color: color-mix(in srgb, var(--accent-2) 75%, transparent);
   color: var(--accent-2-text);
 }
-:root[data-style="galassia"] .nutrition-actions > .meal-log .ai-mark-corner { color: var(--accent-2-text); }
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field :is(input, textarea) { height: 48px; padding-left: 8px; border: 0; background: none; box-shadow: none; }
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-mic { color: color-mix(in srgb, var(--ink) 85%, transparent); }
+:root[data-style="galassia"] .meal-slot > .meal-log .ai-mark-corner { color: var(--accent-2-text); }
+:root[data-style="galassia"] .meal-slot > .meal-log .meal-field { border-color: transparent; background: none; }
+:root[data-style="galassia"] .meal-slot > .meal-log .meal-field textarea { padding-left: 8px; box-shadow: none; }
+:root[data-style="galassia"] .meal-slot > .meal-log .meal-mic { color: color-mix(in srgb, var(--ink) 85%, transparent); }
 /* «Come sto andando?» in the detail, the fold and the bar of a past meal with the rim of every dark tile. */
 :root[data-style="galassia"] .nutrition-actions > .nutrition-ask { border: 1px solid color-mix(in srgb, var(--accent-2) 70%, transparent); background: var(--dark-box); }
 :root[data-style="galassia"] .nutrition-actions .nutrition-ask .box-ask-icon { color: var(--accent-2-text); }
