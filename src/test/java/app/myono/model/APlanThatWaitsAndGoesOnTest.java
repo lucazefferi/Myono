@@ -69,13 +69,13 @@ class APlanThatWaitsAndGoesOnTest {
         assertThat(reopened.isTouched()).isTrue();
 
         PlannedSession rewritten = loaded();
-        rewritten.describe(SportType.RUNNING, MONDAY, null, new BigDecimal("12.0"), null, null, "Lungo");
+        rewritten.describe(SportType.RUNNING, MONDAY, new BigDecimal("12.0"), null, null, "Lungo");
         assertThat(rewritten.isTouched()).as("il modulo della seduta, dopo la nascita").isTrue();
     }
 
     private static PlannedSession born() {
         PlannedSession one = new PlannedSession(UUID.randomUUID());
-        one.describe(SportType.RUNNING, MONDAY, null, new BigDecimal("10.0"), null, null, "Lento");
+        one.describe(SportType.RUNNING, MONDAY, new BigDecimal("10.0"), null, null, "Lento");
         return one;
     }
 

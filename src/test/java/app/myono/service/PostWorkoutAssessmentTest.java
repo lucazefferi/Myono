@@ -116,11 +116,11 @@ class PostWorkoutAssessmentTest {
     void theAgendaShowsBoth() {
         app.myono.dto.PlannedSessionView run = new app.myono.dto.PlannedSessionView(
                 java.util.UUID.randomUUID(), app.myono.model.SportType.RUNNING,
-                app.myono.view.AgendaPages.OGGI, null, new BigDecimal("8.0"), (short) 45, null, null,
+                app.myono.view.AgendaPages.OGGI, new BigDecimal("8.0"), (short) 45, null, null,
                 null, app.myono.model.PlannedStatus.DONE, new BigDecimal("7.2"), 52);
         app.myono.dto.PlannedSessionView gym = new app.myono.dto.PlannedSessionView(
                 java.util.UUID.randomUUID(), app.myono.model.SportType.STRENGTH,
-                app.myono.view.AgendaPages.OGGI.plusDays(1), null, null, null, null, null,
+                app.myono.view.AgendaPages.OGGI.plusDays(1), null, null, null, null,
                 null, app.myono.model.PlannedStatus.DONE, null, 50);
         String page = app.myono.view.AgendaPages.planned(model -> model.put("agendaWeek",
                 app.myono.view.AgendaPages.settimana(run, gym)));
@@ -256,7 +256,7 @@ class PostWorkoutAssessmentTest {
     /** A planned session, before anything is recorded against it. */
     private static Planned planned(BigDecimal km, Short minutes) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.RUNNING, TODAY, null, km, minutes, null, null);
+        session.describe(SportType.RUNNING, TODAY, km, minutes, null, null);
         return new Planned(session);
     }
 

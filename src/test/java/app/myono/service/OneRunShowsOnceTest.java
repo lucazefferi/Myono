@@ -43,7 +43,7 @@ class OneRunShowsOnceTest {
 
     private PlannedSession run(UUID closedBy) {
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, SATURDAY, null, null, (short) 45, null, null);
+        run.describe(SportType.RUNNING, SATURDAY, null, (short) 45, null, null);
         if (closedBy != null) {
             run.fulfilledBy(closedBy);
         }

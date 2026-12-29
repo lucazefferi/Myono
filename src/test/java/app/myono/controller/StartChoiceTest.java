@@ -52,7 +52,7 @@ class StartChoiceTest {
     }
 
     private static PlannedSessionView today(SportType sport, UUID plan) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, TODAY, null, new BigDecimal("8.0"), (short) 75, plan,
+        return new PlannedSessionView(UUID.randomUUID(), sport, TODAY, new BigDecimal("8.0"), (short) 75, plan,
                 plan == null ? null : "Spinta", null, PlannedStatus.PLANNED, null, null,
                 sport == SportType.RUNNING ? SessionKind.EASY_RUN : null);
     }

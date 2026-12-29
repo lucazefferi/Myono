@@ -70,7 +70,7 @@ class ANewSessionIsNotReadBeforeItIsWrittenIT extends DatabaseIntegrationTestBas
             transactions.executeWithoutResult(status -> {
                 for (int i = 0; i < 5; i++) {
                     PlannedSession session = new PlannedSession(athlete);
-                    session.describe(SportType.RUNNING, LocalDate.now().plusDays(i + 1), null, null, null, null, null);
+                    session.describe(SportType.RUNNING, LocalDate.now().plusDays(i + 1), null, null, null, null);
                     sessions.save(session);
                 }
             });

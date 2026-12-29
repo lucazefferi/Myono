@@ -80,10 +80,9 @@
                   th:if="${!today.hasPlan() and today.hasDistance()}"> · <span th:text="${today.distanceLabel(#locale)} + ' km'">8 km</span></th:block><th:block
                   th:if="${!today.hasPlan() and !today.hasDistance() and today.hasDuration()}"> · <span th:text="${today.durationMin()} + ' min'">45 min</span></th:block>
         </p>
-        <!--/* Il giorno come lo scrive la carta della home («Venerdì 23/10»), e l'ora se c'e'. */-->
+        <!--/* Il giorno come lo scrive la carta della home («Venerdì 23/10»). */-->
         <p class="live-today-when"
-           th:text="${#strings.capitalize(today.dayName(#locale))} + ' ' + ${today.dayLabel()}
-                    + (${today.hasTime()} ? ' · ' + ${today.timeLabel()} : '')">Friday 23/10</p>
+           th:text="${#strings.capitalize(today.dayName(#locale))} + ' ' + ${today.dayLabel()}">Friday 23/10</p>
     </section>
 
     <!--/* The discipline tiles (14/12, mock approved by Luca): the tile of «Nuovo piano», one link per discipline. */-->

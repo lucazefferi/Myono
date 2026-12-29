@@ -51,7 +51,7 @@ class TheStartPageTest {
     }
 
     private static PlannedSessionView gymToday() {
-        return new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, null, (short) 75, null, null,
+        return new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, (short) 75, null, null,
                 null, PlannedStatus.PLANNED, null, null, null);
     }
 
@@ -369,7 +369,7 @@ class TheStartPageTest {
     @Test
     @DisplayName("la seduta di oggi viaggia con la corsa libera, che la chiude")
     void todaysSessionTravels() {
-        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new BigDecimal("8.0"), null, null, null, null, PlannedStatus.PLANNED, null, null,
                 app.myono.model.SessionKind.EASY_RUN);
         String page = page(StartChoice.of(List.of(), Map.of(), NOW, run, null), run, Map.of());

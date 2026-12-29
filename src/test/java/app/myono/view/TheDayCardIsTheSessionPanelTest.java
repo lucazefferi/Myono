@@ -37,11 +37,11 @@ class TheDayCardIsTheSessionPanelTest {
     private final HomePages pages = new HomePages();
     private final LocalDate today = BodyPages.NOW.today();
     private final UUID legs = UUID.randomUUID();
-    private final PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today, null,
+    private final PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today,
             null, (short) 75, legs, "Gambe", null, PlannedStatus.PLANNED, null, null, null, null);
     /** Domani, con la stessa scheda: «Inizia» c'e', e chiede prima di portarla a oggi (06/11). */
     private final PlannedSessionView gymTomorrow = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
-            today.plusDays(1), null, null, null, legs, "Gambe", null, PlannedStatus.PLANNED, null, null, null, null);
+            today.plusDays(1), null, null, legs, "Gambe", null, PlannedStatus.PLANNED, null, null, null, null);
 
     private static TrainingPlanView plan(UUID id, String name, int exercises) {
         return new TrainingPlanView(id, name, null,
@@ -181,7 +181,7 @@ class TheDayCardIsTheSessionPanelTest {
     @DisplayName("la corsa di oggi con una scheda a blocchi ha «Esegui scheda», non «Fatta»")
     void aRunOfTodayIsRun() throws Exception {
         UUID intervals = UUID.randomUUID();
-        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today, null,
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today,
                 new java.math.BigDecimal("10.4"), (short) 55, intervals, "Ripetute", null, PlannedStatus.PLANNED,
                 null, null, null, null);
         when(pages.planned.next(any())).thenReturn(List.of(run));

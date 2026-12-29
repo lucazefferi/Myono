@@ -1866,6 +1866,10 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.929] (2026-12-29)** **Una seduta in programma è un giorno, senza un'ora**: nessun modulo la chiede, nessuna pagina la mostra e il
+> coach non la propone né la legge. La colonna resta nel database, non letta (`docs/DECISIONI.md`, 2026-12-29 (9)). **Un piano che non
+> parte di lunedì ha una corsa dura sola nella seconda settimana**, dopo il test, e il lungo torna nel weekend (`docs/DECISIONI.md`,
+> 2026-12-29 (10)).
 > **[v4.928] (2026-12-29)** **«Nuovo piano» chiede chi divide la settimana**: «Fai tu, Myono», «Te lo dico io» (scritto o dettato) o «Uso
 > le mie schede», con una scheda o «Decide Myono» su ogni giorno. Sostituisce «Usa le mie schede» sotto i giorni. **Una scheda resta sul
 > giorno che l'atleta le ha dato**, la sua e quella che scrive Myono, in tutte le settimane (`docs/DECISIONI.md`, 2026-12-29 (8)).

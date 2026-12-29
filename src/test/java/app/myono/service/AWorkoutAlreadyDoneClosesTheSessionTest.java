@@ -48,7 +48,7 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
         when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(eq(ATHLETE), any(), any()))
                 .thenReturn(List.of(morningRun));
         PlannedSession written = new PlannedSession(ATHLETE);
-        written.describe(SportType.RUNNING, TODAY, null, null, (short) 45, null, null);
+        written.describe(SportType.RUNNING, TODAY, null, (short) 45, null, null);
         when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(ATHLETE, TODAY, SportType.RUNNING,
                 PlannedStatus.PLANNED)).thenReturn(List.of(written));
         PlannedSessionService planned = new PlannedSessionService(sessions, activities,
@@ -75,7 +75,7 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
         when(sessions.findByUserIdAndDoneActivityId(ATHLETE, run.getId()))
                 .thenReturn(List.of(new PlannedSession(ATHLETE)));
         PlannedSession second = new PlannedSession(ATHLETE);
-        second.describe(SportType.RUNNING, TODAY, null, null, (short) 45, null, null);
+        second.describe(SportType.RUNNING, TODAY, null, (short) 45, null, null);
         when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(ATHLETE, TODAY, SportType.RUNNING,
                 PlannedStatus.PLANNED)).thenReturn(List.of(second));
 
@@ -106,7 +106,7 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
         when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(eq(ATHLETE), any(), any()))
                 .thenReturn(List.of(morningRun));
         PlannedSession tomorrows = new PlannedSession(ATHLETE);
-        tomorrows.describe(SportType.RUNNING, TODAY.plusDays(1), null, null, (short) 45, null, null);
+        tomorrows.describe(SportType.RUNNING, TODAY.plusDays(1), null, (short) 45, null, null);
         UUID id = UUID.randomUUID();
         when(sessions.findByIdAndUserId(id, ATHLETE)).thenReturn(java.util.Optional.of(tomorrows));
         // Il database, dopo lo spostamento, la troverebbe su oggi.
@@ -117,7 +117,7 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
                 mock(MemoryService.class));
 
         String error = planned.update(ATHLETE, id, new app.myono.dto.PlannedSessionForm(
-                TODAY.toString(), "", "RUNNING", "", "45", "", ""));
+                TODAY.toString(), "RUNNING", "", "45", "", "", null));
 
         assertThat(error).isNull();
         assertThat(tomorrows.getStatus()).isEqualTo(PlannedStatus.DONE);
@@ -160,7 +160,7 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
 
         PlannedSession tomorrowsRun() {
             PlannedSession run = new PlannedSession(ATHLETE);
-            run.describe(SportType.RUNNING, TODAY.plusDays(1), null, null, (short) 45, null, null);
+            run.describe(SportType.RUNNING, TODAY.plusDays(1), null, (short) 45, null, null);
             table.add(run);
             return run;
         }
@@ -177,7 +177,7 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
         Morning morning = new Morning();
 
         morning.service.schedule(ATHLETE, new app.myono.dto.PlannedSessionForm(
-                TODAY.toString(), "", "RUNNING", "", "45", "", ""));
+                TODAY.toString(), "RUNNING", "", "45", "", "", null));
 
         assertThat(morning.only().getStatus()).isEqualTo(PlannedStatus.DONE);
     }
@@ -187,7 +187,7 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
     void adoptedFromAProposal() {
         Morning morning = new Morning();
 
-        morning.service.adopt(ATHLETE, SportType.RUNNING, TODAY, null, null, (short) 45, null);
+        morning.service.adopt(ATHLETE, SportType.RUNNING, TODAY, null, (short) 45, null);
 
         assertThat(morning.only().getStatus()).isEqualTo(PlannedStatus.DONE);
     }
@@ -221,7 +221,7 @@ class AWorkoutAlreadyDoneClosesTheSessionTest {
         PlannedSession run = morning.tomorrowsRun();
 
         morning.service.update(ATHLETE, run.getId(), new app.myono.dto.PlannedSessionForm(
-                TODAY.toString(), "", "RUNNING", "", "45", "", ""));
+                TODAY.toString(), "RUNNING", "", "45", "", "", null));
 
         assertThat(run.getStatus()).isEqualTo(PlannedStatus.DONE);
     }

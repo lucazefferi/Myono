@@ -46,10 +46,10 @@ class TheDoneSessionTakesTheCircleTest {
     @DisplayName("palestra da fare e camminata fatta: nel cerchio la camminata, la palestra sotto e non fatta")
     void theWalkTakesTheCircle() {
         PlannedSession gym = new PlannedSession(ATHLETE);
-        gym.describe(SportType.STRENGTH, FRIDAY, null, null, (short) 60, null, null);
+        gym.describe(SportType.STRENGTH, FRIDAY, null, (short) 60, null, null);
         gym.classify(SessionKind.STRENGTH);
         PlannedSession walk = new PlannedSession(ATHLETE);
-        walk.describe(SportType.WALKING, FRIDAY, null, null, (short) 30, null, null);
+        walk.describe(SportType.WALKING, FRIDAY, null, (short) 30, null, null);
         walk.fulfilledBy(UUID.randomUUID());
         when(clock.today(ATHLETE)).thenReturn(FRIDAY);
         when(clock.zoneOf(ATHLETE)).thenReturn(ZoneId.of("Europe/Rome"));

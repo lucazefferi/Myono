@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -26,17 +25,17 @@ class OutsideWeekTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 11);
     private static final LocalDate REACHES = TODAY.plusDays(31);
 
-    private static PlannedSessionView session(LocalDate day, SportType sport, String km, Integer minutes, LocalTime at) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, day, at, km == null ? null : new BigDecimal(km),
+    private static PlannedSessionView session(LocalDate day, SportType sport, String km, Integer minutes) {
+        return new PlannedSessionView(UUID.randomUUID(), sport, day, km == null ? null : new BigDecimal(km),
                 minutes == null ? null : minutes.shortValue(), null, null, null, PlannedStatus.PLANNED, null, null);
     }
 
     @Test
     @DisplayName("una settimana che viene: una riga per giorno, il riposo dove non c'è niente, i totali e la prima aperta")
     void aWeekToComeHasItsSevenDays() {
-        PlannedSessionView run = session(LocalDate.of(2026, 12, 15), SportType.RUNNING, "11.5", 65, LocalTime.of(7, 0));
-        PlannedSessionView gym = session(LocalDate.of(2026, 12, 17), SportType.STRENGTH, null, 55, null);
-        PlannedSessionView later = session(LocalDate.of(2026, 12, 22), SportType.RUNNING, "10", 50, null);
+        PlannedSessionView run = session(LocalDate.of(2026, 12, 15), SportType.RUNNING, "11.5", 65);
+        PlannedSessionView gym = session(LocalDate.of(2026, 12, 17), SportType.STRENGTH, null, 55);
+        PlannedSessionView later = session(LocalDate.of(2026, 12, 22), SportType.RUNNING, "10", 50);
 
         List<OutsideWeek> weeks = OutsideWeek.group(List.of(later, gym, run), TODAY, REACHES, List.of(), null);
 
@@ -60,8 +59,8 @@ class OutsideWeekTest {
     @Test
     @DisplayName("una settimana passata mostra solo quello che è rimasto indietro, e il riposo si ferma alla fine della finestra")
     void theEdgesOfTheWindow() {
-        PlannedSessionView missed = session(LocalDate.of(2026, 12, 2), SportType.RUNNING, "8", null, null);
-        PlannedSessionView last = session(REACHES, SportType.RUNNING, "8", null, null);
+        PlannedSessionView missed = session(LocalDate.of(2026, 12, 2), SportType.RUNNING, "8", null);
+        PlannedSessionView last = session(REACHES, SportType.RUNNING, "8", null);
 
         List<OutsideWeek> weeks = OutsideWeek.group(List.of(missed, last), TODAY, REACHES, List.of(), null);
 
@@ -76,8 +75,8 @@ class OutsideWeekTest {
     @Test
     @DisplayName("la gara della sua disciplina mette la bandiera sulla riga; la settimana della seduta chiesta arriva aperta")
     void aRaceMarksItsRowAndTheAskedWeekOpens() {
-        PlannedSessionView race = session(LocalDate.of(2026, 12, 20), SportType.RUNNING, "10", 50, LocalTime.of(9, 30));
-        PlannedSessionView asked = session(LocalDate.of(2026, 12, 29), SportType.STRENGTH, null, 60, null);
+        PlannedSessionView race = session(LocalDate.of(2026, 12, 20), SportType.RUNNING, "10", 50);
+        PlannedSessionView asked = session(LocalDate.of(2026, 12, 29), SportType.STRENGTH, null, 60);
         AthleteEventView genova = new AthleteEventView(UUID.randomUUID(), race.plannedOn(), EventKind.RACE, "10 km di Genova",
                 null, SportType.RUNNING, 9, null, false);
 

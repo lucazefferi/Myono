@@ -1138,7 +1138,7 @@ public class CoachOperations {
                     return Map.of("status", "not_applied", "reason", "day_not_this_week_or_next");
                 }
                 // Il tetto delle sedute aperte della pagina vale anche per il coach (04/11).
-                PlannedSessionService.Adoption added = planned.adoptNew(userId, payload.sport(), day, null, payload.km(),
+                PlannedSessionService.Adoption added = planned.adoptNew(userId, payload.sport(), day, payload.km(),
                         null, null);
                 return added.refused() == null
                         ? applied("session_added", CoachUndo.sessionAdded(json, added.id(), day))

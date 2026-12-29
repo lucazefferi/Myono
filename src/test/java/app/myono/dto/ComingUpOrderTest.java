@@ -24,7 +24,7 @@ class ComingUpOrderTest {
     }
 
     private static PlannedSessionView session(LocalDate day, SportType sport) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, day, null, null, null, null, null, null,
+        return new PlannedSessionView(UUID.randomUUID(), sport, day, null, null, null, null, null,
                 PlannedStatus.PLANNED, null, null);
     }
 

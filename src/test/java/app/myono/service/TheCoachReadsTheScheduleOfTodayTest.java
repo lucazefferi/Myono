@@ -53,7 +53,7 @@ class TheCoachReadsTheScheduleOfTodayTest {
 
     private static PlannedSession session(SportType sport, SessionKind kind, LocalDate day, UUID plan) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, day, null, sport == SportType.RUNNING ? new BigDecimal("8") : null, null, plan, null);
+        session.describe(sport, day, sport == SportType.RUNNING ? new BigDecimal("8") : null, null, plan, null);
         session.classify(kind);
         return session;
     }

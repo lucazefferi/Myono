@@ -80,7 +80,7 @@ class ATestMovedOntoASessionIsOneStepIT extends DatabaseIntegrationTestBase {
 
     private PlannedSession session(SportType sport, LocalDate day, BigDecimal km, String note) {
         PlannedSession session = new PlannedSession(athlete);
-        session.describe(sport, day, null, km, km == null ? (short) 45 : null, null, note);
+        session.describe(sport, day, km, km == null ? (short) 45 : null, null, note);
         return session;
     }
 

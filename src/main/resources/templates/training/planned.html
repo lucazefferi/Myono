@@ -191,17 +191,10 @@
                             <span class="agenda-new-plain" th:text="#{planned.field.day}">Day</span>
                         </label>
                         <input type="date" id="new-session-day" name="day" required th:value="${chosenDay}">
-
-                        <!--/* The time is optional for a reason that reaches all the way into the coach's
-                             mouth - with no time set, nothing anywhere is allowed to quote one, because
-                             nobody chose it. */-->
-                        <label for="new-session-time" th:text="#{planned.field.time}">Time</label>
-                        <input type="time" id="new-session-time" name="time"
-                               th:value="${scritto != null} ? ${scritto.time()} : null">
                     </fieldset>
 
                     <!--/* Only the day and the discipline are required: "Thursday, legs" is a real plan,
-                         and demanding a time or a distance would turn a thirty-second note into a form
+                         and demanding a distance would turn a thirty-second note into a form
                          to fill in. So the second step is all optional. */-->
                     <fieldset class="event-step" data-event-step="2">
                         <legend th:text="#{event.more}">More details</legend>
@@ -1412,7 +1405,6 @@
                                 <span class="coming-day-body">
                                     <span class="coming-day-when">
                                         <span th:text="${row.dayLabel(#locale)}">Tuesday 15</span>
-                                        <span th:if="${entry.hasTime()}" th:text="${entry.timeLabel()}">18:30</span>
                                         <span class="coming-day-state" th:if="${stato != null}"
                                               th:text="#{'planned.status.' + ${stato}}">Done</span>
                                     </span>

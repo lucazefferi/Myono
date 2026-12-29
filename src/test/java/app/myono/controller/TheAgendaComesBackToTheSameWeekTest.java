@@ -83,7 +83,7 @@ class TheAgendaComesBackToTheSameWeekTest {
                 mock(app.myono.service.WeekAvailabilityService.class));
 
         controller.agenda(1, 3, null, null, null, null, null, null, null, null, java.util.Locale.ITALIAN, new ExtendedModelMap());
-        String back = controller.edit(UUID.randomUUID(), monday.plusDays(1).toString(), null, "RUNNING", null,
+        String back = controller.edit(UUID.randomUUID(), monday.plusDays(1).toString(), "RUNNING", null,
                 null, null, null, null, null, null, new RedirectAttributesModelMap());
 
         assertThat(back).isEqualTo("redirect:/planned?settimana=3&mese=1");

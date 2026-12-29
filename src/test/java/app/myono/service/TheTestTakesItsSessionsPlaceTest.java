@@ -55,10 +55,10 @@ class TheTestTakesItsSessionsPlaceTest {
                 mock(ExerciseTrends.class), mock(WorkoutSessionRepository.class),
                 mock(app.myono.repository.TrainingPlanRepository.class), org.mockito.Mockito.mock(NamedSports.class));
         PlannedSession longRun = new PlannedSession(ATHLETE);
-        longRun.describe(SportType.RUNNING, SATURDAY, null, new BigDecimal("7"), null, null, "Lungo 7 km facile");
+        longRun.describe(SportType.RUNNING, SATURDAY, new BigDecimal("7"), null, null, "Lungo 7 km facile");
         longRun.classify(SessionKind.LONG_RUN);
         PlannedSession gym = new PlannedSession(ATHLETE);
-        gym.describe(SportType.STRENGTH, SATURDAY, null, null, (short) 45, null, "Busto");
+        gym.describe(SportType.STRENGTH, SATURDAY, null, (short) 45, null, "Busto");
         gym.classify(SessionKind.STRENGTH);
         when(planned.between(ATHLETE, TODAY, SATURDAY)).thenReturn(List.of(longRun, gym));
 
@@ -75,9 +75,9 @@ class TheTestTakesItsSessionsPlaceTest {
     @Test
     @DisplayName("la regola del modello è quella della Home: la stessa seduta, per un test con e senza disciplina")
     void theSameRuleAsTheHome() {
-        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, SATURDAY, null,
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, SATURDAY,
                 new BigDecimal("7"), null, null, null, "Lungo", PlannedStatus.PLANNED, null, null);
-        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, SATURDAY, null, null,
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, SATURDAY, null,
                 (short) 45, null, null, "Busto", PlannedStatus.PLANNED, null, null);
         DayPlan day = new DayPlan(SATURDAY, List.of(run, gym));
         for (SportType sport : new SportType[] {SportType.RUNNING, SportType.STRENGTH, null}) {
@@ -116,7 +116,7 @@ class TheTestTakesItsSessionsPlaceTest {
     @Test
     @DisplayName("nelle righe della settimana: il test con l'ora e lo stato, e una seduta saltata non è il test")
     void theWeekLineSaysTheTestWithItsState() {
-        PlannedSessionView open = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, SATURDAY, null,
+        PlannedSessionView open = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, SATURDAY,
                 new BigDecimal("7"), null, null, null, "Lungo 7 km", PlannedStatus.PLANNED, null, null);
         StringBuilder text = new StringBuilder();
         boxes().appendPlannedOrTest(text, open, TODAY, Map.of(), List.of(test(SportType.RUNNING)));
@@ -124,7 +124,7 @@ class TheTestTakesItsSessionsPlaceTest {
                 .contains("(saturday), no time set - do NOT invent one: running -> NOT DONE YET. THIS SESSION IS THE TEST")
                 .doesNotContain("Lungo 7 km");
 
-        PlannedSessionView skipped = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, SATURDAY, null,
+        PlannedSessionView skipped = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, SATURDAY,
                 new BigDecimal("7"), null, null, null, "Lungo 7 km", PlannedStatus.SKIPPED, null, null);
         StringBuilder off = new StringBuilder();
         boxes().appendPlannedOrTest(off, skipped, TODAY, Map.of(), List.of(test(SportType.RUNNING)));

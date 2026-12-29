@@ -293,7 +293,7 @@ public class AthleteEventService {
             return;
         }
         PlannedSession own = new PlannedSession(userId);
-        own.describe(sport, day, null, null, null, null, test.getTitle());
+        own.describe(sport, day, null, null, null, test.getTitle());
         StrengthTestCard card = strengthTestCard == null ? null : strengthTestCard.getIfAvailable();
         if (sport == SportType.STRENGTH && card != null) {
             card.idFor(userId, org.springframework.context.i18n.LocaleContextHolder.getLocale()).ifPresent(own::openWith);

@@ -5,7 +5,6 @@ import static app.myono.view.AgendaPages.OGGI;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
-import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.MatchResult;
@@ -43,21 +42,21 @@ import app.myono.model.SportType;
  */
 class TheSessionPanelIsTheSheetTest {
 
-    private static final PlannedSessionView GIOVEDI = AgendaPages.alle(AgendaPages.seduta(
+    private static final PlannedSessionView GIOVEDI = AgendaPages.seduta(
             LUNEDI.plusDays(3), SportType.RUNNING, new BigDecimal("8.0"), (short) 45,
-            "Ripetute 6x1000", PlannedStatus.PLANNED), LocalTime.of(18, 30));
+            "Ripetute 6x1000", PlannedStatus.PLANNED);
     private static final PlannedSessionView OGGI_FATTA = new PlannedSessionView(
-            UUID.randomUUID(), SportType.RUNNING, OGGI, null, new BigDecimal("8.0"),
+            UUID.randomUUID(), SportType.RUNNING, OGGI, new BigDecimal("8.0"),
             (short) 45, null, null, null, PlannedStatus.DONE, new BigDecimal("7.2"), 52);
     private static final PlannedSessionView VENERDI_SALTATA = AgendaPages.seduta(
             LUNEDI.plusDays(4), SportType.STRENGTH, null, (short) 60, null, PlannedStatus.SKIPPED);
     private static final PlannedSessionView LUNEDI_PASSATA = AgendaPages.corsa(LUNEDI);
     private static final UUID GAMBE = UUID.randomUUID();
     private static final PlannedSessionView SABATO_GAMBE = new PlannedSessionView(UUID.randomUUID(),
-            SportType.STRENGTH, LUNEDI.plusDays(5), null, null, null, GAMBE, "Gambe", null,
+            SportType.STRENGTH, LUNEDI.plusDays(5), null, null, GAMBE, "Gambe", null,
             PlannedStatus.PLANNED, null, null);
     private static final PlannedSessionView DOMENICA_HYROX = new PlannedSessionView(UUID.randomUUID(),
-            SportType.HYROX, LUNEDI.plusDays(6), null, null, (short) 60, null, null, null,
+            SportType.HYROX, LUNEDI.plusDays(6), null, (short) 60, null, null, null,
             PlannedStatus.PLANNED, null, null, null, null, (short) 4);
 
     private static String page() {
@@ -109,11 +108,11 @@ class TheSessionPanelIsTheSheetTest {
     }
 
     @Test
-    @DisplayName("la testata dice il giorno e l'ora, il titolo dice cos'è, e la X chiude")
+    @DisplayName("la testata dice il giorno, il titolo dice cos'è, e la X chiude")
     void theHeadNamesTheDayAndCloses() {
         String panel = panel(page(), GIOVEDI);
 
-        assertThat(panel).contains("giovedì 08/10 · 18:30").containsPattern("<h3[^>]*>Corsa</h3>");
+        assertThat(panel).contains("giovedì 08/10").doesNotContain("08/10 ·").containsPattern("<h3[^>]*>Corsa</h3>");
         int x = panel.indexOf("for=\"agenda-open-none\"");
         assertThat(x).as("la X è l'etichetta del radio «nessuno»: chiude anche senza script")
                 .isPositive();
@@ -153,12 +152,12 @@ class TheSessionPanelIsTheSheetTest {
     }
 
     @Test
-    @DisplayName("sei caselle dicono la seduta, e la nota è la casella larga, intera e per prima")
+    @DisplayName("cinque caselle dicono la seduta, e la nota è la casella larga, intera e per prima")
     void theCellsSayWhatItIs() {
         String panel = panel(page(), GIOVEDI);
 
         assertThat(cells(panel)).as("la nota, quando c'è, è la prima: dice cosa si fa (Luca, 08/10)")
-                .containsExactly("Nota=Ripetute 6x1000", "Giorno=gio 08/10", "Ora=18:30", "Disciplina=Corsa",
+                .containsExactly("Nota=Ripetute 6x1000", "Giorno=gio 08/10", "Disciplina=Corsa",
                         "Chilometri=8 km", "Durata=45 min");
         assertThat(panel.substring(panel.lastIndexOf("<li", panel.indexOf("Ripetute 6x1000")),
                 panel.indexOf("Ripetute 6x1000")))
@@ -231,15 +230,15 @@ class TheSessionPanelIsTheSheetTest {
     }
 
     @Test
-    @DisplayName("quello che manca lo dice, nel colore dell'accento: l'ora da fissare, la nota da aggiungere")
+    @DisplayName("quello che manca lo dice, nel colore dell'accento: la nota da aggiungere")
     void whatIsMissingSaysSo() {
         String panel = panel(page(), SABATO_GAMBE);
 
-        assertThat(cells(panel)).contains("Ora=Da fissare", "Nota=Aggiungi")
+        assertThat(cells(panel)).contains("Nota=Aggiungi")
                 .as("la durata che manca non ha una casella (Luca, 08/10: «togli durata»); si scrive dal foglio «Allenamento»")
                 .noneMatch(cell -> cell.startsWith("Durata="));
         assertThat(cellTags(panel).stream().filter(tag -> tag.contains("is-missing")).count())
-                .as("ora e nota").isEqualTo(2);
+                .as("la nota").isEqualTo(1);
         assertThat(panel.substring(panel.lastIndexOf("<li", panel.indexOf(">Aggiungi<")),
                 panel.indexOf(">Aggiungi<")))
                 .as("una nota da aggiungere non ha niente da leggere: resta stretta")
@@ -274,7 +273,7 @@ class TheSessionPanelIsTheSheetTest {
                             + found.group(1) + "\"");
             return found.group(1);
         }).toList();
-        assertThat(opened).containsExactly("nota", "quando", "quando", "allenamento", "allenamento", "allenamento");
+        assertThat(opened).containsExactly("nota", "quando", "allenamento", "allenamento", "allenamento");
         for (String which : List.of("quando", "allenamento", "nota")) {
             assertThat(sheet(page, which, GIOVEDI)).as("il foglio %s c'è, ed è un foglio dal basso", which)
                     .startsWith("<dialog class=\"checkin-dialog");
@@ -305,12 +304,11 @@ class TheSessionPanelIsTheSheetTest {
                     .filter(name -> !name.equals("_csrf"))
                     .sorted().toList();
             assertThat(sent).as("%s: ogni campo di edit, una volta", which).containsExactly(
-                    "day", "distanceKm", "durationMin", "note", "planId", "sport", "sportName", "stations", "time");
+                    "day", "distanceKm", "durationMin", "note", "planId", "sport", "sportName", "stations");
         }
         String nota = sheet(page, "nota", GIOVEDI);
         assertThat(nota).as("nascosti, con i valori della seduta")
                 .containsPattern("<input type=\"hidden\" name=\"day\" value=\"" + GIOVEDI.plannedOn() + "\"")
-                .containsPattern("<input type=\"hidden\" name=\"time\" value=\"18:30\"")
                 .containsPattern("<input type=\"hidden\" name=\"distanceKm\" value=\"8\"");
     }
 

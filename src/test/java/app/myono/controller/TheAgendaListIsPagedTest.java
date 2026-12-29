@@ -78,7 +78,7 @@ class TheAgendaListIsPagedTest {
     private List<PlannedSessionView> outside(int n) {
         List<PlannedSessionView> rows = IntStream.range(0, n)
                 .mapToObj(i -> new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
-                        MONDAY.plusWeeks(1 + i), null, null, null, null, null, null,
+                        MONDAY.plusWeeks(1 + i), null, null, null, null, null,
                         PlannedStatus.PLANNED, null, null))
                 .toList();
         when(planned.outsideTheWeek(eq(ATHLETE), any())).thenReturn(rows);

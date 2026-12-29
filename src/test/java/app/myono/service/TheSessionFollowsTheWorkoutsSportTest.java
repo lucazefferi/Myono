@@ -98,7 +98,7 @@ class TheSessionFollowsTheWorkoutsSportTest {
 
     private PlannedSession open(SportType sport) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, TODAY, null, null, (short) 60, null, null);
+        session.describe(sport, TODAY, null, (short) 60, null, null);
         when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(ATHLETE, TODAY, sport, PlannedStatus.PLANNED))
                 .thenReturn(List.of(session));
         return session;
@@ -106,7 +106,7 @@ class TheSessionFollowsTheWorkoutsSportTest {
 
     private PlannedSession closedBy(SportType sport, Activity workout) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, TODAY, null, null, (short) 60, null, null);
+        session.describe(sport, TODAY, null, (short) 60, null, null);
         session.fulfilledBy(workout.getId());
         when(sessions.findByUserIdAndDoneActivityId(ATHLETE, workout.getId())).thenReturn(List.of(session));
         return session;

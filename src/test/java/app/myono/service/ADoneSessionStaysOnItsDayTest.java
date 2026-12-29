@@ -38,7 +38,7 @@ class ADoneSessionStaysOnItsDayTest {
         AthleteClock clock = mock(AthleteClock.class);
         when(clock.today(ATHLETE)).thenReturn(TODAY);
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, TODAY, null, null, null, null, null);
+        run.describe(SportType.RUNNING, TODAY, null, null, null, null);
         run.fulfilledBy(UUID.randomUUID());
         when(sessions.findByIdAndUserId(run.getId(), ATHLETE)).thenReturn(Optional.of(run));
         PlannedSessionService planned = new PlannedSessionService(sessions,
@@ -67,14 +67,14 @@ class ADoneSessionStaysOnItsDayTest {
                 mock(DashboardService.class), mock(MemoryService.class));
 
         PlannedSession done = new PlannedSession(ATHLETE);
-        done.describe(SportType.RUNNING, TODAY.minusDays(1), null, null, null, null, null);
+        done.describe(SportType.RUNNING, TODAY.minusDays(1), null, null, null, null);
         done.fulfilledBy(UUID.randomUUID());
         when(sessions.findByIdAndUserId(done.getId(), ATHLETE)).thenReturn(Optional.of(done));
         planned.explainSkip(ATHLETE, done.getId(), app.myono.model.SkipReason.MOVED, null, TODAY.plusDays(2));
         assertThat(done.getPlannedOn()).isEqualTo(TODAY.minusDays(1));
 
         PlannedSession open = new PlannedSession(ATHLETE);
-        open.describe(SportType.RUNNING, TODAY.minusDays(1), null, null, null, null, null);
+        open.describe(SportType.RUNNING, TODAY.minusDays(1), null, null, null, null);
         when(sessions.findByIdAndUserId(open.getId(), ATHLETE)).thenReturn(Optional.of(open));
         planned.explainSkip(ATHLETE, open.getId(), app.myono.model.SkipReason.MOVED, null, LocalDate.of(2023, 1, 1));
         assertThat(open.getPlannedOn()).as("il 2023 non è un giorno dell'agenda").isEqualTo(TODAY.minusDays(1));
@@ -92,7 +92,7 @@ class ADoneSessionStaysOnItsDayTest {
     @DisplayName("e l'agenda non la offre: nessun foglio «Quando», niente «Sposta», niente trascinamento")
     void theAgendaDoesNotOfferIt() throws IOException {
         app.myono.dto.PlannedSessionView fatta = new app.myono.dto.PlannedSessionView(
-                UUID.randomUUID(), SportType.RUNNING, app.myono.view.AgendaPages.OGGI, null,
+                UUID.randomUUID(), SportType.RUNNING, app.myono.view.AgendaPages.OGGI,
                 null, (short) 40, null, null, null, app.myono.model.PlannedStatus.DONE, null, 41);
         app.myono.dto.PlannedSessionView aperta = app.myono.view.AgendaPages.corsa(
                 app.myono.view.AgendaPages.OGGI.plusDays(1));

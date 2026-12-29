@@ -40,7 +40,7 @@ class ATestTakesItsDaysPlaceIT extends DatabaseIntegrationTestBase {
 
     private UUID session(UUID athlete, SportType sport, LocalDate day, String note) {
         PlannedSession session = new PlannedSession(athlete);
-        session.describe(sport, day, null, sport == SportType.RUNNING ? new java.math.BigDecimal("7") : null,
+        session.describe(sport, day, sport == SportType.RUNNING ? new java.math.BigDecimal("7") : null,
                 sport == SportType.RUNNING ? null : (short) 45, null, note);
         return sessions.save(session).getId();
     }
@@ -129,7 +129,7 @@ class ATestTakesItsDaysPlaceIT extends DatabaseIntegrationTestBase {
         assertThat(dayOf(gym)).as("un test senza disciplina").isEqualTo(to);
 
         PlannedSession race = new PlannedSession(athlete);
-        race.describe(SportType.RUNNING, to.plusDays(3), null, new java.math.BigDecimal("21"), null, null, "Mezza");
+        race.describe(SportType.RUNNING, to.plusDays(3), new java.math.BigDecimal("21"), null, null, "Mezza");
         race.classify(app.myono.model.SessionKind.RACE);
         UUID raceId = sessions.save(race).getId();
         UUID test = runTest(athlete, to.plusDays(2));

@@ -88,7 +88,7 @@ class ThePlanSaysWhereItHurtsTest {
         HomePages home = new HomePages();
         java.util.UUID plan = java.util.UUID.randomUUID();
         when(home.planned.gymToday(BodyPages.ATHLETE)).thenReturn(Optional.of(new app.myono.dto.PlannedSessionView(
-                java.util.UUID.randomUUID(), app.myono.model.SportType.STRENGTH, BodyPages.NOW.today(), null, null,
+                java.util.UUID.randomUUID(), app.myono.model.SportType.STRENGTH, BodyPages.NOW.today(), null,
                 (short) 60, plan, "Gambe A", null, app.myono.model.PlannedStatus.PLANNED, null, null,
                 app.myono.model.SessionKind.STRENGTH, null)));
         // Ogni forma di painOfPlan dice il dolore: con una firma sola la prova era verde anche quando la home ne chiamava

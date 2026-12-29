@@ -14,7 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalTime;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -94,9 +93,9 @@ class TheVetroHomeTest {
                 habit("Il ginocchio dà fastidio dopo 12 km", 2), habit("Recuperi prima se mangi subito", 3), habit("Quarta", 4)));
     }
 
-    private void trainsTodayAt(LocalTime time) {
+    private void trainsToday() {
         when(pages.planned.shownBetween(eq(BodyPages.ATHLETE), any(), any())).thenReturn(List.of(new PlannedSessionView(
-                UUID.randomUUID(), SportType.STRENGTH, BodyPages.NOW.today(), time, null, (short) 50, UUID.randomUUID(), "Parte alta",
+                UUID.randomUUID(), SportType.STRENGTH, BodyPages.NOW.today(), null, (short) 50, UUID.randomUUID(), "Parte alta",
                 null, PlannedStatus.PLANNED, null, null)));
     }
 
@@ -114,11 +113,11 @@ class TheVetroHomeTest {
     @Test
     @DisplayName("la prima carta tiene oggi, il quadrante, il check-up e la sagoma")
     void oneCardWithEverything() throws Exception {
-        trainsTodayAt(LocalTime.of(18, 30));
+        trainsToday();
         String home = pages.render(VETRO);
         String hero = TemplatePages.element(home, "class=\"vetro-hero");
 
-        assertThat(TemplatePages.element(hero, "class=\"vetro-today\"")).contains("oggi · 18:30").contains("Parte alta")
+        assertThat(TemplatePages.element(hero, "class=\"vetro-today\"")).contains("oggi").doesNotContain("oggi ·").contains("Parte alta")
                 .contains("50 min");
         assertThat(hero).contains("class=\"vetro-dial\"").contains("dot-field").contains("class=\"checkin-state\"")
                 .contains("recovery-figures");

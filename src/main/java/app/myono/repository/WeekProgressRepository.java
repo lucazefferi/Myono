@@ -80,7 +80,7 @@ public class WeekProgressRepository {
                 FROM activities a
                 LEFT JOIN LATERAL (SELECT ps.sport_type, ps.run_km FROM planned_sessions ps
                                    WHERE ps.done_activity_id = a.id AND ps.user_id = a.user_id
-                                   ORDER BY ps.planned_at NULLS FIRST, ps.id LIMIT 1) p ON true
+                                   ORDER BY ps.id LIMIT 1) p ON true
                 WHERE a.user_id = ? AND a.start_time >= ?
                 GROUP BY 1, trained_on
                 """,

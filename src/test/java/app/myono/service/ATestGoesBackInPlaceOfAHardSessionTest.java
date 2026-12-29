@@ -91,7 +91,7 @@ class ATestGoesBackInPlaceOfAHardSessionTest {
 
     private static PlannedSession planned(UUID athlete, UUID plan, LocalDate day, SportType sport, SessionKind kind) {
         PlannedSession one = new PlannedSession(athlete);
-        one.describe(sport, day, null, null, null, null, null);
+        one.describe(sport, day, null, null, null, null);
         org.springframework.test.util.ReflectionTestUtils.setField(one, "sessionKind", kind);
         org.springframework.test.util.ReflectionTestUtils.setField(one, "id", UUID.randomUUID());
         org.springframework.test.util.ReflectionTestUtils.setField(one, "macroCycleId", plan);

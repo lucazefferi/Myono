@@ -28,7 +28,7 @@ class TodayCarouselTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 6);
 
     private static PlannedSessionView session(SportType sport, LocalDate day, UUID planId, PlannedStatus status) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, day, null, null, null, planId,
+        return new PlannedSessionView(UUID.randomUUID(), sport, day, null, null, planId,
                 planId == null ? null : "Gambe", null, status, null, null);
     }
 

@@ -244,7 +244,7 @@ class TheProgrammeLandsOnTheCalendarTest {
         for (LocalDate day = TODAY.plusDays(1); day.isBefore(TODAY.plusWeeks(12)); day = day.plusDays(1)) {
             if (day.getDayOfWeek() == java.time.DayOfWeek.TUESDAY || day.getDayOfWeek() == java.time.DayOfWeek.THURSDAY) {
                 PlannedSession gym = new PlannedSession(ATHLETE);
-                gym.describe(app.myono.model.SportType.STRENGTH, day, null, null, (short) 60, UUID.randomUUID(), null);
+                gym.describe(app.myono.model.SportType.STRENGTH, day, null, (short) 60, UUID.randomUUID(), null);
                 gyms.add(gym);
             }
         }
@@ -385,7 +385,7 @@ class TheProgrammeLandsOnTheCalendarTest {
 
     private PlannedSession aMissedLongRun(MacroCycle cycle, LocalDate day) {
         PlannedSession one = new PlannedSession(ATHLETE);
-        one.describe(SportType.RUNNING, day, null, new BigDecimal("16"), (short) 100, null, null);
+        one.describe(SportType.RUNNING, day, new BigDecimal("16"), (short) 100, null, null);
         one.classify(app.myono.model.SessionKind.LONG_RUN);
         one.writtenBy(cycle.getId());
         one.skip();
@@ -513,7 +513,7 @@ class TheProgrammeLandsOnTheCalendarTest {
 
         assertThat(withTests().replaceTests(ATHLETE, List.of(test), Locale.ITALIAN)).isEqualTo(1);
         verify(tests).forget(ATHLETE, test);
-        verify(planned).adopt(ATHLETE, app.myono.model.SportType.STRENGTH, monday, null, null, null, null);
+        verify(planned).adopt(ATHLETE, app.myono.model.SportType.STRENGTH, monday, null, null, null);
     }
 
     @Test
@@ -527,7 +527,7 @@ class TheProgrammeLandsOnTheCalendarTest {
 
         assertThat(withTests().replaceTests(ATHLETE, List.of(good, gone), Locale.ITALIAN)).isZero();
         verify(tests, org.mockito.Mockito.never()).forget(any(), any());
-        verify(planned, org.mockito.Mockito.never()).adopt(any(), any(), any(), any(), any(), any(), any());
+        verify(planned, org.mockito.Mockito.never()).adopt(any(), any(), any(), any(), any(), any());
     }
 
     @Test

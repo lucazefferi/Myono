@@ -71,7 +71,7 @@ class AProposalIsACardTest {
     }
 
     private static PlannedSessionView session(UUID id, SportType sport, SessionKind kind, LocalDate day, String km) {
-        return new PlannedSessionView(id, sport, day, null, new BigDecimal(km), null, null, null, null,
+        return new PlannedSessionView(id, sport, day, new BigDecimal(km), null, null, null, null,
                 PlannedStatus.PLANNED, null, null, kind);
     }
 
@@ -180,26 +180,41 @@ class AProposalIsACardTest {
     private CoachPendingActions.Pending sessionUpdate(PlannedSessionForm form) {
         String seen = "seen";
         return new CoachPendingActions.Pending(CoachGestures.SESSION_CHANGE, "Cambiare il lungo di venerdì: venerdì 20/11,"
-                + " 10 km, 60 minuti, alle 07:00.", Instant.now(),
+                + " 10 km, 60 minuti.", Instant.now(),
                 json.writeValueAsString(new CoachGestures.SessionPayload(longRun, seen, form)));
     }
 
     @Test
-    @DisplayName("un cambio con km, minuti e ora: i km in fila, i minuti nella riga piccola, l'ora nella parola sotto")
+    @DisplayName("un cambio con km e minuti: i km in fila, i minuti nella riga piccola")
     void anUpdateSaysEveryValueItChanges() {
-        var form = new PlannedSessionForm("2026-11-20", "07:00", "RUNNING", "10", "60", null, null, null);
+        var form = new PlannedSessionForm("2026-11-20", "RUNNING", "10", "60", null, null, null);
 
         ProposalCard card = cards.of(athlete, sessionUpdate(form), IT).orElseThrow();
 
         assertThat(card.rows()).containsExactly(
-                new ProposalCard.Row("sport-running", "Lungo", "ven · 1h", "12 km", "10 km", "alle 07:00"));
+                new ProposalCard.Row("sport-running", "Lungo", "ven · 1h", "12 km", "10 km", null));
         assertThat(card.complete()).isTrue();
+    }
+
+    /** The sessions had an hour until 29/12, and a proposal waits in the database for its «Sì»: read with the app's own mapper. */
+    @Test
+    @DisplayName("una proposta scritta quando le sedute avevano un'ora si legge ancora")
+    void aProposalWithAnHourIsStillRead() {
+        String before = "{\"sessionId\":\"" + longRun + "\",\"seen\":\"seen\",\"form\":{\"day\":\"2026-11-20\",\"time\":\"07:00\","
+                + "\"sport\":\"RUNNING\",\"distanceKm\":\"10\",\"durationMin\":\"60\"}}";
+
+        new org.springframework.boot.test.context.runner.ApplicationContextRunner()
+                .withConfiguration(org.springframework.boot.autoconfigure.AutoConfigurations.of(
+                        org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration.class))
+                .withPropertyValues("spring.jackson.use-jackson2-defaults=true")
+                .run(app -> assertThat(app.getBean(ObjectMapper.class).readValue(before, CoachGestures.SessionPayload.class).form())
+                        .isEqualTo(new PlannedSessionForm("2026-11-20", "RUNNING", "10", "60", null, null, null)));
     }
 
     @Test
     @DisplayName("un cambio di un campo che la carta non sa dire (la nota): la carta non prende il posto del paragrafo")
     void anUpdateTheCardCannotDrawLeavesTheParagraph() {
-        var form = new PlannedSessionForm("2026-11-20", null, "RUNNING", "10", null, null, "Con le scarpe nuove", null);
+        var form = new PlannedSessionForm("2026-11-20", "RUNNING", "10", null, null, "Con le scarpe nuove", null);
         CoachPendingActions.Pending proposal = sessionUpdate(form);
         ProposalCard card = cards.of(athlete, proposal, IT).orElseThrow();
 

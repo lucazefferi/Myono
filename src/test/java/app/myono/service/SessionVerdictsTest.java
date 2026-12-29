@@ -69,9 +69,9 @@ class SessionVerdictsTest {
         when(clock.now(ATHLETE)).thenReturn(NOW);
         verdicts = new SessionVerdicts(planned, morning, cards, pains, rearrangements, claims, clock);
         when(planned.plannedBetween(ATHLETE, FRIDAY, FRIDAY.plusDays(1))).thenReturn(List.of(
-                new PlannedSessionView(QUALITY, SportType.RUNNING, FRIDAY, null, new BigDecimal("10"), null, null, null,
+                new PlannedSessionView(QUALITY, SportType.RUNNING, FRIDAY, new BigDecimal("10"), null, null, null,
                         null, PlannedStatus.PLANNED, null, null, SessionKind.QUALITY),
-                new PlannedSessionView(GYM, SportType.STRENGTH, FRIDAY.plusDays(1), null, null, null, null, null, null,
+                new PlannedSessionView(GYM, SportType.STRENGTH, FRIDAY.plusDays(1), null, null, null, null, null,
                         PlannedStatus.PLANNED, null, null, SessionKind.STRENGTH)));
     }
 

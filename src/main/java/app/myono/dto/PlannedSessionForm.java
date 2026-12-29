@@ -3,9 +3,9 @@ package app.myono.dto;
 /**
  * What the athlete typed into the "plan a session" form, before any of it has been believed.
  *
- * <p>Every field is a string, deliberately. A form where four of the seven inputs are optional
+ * <p>Every field is a string, deliberately. A form where most inputs are optional
  * sends empty strings for the ones left alone, and binding those straight onto a
- * {@code LocalDate}/{@code Short}/{@code BigDecimal} turns "I did not set a time" into a binding
+ * {@code LocalDate}/{@code Short}/{@code BigDecimal} turns "I did not write the minutes" into a binding
  * failure and a 400 page. Parsing them in the service instead means every bad value has an answer
  * the athlete can read, in their own language, above the form they were filling in.
  *
@@ -22,18 +22,18 @@ package app.myono.dto;
  * quello che ci sta si puo' serializzare.
  */
 public record PlannedSessionForm(
-        String day, String time, String sport, String distanceKm, String durationMin,
+        String day, String sport, String distanceKm, String durationMin,
         String planId, String note, String stations, String sportName) implements java.io.Serializable {
 
     /** Senza il nome di uno sport che l'app non ha (08/11): la forma di prima. */
-    public PlannedSessionForm(String day, String time, String sport, String distanceKm, String durationMin,
+    public PlannedSessionForm(String day, String sport, String distanceKm, String durationMin,
             String planId, String note, String stations) {
-        this(day, time, sport, distanceKm, durationMin, planId, note, stations, null);
+        this(day, sport, distanceKm, durationMin, planId, note, stations, null);
     }
 
     /** Senza le stazioni, che chiede solo una seduta di Hyrox (05/10): la forma di prima, che ogni altro chiamante usa. */
-    public PlannedSessionForm(String day, String time, String sport, String distanceKm, String durationMin,
+    public PlannedSessionForm(String day, String sport, String distanceKm, String durationMin,
             String planId, String note) {
-        this(day, time, sport, distanceKm, durationMin, planId, note, null);
+        this(day, sport, distanceKm, durationMin, planId, note, null);
     }
 }

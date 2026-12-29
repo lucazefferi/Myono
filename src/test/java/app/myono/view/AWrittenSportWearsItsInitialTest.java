@@ -30,7 +30,7 @@ class AWrittenSportWearsItsInitialTest {
     @DisplayName("la seduta del calendario con il nome scritto porta la sua iniziale")
     void theCalendarRowWearsIt() {
         PlannedSessionView view = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER,
-                java.time.LocalDate.of(2026, 12, 14), null, null, null, null, null, null,
+                java.time.LocalDate.of(2026, 12, 14), null, null, null, null, null,
                 app.myono.model.PlannedStatus.PLANNED, null, null, null, null, null, "Padel");
         assertThat(view.iconName()).isEqualTo("letter-P");
     }

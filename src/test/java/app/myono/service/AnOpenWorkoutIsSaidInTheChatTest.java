@@ -154,7 +154,7 @@ class AnOpenWorkoutIsSaidInTheChatTest {
         UUID session = UUID.randomUUID();
         when(live.of(ATHLETE)).thenReturn(Optional.of(new Open(key, "OTHER", session, lastNight)));
         PlannedSession motocross = new PlannedSession(ATHLETE);
-        motocross.describe(SportType.OTHER, SUNDAY.minusDays(1), null, null, (short) 90, null, null);
+        motocross.describe(SportType.OTHER, SUNDAY.minusDays(1), null, (short) 90, null, null);
         motocross.nameTheSport("Motocross");
         when(planned.findByIdAndUserId(session, ATHLETE)).thenReturn(Optional.of(motocross));
 

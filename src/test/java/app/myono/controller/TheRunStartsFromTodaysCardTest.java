@@ -38,7 +38,7 @@ class TheRunStartsFromTodaysCardTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 10);
 
     private static PlannedSessionView session(SportType sport, SessionKind kind, UUID plan, PlannedStatus status) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, TODAY, null, new BigDecimal("8.0"), null, plan,
+        return new PlannedSessionView(UUID.randomUUID(), sport, TODAY, new BigDecimal("8.0"), null, plan,
                 plan == null ? null : "Ripetute", null, status, null, null, kind);
     }
 
@@ -194,7 +194,7 @@ class TheRunStartsFromTodaysCardTest {
         PlannedSessionView done = other(yesterday, PlannedStatus.DONE, "Vela");
         PlannedSessionView skipped = other(yesterday, PlannedStatus.SKIPPED, "Padel");
         PlannedSessionView old = other(TODAY.minusDays(2), PlannedStatus.PLANNED, "Enduro");
-        PlannedSessionView lateRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, yesterday, null,
+        PlannedSessionView lateRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, yesterday,
                 new BigDecimal("8.0"), null, null, null, null, PlannedStatus.PLANNED, null, null, SessionKind.EASY_RUN);
         PlannedSessionService planned = mock(PlannedSessionService.class);
         when(planned.plannedFor(athlete, TODAY)).thenReturn(List.of());
@@ -214,7 +214,7 @@ class TheRunStartsFromTodaysCardTest {
     }
 
     private static PlannedSessionView other(LocalDate day, PlannedStatus status, String name) {
-        return new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, day, null, null, null, null, null, null, status,
+        return new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, day, null, null, null, null, null, status,
                 null, null, null, null, null, name);
     }
 

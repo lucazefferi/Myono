@@ -64,7 +64,7 @@ class TheLoadGrowsOnASchedulePlanTest {
 
     private static PlannedSession session(BigDecimal km) {
         PlannedSession one = new PlannedSession(UUID.randomUUID());
-        one.describe(SportType.RUNNING, LocalDate.of(2026, 10, 17), null, km, null, LONG.id(), "Lungo");
+        one.describe(SportType.RUNNING, LocalDate.of(2026, 10, 17), km, null, LONG.id(), "Lungo");
         return one;
     }
 }

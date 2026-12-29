@@ -50,7 +50,7 @@ class NextWeekIsNotThisWeekTest {
     private DashboardCommentService service;
 
     private static PlannedSessionView session(SportType sport, LocalDate day) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, day, null, null, null, null, null,
+        return new PlannedSessionView(UUID.randomUUID(), sport, day, null, null, null, null,
                 null, PlannedStatus.PLANNED, null, null);
     }
 

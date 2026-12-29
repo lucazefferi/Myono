@@ -21,7 +21,7 @@ class AShorterSessionSaysItsKmTest {
 
     private static PlannedSession run(String km, String note) {
         PlannedSession session = new PlannedSession(UUID.randomUUID());
-        session.describe(SportType.RUNNING, LocalDate.of(2026, 10, 13), null, new BigDecimal(km), null, null, note);
+        session.describe(SportType.RUNNING, LocalDate.of(2026, 10, 13), new BigDecimal(km), null, null, note);
         return session;
     }
 

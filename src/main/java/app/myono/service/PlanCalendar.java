@@ -361,7 +361,7 @@ public class PlanCalendar {
             boolean already = test.sport() != null && !sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId,
                     test.day(), test.sport(), PlannedStatus.PLANNED).isEmpty();
             if (test.sport() != null && !already) {
-                agenda.adopt(userId, test.sport(), test.day(), null, null, null, null);
+                agenda.adopt(userId, test.sport(), test.day(), null, null, null);
             }
         }
         byPlan.forEach((planId, done) -> plans.findByIdAndUserId(planId, userId)
@@ -885,7 +885,7 @@ public class PlanCalendar {
         }
         String note = how.isEmpty() ? name : name + " · " + String.join(" ", how);
         PlannedSession session = new PlannedSession(userId);
-        session.describe(SportType.STRENGTH, one.day(), null, null, null, one.scheduleId(),
+        session.describe(SportType.STRENGTH, one.day(), null, null, one.scheduleId(),
                 note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note);
         session.writtenBy(planId);
         session.classify(SessionKind.STRENGTH);
@@ -1117,7 +1117,7 @@ public class PlanCalendar {
             case NORMAL, RACE -> schedule.name();
         };
         PlannedSession session = new PlannedSession(userId);
-        session.describe(sport, slot.on(), null, km, minutes, schedule.id(),
+        session.describe(sport, slot.on(), km, minutes, schedule.id(),
                 note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note, stations);
         session.writtenBy(planId, slot.on());
         return session;
@@ -1802,7 +1802,7 @@ public class PlanCalendar {
     private static PlannedSession row(UUID userId, UUID planId, LocalDate day, SportType sport, SessionKind kind,
             BigDecimal km, Integer minutes, String note) {
         PlannedSession session = new PlannedSession(userId);
-        session.describe(sport, day, null, km, minutes == null ? null : minutes.shortValue(), null, note);
+        session.describe(sport, day, km, minutes == null ? null : minutes.shortValue(), null, note);
         session.writtenBy(planId);
         // Il tipo, quando c'e': riorganizzare la settimana ne ha bisogno per sapere cosa si accorcia e cosa
         // non va il giorno dopo un lungo (V106).

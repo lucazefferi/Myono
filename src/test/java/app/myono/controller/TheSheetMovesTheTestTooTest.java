@@ -64,7 +64,7 @@ class TheSheetMovesTheTestTooTest {
     }
 
     private void save(String day) {
-        controller.edit(SESSION, day, null, "RUNNING", "8", null, null, null, null, null, null,
+        controller.edit(SESSION, day, "RUNNING", "8", null, null, null, null, null, null,
                 new RedirectAttributesModelMap());
     }
 

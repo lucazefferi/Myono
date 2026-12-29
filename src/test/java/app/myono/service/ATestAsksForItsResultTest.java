@@ -109,7 +109,7 @@ class ATestAsksForItsResultTest {
 
     private static app.myono.model.PlannedSession session(SportType sport, LocalDate on) {
         app.myono.model.PlannedSession session = new app.myono.model.PlannedSession(ATHLETE);
-        session.describe(sport, on, null, null, null, null, "Seduta");
+        session.describe(sport, on, null, null, null, "Seduta");
         return session;
     }
 

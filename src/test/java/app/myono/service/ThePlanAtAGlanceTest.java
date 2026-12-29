@@ -49,7 +49,7 @@ class ThePlanAtAGlanceTest {
 
     private static PlannedSession session(UUID cycle, SportType sport, LocalDate day, int minutes, Integer km) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, day, null, km == null ? null : BigDecimal.valueOf(km), (short) minutes, null, null);
+        session.describe(sport, day, km == null ? null : BigDecimal.valueOf(km), (short) minutes, null, null);
         session.writtenBy(cycle);
         return session;
     }

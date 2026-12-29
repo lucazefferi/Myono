@@ -73,7 +73,7 @@ class CoachReadsThePlannedScheduleTest {
 
     /** La seduta di oggi: palestra, nessun orario, e punta alla scheda "A-Forza". */
     private static PlannedSessionView todaysGymSession() {
-        return new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null,
+        return new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY,
                 null, null, PLAN, "A-Forza", null, PlannedStatus.PLANNED, null, null);
     }
 
@@ -85,7 +85,7 @@ class CoachReadsThePlannedScheduleTest {
      * full body… dopo la sessione, fai la camminata di 2 km"</i>.
      */
     private static PlannedSessionView doneToday(SportType sport, java.math.BigDecimal actualKm) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, TODAY, null,
+        return new PlannedSessionView(UUID.randomUUID(), sport, TODAY,
                 new java.math.BigDecimal("2.0"), null, null, null, null,
                 PlannedStatus.DONE, actualKm, null);
     }
@@ -139,7 +139,7 @@ class CoachReadsThePlannedScheduleTest {
     @DisplayName("una seduta saltata non sta aspettando di essere fatta")
     void aSkippedSessionIsNotWaiting() {
         PlannedSessionView skipped = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
-                TODAY, null, null, null, null, null, null, PlannedStatus.SKIPPED, null, null);
+                TODAY, null, null, null, null, null, PlannedStatus.SKIPPED, null, null);
 
         StringBuilder text = new StringBuilder();
         service.appendPlannedLine(text, skipped, TODAY, Map.of());
@@ -202,9 +202,9 @@ class CoachReadsThePlannedScheduleTest {
         when(plans.find(ATHLETE, PLAN)).thenReturn(Optional.of(new app.myono.dto.TrainingPlanView(PLAN, "Lungo",
                 null, List.of(), 0, SportType.RUNNING, List.of(app.myono.dto.UniformBlocks.view(UUID.randomUUID(),
                         app.myono.model.TrainingPlanBlock.Kind.WORK, 1, 16000, null, "6:00/km", null, null)))));
-        PlannedSessionView eased = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView eased = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new java.math.BigDecimal("10.0"), null, PLAN, "Lungo", null, PlannedStatus.PLANNED, null, null);
-        PlannedSessionView whole = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView whole = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new java.math.BigDecimal("16.0"), null, PLAN, "Lungo", null, PlannedStatus.PLANNED, null, null);
 
         StringBuilder shorter = new StringBuilder();

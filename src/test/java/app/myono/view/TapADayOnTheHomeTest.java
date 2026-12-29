@@ -55,7 +55,7 @@ class TapADayOnTheHomeTest {
 
     private static DayPlan plan(LocalDate day, SportType... sports) {
         return new DayPlan(day, java.util.Arrays.stream(sports)
-                .map(sport -> new PlannedSessionView(UUID.randomUUID(), sport, day, null, null,
+                .map(sport -> new PlannedSessionView(UUID.randomUUID(), sport, day, null,
                         null, null, null, null, PlannedStatus.PLANNED, null, null))
                 .map(PlannedSessionView.class::cast)
                 .toList());

@@ -54,7 +54,7 @@
      th:with="aperta=${openSession != null and openSession.equals(entry.id())},
               suoFoglio=${aperta and openSheet != null and openSheet.endsWith('-' + entry.id())}">
     <!--/* Quale seduta e', detto per intero: staccata dal cerchio che l'ha aperta, una scheda senza
-         intestazione e' quattro bottoni senza soggetto. Il giorno e l'ora nell'occhiello, il nome
+         intestazione e' quattro bottoni senza soggetto. Il giorno nell'occhiello, il nome
          della scheda (o la disciplina) nel titolo, come il foglio del mock.
 
          "Comandi salta, elimina e chiudi editor": chiudere e' la X della testata, un'etichetta che
@@ -64,7 +64,7 @@
     <header class="agenda-sheet-head">
         <div>
             <p class="eyebrow agenda-sheet-when"
-               th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()} + (${entry.hasTime()} ? ' · ' + ${entry.timeLabel()} : '')">giovedì 17/09 · 18:30</p>
+               th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()}">giovedì 17/09</p>
             <h3 class="agenda-sheet-title"
                 th:text="${entry.hasPlan()} ? ${entry.planName()} : (${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}})">Corsa</h3>
         </div>
@@ -138,8 +138,6 @@
     </th:block>
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'quando', #{planned.field.day},
             ${entry.dayShort(#locale)} + ' ' + ${entry.dayLabel()}, false, false)}"></li>
-    <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'quando', #{planned.field.time},
-            ${entry.hasTime()} ? ${entry.timeLabel()} : ${unset}, ${!entry.hasTime()}, false)}"></li>
     <li th:replace="~{fragments/planned-actions :: cell(${entry}, 'allenamento', #{planned.field.sport},
             ${sport}, false, false)}"></li>
     <th:block th:if="${entry.sport().asksDistance()}">
@@ -258,12 +256,6 @@
             <label th:for="'day-' + ${entry.id()}" th:unless="${moveDays != null}"
                    th:text="#{planned.field.day}">Day</label>
             <input type="date" th:id="'day-' + ${entry.id()}" name="day" required th:value="${giorno}">
-            <!--/* The time is optional for a reason that reaches all the way into the coach's mouth - with no
-                 time set, nothing anywhere is allowed to quote one, because nobody chose it. */-->
-            <label th:for="'time-' + ${entry.id()}" th:text="#{planned.field.time}">Time</label>
-            <input type="time" th:id="'time-' + ${entry.id()}" name="time"
-                   th:value="${scritto != null} ? ${scritto.time()} : ${entry.timeLabel()}">
-            <p class="muted profile-sheet-note" th:text="#{planned.sheet.timeOptional}">No time is fine.</p>
             <th:block th:replace="~{fragments/planned-actions :: kept(${entry}, 'quando')}"></th:block>
         </div>
         <th:block th:replace="~{fragments/planned-actions :: sheetSave}"></th:block>
@@ -343,7 +335,6 @@
     <input type="hidden" name="back" value="dashboard" th:if="${sheetsOnTheHome == true}">
     <th:block th:unless="${sheet == 'quando'}">
         <input type="hidden" name="day" th:value="${entry.plannedOn()}">
-        <input type="hidden" name="time" th:value="${entry.timeLabel()}">
     </th:block>
     <th:block th:unless="${sheet == 'allenamento'}">
         <input type="hidden" name="sport" th:value="${entry.sport().id()}">
@@ -422,7 +413,7 @@
         <header class="checkin-dialog-head">
             <div>
                 <p class="eyebrow"
-                   th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()} + (${entry.hasTime()} ? ' · ' + ${entry.timeLabel()} : '')">giovedì 17/09 · 18:30</p>
+                   th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()}">giovedì 17/09</p>
                 <h2 th:text="${entry.hasPlan()} ? ${entry.planName()} : (${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}})">Corsa</h2>
             </div>
             <!--/* Un collegamento alla stessa pagina senza ?seduta: senza script e' l'unico modo di chiuderlo.

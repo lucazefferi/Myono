@@ -9,7 +9,6 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.UUID;
 
 /**
@@ -25,15 +24,13 @@ import java.util.UUID;
  * sentence about "your session at six" assembled out of a weekly subtraction is the coach telling
  * the athlete something nobody told it. A row here is somebody actually saying it.
  *
- * <p><b>A local day, not an instant.</b> {@code plannedOn} is a {@link LocalDate} and
- * {@code plannedAt} an optional {@link LocalTime}, both in the athlete's own calendar. A plan for
+ * <p><b>A local day, not an instant.</b> {@code plannedOn} is a {@link LocalDate} in the athlete's own calendar. A plan for
  * Thursday is Thursday wherever they are; an instant would land on Wednesday or Friday depending on
  * the zone it was read in. This is the exact opposite of an activity, where the instant is the fact
  * and the calendar day is derived from it.
  *
- * <p><b>The time is optional</b> because "Thursday, long run" is how people plan. A required time
- * would put an hour nobody chose into the row, and then onto the athlete's screen and into the
- * coach's mouth.
+ * <p><b>No hour</b> (29/12: «Tolgo orario ovunque»): "Thursday, long run" is how people plan. The column {@code planned_at}
+ * stays in the table with what was written before, and nothing reads it.
  */
 @Entity
 @Table(name = "planned_sessions")
@@ -73,10 +70,6 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     @Column(name = "planned_on", nullable = false)
     private LocalDate plannedOn;
-
-    /** The athlete's own local time, or null when they only committed to a day. */
-    @Column(name = "planned_at")
-    private LocalTime plannedAt;
 
     /**
      * What the session is meant to be. Both optional, and at most one is the point of any one
@@ -246,13 +239,13 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
      * a half-applied change — the new day with the old distance — is not a state the athlete asked
      * for.
      */
-    public void describe(SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+    public void describe(SportType sport, LocalDate plannedOn,
             BigDecimal distanceKm, Short durationMin, UUID planId, String note) {
-        describe(sport, plannedOn, plannedAt, distanceKm, durationMin, planId, note, null);
+        describe(sport, plannedOn, distanceKm, durationMin, planId, note, null);
     }
 
     /** Lo stesso, con le stazioni di una seduta di Hyrox: solo il foglio dell'atleta le scrive. */
-    public void describe(SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+    public void describe(SportType sport, LocalDate plannedOn,
             BigDecimal distanceKm, Short durationMin, UUID planId, String note, Short stations) {
 
         // Riscritta da un modulo dopo la nascita: e' dell'atleta, e il piano che l'ha scritta non la rifa' (V152).
@@ -263,7 +256,6 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
         this.stations = stations;
         this.sport = sport;
         this.plannedOn = plannedOn;
-        this.plannedAt = plannedAt;
         this.distanceKm = distanceKm;
         this.durationMin = durationMin;
         this.planId = planId;
@@ -618,10 +610,6 @@ public class PlannedSession implements org.springframework.data.domain.Persistab
 
     public LocalDate getPlannedOn() {
         return plannedOn;
-    }
-
-    public LocalTime getPlannedAt() {
-        return plannedAt;
     }
 
     public BigDecimal getDistanceKm() {

@@ -58,7 +58,7 @@ class ATestClosedByAnotherCardIsNotDoneTest {
 
     private static PlannedSession theTestsGym(UUID card) {
         PlannedSession gym = new PlannedSession(ATHLETE);
-        gym.describe(SportType.STRENGTH, TODAY, null, null, (short) 60, card, "Test di forza");
+        gym.describe(SportType.STRENGTH, TODAY, null, (short) 60, card, "Test di forza");
         gym.fulfilledBy(UUID.randomUUID());
         return gym;
     }
@@ -112,7 +112,7 @@ class ATestClosedByAnotherCardIsNotDoneTest {
     void anotherCardIsSaidAsTheOneDone() {
         UUID upperA = UUID.randomUUID();
         PlannedSession gym = new PlannedSession(ATHLETE);
-        gym.describe(SportType.STRENGTH, TODAY, null, null, (short) 60, upperA, "Parte alta A");
+        gym.describe(SportType.STRENGTH, TODAY, null, (short) 60, upperA, "Parte alta A");
         gym.fulfilledBy(UUID.randomUUID());
         TrainingPlanService cards = mock(TrainingPlanService.class);
         String text = scheduleOfToday(gym, List.of(finished(UPPER_B, "Parte alta B")), List.of(), cards);
@@ -138,7 +138,7 @@ class ATestClosedByAnotherCardIsNotDoneTest {
     @DisplayName("nei riquadri della Home la riga di oggi dice il test non fatto, senza la scheda del test")
     void theHomeLineSaysTheTestNotDone() {
         app.myono.dto.PlannedSessionView done = new app.myono.dto.PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
-                TODAY, null, null, (short) 60, TEST_CARD, "Test di forza", null, app.myono.model.PlannedStatus.DONE, null,
+                TODAY, null, (short) 60, TEST_CARD, "Test di forza", null, app.myono.model.PlannedStatus.DONE, null,
                 null);
         StringBuilder text = new StringBuilder();
         DashboardCommentService.appendTestNotRun(text, done, "\"Parte alta B\"", strengthTest());

@@ -115,7 +115,7 @@ public class CoachGestures {
 
     /**
      * Propone di spostare, rinominare o togliere una data segnata - una gara, un test, un rientro - come il foglio della
-     * data. Tutto quello che il coach non passa resta com'era: il tipo, lo sport, la nota, l'ora e la durata (un campo non
+     * data. Tutto quello che il coach non passa resta com'era: il tipo, lo sport e la nota (un campo non
      * mandato cancellava, S-147). Il giorno nuovo è da oggi in poi. Togliere sì, dal 04/11 (Luca: <i>«Coach deve poter
      * togliere una data gara o evento tramite chat idem metterle, sempre chiedendo conferma a utente»</i>): il riepilogo
      * dice che il risultato di una gara se ne va con lei, come nella pagina (V115).
@@ -366,14 +366,14 @@ public class CoachGestures {
     /**
      * Propone di rimettere in programma una seduta saltata di oggi o dei giorni dopo ({@code REOPEN}, «Rimetti»; del
      * passato no, dal 04/11), o di cambiare una seduta da fare
-     * ({@code UPDATE}: i km, i minuti, l'ora, e il giorno quando è oltre la settimana dopo) come la piega «Modifica». Lo
+     * ({@code UPDATE}: i km, i minuti, e il giorno quando è oltre la settimana dopo) come la piega «Modifica». Lo
      * sport, la scheda, la nota e le stazioni restano: il modulo li rimanda com'erano. Uno spostamento dentro questa
      * settimana o la prossima resta di {@code proposePlannedSessionChange}, che guarda le regole della settimana.
      *
      * @param sessionId l'id della seduta; uno sbagliato fa tornare le sedute che si possono rimettere o cambiare
      * @param action    REOPEN o UPDATE
      */
-    public Map<String, Object> proposeSessionChange(String sessionId, String action, String isoDate, String time,
+    public Map<String, Object> proposeSessionChange(String sessionId, String action, String isoDate,
             String distanceKm, Integer durationMin, ToolContext context) {
         UUID userId = CoachOperations.userIdFrom(context);
         Locale locale = localeFor(userId);
@@ -409,8 +409,7 @@ public class CoachGestures {
             return Map.of("status", "rejected", "reason", "move_within_two_weeks",
                     "instruction", "Within this week and next, move it with proposePlannedSessionChange MOVE.");
         }
-        PlannedSessionForm form = new PlannedSessionForm(day.toString(),
-                time == null || time.isBlank() ? text(session.plannedAt()) : time.strip(), session.sport().name(),
+        PlannedSessionForm form = new PlannedSessionForm(day.toString(), session.sport().name(),
                 distanceKm == null || distanceKm.isBlank() ? text(session.distanceKm()) : distanceKm.strip(),
                 durationMin == null ? text(session.durationMin()) : durationMin.toString(),
                 text(session.planId()), session.note(), text(session.stations()));
@@ -427,12 +426,12 @@ public class CoachGestures {
      * dice alla carta della chat quali campi cambiano ({@link ProposalCards}).
      */
     static PlannedSessionForm asForm(PlannedSessionView session) {
-        return new PlannedSessionForm(session.plannedOn().toString(), text(session.plannedAt()), session.sport().name(),
+        return new PlannedSessionForm(session.plannedOn().toString(), session.sport().name(),
                 text(session.distanceKm()), text(session.durationMin()), text(session.planId()), session.note(),
                 text(session.stations()));
     }
 
-    /** «sabato 21/11, 10 km, 50 minuti, alle 07:00»: la seduta come diventa. */
+    /** «sabato 21/11, 10 km, 50 minuti»: la seduta come diventa. */
     private String described(PlannedSessionForm form, Locale locale) {
         StringBuilder out = new StringBuilder(CoachOperations.dayLabel(LocalDate.parse(form.day()), locale));
         if (form.distanceKm() != null) {
@@ -440,9 +439,6 @@ public class CoachGestures {
         }
         if (form.durationMin() != null) {
             out.append(", ").append(message(locale, "chat.action.summary.minutes", form.durationMin()));
-        }
-        if (form.time() != null) {
-            out.append(", ").append(message(locale, "chat.action.summary.at", form.time()));
         }
         return out.toString();
     }

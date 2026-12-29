@@ -222,7 +222,7 @@ class CatalogCardsTest {
         UUID block = UUID.randomUUID();
         java.util.function.BiFunction<java.time.LocalDate, UUID, app.myono.model.PlannedSession> row = (day, card) -> {
             app.myono.model.PlannedSession one = new app.myono.model.PlannedSession(ATHLETE);
-            one.describe(SportType.HYROX, day, null, null, (short) 40, card, "nota");
+            one.describe(SportType.HYROX, day, null, (short) 40, card, "nota");
             one.writtenBy(block);
             return one;
         };

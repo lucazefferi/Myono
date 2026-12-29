@@ -35,9 +35,9 @@ class ThePlanCardHoldsWhatIsNextTest {
     private static HomePages withGymTodayAndRunTomorrow() {
         HomePages pages = new HomePages();
         LocalDate today = BodyPages.NOW.today();
-        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today, null, null,
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today, null,
                 (short) 60, UUID.randomUUID(), "Gambe", null, PlannedStatus.PLANNED, null, null, null);
-        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today.plusDays(1), null,
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today.plusDays(1),
                 new BigDecimal("16"), (short) 95, null, null, null, PlannedStatus.PLANNED, null, null, null);
         when(pages.planned.shownBetween(any(), any(), any())).thenReturn(List.of(gym, run));
         when(pages.planned.next(any())).thenReturn(List.of(gym, run));

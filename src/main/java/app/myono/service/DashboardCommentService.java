@@ -733,6 +733,9 @@ public class DashboardCommentService {
         return new Days(now.today(), AthleteClock.dayOfEatingAt(now.moment()));
     }
 
+    /** No session has an hour (29/12), and the model is told, or it writes «alle 18». */
+    static final String NO_HOUR = ", no time set - do NOT invent one";
+
     /**
      * Le tre frasi del 10/10 che non stanno in {@code COMMENT_RULES}, scritte una volta e messe nell'impronta.
      *
@@ -2524,8 +2527,7 @@ public class DashboardCommentService {
      * A row here is somebody actually saying Thursday, so the permission is granted for exactly
      * these lines and for nothing else.
      *
-     * <p>The same rule applies to the hour. A session with no time set carries none: a default hour
-     * would put a time nobody chose into the row and then into the coach's mouth.
+     * <p>No session has an hour (29/12), and the block says it: otherwise the coach writes one nobody chose.
      *
      * <p>Missed sessions are stated as their own fact, and deliberately not folded in with the ones
      * still ahead. "Planned three, recorded none" is a different conversation from "planned nothing",
@@ -2650,8 +2652,7 @@ public class DashboardCommentService {
         if (!aheadThisWeek.isEmpty()) {
             text.append("\nSESSIONS THE ATHLETE HAS WRITTEN DOWN for the rest of THIS week, up to")
                     .append(" Sunday ").append(sunday).append(". These are dated")
-                    .append(" by them, so you MAY name the day - and the hour only where one is")
-                    .append(" given:\n");
+                    .append(" by them, so you MAY name the day:\n");
             aheadThisWeek.forEach(session -> appendPlannedOrTest(text, session, today, contents, tests));
             text.append("- THESE ARE FUTURE SESSIONS, NOT ARREARS. A session dated tomorrow or later")
                     .append(" cannot be behind schedule, and a weekly target with sessions still")
@@ -3157,12 +3158,7 @@ public class DashboardCommentService {
         }
         text.append("- ").append(session.plannedOn().equals(today) ? "TODAY" : session.plannedOn())
                 .append(" (").append(session.plannedOn().getDayOfWeek().name().toLowerCase(Locale.ROOT)).append(')');
-        if (session.hasTime()) {
-            text.append(" at ").append(session.timeLabel());
-        } else {
-            text.append(", no time set - do NOT invent one");
-        }
-        text.append(": ").append(session.sport().name().toLowerCase(Locale.ROOT));
+        text.append(NO_HOUR).append(": ").append(session.sport().name().toLowerCase(Locale.ROOT));
         appendWhatBecameOfIt(text, session);
         text.append(' ').append(app.myono.util.TextTemplate.fill(MarkedDates.THE_TEST, test.get().title()));
     }
@@ -3202,12 +3198,7 @@ public class DashboardCommentService {
         text.append("- ").append(session.plannedOn().equals(today) ? "TODAY" : session.plannedOn())
                 .append(" (").append(session.plannedOn().getDayOfWeek().name().toLowerCase(Locale.ROOT))
                 .append(')');
-        if (session.hasTime()) {
-            text.append(" at ").append(session.timeLabel());
-        } else {
-            text.append(", no time set - do NOT invent one");
-        }
-        text.append(": ").append(session.sport().name().toLowerCase(Locale.ROOT));
+        text.append(NO_HOUR).append(": ").append(session.sport().name().toLowerCase(Locale.ROOT));
         // Lo sport che l'app non ha, col nome dell'atleta (08/11): il coach lo legge e lo giudica per quello che e'.
         if (session.ownName() != null) {
             text.append(" \"").append(session.ownName()).append("\" (a sport the app does not have, named by the athlete)");

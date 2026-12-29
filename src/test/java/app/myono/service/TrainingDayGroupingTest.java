@@ -78,7 +78,7 @@ class TrainingDayGroupingTest {
     /** The session of a day, as the calendar holds it, skipped with «non l'ho fatto» or still to do. */
     private static app.myono.model.PlannedSession plannedOn(String day, SportType sport, boolean skipped) {
         app.myono.model.PlannedSession one = new app.myono.model.PlannedSession(ATHLETE);
-        one.describe(sport, LocalDate.parse(day), null, null, null, null, null);
+        one.describe(sport, LocalDate.parse(day), null, null, null, null);
         if (skipped) {
             one.skip();
         }

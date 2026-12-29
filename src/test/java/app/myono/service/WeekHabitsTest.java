@@ -38,14 +38,14 @@ class WeekHabitsTest {
 
     private static PlannedSession done(SportType sport, LocalDate day) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, day, null, null, null, null, null);
+        session.describe(sport, day, null, null, null, null);
         session.fulfilledBy(UUID.randomUUID());
         return session;
     }
 
     private static PlannedSession skipped(LocalDate day, SkipReason why) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.RUNNING, day, null, null, null, null, null);
+        session.describe(SportType.RUNNING, day, null, null, null, null);
         session.skip(why);
         return session;
     }
@@ -100,9 +100,9 @@ class WeekHabitsTest {
         for (int week = 1; week <= 6; week++) {
             LocalDate day = TODAY.minusWeeks(week);
             PlannedSession run = new PlannedSession(ATHLETE);
-            run.describe(SportType.RUNNING, day, null, null, null, null, null);
+            run.describe(SportType.RUNNING, day, null, null, null, null);
             PlannedSession gym = new PlannedSession(ATHLETE);
-            gym.describe(SportType.STRENGTH, day, null, null, null, null, null);
+            gym.describe(SportType.STRENGTH, day, null, null, null, null);
             rows.add(run);
             rows.add(gym);
         }

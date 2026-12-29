@@ -57,7 +57,7 @@ class ACoachChangeIsUndoneTest {
 
     private PlannedSession aRunOn(LocalDate day) {
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, day, null, null, null, null, null);
+        run.describe(SportType.RUNNING, day, null, null, null, null);
         when(sessions.findByIdAndUserId(run.getId(), ATHLETE)).thenReturn(Optional.of(run));
         when(clock.today(ATHLETE)).thenReturn(TODAY);
         return run;

@@ -588,18 +588,17 @@ public class AiCoachToolCatalog {
         return gestures.proposeTestReplacement(eventIds, context);
     }
 
-    @Tool(description = "Propose REOPEN of a session they skipped, or UPDATE of an open one (km, minutes, time; a day "
+    @Tool(description = "Propose REOPEN of a session they skipped, or UPDATE of an open one (km, minutes; a day "
             + "only after next week), for the athlete to confirm. Null keeps a field. An unknown sessionId returns ids.")
     public Map<String, Object> proposeSessionChange(
             @ToolParam(description = "The sessionId") String sessionId,
             @ToolParam(description = "REOPEN or UPDATE") String action,
             @ToolParam(description = "New day YYYY-MM-DD, or null", required = false) String isoDate,
-            @ToolParam(description = "New time HH:mm, or null", required = false) String time,
             @ToolParam(description = "New km, or null", required = false) String distanceKm,
             @ToolParam(description = "New minutes, or null", required = false) Integer durationMin,
             ToolContext context) {
         requireAthlete(context);
-        return gestures.proposeSessionChange(sessionId, action, isoDate, time, distanceKm, durationMin, context);
+        return gestures.proposeSessionChange(sessionId, action, isoDate, distanceKm, durationMin, context);
     }
 
     @Tool(description = "Propose PAUSE, RESUME or CLOSE of ONE open training plan, for the athlete to confirm, only "

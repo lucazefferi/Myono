@@ -64,7 +64,7 @@ class ACoachChangeIsUndoneIT extends DatabaseIntegrationTestBase {
 
     private UUID aRunTomorrow() {
         PlannedSession run = new PlannedSession(athlete);
-        run.describe(SportType.RUNNING, tomorrow, null, new BigDecimal("8"), null, null, "Corsa lenta");
+        run.describe(SportType.RUNNING, tomorrow, new BigDecimal("8"), null, null, "Corsa lenta");
         return sessions.save(run).getId();
     }
 

@@ -131,7 +131,7 @@ class ANamedSportIsReadOnceTest {
 
     private static PlannedSession motocross(LocalDate day) {
         PlannedSession row = new PlannedSession(ATHLETE);
-        row.describe(SportType.OTHER, day, null, null, (short) 90, null, null);
+        row.describe(SportType.OTHER, day, null, (short) 90, null, null);
         row.nameTheSport("Motocross");
         return row;
     }
@@ -195,7 +195,7 @@ class ANamedSportIsReadOnceTest {
     void theClashIsSaidBothWays() {
         table.writeOnce(ATHLETE, "motocross", reader.parse(MOTOCROSS).orElseThrow());
         PlannedSession intervals = new PlannedSession(ATHLETE);
-        intervals.describe(SportType.RUNNING, TODAY.plusDays(1), null, new BigDecimal("8"), null, null, null);
+        intervals.describe(SportType.RUNNING, TODAY.plusDays(1), new BigDecimal("8"), null, null, null);
         intervals.classify(SessionKind.QUALITY);
 
         assertThat(theCoachReads(motocross(TODAY), intervals)).as("oggi il motocross carica pesante le gambe delle ripetute")
@@ -203,7 +203,7 @@ class ANamedSportIsReadOnceTest {
 
         UUID legsCard = UUID.randomUUID();
         PlannedSession gym = new PlannedSession(ATHLETE);
-        gym.describe(SportType.STRENGTH, TODAY, null, null, (short) 60, legsCard, null);
+        gym.describe(SportType.STRENGTH, TODAY, null, (short) 60, legsCard, null);
         PlannedSessionRepository planned = mock(PlannedSessionRepository.class);
         when(planned.between(ATHLETE, TODAY, TODAY.plusDays(1))).thenReturn(List.of(gym, motocross(TODAY.plusDays(1))));
         SessionLoads loads = mock(SessionLoads.class);
@@ -569,11 +569,11 @@ class ANamedSportIsReadOnceTest {
         planned.setNamedSports(namedSports);
         String sunday = TODAY.plusDays(1).toString();
 
-        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(sunday, null, "RUNNING", "8", null, null, null, null,
+        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(sunday, "RUNNING", "8", null, null, null, null,
                 null))).isNull();
         verify(events, never()).publishEvent(any(Object.class));
 
-        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(sunday, null, "OTHER", null, "90", null, null, null,
+        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(sunday, "OTHER", null, "90", null, null, null,
                 "Motocross"))).isNull();
         verify(events).publishEvent(new OtherSportNamed(ATHLETE, "Motocross"));
     }
