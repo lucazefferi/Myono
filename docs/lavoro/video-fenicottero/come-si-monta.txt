@@ -1,6 +1,6 @@
 Video "Fenicottero" (28-29/12), versione definitiva: 56 secondi, 1080x1920.
 Le scene in 3D (femorali, squat, leg curl, polpacci, quadricipite, leg extension, trucco) si disegnano da capo; uomo, Home e finale vengono dal video del 28/12 (fenicottero-myono-2.mp4), che non e' nel progetto: lo ha Davide.
 Base: il motore di docs/lavoro/video-secco (ramo guida-video-social), con il modello myo_sim e three.js 0.170.0. I file di tre/ vanno sopra quella cartella.
-Ordine: mosse_ext.py (movimenti; quad.py allunga il vasto laterale fino al trocantere), sfondo.py, home.py, maschera.py, piano7.py e piano10.py (tempi e scritte), audio9.py, base10.py (fotogrammi non 3D a 1080), tre/finale.sh.
-Prima servono: src/ (i fotogrammi del video del 28/12), inst.wav (la musica separata dalla voce con UVR-MDX-NET-Voc_FT di sherpa-onnx).
+Ordine: mosse_ext.py (movimenti; quad.py allunga il vasto laterale fino al trocantere), sfondo.py, home.py, maschera.py, piano7.py e piano10.py (tempi e scritte), colonna.py, base10.py (fotogrammi non 3D a 1080), tre/finale.sh.
+Prima servono: src/ e src.wav (fotogrammi e audio del video del 28/12), sep/s0.wav (voce-isolata.m4a). La musica si sintetizza da musica.py di video-secco: non si prende mai dal video, ci restano residui di voce.
 eleven/ ha le letture gia' pagate: una frase corretta si ridoppia da sola, mai tutto il testo.
