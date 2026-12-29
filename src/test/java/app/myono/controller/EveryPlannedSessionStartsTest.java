@@ -63,7 +63,7 @@ class EveryPlannedSessionStartsTest {
     }
 
     private static PlannedSessionView run(UUID id) {
-        return new PlannedSessionView(id, SportType.RUNNING, TODAY, null, new BigDecimal("10.0"), null, null, null,
+        return new PlannedSessionView(id, SportType.RUNNING, TODAY, new BigDecimal("10.0"), null, null, null,
                 null, PlannedStatus.PLANNED, null, null);
     }
 
@@ -154,7 +154,7 @@ class EveryPlannedSessionStartsTest {
         when(planned.bringToToday(ATHLETE, session, TODAY)).thenReturn(Optional.of(new PlannedSessionService.ToStart(
                 session, null, SportType.STRENGTH, new PlannedSessionService.Rearranged(0, null))));
         when(planned.plannedFor(ATHLETE, TODAY)).thenReturn(List.of(new PlannedSessionView(session,
-                SportType.STRENGTH, TODAY, null, null, (short) 60, null, null, null, PlannedStatus.PLANNED, null, null)));
+                SportType.STRENGTH, TODAY, null, (short) 60, null, null, null, PlannedStatus.PLANNED, null, null)));
 
         assertThat(controller.start(session, "calendario", new RedirectAttributesModelMap()))
                 .isEqualTo("redirect:/allenamento?sport=" + SportType.STRENGTH.id());

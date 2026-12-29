@@ -47,7 +47,7 @@ class TheCoachAddsNoSessionPastTheCapTest {
         when(sessions.countByUserIdAndStatus(ATHLETE, PlannedStatus.PLANNED))
                 .thenReturn((long) PlannedSessionService.MOST_OPEN_SESSIONS);
 
-        assertThat(planned.adopt(ATHLETE, SportType.RUNNING, LocalDate.of(2026, 11, 7), null, new BigDecimal("8"),
+        assertThat(planned.adopt(ATHLETE, SportType.RUNNING, LocalDate.of(2026, 11, 7), new BigDecimal("8"),
                 null, null)).isEqualTo("planned.error.tooMany");
         verify(sessions, never()).save(any());
     }
@@ -58,7 +58,7 @@ class TheCoachAddsNoSessionPastTheCapTest {
         when(sessions.countByUserIdAndStatus(ATHLETE, PlannedStatus.PLANNED))
                 .thenReturn((long) PlannedSessionService.MOST_OPEN_SESSIONS - 1);
 
-        assertThat(planned.adopt(ATHLETE, SportType.RUNNING, LocalDate.of(2026, 11, 7), null, new BigDecimal("8"),
+        assertThat(planned.adopt(ATHLETE, SportType.RUNNING, LocalDate.of(2026, 11, 7), new BigDecimal("8"),
                 null, null)).isNull();
         verify(sessions).save(any());
     }

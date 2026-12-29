@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.Locale;
 
 import org.junit.jupiter.api.DisplayName;
@@ -60,42 +59,13 @@ class PlannedSessionTest {
      * twice, in the volume chart and in the clock.
      */
     @Test
-    @DisplayName("the day is stored as a date and the time as a time, both in the athlete's calendar")
+    @DisplayName("the day is stored as a date, in the athlete's calendar")
     void aPlanIsADayNotAnInstant() throws IOException {
         assertThat(read(MIGRATION))
-                .contains("planned_on   DATE NOT NULL")
-                .contains("planned_at   TIME");
+                .contains("planned_on   DATE NOT NULL");
         assertThat(read(ENTITY))
-                .as("and the entity agrees: a LocalDate and a LocalTime, never an Instant")
-                .contains("private LocalDate plannedOn;")
-                .contains("private LocalTime plannedAt;");
-    }
-
-    /**
-     * A session with no time set shows none, anywhere.
-     *
-     * <p>"Thursday, long run" is how people plan, so the time is optional — and the consequence
-     * reaches all the way into the coach's mouth. A default hour would be a time nobody chose, shown
-     * on the card and then quoted back at the athlete as though they had said it.
-     */
-    @Test
-    @DisplayName("no time set means no time shown and none invented")
-    void aTimelessSessionStaysTimeless() throws IOException {
-        PlannedSessionView timeless = view(LocalDate.of(2026, 8, 13), null);
-
-        assertThat(timeless.hasTime()).isFalse();
-        assertThat(timeless.timeLabel()).isEmpty();
-        assertThat(read(COMMENTS))
-                .as("and the prompt is told so in the line for that session, not in general")
-                .contains("no time set - do NOT invent one");
-    }
-
-    /** With one set, it is shown as the athlete wrote it. */
-    @Test
-    @DisplayName("a time that was set is shown")
-    void atimeSetIsShown() {
-        assertThat(view(LocalDate.of(2026, 8, 13), LocalTime.of(18, 30)).timeLabel())
-                .isEqualTo("18:30");
+                .as("and the entity agrees: a LocalDate, never an Instant")
+                .contains("private LocalDate plannedOn;");
     }
 
     /**
@@ -109,7 +79,7 @@ class PlannedSessionTest {
     void theDistanceReadsAsWritten() {
         assertThat(described("8.0").distanceLabel(Locale.ENGLISH)).isEqualTo("8");
         assertThat(described("8.5").distanceLabel(Locale.ENGLISH)).isEqualTo("8.5");
-        assertThat(view(LocalDate.of(2026, 8, 13), null).distanceLabel(Locale.ENGLISH)).isEmpty();
+        assertThat(view(LocalDate.of(2026, 8, 13)).distanceLabel(Locale.ENGLISH)).isEmpty();
     }
 
     /**
@@ -123,14 +93,14 @@ class PlannedSessionTest {
     void anUnresolvedSessionIsOverdue() {
         LocalDate today = LocalDate.of(2026, 8, 13);
 
-        assertThat(view(today.minusDays(1), null).isOverdue(today)).isTrue();
-        assertThat(view(today, null).isOverdue(today))
+        assertThat(view(today.minusDays(1)).isOverdue(today)).isTrue();
+        assertThat(view(today).isOverdue(today))
                 .as("today is not over yet")
                 .isFalse();
-        assertThat(view(today.plusDays(1), null).isOverdue(today)).isFalse();
+        assertThat(view(today.plusDays(1)).isOverdue(today)).isFalse();
 
         PlannedSession done = new PlannedSession(ATHLETE);
-        done.describe(SportType.RUNNING, today.minusDays(1), null, null, null, null, null);
+        done.describe(SportType.RUNNING, today.minusDays(1), null, null, null, null);
         done.fulfilledBy(java.util.UUID.randomUUID());
         assertThat(PlannedSessionView.of(done, null).isOverdue(today))
                 .as("a session that was done is not outstanding")
@@ -143,9 +113,9 @@ class PlannedSessionTest {
     void nearDaysAreNamed() {
         LocalDate today = LocalDate.of(2026, 8, 13);
 
-        assertThat(view(today, null).nearnessKey(today)).isEqualTo("planned.today");
-        assertThat(view(today.plusDays(1), null).nearnessKey(today)).isEqualTo("planned.tomorrow");
-        assertThat(view(today.plusDays(2), null).nearnessKey(today)).isNull();
+        assertThat(view(today).nearnessKey(today)).isEqualTo("planned.today");
+        assertThat(view(today.plusDays(1)).nearnessKey(today)).isEqualTo("planned.tomorrow");
+        assertThat(view(today.plusDays(2)).nearnessKey(today)).isNull();
     }
 
     // ---------- fulfilment ----------
@@ -185,7 +155,7 @@ class PlannedSessionTest {
     @DisplayName("fulfilling is idempotent, so a workout announced twice closes one session once")
     void fulfillingTwiceChangesNothing() {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.RUNNING, LocalDate.of(2026, 8, 13), null, null, null, null, null);
+        session.describe(SportType.RUNNING, LocalDate.of(2026, 8, 13), null, null, null, null);
         java.util.UUID workout = java.util.UUID.randomUUID();
 
         session.fulfilledBy(workout);
@@ -210,7 +180,7 @@ class PlannedSessionTest {
     @DisplayName("skipping keeps the row, and drops any workout linked to it")
     void skippingKeepsTheRow() {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.STRENGTH, LocalDate.of(2026, 8, 13), null, null, null, null, null);
+        session.describe(SportType.STRENGTH, LocalDate.of(2026, 8, 13), null, null, null, null);
         session.fulfilledBy(java.util.UUID.randomUUID());
 
         session.skip();
@@ -388,15 +358,15 @@ class PlannedSessionTest {
 
     private static final java.util.UUID ATHLETE = java.util.UUID.randomUUID();
 
-    private static PlannedSessionView view(LocalDate day, LocalTime time) {
+    private static PlannedSessionView view(LocalDate day) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.RUNNING, day, time, null, null, null, null);
+        session.describe(SportType.RUNNING, day, null, null, null, null);
         return PlannedSessionView.of(session, null);
     }
 
     private static PlannedSessionView described(String km) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.RUNNING, LocalDate.of(2026, 8, 13), null,
+        session.describe(SportType.RUNNING, LocalDate.of(2026, 8, 13),
                 new java.math.BigDecimal(km), null, null, null);
         return PlannedSessionView.of(session, null);
     }
@@ -405,7 +375,7 @@ class PlannedSessionTest {
     @Test
     @DisplayName("the weekday is named in the athlete's own language")
     void theWeekdayFollowsTheLocale() {
-        PlannedSessionView thursday = view(LocalDate.of(2026, 8, 13), null);
+        PlannedSessionView thursday = view(LocalDate.of(2026, 8, 13));
 
         assertThat(thursday.dayName(Locale.ITALIAN)).isEqualTo("giovedì");
         assertThat(thursday.dayName(Locale.ENGLISH)).isEqualTo("Thursday");
@@ -426,13 +396,13 @@ class PlannedSessionTest {
     @DisplayName("a session's row box reads day and month, and the year only when it is not this one")
     void theRowBoxReadsItsDay() {
         LocalDate today = LocalDate.of(2026, 12, 28);
-        PlannedSessionView january = view(LocalDate.of(2027, 1, 12), null);
+        PlannedSessionView january = view(LocalDate.of(2027, 1, 12));
 
         assertThat(january.dayNumber()).isEqualTo("12");
         assertThat(january.monthLabel(Locale.ITALIAN)).isEqualTo("GEN");
         assertThat(january.monthLabel(Locale.ENGLISH)).isEqualTo("JAN");
         assertThat(january.yearLabel(today)).isEqualTo("2027");
-        assertThat(view(LocalDate.of(2026, 12, 30), null).yearLabel(today)).isNull();
+        assertThat(view(LocalDate.of(2026, 12, 30)).yearLabel(today)).isNull();
         assertThat(january.dayShort(Locale.ITALIAN)).isEqualTo("mar");
     }
 }

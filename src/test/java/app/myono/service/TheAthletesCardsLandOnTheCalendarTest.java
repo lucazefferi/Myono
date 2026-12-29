@@ -143,7 +143,7 @@ class TheAthletesCardsLandOnTheCalendarTest {
     void theWeekNamesTheExercises() {
         MacroCycle plan = gymPlan();
         PlannedSession ours = new PlannedSession(ATHLETE);
-        ours.describe(SportType.STRENGTH, MONDAY.plusDays(1), null, null, null, legs, "Gambe");
+        ours.describe(SportType.STRENGTH, MONDAY.plusDays(1), null, null, legs, "Gambe");
         ours.writtenBy(plan.getId());
         when(sessions.between(ATHLETE, MONDAY, MONDAY.plusDays(6))).thenReturn(List.of(ours));
         ArgumentCaptor<Object[]> args = ArgumentCaptor.forClass(Object[].class);
@@ -173,19 +173,19 @@ class TheAthletesCardsLandOnTheCalendarTest {
                 new MacroCycleCard(ATHLETE, plan.getId(), legs, 0, false),
                 new MacroCycleCard(ATHLETE, plan.getId(), push, 1, true)));
         PlannedSession athletes = new PlannedSession(ATHLETE);
-        athletes.describe(SportType.STRENGTH, MONDAY, null, null, null, legs, "Gambe");
+        athletes.describe(SportType.STRENGTH, MONDAY, null, null, legs, "Gambe");
         athletes.writtenBy(plan.getId());
         PlannedSession myonos = new PlannedSession(ATHLETE);
-        myonos.describe(SportType.STRENGTH, MONDAY.plusDays(2), null, null, null, push, "Spinta");
+        myonos.describe(SportType.STRENGTH, MONDAY.plusDays(2), null, null, push, "Spinta");
         myonos.writtenBy(plan.getId());
         PlannedSession byHand = new PlannedSession(ATHLETE);
-        byHand.describe(SportType.STRENGTH, MONDAY.plusDays(4), null, null, null, legs, "Gambe");
+        byHand.describe(SportType.STRENGTH, MONDAY.plusDays(4), null, null, legs, "Gambe");
         UUID notTheirs = UUID.randomUUID();
         PlannedSession stranger = new PlannedSession(ATHLETE);
-        stranger.describe(SportType.STRENGTH, MONDAY.plusDays(5), null, null, null, notTheirs, "Altra");
+        stranger.describe(SportType.STRENGTH, MONDAY.plusDays(5), null, null, notTheirs, "Altra");
         stranger.writtenBy(plan.getId());
         PlannedSession noCard = new PlannedSession(ATHLETE);
-        noCard.describe(SportType.STRENGTH, MONDAY.plusDays(6), null, null, null, null, "Palestra");
+        noCard.describe(SportType.STRENGTH, MONDAY.plusDays(6), null, null, null, "Palestra");
         noCard.writtenBy(plan.getId());
         when(sessions.between(ATHLETE, MONDAY, MONDAY.plusDays(6)))
                 .thenReturn(List.of(athletes, myonos, byHand, stranger, noCard));

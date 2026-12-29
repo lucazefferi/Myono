@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.Locale;
@@ -35,47 +34,46 @@ import app.myono.model.SportType;
  * @param sportName il nome che l'atleta ha scritto per «Altro sport» (V222), o null: lo dice {@link #ownName()}
  */
 public record PlannedSessionView(
-        UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+        UUID id, SportType sport, LocalDate plannedOn,
         BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
         String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind,
         String skipNote, Short stations, String sportName) {
 
     /** Senza il nome di «Altro sport» (V222): la forma di prima, che ogni prova gia' costruisce. */
-    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn,
             BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
             String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind,
             String skipNote, Short stations) {
-        this(id, sport, plannedOn, plannedAt, distanceKm, durationMin, planId, planName, note, status, actualKm,
+        this(id, sport, plannedOn, distanceKm, durationMin, planId, planName, note, status, actualKm,
                 actualMin, kind, skipNote, stations, null);
     }
 
     /** Senza le stazioni (V141): la forma di prima, che ogni prova gia' costruisce. */
-    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn,
             BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
             String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind,
             String skipNote) {
-        this(id, sport, plannedOn, plannedAt, distanceKm, durationMin, planId, planName, note, status, actualKm,
+        this(id, sport, plannedOn, distanceKm, durationMin, planId, planName, note, status, actualKm,
                 actualMin, kind, skipNote, null);
     }
 
     /** Una seduta senza le parole del salto: la forma di prima di V129, che ogni prova gia' costruisce. */
-    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn,
             BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
             String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin, SessionKind kind) {
-        this(id, sport, plannedOn, plannedAt, distanceKm, durationMin, planId, planName, note, status, actualKm,
+        this(id, sport, plannedOn, distanceKm, durationMin, planId, planName, note, status, actualKm,
                 actualMin, kind, null);
     }
 
     /** Una seduta di cui non si sa il tipo: scritta a mano, o proposta e non ancora sul calendario. */
-    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn, LocalTime plannedAt,
+    public PlannedSessionView(UUID id, SportType sport, LocalDate plannedOn,
             BigDecimal distanceKm, Short durationMin, UUID planId, String planName,
             String note, PlannedStatus status, BigDecimal actualKm, Integer actualMin) {
-        this(id, sport, plannedOn, plannedAt, distanceKm, durationMin, planId, planName, note, status, actualKm,
+        this(id, sport, plannedOn, distanceKm, durationMin, planId, planName, note, status, actualKm,
                 actualMin, null);
     }
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
-    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
 
     /** A session with nothing recorded against it yet, which is most of them. */
     public static PlannedSessionView of(PlannedSession session, String planName) {
@@ -85,7 +83,7 @@ public record PlannedSessionView(
     public static PlannedSessionView of(PlannedSession session, String planName,
             BigDecimal actualKm, Integer actualMin) {
         return new PlannedSessionView(
-                session.getId(), session.getSport(), session.getPlannedOn(), session.getPlannedAt(),
+                session.getId(), session.getSport(), session.getPlannedOn(),
                 session.getDistanceKm(), session.getDurationMin(), session.getPlanId(), planName,
                 session.getNote(), session.getStatus(), actualKm, actualMin, session.getSessionKind(),
                 session.getSkipNote(), session.getStations(), session.getSportName());
@@ -162,15 +160,6 @@ public record PlannedSessionView(
     public String yearLabel(LocalDate today) {
         return today == null || plannedOn.getYear() == today.getYear() ? null
                 : Integer.toString(plannedOn.getYear());
-    }
-
-    /** "18:30", or an empty string when the athlete only committed to a day. */
-    public String timeLabel() {
-        return plannedAt == null ? "" : CLOCK.format(plannedAt);
-    }
-
-    public boolean hasTime() {
-        return plannedAt != null;
     }
 
     public boolean hasDistance() {

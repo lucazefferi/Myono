@@ -77,7 +77,7 @@ class ARaceBlockMovesAroundTheEasyDaysTest {
         for (LocalDate thursday = MONDAY.plusDays(3); thursday.isBefore(MONDAY.plusWeeks(12));
                 thursday = thursday.plusWeeks(1)) {
             PlannedSession theirs = new PlannedSession(ATHLETE);
-            theirs.describe(SportType.STRENGTH, thursday, null, null, null, null, "Palestra");
+            theirs.describe(SportType.STRENGTH, thursday, null, null, null, "Palestra");
             theirs.writtenBy(otherPlan);
             thursdays.add(theirs);
         }

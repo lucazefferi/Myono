@@ -103,7 +103,7 @@ class TheGoodMorningIsJavaTest {
     void theWholeText() {
         PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, MONDAY, null, null, null, null, "Lento · 10 km");
+        run.describe(SportType.RUNNING, MONDAY, null, null, null, "Lento · 10 km");
         when(sessions.between(ATHLETE, MONDAY, MONDAY)).thenReturn(List.of(run));
         UserAccountRepository accounts = mock(UserAccountRepository.class);
         when(accounts.findById(ATHLETE)).thenReturn(Optional.of(new UserAccount(ATHLETE, "d@x.it", "h", "Davide", null)));

@@ -173,7 +173,7 @@ class TheSheetArrivesOpenWhereItWasAskedTest {
             model.put("openSheet", "allenamento-" + GIOVEDI.id());
             model.put("sessionError", "planned.error.distance");
             model.put("sessionEdit", new app.myono.dto.PlannedSessionForm(
-                    LUNEDI.plusDays(3).toString(), "", "WALKING", "900", "50", null, null));
+                    LUNEDI.plusDays(3).toString(), "WALKING", "900", "50", null, null, null));
         });
 
         String sheet = AgendaPages.element(page, "id=\"allenamento-" + GIOVEDI.id() + "\"");

@@ -55,13 +55,13 @@ class AnotherSportHasItsNameTest {
 
     private static PlannedSession other(LocalDate day, String name) {
         PlannedSession row = new PlannedSession(ATHLETE);
-        row.describe(SportType.OTHER, day, null, null, (short) 90, null, null);
+        row.describe(SportType.OTHER, day, null, (short) 90, null, null);
         row.nameTheSport(name);
         return row;
     }
 
     private static PlannedSessionForm other(String name) {
-        return new PlannedSessionForm(SUNDAY.toString(), null, "OTHER", null, "90", null, null, null, name);
+        return new PlannedSessionForm(SUNDAY.toString(), "OTHER", null, "90", null, null, null, name);
     }
 
     @Test
@@ -83,19 +83,19 @@ class AnotherSportHasItsNameTest {
     @Test
     @DisplayName("una corsa non tiene un nome scritto: il nome e' solo di «Altro»")
     void onlyOtherHasAName() {
-        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(SUNDAY.toString(), null, "RUNNING", "8", null, null,
+        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(SUNDAY.toString(), "RUNNING", "8", null, null,
                 null, null, "Motocross"))).isNull();
         ArgumentCaptor<PlannedSession> saved = ArgumentCaptor.forClass(PlannedSession.class);
         verify(sessions).save(saved.capture());
         assertThat(saved.getValue().getSportName()).isNull();
 
         PlannedSession row = new PlannedSession(ATHLETE);
-        row.describe(SportType.OTHER, SUNDAY, null, null, (short) 90, null, null);
+        row.describe(SportType.OTHER, SUNDAY, null, (short) 90, null, null);
         row.nameTheSport("Motocross");
         assertThat(PlannedSessionView.of(row, null).ownName()).isEqualTo("Motocross");
         assertThat(PlannedSessionView.of(row, null).photo(null)).as("la foto «Custom activity»").isEqualTo("other");
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, SUNDAY, null, null, (short) 40, null, null);
+        run.describe(SportType.RUNNING, SUNDAY, null, (short) 40, null, null);
         run.nameTheSport("Motocross");
         assertThat(PlannedSessionView.of(run, null).ownName()).isNull();
     }
@@ -104,12 +104,12 @@ class AnotherSportHasItsNameTest {
     @DisplayName("il coach legge il nome, con la consegna di giudicarlo per lo sport che e' e di chiedere se non lo riconosce")
     void theCoachReadsTheName() {
         PlannedSession row = new PlannedSession(ATHLETE);
-        row.describe(SportType.OTHER, SUNDAY, null, null, (short) 90, null, null);
+        row.describe(SportType.OTHER, SUNDAY, null, (short) 90, null, null);
         row.nameTheSport("Motocross");
         assertThat(ScheduledSessions.ownSport(row, false)).contains("\"Motocross\"").contains("named by the athlete")
                 .contains("ask what it is");
         PlannedSession gym = new PlannedSession(ATHLETE);
-        gym.describe(SportType.STRENGTH, SUNDAY, null, null, (short) 60, null, null);
+        gym.describe(SportType.STRENGTH, SUNDAY, null, (short) 60, null, null);
         assertThat(ScheduledSessions.ownSport(gym, false)).isEmpty();
     }
 
@@ -181,7 +181,7 @@ class AnotherSportHasItsNameTest {
         verify(named, never()).measuredByDistance(eq(someoneElse), any());
         assertThat(planned.measuredByDistance(ATHLETE, null)).isFalse();
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, SUNDAY, null, null, (short) 40, null, null);
+        run.describe(SportType.RUNNING, SUNDAY, null, (short) 40, null, null);
         UUID runId = UUID.randomUUID();
         when(sessions.findByIdAndUserId(runId, ATHLETE)).thenReturn(java.util.Optional.of(run));
         assertThat(planned.measuredByDistance(ATHLETE, runId)).as("una corsa non ha un nome da leggere").isFalse();

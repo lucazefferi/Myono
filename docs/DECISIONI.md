@@ -266,6 +266,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
+- 2026-12-29 (10) — Un piano che parte a metà settimana rimette il lungo nel weekend
+- 2026-12-29 (9) — Le sedute in programma non hanno più un'ora
 - 2026-12-29 (8) — «Nuovo piano»: chi divide la settimana, una scheda sul suo giorno, e pagine a riquadri colorati
 - 2026-08-29 — Le schede palestra hanno un giorno, e la colonna del giorno ha uno sforzo
 - 2026-08-30 — La configurazione guidata si attraversa, non si aggira
@@ -66859,3 +66861,35 @@ proposta lo mostra. Una settimana di scarico o di test ha meno palestre, e può 
 
 Prove: `ACardOfAPlanStaysOnItsDayIT`, `ANewPlanAsksWhyAndWhenTest`, `TheNewPlanPagesRenderTest`, `TheNoteShapesThePlanWeeksTest`,
 `ThePlanOfTwoAnswersTest`, `TheAskedExercisesAreInTheCardTest`.
+
+## 2026-12-29 (9) — Le sedute in programma non hanno più un'ora
+
+*«Non li dobbiamo chiedere più da nessuna parte, non li dobbiamo considerare più. In teoria l'orario era tolto da tutta l'app»*, sulla
+carta della gara; e sulla domanda se valesse anche per le sedute: *«Tolgo orario ovunque»*. L'ora facoltativa c'era ancora in «Nuova
+seduta», nel foglio «Quando», nella Home («oggi · 18:30»), nelle proposte del coach e nel testo che il modello legge.
+
+Ora una seduta è un giorno. La colonna `planned_sessions.planned_at` resta con quello che c'era scritto, e non la legge né la scrive
+nessuno: toglierla è una migrazione che non si annulla, e la decide Luca, con `starts_at` ed `expected_minutes` delle gare. Due sedute
+dello stesso giorno, che prima stavano in ordine d'ora, stanno sempre nello stesso ordine fra loro. Una proposta del coach su una seduta
+scritta prima, con un'ora dentro, si legge ancora; al «Sì» risulta di una seduta cambiata, e il coach la ripropone. Il consiglio della
+Home si riscrive una volta per tutti, perché il testo che il modello legge è diverso.
+
+Restano le ore che non sono di un programma: quella di un allenamento fatto, quelle dei pasti, e quella di adesso.
+
+Prove: `APlannedSessionHasNoHourTest`, `AProposalIsACardTest`, `TheSessionPanelIsTheSheetTest`, `TheVetroHomeTest`.
+
+## 2026-12-29 (10) — Un piano che parte a metà settimana rimette il lungo nel weekend
+
+Un piano di quattro corse che partiva di venerdì teneva il lungo in un giorno feriale per tutte le settimane, anche con il sabato libero.
+Il primo test cade a fine settimana; nella settimana dopo due corse dure, lontane dal test e fra loro, lasciavano al lungo un mercoledì o
+un giovedì; e ogni settimana copia la forma di quella prima, quindi ci restava.
+
+Davide ha approvato la regola (*«lungo ok»*): **la settimana dopo il test ha una corsa dura e non due**, quando il piano non parte di
+lunedì (`PlanWriter.easierAfterALateTest`). È anche la settimana in cui le gambe hanno ancora il test addosso. Misurato su tutte le
+scelte di giorni con un weekend dentro, partendo di venerdì: con quattro corse i lunghi in settimana passano da 16 casi su 30 a 3, con
+cinque da 15 su 20 a nessuno.
+
+I tre casi che restano sono giorni quasi tutti di fila: lì fra due dure e il lungo non c'è posto, e vince la distanza fra le dure. Chi
+corre fino a tre volte ha già una dura sola, e per loro non cambia niente.
+
+Prova: `TheLongRunIsOnTheWeekendTest`.

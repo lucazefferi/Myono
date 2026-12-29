@@ -70,7 +70,7 @@ class GymDayCardTest {
     /** A session on today, in one discipline, at whatever stage of its life. */
     private PlannedSession on(SportType sport, PlannedStatus status) {
         PlannedSession row = new PlannedSession(athlete);
-        row.describe(sport, TODAY, null, null, null, null, null);
+        row.describe(sport, TODAY, null, null, null, null);
         if (status == PlannedStatus.SKIPPED) {
             row.skip();
         }
@@ -135,7 +135,7 @@ class GymDayCardTest {
     void theCardCanNameTodaysSchedule() {
         UUID planId = UUID.randomUUID();
         PlannedSession row = new PlannedSession(athlete);
-        row.describe(SportType.STRENGTH, TODAY, null, null, null, planId, null);
+        row.describe(SportType.STRENGTH, TODAY, null, null, planId, null);
         plannedToday(row);
 
         assertThat(service.gymToday(athlete))

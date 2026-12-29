@@ -46,7 +46,7 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     @Query("""
             select p from PlannedSession p
             where p.userId = :userId and p.plannedOn between :from and :to
-            order by p.plannedOn asc, p.plannedAt asc nulls first, p.id asc
+            order by p.plannedOn asc, p.id asc
             """)
     List<PlannedSession> between(UUID userId, LocalDate from, LocalDate to);
 
@@ -77,7 +77,7 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
             select p from PlannedSession p
             where p.userId = :userId and p.status = app.myono.model.PlannedStatus.PLANNED
               and p.macroCycleId is null and p.plannedOn between :from and :to and p.sport in :sports
-            order by p.plannedOn asc, p.plannedAt asc nulls first, p.id asc
+            order by p.plannedOn asc, p.id asc
             """)
     List<PlannedSession> handWrittenBetween(UUID userId, LocalDate from, LocalDate to,
             java.util.Collection<SportType> sports);
@@ -100,7 +100,7 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
             select p from PlannedSession p
             where p.userId = :userId and p.status = app.myono.model.PlannedStatus.PLANNED
               and p.plannedOn >= :from
-            order by p.plannedOn asc, p.plannedAt asc nulls first
+            order by p.plannedOn asc, p.id asc
             limit 5
             """)
     List<PlannedSession> nextOpen(UUID userId, LocalDate from);
@@ -135,7 +135,7 @@ public interface PlannedSessionRepository extends JpaRepository<PlannedSession, 
     @Query("""
             select p from PlannedSession p
             where p.userId = :userId and p.plannedOn = :day and p.sport = :sport and p.status = :status
-            order by p.plannedAt asc nulls first, p.id asc
+            order by p.id asc
             """)
     List<PlannedSession> findByUserIdAndPlannedOnAndSportAndStatus(
             UUID userId, LocalDate day, SportType sport, PlannedStatus status);

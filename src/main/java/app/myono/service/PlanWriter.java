@@ -595,6 +595,11 @@ public final class PlanWriter {
                     null, false, null);
         }
 
+        /** This week with one hard session and not two; asked before {@link #coached}. */
+        Frame withOneHard() {
+            return new Frame(number, total, monday, factor, load, 1, soft, level, gentle, rehab);
+        }
+
         /**
          * This week with the start test the first week had no day for (27/12: a plan opened on a Sunday, with its days already
          * past, lost it, as {@link MixedWeeks} never did): a loading week starts with it, a deload has it as its test.
@@ -651,13 +656,27 @@ public final class PlanWriter {
     private static List<Frame> frames(Spec spec) {
         LocalDate firstMonday = spec.planStart().with(DayOfWeek.MONDAY);
         int total = (int) ChronoUnit.WEEKS.between(firstMonday, spec.end().with(DayOfWeek.MONDAY)) + 1;
-        return switch (spec.purpose()) {
+        return easierAfterALateTest(spec, switch (spec.purpose()) {
             case RACE -> spec.raceDay() == null ? improveFrames(spec, total, firstMonday)
                     : raceFrames(spec);
             case INJURY_RETURN -> returnFrames(spec, total, firstMonday, true);
             case ACTIVITY_RETURN -> returnFrames(spec, total, firstMonday, false);
             case IMPROVE_SPORT -> improveFrames(spec, total, firstMonday);
-        };
+        });
+    }
+
+    /**
+     * A plan begun after Monday has its first test late in the week, and two hard sessions in the next one left the long run a
+     * weekday, that every later week then kept (29/12, Davide: «lungo ok»): the second week has one hard session.
+     */
+    private static List<Frame> easierAfterALateTest(Spec spec, List<Frame> frames) {
+        if (frames.size() < 2 || frames.get(0).load() != Load.START_TEST || spec.planStart().getDayOfWeek() == DayOfWeek.MONDAY
+                || frames.get(1).quality() < 2) {
+            return frames;
+        }
+        List<Frame> easier = new ArrayList<>(frames);
+        easier.set(1, frames.get(1).withOneHard());
+        return easier;
     }
 
     /** Quante sedute dure: una fino a tre sedute a settimana, due da quattro in su. */

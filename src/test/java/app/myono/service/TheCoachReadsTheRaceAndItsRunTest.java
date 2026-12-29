@@ -83,10 +83,10 @@ class TheCoachReadsTheRaceAndItsRunTest {
         when(results.byEvent(eq(ATHLETE), anyList())).thenReturn(Map.of());
         when(raceRuns.forRaces(eq(ATHLETE), anyList())).thenReturn(Map.of());
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, TODAY, null, null, null, null, "Test · 5 km");
+        run.describe(SportType.RUNNING, TODAY, null, null, null, "Test · 5 km");
         run.skip();
         PlannedSession gym = new PlannedSession(ATHLETE);
-        gym.describe(SportType.STRENGTH, TODAY.plusDays(3), null, null, null, null, "Test di forza");
+        gym.describe(SportType.STRENGTH, TODAY.plusDays(3), null, null, null, "Test di forza");
         when(sessions.between(ATHLETE, TODAY, TODAY.plusDays(3))).thenReturn(List.of(run, gym));
 
         List<String> lines = service.forThePrompt(ATHLETE, TODAY, ROME).lines();

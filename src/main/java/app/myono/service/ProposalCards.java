@@ -381,14 +381,10 @@ public class ProposalCards {
         Integer was = session.durationMin() == null ? null : session.durationMin().intValue();
         boolean minChanges = !Objects.equals(blank(form.durationMin()), seen.durationMin()) && !Objects.equals(min, was);
         String newMin = minChanges ? minutes(min, locale) : null;
-        String time = blank(form.time());
-        boolean timeChanges = !Objects.equals(time, seen.time());
-        if (kmChanges && newKm == null || minChanges && newMin == null || timeChanges && time == null) {
+        if (kmChanges && newKm == null || minChanges && newMin == null) {
             sessions.unsaid();
         }
-        // I km a destra, in fila; i minuti a destra quando sono loro il cambio, nella riga piccola quando ci sono i km; l'ora
-        // nella parola, sotto i valori o da sola: nella riga piccola, a 360, «ven · 1h05 · alle 07:00» si tagliava (misurato
-        // nel banco). Fino al 16/11 un cambio di km, minuti e ora diceva i km soli.
+        // I km a destra, in fila; i minuti a destra quando sono loro il cambio, nella riga piccola quando ci sono i km.
         String before = null;
         String after = null;
         String note = null;
@@ -400,14 +396,11 @@ public class ProposalCards {
             before = minutes(was, locale);
             after = newMin;
         }
-        String word = timeChanges && time != null ? text(locale, "chat.action.summary.at", time) : null;
         when = moved(session.plannedOn(), moves ? to : null, today, locale, after != null);
         if (note != null) {
             when = when + " · " + note;
         }
-        if (after == null && word == null) {
-            word = text(locale, moves ? "chat.proposal.word.moved" : "chat.proposal.word.changed");
-        }
+        String word = after != null ? null : text(locale, moves ? "chat.proposal.word.moved" : "chat.proposal.word.changed");
         return Optional.of(new ProposalCard(text(locale, "chat.proposal.title.change"),
                 List.of(new ProposalCard.Row(icon(session.sport()), name(session, locale), when, before, after, word)),
                 null, AppSection.SCHEDULED, text(locale, linkKey(AppSection.SCHEDULED)), "", "", false));

@@ -207,7 +207,7 @@ class APlannedSessionGetsItsCardTest {
     @DisplayName("la scheda si scrive una volta, si attacca alla seduta, e la stessa seduta della settimana dopo la ritrova")
     void theCardIsWrittenOnceAndAttached() {
         PlannedSession today = new PlannedSession(ATHLETE);
-        today.describe(SportType.RUNNING, LocalDate.of(2026, 12, 4), null, new BigDecimal("9"), null, null,
+        today.describe(SportType.RUNNING, LocalDate.of(2026, 12, 4), new BigDecimal("9"), null, null,
                 note(PlanWriter.Workout.RUN_THRESHOLD, Locale.ITALIAN, 3, 8, "4:38", 60));
         when(sessions.findByIdAndUserId(today.getId(), ATHLETE)).thenReturn(Optional.of(today));
         UUID born = UUID.randomUUID();
@@ -221,7 +221,7 @@ class APlannedSessionGetsItsCardTest {
         assertThat(card.getFromWorkout()).isEqualTo("plan:run_threshold:3|8|4:38|60");
 
         PlannedSession nextWeek = new PlannedSession(ATHLETE);
-        nextWeek.describe(SportType.RUNNING, LocalDate.of(2026, 12, 11), null, new BigDecimal("9"), null, null,
+        nextWeek.describe(SportType.RUNNING, LocalDate.of(2026, 12, 11), new BigDecimal("9"), null, null,
                 note(PlanWriter.Workout.RUN_THRESHOLD, Locale.ITALIAN, 3, 8, "4:38", 60));
         when(sessions.findByIdAndUserId(nextWeek.getId(), ATHLETE)).thenReturn(Optional.of(nextWeek));
         when(plans.findByUserIdAndFromWorkoutIsNotNullOrderByCreatedAtAsc(ATHLETE)).thenReturn(List.of(card));

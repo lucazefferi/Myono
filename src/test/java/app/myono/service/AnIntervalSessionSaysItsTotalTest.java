@@ -35,7 +35,7 @@ class AnIntervalSessionSaysItsTotalTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 23);
 
     private static PlannedSessionView run(String km, String note) {
-        return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new BigDecimal(km), null, null, null, note, PlannedStatus.PLANNED, null, null);
     }
 
@@ -62,8 +62,7 @@ class AnIntervalSessionSaysItsTotalTest {
         assertThat(run("5.0", "Fondo lento · 5 km @ 5:55").hasSplit()).isFalse();
         assertThat(run("4.0", "4x1000 m in pista").hasSplit()).isFalse();
         assertThat(run("8.0", null).hasSplit()).isFalse();
-        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY,
-                null, null, (short) 45, null, null, "4×1000 m", PlannedStatus.PLANNED, null, null);
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, (short) 45, null, null, "4×1000 m", PlannedStatus.PLANNED, null, null);
         assertThat(gym.hasSplit()).isFalse();
     }
 
@@ -89,7 +88,7 @@ class AnIntervalSessionSaysItsTotalTest {
     @Test
     @DisplayName("una seduta fatta con piu' km: il programma e' il programma, si parla dei km corsi")
     void aDoneSessionTalksAboutWhatWasRun() {
-        PlannedSessionView done = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView done = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new BigDecimal("6.0"), null, null, null, "Ripetute · 4×1.000 m @ 4:38 · rec 90\"", PlannedStatus.DONE,
                 new BigDecimal("7.2"), 38);
         StringBuilder text = new StringBuilder();
@@ -99,7 +98,7 @@ class AnIntervalSessionSaysItsTotalTest {
                 .contains("that is the PLAN, not what they ran").doesNotContain("Say it that way")
                 .contains("they ran 7.2 km, not the 6 km planned: talk about the 7.2 km they ran");
 
-        PlannedSessionView same = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView same = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new BigDecimal("6.0"), null, null, null, "Ripetute · 4×1.000 m @ 4:38 · rec 90\"", PlannedStatus.DONE,
                 new BigDecimal("6.1"), 32);
         StringBuilder close = new StringBuilder();

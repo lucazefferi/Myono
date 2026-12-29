@@ -51,10 +51,10 @@ class TheCardsUnderTheWeekTest {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         HomePages home = new HomePages();
         LocalDate today = BodyPages.NOW.today();
-        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today, null, null, null,
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, today, null, null,
                 null, null, null, PlannedStatus.PLANNED, null, null);
         // La settimana della prova finisce domenica, e oggi e' sabato: la seduta dopo e' domani.
-        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today.plusDays(1), null, null,
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today.plusDays(1), null,
                 null, null, null, null, PlannedStatus.PLANNED, null, null);
         when(home.planned.next(any())).thenReturn(List.of(run, gym));
         when(home.planned.shownBetween(any(), any(), any())).thenReturn(List.of(run, gym));
@@ -79,7 +79,7 @@ class TheCardsUnderTheWeekTest {
     void theDayWithoutItsNumber() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         LocalDate day = LocalDate.of(2026, 11, 6);
-        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, day, null, null, null,
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, day, null, null,
                 null, null, null, PlannedStatus.PLANNED, null, null);
         Map<String, Object> model = new java.util.HashMap<>();
         model.put("plan", new app.myono.dto.DayPlan(day, List.of(run)));

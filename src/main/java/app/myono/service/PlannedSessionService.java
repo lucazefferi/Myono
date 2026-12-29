@@ -6,9 +6,7 @@ import app.myono.dto.TextLimits;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -1660,7 +1658,7 @@ public class PlannedSessionService {
             if (!session.getPlannedOn().isBefore(today) && !session.getPlannedOn().isAfter(today.plusDays(1))) {
                 todayAndTomorrow.add(session);
             }
-            digest.append(session.getPlannedOn()).append('@').append(session.getPlannedAt())
+            digest.append(session.getPlannedOn())
                     .append(':').append(session.getSport())
                     .append(session.getSportName() == null ? "" : "=" + session.getSportName())
                     .append(':').append(session.getDistanceKm())
@@ -1704,7 +1702,7 @@ public class PlannedSessionService {
         if (same.isPresent()) {
             return new OtherStart(same.get(), null);
         }
-        String refused = schedule(userId, new PlannedSessionForm(today.toString(), null, SportType.OTHER.id(), null, null,
+        String refused = schedule(userId, new PlannedSessionForm(today.toString(), SportType.OTHER.id(), null, null,
                 null, null, null, kept));
         if (refused != null) {
             return new OtherStart(null, refused);
@@ -1734,7 +1732,7 @@ public class PlannedSessionService {
             return "planned.error.tooMany";
         }
         PlannedSession session = new PlannedSession(userId);
-        session.describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
+        session.describe(parsed.sport(), parsed.day(), parsed.distanceKm(),
                 parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());
         session.nameTheSport(parsed.sportName());
         sessions.save(session);
@@ -1789,7 +1787,7 @@ public class PlannedSessionService {
             return FINAL;
         }
         // Il nome di uno sport «Altro» resta quello che c'era quando il modulo non lo manda (il foglio «Quando» ha solo il
-        // giorno e l'ora): un campo che il modulo non manda non si cancella (src/main/java/CLAUDE.md).
+        // giorno): un campo che il modulo non manda non si cancella (src/main/java/CLAUDE.md).
         String keptName = parsed.sportName() != null ? parsed.sportName() : found.get().getSportName();
         if (byHand) {
             found.get().moveByHand(parsed.day());
@@ -1797,7 +1795,7 @@ public class PlannedSessionService {
             // Il giorno del coach: se la seduta era stata spostata a mano, non lo è più (moveTo spegne il segno).
             found.get().moveTo(parsed.day());
         }
-        found.get().describe(parsed.sport(), parsed.day(), parsed.time(), parsed.distanceKm(),
+        found.get().describe(parsed.sport(), parsed.day(), parsed.distanceKm(),
                 parsed.durationMin(), parsed.planId(), parsed.note(), parsed.stations());
         found.get().nameTheSport(keptName);
         readTheSportSoon(userId, found.get().getSportName());
@@ -1828,9 +1826,9 @@ public class PlannedSessionService {
      * @return null quando è scritta, o {@code planned.error.tooMany} con il tetto già pieno
      */
     @Transactional
-    String adopt(UUID userId, SportType sport, LocalDate day, LocalTime time,
+    String adopt(UUID userId, SportType sport, LocalDate day,
             BigDecimal distanceKm, Short durationMin, String note) {
-        return adoptNew(userId, sport, day, time, distanceKm, durationMin, note).refused();
+        return adoptNew(userId, sport, day, distanceKm, durationMin, note).refused();
     }
 
     /** Una seduta scritta da {@link #adoptNew}: il suo id, o il motivo per cui non c'è. */
@@ -1842,7 +1840,7 @@ public class PlannedSessionService {
      * ({@link #removeAdded}).
      */
     @Transactional
-    Adoption adoptNew(UUID userId, SportType sport, LocalDate day, LocalTime time,
+    Adoption adoptNew(UUID userId, SportType sport, LocalDate day,
             BigDecimal distanceKm, Short durationMin, String note) {
         if (sessions.countByUserIdAndStatus(userId, PlannedStatus.PLANNED) >= MOST_OPEN_SESSIONS) {
             return new Adoption("planned.error.tooMany", null);
@@ -1852,7 +1850,7 @@ public class PlannedSessionService {
         // nasceva con «Scheda: Nessuna», anche con un piano fatto delle schede dell'atleta.
         UUID card = sport == SportType.STRENGTH && nextCard != null
                 ? nextCard.forGymOn(userId, day).map(NextCard.Card::id).orElse(null) : null;
-        session.describe(sport, day, time, distanceKm, durationMin, card, note);
+        session.describe(sport, day, distanceKm, durationMin, card, note);
         sessions.save(session);
         closeIfAlreadyDone(userId, day);
         trainingChanged(userId);
@@ -2112,11 +2110,9 @@ public class PlannedSessionService {
      * publish {@link ActivityImportedEvent} already, so this needed no new plumbing — and listening
      * rather than being called means the importers do not have to know this feature exists.
      *
-     * <p>Matched on the athlete's own calendar day and the discipline, never on the clock. Somebody
-     * who planned 07:00 and ran at 09:30 did the session; requiring the hour to agree would leave the
-     * plan permanently unfulfilled and teach the athlete to stop planning.
+     * <p>Matched on the athlete's own calendar day and the discipline, never on the clock.
      *
-     * <p>The first open match by planned time and then id - the order of the home's list, where «Inizia» sits on that
+     * <p>The first open match by id - the order of the home's list, where «Inizia» sits on that
      * same session (lotto 1b, 10/10). Since 05/12 one workout closes every open session of its sport that day
      * ({@link #closeEvery}): two runs on a day with one planned close it once, and the second run is training on top of
      * the plan; one run on a day with two planned closes both.
@@ -2488,11 +2484,11 @@ public class PlannedSessionService {
     }
 
     /** A form that has been believed, or the reason it was not. */
-    private record Parsed(LocalDate day, LocalTime time, SportType sport, BigDecimal distanceKm,
+    private record Parsed(LocalDate day, SportType sport, BigDecimal distanceKm,
             Short durationMin, UUID planId, String note, Short stations, String sportName, String errorKey) {
 
         static Parsed rejected(String errorKey) {
-            return new Parsed(null, null, null, null, null, null, null, null, null, errorKey);
+            return new Parsed(null, null, null, null, null, null, null, null, errorKey);
         }
     }
 
@@ -2517,15 +2513,6 @@ public class PlannedSessionService {
         if (day.isBefore(today.minusDays(MOST_DAYS_BEHIND))
                 || day.isAfter(today.plusDays(MOST_DAYS_AHEAD))) {
             return Parsed.rejected("planned.error.dayRange");
-        }
-
-        LocalTime time = null;
-        if (isFilled(form.time())) {
-            try {
-                time = LocalTime.parse(form.time().strip());
-            } catch (DateTimeParseException notATime) {
-                return Parsed.rejected("planned.error.time");
-            }
         }
 
         SportType sport;
@@ -2631,7 +2618,7 @@ public class PlannedSessionService {
             stations = (short) count;
         }
 
-        return new Parsed(day, time, sport, distanceKm, durationMin, planId, note, stations, sportName, null);
+        return new Parsed(day, sport, distanceKm, durationMin, planId, note, stations, sportName, null);
     }
 
     private static boolean isFilled(String value) {

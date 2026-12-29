@@ -76,8 +76,7 @@ public record OutsideWeek(LocalDate monday, int offset, List<Row> rows, boolean 
             LocalDate monday = week.getKey();
             int offset = (int) ChronoUnit.WEEKS.between(thisMonday, monday);
             List<PlannedSessionView> those = new ArrayList<>(week.getValue());
-            those.sort(java.util.Comparator.comparing(PlannedSessionView::plannedOn)
-                    .thenComparing(s -> s.plannedAt() == null ? java.time.LocalTime.MAX : s.plannedAt()));
+            those.sort(java.util.Comparator.comparing(PlannedSessionView::plannedOn));
             List<Row> rows = new ArrayList<>();
             for (int d = 0; d < 7; d++) {
                 LocalDate day = monday.plusDays(d);

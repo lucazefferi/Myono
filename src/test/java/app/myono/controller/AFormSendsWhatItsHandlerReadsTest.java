@@ -242,7 +242,7 @@ class AFormSendsWhatItsHandlerReadsTest {
     void theSessionFormsSendTheWholeSession() {
         java.util.UUID gambe = java.util.UUID.randomUUID();
         app.myono.dto.PlannedSessionView week = new app.myono.dto.PlannedSessionView(java.util.UUID.randomUUID(),
-                app.myono.model.SportType.STRENGTH, app.myono.view.AgendaPages.OGGI.plusDays(1), null, null, null,
+                app.myono.model.SportType.STRENGTH, app.myono.view.AgendaPages.OGGI.plusDays(1), null, null,
                 gambe, "Gambe", null, app.myono.model.PlannedStatus.PLANNED, null, null);
         app.myono.dto.PlannedSessionView far = app.myono.view.AgendaPages.corsa(app.myono.view.AgendaPages.OGGI.plusDays(20));
         String page = app.myono.view.AgendaPages.planned(model -> {

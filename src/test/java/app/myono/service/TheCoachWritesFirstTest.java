@@ -389,7 +389,7 @@ class TheCoachWritesFirstTest {
             when(sleep.nightForTheCondition(ATHLETE, THURSDAY)).thenReturn(Optional.empty());
             when(checkIns.today(ATHLETE)).thenReturn(Optional.empty());
             PlannedSession intervals = new PlannedSession(ATHLETE);
-            intervals.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Ripetute · 6 × 800 m");
+            intervals.describe(SportType.RUNNING, THURSDAY, null, null, null, "Ripetute · 6 × 800 m");
             when(sessions.between(ATHLETE, THURSDAY, THURSDAY.plusDays(1))).thenReturn(List.of(intervals));
             when(claims.claim(eq(ATHLETE), anyString(), anyString())).thenReturn(true);
             DayBookends bookends = mock(DayBookends.class);
@@ -431,7 +431,7 @@ class TheCoachWritesFirstTest {
         when(sleep.nightForTheCondition(ATHLETE, THURSDAY)).thenReturn(Optional.empty());
         when(checkIns.today(ATHLETE)).thenReturn(Optional.empty());
         PlannedSession intervals = new PlannedSession(ATHLETE);
-        intervals.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Ripetute · 6 × 800 m");
+        intervals.describe(SportType.RUNNING, THURSDAY, null, null, null, "Ripetute · 6 × 800 m");
         when(sessions.between(ATHLETE, THURSDAY, THURSDAY.plusDays(1))).thenReturn(List.of(intervals));
         when(claims.claim(ATHLETE, "TODAY_PLAN", "2026-11-05")).thenReturn(true, false);
         app.myono.repository.UserAccountRepository accounts = mock(app.myono.repository.UserAccountRepository.class);
@@ -459,18 +459,18 @@ class TheCoachWritesFirstTest {
         ResultPrompt runTest = new ResultPrompt(UUID.randomUUID(), "Test dei 5 km", THURSDAY, 0, EventKind.TEST,
                 SportType.RUNNING);
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Test · 5 km");
+        run.describe(SportType.RUNNING, THURSDAY, null, null, null, "Test · 5 km");
         run.skip();
         PlannedSession gym = new PlannedSession(ATHLETE);
-        gym.describe(SportType.STRENGTH, THURSDAY, null, null, null, null, "Forza");
+        gym.describe(SportType.STRENGTH, THURSDAY, null, null, null, "Forza");
 
         assertThat(CoachNudges.calledOff(List.of(runTest), List.of(run, gym))).containsExactly(runTest);
         PlannedSession said = new PlannedSession(ATHLETE);
-        said.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Test · 5 km");
+        said.describe(SportType.RUNNING, THURSDAY, null, null, null, "Test · 5 km");
         said.skip(app.myono.model.SkipReason.CHOSE_NOT_TO, "Ginocchio");
         assertThat(CoachNudges.calledOff(List.of(runTest), List.of(said))).as("il motivo è detto: non si chiede").isEmpty();
         PlannedSession open = new PlannedSession(ATHLETE);
-        open.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Test · 5 km");
+        open.describe(SportType.RUNNING, THURSDAY, null, null, null, "Test · 5 km");
         assertThat(CoachNudges.calledOff(List.of(runTest), List.of(run, open))).as("una corsa ancora da fare").isEmpty();
 
         CoachNudges.Facts facts = new CoachNudges.Facts(new AthleteNow(ROME, THURSDAY, LocalTime.of(19, 0)), null, null,
@@ -507,7 +507,7 @@ class TheCoachWritesFirstTest {
         when(sleep.nightForTheCondition(ATHLETE, THURSDAY)).thenReturn(Optional.empty());
         when(checkIns.today(ATHLETE)).thenReturn(Optional.empty());
         PlannedSession intervals = new PlannedSession(ATHLETE);
-        intervals.describe(SportType.RUNNING, THURSDAY, null, null, null, null, "Ripetute · 6 × 800 m");
+        intervals.describe(SportType.RUNNING, THURSDAY, null, null, null, "Ripetute · 6 × 800 m");
         when(sessions.between(ATHLETE, THURSDAY, THURSDAY.plusDays(1))).thenReturn(List.of(intervals));
         when(claims.claim(eq(ATHLETE), anyString(), anyString())).thenReturn(true);
         when(claims.taken(ATHLETE, "DAY_OPEN", "2026-11-05")).thenReturn(true);
@@ -627,9 +627,9 @@ class TheCoachWritesFirstTest {
                 .thenReturn(List.of(new app.myono.model.AthleteEvent(ATHLETE, THURSDAY, app.myono.model.EventKind.TEST,
                         "Test di forza", null, app.myono.model.SportType.STRENGTH)));
         app.myono.model.PlannedSession gym = new app.myono.model.PlannedSession(ATHLETE);
-        gym.describe(app.myono.model.SportType.STRENGTH, THURSDAY, null, null, null, null, "Test di forza");
+        gym.describe(app.myono.model.SportType.STRENGTH, THURSDAY, null, null, null, "Test di forza");
         app.myono.model.PlannedSession run = new app.myono.model.PlannedSession(ATHLETE);
-        run.describe(app.myono.model.SportType.RUNNING, THURSDAY, null, null, null, null, "Lento");
+        run.describe(app.myono.model.SportType.RUNNING, THURSDAY, null, null, null, "Lento");
 
         assertThat(nudges.plannedToday(ATHLETE, THURSDAY, List.of(gym, run), Locale.ITALIAN))
                 .as("la palestra del test non è un secondo allenamento").isEqualTo("il test di forza e un allenamento di corsa");

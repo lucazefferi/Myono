@@ -69,7 +69,7 @@ class FormFieldStyleTest {
         }
 
         assertThat(usati).as("the templates use at least the types this test was written for")
-                .contains("text", "number", "time");
+                .contains("text", "number", "date");
 
         List<String> scoperti = usati.stream()
                 .filter(t -> !regola.contains("input[type=\"" + t + "\"]"))
@@ -80,17 +80,13 @@ class FormFieldStyleTest {
                 .isEmpty();
     }
 
-    /** And the picker buttons the browser draws in black are inverted on the dark theme. */
+    /** And the picker button the browser draws in black is inverted on the dark theme. */
     @Test
-    @DisplayName("the native date and time picker buttons are visible on a dark field")
-    void thePickerButtonsAreVisible() throws IOException {
+    @DisplayName("the native date picker button is visible on a dark field")
+    void thePickerButtonIsVisible() throws IOException {
         String css = Files.readString(CSS, StandardCharsets.UTF_8);
 
-        for (String tipo : new String[] {"date", "time"}) {
-            assertThat(css)
-                    .as("the %s picker's own button is inverted, or it is black on a dark field", tipo)
-                    .contains(":root:not([data-theme=\"light\"]) input[type=\"" + tipo
-                            + "\"]::-webkit-calendar-picker-indicator");
-        }
+        assertThat(css).as("the date picker's own button is inverted, or it is black on a dark field")
+                .contains(":root:not([data-theme=\"light\"]) input[type=\"date\"]::-webkit-calendar-picker-indicator");
     }
 }

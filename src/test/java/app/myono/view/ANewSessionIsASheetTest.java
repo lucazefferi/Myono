@@ -163,7 +163,7 @@ class ANewSessionIsASheetTest {
             model.put("openSheet", "new-session");
             model.put("chosenDay", OGGI.plusDays(4).toString());
             model.put("newSession", new app.myono.dto.PlannedSessionForm(OGGI.plusDays(4).toString(),
-                    "07:15", "WALKING", "900", "50", null, "lungo lento"));
+                    "WALKING", "900", "50", null, "lungo lento", null));
             model.put("newSessionStep", 2);
         }));
 
@@ -171,7 +171,6 @@ class ANewSessionIsASheetTest {
         assertThat(sports.stream().filter(one -> one.matches(".*\\schecked[\\s=>].*")).toList())
                 .as("la camminata scelta, e non la corsa rimessa di nascosto")
                 .singleElement().asString().contains("value=\"WALKING\"");
-        assertThat(matches(sheet, "<input[^>]*id=\"new-session-time\"[^>]*>").get(0)).contains("value=\"07:15\"");
         assertThat(matches(sheet, "<input[^>]*id=\"new-session-distance\"[^>]*>").get(0)).contains("value=\"900\"");
         assertThat(matches(sheet, "<input[^>]*id=\"new-session-duration\"[^>]*>").get(0)).contains("value=\"50\"");
         assertThat(matches(sheet, "<input[^>]*id=\"new-session-note\"[^>]*>").get(0)).contains("value=\"lungo lento\"");

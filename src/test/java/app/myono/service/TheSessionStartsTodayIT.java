@@ -38,7 +38,7 @@ class TheSessionStartsTodayIT extends DatabaseIntegrationTestBase {
 
     private UUID run(UUID athlete, LocalDate day) {
         PlannedSession session = new PlannedSession(athlete);
-        session.describe(SportType.RUNNING, day, null, new java.math.BigDecimal("8"), null, null, "Lungo");
+        session.describe(SportType.RUNNING, day, new java.math.BigDecimal("8"), null, null, "Lungo");
         return sessions.save(session).getId();
     }
 

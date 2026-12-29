@@ -8,7 +8,6 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
@@ -61,14 +60,8 @@ public final class AgendaPages {
 
     public static PlannedSessionView seduta(LocalDate day, SportType sport, BigDecimal km, Short minutes,
             String note, PlannedStatus status) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, day, null, km, minutes, null, null,
+        return new PlannedSessionView(UUID.randomUUID(), sport, day, km, minutes, null, null,
                 note, status, null, null);
-    }
-
-    public static PlannedSessionView alle(PlannedSessionView s, LocalTime at) {
-        return new PlannedSessionView(s.id(), s.sport(), s.plannedOn(), at, s.distanceKm(),
-                s.durationMin(), s.planId(), s.planName(), s.note(), s.status(), s.actualKm(),
-                s.actualMin());
     }
 
     /** «Le prossime settimane» as the controller writes them, from the sessions outside the week (11/12). */

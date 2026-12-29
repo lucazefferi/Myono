@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,9 +73,9 @@ class TheTestHasItsCardTest {
     @Test
     @DisplayName("la seduta di test non ha una carta sua in «In programma»: le altre sedute del giorno sì")
     void theTestSessionGivesWay() {
-        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new BigDecimal("9"), null, null, null, "Test · 5 km cronometrati", PlannedStatus.PLANNED, null, null);
-        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, null,
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null,
                 (short) 60, null, null, "Forza", PlannedStatus.PLANNED, null, null);
         DayPlan day = new DayPlan(TODAY, List.of(run, gym));
 
@@ -94,11 +93,11 @@ class TheTestHasItsCardTest {
     @DisplayName("la corsa del giorno del test saltata, e nessun'altra da fare: il test è annullato; la palestra non conta")
     void aTestCalledOffWithItsSession() {
         AthleteEventView runTest = event(EventKind.TEST, 0, SportType.RUNNING);
-        PlannedSessionView skippedRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView skippedRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new BigDecimal("5"), null, null, null, null, PlannedStatus.SKIPPED, null, null);
-        PlannedSessionView gymDone = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, null,
+        PlannedSessionView gymDone = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null,
                 (short) 60, null, null, null, PlannedStatus.DONE, null, null);
-        PlannedSessionView openRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView openRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new BigDecimal("5"), null, null, null, null, PlannedStatus.PLANNED, null, null);
 
         assertThat(DayPlan.testCalledOff(Map.of(TODAY, List.of(skippedRun, gymDone)), runTest)).isTrue();
@@ -115,11 +114,11 @@ class TheTestHasItsCardTest {
     @DisplayName("la corsa del giorno del test fatta, e nessun'altra da fare: il test è fatto, e la carta non c'è più")
     void aTestDoneLeavesItsCard() {
         AthleteEventView runTest = event(EventKind.TEST, 0, SportType.RUNNING);
-        PlannedSessionView doneRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView doneRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new BigDecimal("5"), null, null, null, null, PlannedStatus.DONE, null, null);
-        PlannedSessionView gymDone = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, null,
+        PlannedSessionView gymDone = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null,
                 (short) 60, null, null, null, PlannedStatus.DONE, null, null);
-        PlannedSessionView openRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView openRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new BigDecimal("5"), null, null, null, null, PlannedStatus.PLANNED, null, null);
 
         assertThat(DayPlan.testDone(Map.of(TODAY, List.of(doneRun, gymDone)), runTest)).isTrue();

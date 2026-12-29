@@ -39,7 +39,7 @@ class AMoveReachesEveryShownWeekTest {
 
     private PlannedSession aRun() {
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, TODAY.plusDays(1), null, null, null, null, null);
+        run.describe(SportType.RUNNING, TODAY.plusDays(1), null, null, null, null);
         when(sessions.findByIdAndUserId(run.getId(), ATHLETE)).thenReturn(Optional.of(run));
         when(clock.today(ATHLETE)).thenReturn(TODAY);
         return run;

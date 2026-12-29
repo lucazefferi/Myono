@@ -75,7 +75,7 @@ class AHandWrittenSessionCountsInThePlanTest {
 
     private static PlannedSession handWritten(LocalDate day, SportType sport) {
         PlannedSession mine = new PlannedSession(ATHLETE);
-        mine.describe(sport, day, null, new BigDecimal("6"), null, null, "Corsa al parco");
+        mine.describe(sport, day, new BigDecimal("6"), null, null, "Corsa al parco");
         return mine;
     }
 
@@ -163,7 +163,7 @@ class AHandWrittenSessionCountsInThePlanTest {
     void theWeekShowsThemAsYours() {
         MacroCycle plan = running();
         PlannedSession ours = new PlannedSession(ATHLETE);
-        ours.describe(SportType.RUNNING, MONDAY.plusDays(1), null, new BigDecimal("8"), null, null, "Soglia · 3×8'");
+        ours.describe(SportType.RUNNING, MONDAY.plusDays(1), new BigDecimal("8"), null, null, "Soglia · 3×8'");
         ours.writtenBy(plan.getId());
         when(sessions.between(ATHLETE, MONDAY, MONDAY.plusDays(6))).thenReturn(List.of(ours,
                 handWritten(MONDAY.plusDays(5), SportType.RUNNING), handWritten(MONDAY.plusDays(3), SportType.STRENGTH)));

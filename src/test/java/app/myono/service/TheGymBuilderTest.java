@@ -72,7 +72,7 @@ class TheGymBuilderTest {
     }
 
     private static PlannedSessionView session(SportType sport, LocalDate on, SessionKind kind, String km) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, on, null, km == null ? null : new BigDecimal(km),
+        return new PlannedSessionView(UUID.randomUUID(), sport, on, km == null ? null : new BigDecimal(km),
                 null, null, null, null, PlannedStatus.PLANNED, null, null, kind);
     }
 

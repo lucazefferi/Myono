@@ -48,11 +48,11 @@ class ASkippedSessionIsNotTheWholeDayTest {
 
     private List<PlannedSession> thursday() {
         PlannedSession gym = new PlannedSession(ATHLETE);
-        gym.describe(SportType.STRENGTH, THURSDAY, null, null, (short) 60, null, null);
+        gym.describe(SportType.STRENGTH, THURSDAY, null, (short) 60, null, null);
         gym.classify(SessionKind.STRENGTH);
         gym.skip(SkipReason.CHOSE_NOT_TO);
         PlannedSession intervals = new PlannedSession(ATHLETE);
-        intervals.describe(SportType.RUNNING, THURSDAY, null, new BigDecimal("8"), null, null,
+        intervals.describe(SportType.RUNNING, THURSDAY, new BigDecimal("8"), null, null,
                 "Ripetute 4x1000");
         intervals.classify(SessionKind.QUALITY);
         return List.of(gym, intervals);

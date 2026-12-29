@@ -21,7 +21,7 @@ class AMovedSessionSaysSoTest {
 
     private static PlannedSession born() {
         PlannedSession session = new PlannedSession(UUID.randomUUID());
-        session.describe(SportType.RUNNING, MONDAY, null, null, null, null, null);
+        session.describe(SportType.RUNNING, MONDAY, null, null, null, null);
         session.written();
         return session;
     }
@@ -44,16 +44,16 @@ class AMovedSessionSaysSoTest {
     @DisplayName("il foglio che cambia il giorno sposta; la nascita e il foglio che cambia solo la nota no")
     void theSheetMovesOnlyWhenTheDayChanges() {
         PlannedSession fresh = new PlannedSession(UUID.randomUUID());
-        fresh.describe(SportType.RUNNING, MONDAY, null, null, null, null, null);
+        fresh.describe(SportType.RUNNING, MONDAY, null, null, null, null);
         assertThat(fresh.isMoved()).as("la nascita non e' uno spostamento").isFalse();
 
         PlannedSession noted = born();
-        noted.describe(SportType.RUNNING, MONDAY, null, null, null, null, "con calma");
+        noted.describe(SportType.RUNNING, MONDAY, null, null, null, "con calma");
         assertThat(noted.isMoved()).isFalse();
         assertThat(noted.isTouched()).isTrue();
 
         PlannedSession rescheduled = born();
-        rescheduled.describe(SportType.RUNNING, MONDAY.plusDays(1), null, null, null, null, null);
+        rescheduled.describe(SportType.RUNNING, MONDAY.plusDays(1), null, null, null, null);
         assertThat(rescheduled.isMoved()).isTrue();
     }
 }

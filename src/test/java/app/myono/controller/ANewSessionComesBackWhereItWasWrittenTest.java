@@ -86,7 +86,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     }
 
     private String add(String day) {
-        return controller.add(day, null, "RUNNING", "900", null, null, null, null, null, null, redirect);
+        return controller.add(day, "RUNNING", "900", null, null, null, null, null, null, redirect);
     }
 
     private final RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
@@ -112,15 +112,15 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         // rimandarmi alla pagina precedente». Dal 09/10 il foglio sta sull'agenda: «agenda», il ritorno che
         // mandavano il + e il mese fino all'8, e un valore qualunque tornano li'.
         when(planned.schedule(eq(ATHLETE), any())).thenReturn(null);
-        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, null, "agenda", redirect))
+        assertThat(controller.add("2026-10-08", "RUNNING", "8", null, null, null, null, null, "agenda", redirect))
                 .isEqualTo("redirect:/planned");
-        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, null, "/altrove",
+        assertThat(controller.add("2026-10-08", "RUNNING", "8", null, null, null, null, null, "/altrove",
                 new RedirectAttributesModelMap())).as("un valore qualunque non porta altrove")
                 .isEqualTo("redirect:/planned");
 
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
-        controller.add("2026-10-08", null, "RUNNING", "900", null, null, null, null, null, "/altrove", refused);
+        controller.add("2026-10-08", "RUNNING", "900", null, null, null, null, null, "/altrove", refused);
         assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
                 .doesNotContainKey("newSessionBack");
 
@@ -140,18 +140,18 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     void aSheetOfTheHomeComesBackToTheHome() {
         UUID session = UUID.randomUUID();
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn(null);
-        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, null, "dashboard",
+        assertThat(controller.edit(session, "2026-10-08", "RUNNING", "8", null, null, null, null, null, "dashboard",
                 new RedirectAttributesModelMap())).isEqualTo("redirect:/dashboard#sezione-programma");
 
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.distance");
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "900", null, null, null, null, null, "dashboard",
+        assertThat(controller.edit(session, "2026-10-08", "RUNNING", "900", null, null, null, null, null, "dashboard",
                 refused)).isEqualTo("redirect:/dashboard?seduta=" + session + "&foglio=allenamento#allenamento-" + session);
         assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
                 .containsEntry("sessionError", "planned.error.distance").containsKey("sessionEdit");
 
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.notFound");
-        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, null, "dashboard",
+        assertThat(controller.edit(session, "2026-10-08", "RUNNING", "8", null, null, null, null, null, "dashboard",
                 new RedirectAttributesModelMap())).startsWith("redirect:/planned?seduta=" + session);
     }
 
@@ -165,12 +165,12 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     @DisplayName("aperta dalla home, una seduta salvata torna alla home; la X riporta dove si era")
     void aSessionOpenedFromTheHomeGoesBackThere() {
         when(planned.schedule(eq(ATHLETE), any())).thenReturn(null);
-        assertThat(controller.add("2026-10-08", null, "RUNNING", "8", null, null, null, null, null, "dashboard", redirect))
+        assertThat(controller.add("2026-10-08", "RUNNING", "8", null, null, null, null, null, "dashboard", redirect))
                 .isEqualTo("redirect:/dashboard#sezione-programma");
 
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
-        controller.add("2026-10-08", null, "RUNNING", "900", null, null, null, null, null, "dashboard", refused);
+        controller.add("2026-10-08", "RUNNING", "900", null, null, null, null, null, "dashboard", refused);
         assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
                 .containsEntry("newSessionBack", "dashboard");
 
@@ -308,7 +308,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         UUID session = UUID.randomUUID();
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.distance");
 
-        String to = controller.edit(session, "2026-10-08", "07:15", "WALKING", "900", "50", null,
+        String to = controller.edit(session, "2026-10-08", "WALKING", "900", "50", null,
                 "lungo lento", null, null, null, redirect);
 
         assertThat(to)
@@ -319,7 +319,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 .containsEntry("openSession", session)
                 .containsEntry("sessionError", "planned.error.distance")
                 .as("i valori scritti tornano nel foglio, non quelli del database")
-                .containsEntry("sessionEdit", new PlannedSessionForm("2026-10-08", "07:15", "WALKING",
+                .containsEntry("sessionEdit", new PlannedSessionForm("2026-10-08", "WALKING",
                         "900", "50", null, "lungo lento"))
                 .doesNotContainKey("plannedError");
 
@@ -362,7 +362,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         UUID outside = UUID.randomUUID();
         when(planned.outsideTheWeek(eq(ATHLETE), any())).thenReturn(List.of(
                 new app.myono.dto.PlannedSessionView(outside, app.myono.model.SportType.RUNNING,
-                        MONDAY.plusDays(20), null, null, null, null, null, null,
+                        MONDAY.plusDays(20), null, null, null, null, null,
                         app.myono.model.PlannedStatus.PLANNED, null, null)));
         ExtendedModelMap listed = arriving();
         listed.addAttribute("openSession", outside);
@@ -374,18 +374,17 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     }
 
     /**
-     * Il foglio da riaprire lo dice la chiave dell'errore, come {@code SECOND_STEP} per «Nuova seduta»: il giorno e
-     * l'ora stanno in «Quando», la disciplina e i numeri in «Allenamento». Un errore che non è di un campo - la seduta
+     * Il foglio da riaprire lo dice la chiave dell'errore, come {@code SECOND_STEP} per «Nuova seduta»: il giorno
+     * sta in «Quando», la disciplina e i numeri in «Allenamento». Un errore che non è di un campo - la seduta
      * sparita - torna nel pannello, senza foglio.
      */
     @Test
-    @DisplayName("il giorno e l'ora riaprono «Quando», i numeri «Allenamento», il resto il solo pannello")
+    @DisplayName("il giorno riapre «Quando», i numeri «Allenamento», il resto il solo pannello")
     void theErrorChoosesTheSheet() {
         UUID session = UUID.randomUUID();
         java.util.Map<String, String> sheets = new java.util.LinkedHashMap<>();
         sheets.put("planned.error.day", "&foglio=quando");
         sheets.put("planned.error.dayRange", "&foglio=quando");
-        sheets.put("planned.error.time", "&foglio=quando");
         sheets.put("planned.error.sport", "&foglio=allenamento");
         sheets.put("planned.error.distance", "&foglio=allenamento");
         sheets.put("planned.error.duration", "&foglio=allenamento");
@@ -395,7 +394,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         sheets.forEach((key, sheet) -> {
             when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn(key);
             RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-            assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", "8", null, null, null, null, null, null, refused))
+            assertThat(controller.edit(session, "2026-10-08", "RUNNING", "8", null, null, null, null, null, null, refused))
                     .as(key).isEqualTo("redirect:/planned?seduta=" + session + sheet + "#seduta-" + session);
             assertThat(new java.util.HashMap<String, Object>(refused.getFlashAttributes()))
                     .containsEntry("openSession", session).containsEntry("sessionError", key)
@@ -433,7 +432,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
         UUID session = UUID.randomUUID();
         when(planned.update(eq(ATHLETE), eq(session), any())).thenReturn("planned.error.gone");
 
-        assertThat(controller.edit(session, "2026-10-08", null, "RUNNING", null, null, null, null, null, null, null, redirect))
+        assertThat(controller.edit(session, "2026-10-08", "RUNNING", null, null, null, null, null, null, null, redirect))
                 .isEqualTo("redirect:/planned?seduta=" + session + "&mese=2#seduta-" + session);
     }
 
@@ -455,18 +454,18 @@ class ANewSessionComesBackWhereItWasWrittenTest {
     void aRefusedSessionComesBackWithEverythingWritten() {
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.distance");
 
-        controller.add("2026-10-08", "07:15", "WALKING", "900", "50", null, "lungo", null, null, null, redirect);
+        controller.add("2026-10-08", "WALKING", "900", "50", null, "lungo", null, null, null, redirect);
 
         assertThat(flash())
                 .as("mai una disciplina rimessa di nascosto: la camminata tornava corsa")
-                .containsEntry("newSession", new PlannedSessionForm("2026-10-08", "07:15", "WALKING",
+                .containsEntry("newSession", new PlannedSessionForm("2026-10-08", "WALKING",
                         "900", "50", null, "lungo"))
                 .as("i chilometri stanno nel passo 2")
                 .containsEntry("newSessionStep", 2);
 
         RedirectAttributesModelMap day = new RedirectAttributesModelMap();
         when(planned.schedule(eq(ATHLETE), any())).thenReturn("planned.error.dayRange");
-        controller.add("2020-01-01", null, "RUNNING", null, null, null, null, null, null, null, day);
+        controller.add("2020-01-01", "RUNNING", null, null, null, null, null, null, null, day);
         assertThat(new java.util.HashMap<String, Object>(day.getFlashAttributes()))
                 .containsEntry("newSessionStep", 1);
     }
@@ -482,7 +481,7 @@ class ANewSessionComesBackWhereItWasWrittenTest {
                 .mapToObj(MONDAY::plusDays)
                 .map(day -> new PlannedSessionService.AgendaDay(day, day.equals(on)
                         ? List.of(new app.myono.dto.PlannedSessionView(session,
-                                app.myono.model.SportType.RUNNING, day, null, null, null, null, null,
+                                app.myono.model.SportType.RUNNING, day, null, null, null, null,
                                 null, app.myono.model.PlannedStatus.PLANNED, null, null))
                         : List.of()))
                 .toList();

@@ -93,11 +93,11 @@ class TheStrengthTestHasItsCardTest {
     void theTestDayTakesTheCard() {
         LocalDate monday = LocalDate.of(2026, 11, 9);
         PlannedSession gym = new PlannedSession(ATHLETE);
-        gym.describe(SportType.STRENGTH, monday, null, null, (short) 60, null, "Test · 60′");
+        gym.describe(SportType.STRENGTH, monday, null, (short) 60, null, "Test · 60′");
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, monday.plusDays(2), null, new BigDecimal("8"), null, null, "Test dei 5 km");
+        run.describe(SportType.RUNNING, monday.plusDays(2), new BigDecimal("8"), null, null, "Test dei 5 km");
         PlannedSession otherGym = new PlannedSession(ATHLETE);
-        otherGym.describe(SportType.STRENGTH, monday.plusDays(4), null, null, (short) 60, null, "Forza");
+        otherGym.describe(SportType.STRENGTH, monday.plusDays(4), null, (short) 60, null, "Forza");
         List<PlanTests.Test> tests = List.of(
                 new PlanTests.Test(monday, SportType.STRENGTH, PlanWriter.Workout.GYM_TEST, List.of(60), "Test"),
                 new PlanTests.Test(monday.plusDays(2), SportType.RUNNING, PlanWriter.Workout.RUN_TEST, List.of(5), "Test"));

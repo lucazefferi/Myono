@@ -72,7 +72,7 @@ class AnAddedGymTakesTheNextCardTest {
 
     private static PlannedSession gym(LocalDate day, UUID card) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.STRENGTH, day, null, null, null, card, "palestra");
+        session.describe(SportType.STRENGTH, day, null, null, card, "palestra");
         return session;
     }
 
@@ -108,8 +108,8 @@ class AnAddedGymTakesTheNextCardTest {
                 mock(MemoryService.class));
         planned.setNextCard(next);
 
-        assertThat(planned.adopt(ATHLETE, SportType.STRENGTH, MONDAY, null, null, null, null)).isNull();
-        assertThat(planned.adopt(ATHLETE, SportType.RUNNING, MONDAY, null, null, (short) 40, null)).isNull();
+        assertThat(planned.adopt(ATHLETE, SportType.STRENGTH, MONDAY, null, null, null)).isNull();
+        assertThat(planned.adopt(ATHLETE, SportType.RUNNING, MONDAY, null, (short) 40, null)).isNull();
 
         ArgumentCaptor<PlannedSession> saved = ArgumentCaptor.forClass(PlannedSession.class);
         verify(sessions, org.mockito.Mockito.times(2)).save(saved.capture());

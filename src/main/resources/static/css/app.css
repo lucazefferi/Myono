@@ -1200,7 +1200,7 @@ label { display: block; margin: 16px 0 8px; }
    "input data non e' coerente con lo stile". Su Android usciva grigio con la freccina nativa in
    mezzo a campi con il bordo, il fondo e il raggio di questa interfaccia. */
 input[type="text"], input[type="email"], input[type="password"], input[type="search"],
-input[type="date"], input[type="time"], input[type="datetime-local"],
+input[type="date"], input[type="datetime-local"],
 input[type="number"], textarea, select {
   width: 100%;
   border: 1px solid var(--line);
@@ -8430,8 +8430,7 @@ select option {
 */
 input, select, textarea { color-scheme: inherit; }
 /* The calendar icon is drawn in black by default and vanishes on a dark field. */
-:root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator,
-:root:not([data-theme="light"]) input[type="time"]::-webkit-calendar-picker-indicator {
+:root:not([data-theme="light"]) input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(1) opacity(.65);
 }
 

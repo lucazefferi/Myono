@@ -37,7 +37,7 @@ class TheLiveRunPagesRenderTest {
     private static final Path RUN_JS = Path.of("src/main/resources/static/js/run.js");
 
     private static PlannedSessionView easyRun() {
-        return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, LocalDate.now(), null,
+        return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, LocalDate.now(),
                 new BigDecimal("8.0"), null, null, null, null, PlannedStatus.PLANNED, null, null, SessionKind.EASY_RUN,
                 null, null);
     }

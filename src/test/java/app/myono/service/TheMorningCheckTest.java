@@ -298,7 +298,7 @@ class TheMorningCheckTest {
         // La settimana, con le ripetute scritte a mano: senza un piano non c'è «Il piano non torna».
         app.myono.model.PlannedSession row = new app.myono.model.PlannedSession(ATHLETE);
         org.springframework.test.util.ReflectionTestUtils.setField(row, "id", quality.id());
-        row.describe(SportType.RUNNING, TODAY, null, new BigDecimal("8"), (short) 50, null, null);
+        row.describe(SportType.RUNNING, TODAY, new BigDecimal("8"), (short) 50, null, null);
         WeekRearranger.Session session = new WeekRearranger.Session(quality.id(), SportType.RUNNING, SessionKind.QUALITY,
                 TODAY, new BigDecimal("8"), true, null, 50);
         when(rearrangement.forTheWeek(eq(ATHLETE), any())).thenReturn(new WeekRearrangementService.ForTheWeek(
@@ -324,7 +324,7 @@ class TheMorningCheckTest {
         when(summary.readiness()).thenReturn(30);
         app.myono.model.PlannedSession row = new app.myono.model.PlannedSession(ATHLETE);
         org.springframework.test.util.ReflectionTestUtils.setField(row, "id", quality.id());
-        row.describe(SportType.RUNNING, TODAY, null, new BigDecimal("8"), (short) 50, null, null);
+        row.describe(SportType.RUNNING, TODAY, new BigDecimal("8"), (short) 50, null, null);
         row.writtenBy(UUID.randomUUID());
         WeekRearranger.Session session = new WeekRearranger.Session(quality.id(), SportType.RUNNING, SessionKind.QUALITY,
                 TODAY, new BigDecimal("8"), true, null, 50);

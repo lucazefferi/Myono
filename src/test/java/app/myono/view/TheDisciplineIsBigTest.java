@@ -46,7 +46,7 @@ class TheDisciplineIsBigTest {
     @Test
     @DisplayName("«Palestra» grande con il manubrio davanti, in «In programma»")
     void theGymIsBigWithItsShape() {
-        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, null,
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null,
                 (short) 60, null, null, null, PlannedStatus.PLANNED, null, null);
         String card = render(true, gym);
 
@@ -58,14 +58,14 @@ class TheDisciplineIsBigTest {
     @Test
     @DisplayName("il tipo della seduta scende sotto il nome grande; sotto la settimana resta accanto, senza sagoma")
     void theKindGoesBelow() {
-        PlannedSessionView intervals = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+        PlannedSessionView intervals = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY,
                 new BigDecimal("8"), null, null, null, null, PlannedStatus.PLANNED, null, null, SessionKind.QUALITY);
 
         String lead = render(true, intervals);
         assertThat(lead).contains(sagoma("sport-running"))
                 .containsPattern("(?s)<span>Corsa</span></h3>\\s*<span class=\"next-planned-kind\">Ripetute</span>");
 
-        PlannedSessionView training = new PlannedSessionView(UUID.randomUUID(), SportType.TRAINING, TODAY, null, null,
+        PlannedSessionView training = new PlannedSessionView(UUID.randomUUID(), SportType.TRAINING, TODAY, null,
                 (short) 45, null, null, null, PlannedStatus.PLANNED, null, null);
         assertThat(render(true, training)).as("«Altro allenamento» ha la sagoma generica della seduta, non un posto vuoto")
                 .contains(sagoma("session"));

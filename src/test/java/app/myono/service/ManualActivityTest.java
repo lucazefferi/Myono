@@ -217,7 +217,7 @@ class ManualActivityTest {
     void theTickedSessionIsNamed() {
         LocalDate today = LocalDate.now(ROME);
         app.myono.model.PlannedSession planned = new app.myono.model.PlannedSession(athlete);
-        planned.describe(SportType.RUNNING, today.minusDays(1), null, null, null, null, null);
+        planned.describe(SportType.RUNNING, today.minusDays(1), null, null, null, null);
         when(sessions.findByUserIdAndDoneActivityId(org.mockito.ArgumentMatchers.eq(athlete), any()))
                 .thenReturn(List.of(planned));
 
@@ -230,7 +230,7 @@ class ManualActivityTest {
                 .as("la seduta di ieri non e' quella di un allenamento di oggi").isNull();
 
         UUID card = UUID.randomUUID();
-        planned.describe(SportType.RUNNING, today.minusDays(2), null, null, null, card, null);
+        planned.describe(SportType.RUNNING, today.minusDays(2), null, null, card, null);
         when(plans.findByIdAndUserId(card, athlete))
                 .thenReturn(java.util.Optional.of(new app.myono.model.TrainingPlan(card, athlete, "Lento 6 km")));
         ticked = service.record(athlete, runOn(ManualActivityForm.ANOTHER_DAY, today.minusDays(2).toString())).ticked();

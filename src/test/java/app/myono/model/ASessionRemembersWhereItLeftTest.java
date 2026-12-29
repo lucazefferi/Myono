@@ -20,7 +20,7 @@ class ASessionRemembersWhereItLeftTest {
 
     private static PlannedSession on(LocalDate day) {
         PlannedSession session = new PlannedSession(UUID.randomUUID());
-        session.describe(SportType.RUNNING, day, null, null, null, null, "lento");
+        session.describe(SportType.RUNNING, day, null, null, null, "lento");
         return session;
     }
 

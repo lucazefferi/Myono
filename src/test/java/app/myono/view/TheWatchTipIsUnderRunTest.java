@@ -72,7 +72,7 @@ class TheWatchTipIsUnderRunTest {
         HomePages pages = new HomePages();
         LocalDate today = BodyPages.NOW.today();
         UUID legs = UUID.randomUUID();
-        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today, null, null,
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, today, null,
                 (short) 75, legs, "Gambe", null, PlannedStatus.PLANNED, null, null, null, null);
         when(pages.planned.next(any())).thenReturn(List.of(gym));
         when(pages.planned.shownBetween(any(), any(), any())).thenReturn(List.of(gym));

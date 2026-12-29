@@ -58,7 +58,7 @@ class NothingOnTheAgendaIsDrawnTwiceTest {
 
     private static PlannedSession run(LocalDate on) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.RUNNING, on, null, new BigDecimal("8"), null, null, null);
+        session.describe(SportType.RUNNING, on, new BigDecimal("8"), null, null, null);
         return session;
     }
 

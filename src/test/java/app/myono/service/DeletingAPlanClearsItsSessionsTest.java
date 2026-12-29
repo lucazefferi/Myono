@@ -80,7 +80,7 @@ class DeletingAPlanClearsItsSessionsTest {
 
     private PlannedSession session(UUID cycleId, LocalDate day) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.RUNNING, day, null, null, null, null, null);
+        session.describe(SportType.RUNNING, day, null, null, null, null);
         session.writtenBy(cycleId);
         return session;
     }

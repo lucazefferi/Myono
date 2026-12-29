@@ -34,7 +34,7 @@ import app.myono.model.SportType;
 class TheRunStartsFromTheHomeTest {
 
     private static PlannedSessionView run(LocalDate day, SessionKind kind) {
-        return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, day, null, new BigDecimal("8.0"), null, null,
+        return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, day, new BigDecimal("8.0"), null, null,
                 null, null, PlannedStatus.PLANNED, null, null, kind);
     }
 
@@ -66,8 +66,7 @@ class TheRunStartsFromTheHomeTest {
     @Test
     @DisplayName("la palestra di oggi senza scheda ha «Inizia l'attivita'» anche lei")
     void todaysGymWithoutAPlanOpensTheChoice() throws Exception {
-        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, BodyPages.NOW.today(),
-                null, null, null, null, null, null, PlannedStatus.PLANNED, null, null, null);
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, BodyPages.NOW.today(), null, null, null, null, null, PlannedStatus.PLANNED, null, null, null);
         String card = TemplatePages.element(home(gym), "class=\"week-today\"");
         assertThat(card).contains("action=\"/planned/" + gym.id() + "/inizia\"").contains("Inizia l&#39;attività");
     }
@@ -170,8 +169,7 @@ class TheRunStartsFromTheHomeTest {
     @Test
     @DisplayName("la pagina dal vivo porta l'id della seduta in programma, per la copia sul telefono")
     void theLivePageCarriesTheSession() {
-        PlannedSessionView motocross = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, BodyPages.NOW.today(),
-                null, null, null, null, null, null, PlannedStatus.PLANNED, null, null, null, null, null, "Motocross");
+        PlannedSessionView motocross = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, BodyPages.NOW.today(), null, null, null, null, null, PlannedStatus.PLANNED, null, null, null, null, null, "Motocross");
         Map<String, Object> model = new HashMap<>();
         model.put("fullScreen", true);
         model.put("draftOwner", "0123456789abcdef0123456789abcdef");
@@ -195,8 +193,7 @@ class TheRunStartsFromTheHomeTest {
     @Test
     @DisplayName("la pagina di un «Motocross» in distanza ha i km e la velocita'; a tempo no, e sa a chi richiederlo")
     void thePageOfASportByDistance() {
-        PlannedSessionView motocross = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, BodyPages.NOW.today(),
-                null, null, null, null, null, null, PlannedStatus.PLANNED, null, null, null, null, null, "Motocross");
+        PlannedSessionView motocross = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, BodyPages.NOW.today(), null, null, null, null, null, PlannedStatus.PLANNED, null, null, null, null, null, "Motocross");
         Map<String, Object> model = new HashMap<>();
         model.put("fullScreen", true);
         model.put("draftOwner", "0123456789abcdef0123456789abcdef");

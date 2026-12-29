@@ -68,7 +68,7 @@ class AGymCardDoesNotLandOnARunTest {
                 new MacroCycleDay(ATHLETE, plan.getId(), DayOfWeek.TUESDAY, 1, card.id()),
                 new MacroCycleDay(ATHLETE, plan.getId(), DayOfWeek.SATURDAY, 1, card.id())));
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, MONDAY.plusDays(1), null, new BigDecimal("8"), null, null, null);
+        run.describe(SportType.RUNNING, MONDAY.plusDays(1), new BigDecimal("8"), null, null, null);
         run.writtenBy(UUID.randomUUID());
         when(sessions.between(eq(ATHLETE), any(), any())).thenReturn(List.of(run));
 

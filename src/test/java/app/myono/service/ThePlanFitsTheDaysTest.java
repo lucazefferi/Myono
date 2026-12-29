@@ -67,7 +67,7 @@ class ThePlanFitsTheDaysTest {
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km, int minutes,
             boolean fromThePlan) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, day, null, km == null ? null : new BigDecimal(km), (short) minutes, null, null);
+        session.describe(sport, day, km == null ? null : new BigDecimal(km), (short) minutes, null, null);
         session.classify(kind);
         if (fromThePlan) {
             session.writtenBy(CYCLE);
@@ -500,14 +500,14 @@ class ThePlanFitsTheDaysTest {
 
         // Una scheda di cui non si sa quanto dura: si dice con il «se».
         PlannedSession gym = rows.get(1);
-        gym.describe(SportType.STRENGTH, MON.plusDays(2), null, null, null, null, null);
+        gym.describe(SportType.STRENGTH, MON.plusDays(2), null, null, null, null);
         assertThat(adapted.ofRequest(ATHLETE, MON, only(MON.plusDays(2), 60), Locale.ITALIAN).orElseThrow().week().advice())
                 .containsExactly("Mercoledì hai un'ora: se la scheda è più lunga, fai solo gli esercizi principali, i primi "
                         + "della scheda. Oppure una scheda breve.");
 
         assertThat(adapted.ofRequest(ATHLETE, MON, only(MON.plusDays(2), 90), Locale.ITALIAN).orElseThrow().week().advice())
                 .as("non si sa, ma con un'ora e mezza si dice lo stesso").hasSize(1);
-        gym.describe(SportType.STRENGTH, MON.plusDays(2), null, null, (short) 60, null, null);
+        gym.describe(SportType.STRENGTH, MON.plusDays(2), null, (short) 60, null, null);
         assertThat(adapted.ofRequest(ATHLETE, MON, only(MON.plusDays(2), 90), Locale.ITALIAN).orElseThrow().week().advice())
                 .as("una scheda da un'ora in un'ora e mezza ci sta: niente da dire").isEmpty();
     }

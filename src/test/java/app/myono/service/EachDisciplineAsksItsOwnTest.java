@@ -48,7 +48,7 @@ class EachDisciplineAsksItsOwnTest {
     @Test
     @DisplayName("un CrossFit con i chilometri rimasti nel modulo si salva con la sola durata")
     void whatTheDisciplineDoesNotAskIsDropped() {
-        PlannedSession saved = schedule(new PlannedSessionForm(TODAY.plusDays(1).toString(), null, "CROSSFIT", "8",
+        PlannedSession saved = schedule(new PlannedSessionForm(TODAY.plusDays(1).toString(), "CROSSFIT", "8",
                 "50", null, null, "6"));
         assertThat(saved.getDistanceKm()).isNull();
         assertThat(saved.getStations()).isNull();
@@ -58,12 +58,12 @@ class EachDisciplineAsksItsOwnTest {
     @Test
     @DisplayName("un Hyrox tiene le stazioni, da 1 a 8")
     void hyroxKeepsItsStations() {
-        PlannedSession saved = schedule(new PlannedSessionForm(TODAY.plusDays(1).toString(), null, "HYROX", "8",
+        PlannedSession saved = schedule(new PlannedSessionForm(TODAY.plusDays(1).toString(), "HYROX", "8",
                 "60", null, null, "4"));
         assertThat(saved.getStations()).isEqualTo((short) 4);
         assertThat(saved.getDistanceKm()).as("i chilometri non li chiede").isNull();
 
-        assertThat(service().schedule(ATHLETE, new PlannedSessionForm(TODAY.plusDays(1).toString(), null, "HYROX",
+        assertThat(service().schedule(ATHLETE, new PlannedSessionForm(TODAY.plusDays(1).toString(), "HYROX",
                 null, null, null, null, "9"))).isEqualTo("planned.error.stations");
     }
 
@@ -78,9 +78,9 @@ class EachDisciplineAsksItsOwnTest {
         when(plans.find(ATHLETE, gym)).thenReturn(java.util.Optional.of(new app.myono.dto.TrainingPlanView(gym,
                 "Gambe", null, java.util.List.of(), 0)));
 
-        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(TODAY.plusDays(1).toString(), null, "RUNNING",
+        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(TODAY.plusDays(1).toString(), "RUNNING",
                 "10", "55", gym.toString(), null, null))).isEqualTo("planned.error.planSport");
-        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(TODAY.plusDays(1).toString(), null, "RUNNING",
+        assertThat(planned.schedule(ATHLETE, new PlannedSessionForm(TODAY.plusDays(1).toString(), "RUNNING",
                 "10", "55", running.toString(), null, null))).isNull();
         ArgumentCaptor<PlannedSession> written = ArgumentCaptor.forClass(PlannedSession.class);
         verify(sessions).save(written.capture());
@@ -99,11 +99,11 @@ class EachDisciplineAsksItsOwnTest {
         when(plans.find(ATHLETE, swimCard)).thenReturn(java.util.Optional.of(new app.myono.dto.TrainingPlanView(swimCard,
                 "Tecnica", null, java.util.List.of(), 0, SportType.SWIMMING, java.util.List.of())));
         PlannedSession swim = new PlannedSession(ATHLETE);
-        swim.describe(SportType.SWIMMING, TODAY.plusDays(1), null, null, (short) 45, swimCard, null, null);
+        swim.describe(SportType.SWIMMING, TODAY.plusDays(1), null, (short) 45, swimCard, null, null);
         java.util.UUID id = java.util.UUID.randomUUID();
         when(sessions.findByIdAndUserId(id, ATHLETE)).thenReturn(java.util.Optional.of(swim));
 
-        assertThat(planned.update(ATHLETE, id, new PlannedSessionForm(TODAY.plusDays(2).toString(), null, "SWIMMING",
+        assertThat(planned.update(ATHLETE, id, new PlannedSessionForm(TODAY.plusDays(2).toString(), "SWIMMING",
                 null, "45", swimCard.toString(), null, null))).isNull();
         assertThat(swim.getSport()).isEqualTo(SportType.SWIMMING);
         assertThat(swim.getPlanId()).isEqualTo(swimCard);

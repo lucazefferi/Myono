@@ -39,7 +39,7 @@ class AProposalThatMovesIsDrawnTest {
 
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, day, null, km == null ? null : new BigDecimal(km), (short) 50, null, null);
+        session.describe(sport, day, km == null ? null : new BigDecimal(km), (short) 50, null, null);
         session.classify(kind);
         return session;
     }

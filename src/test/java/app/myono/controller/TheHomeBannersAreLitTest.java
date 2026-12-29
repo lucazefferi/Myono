@@ -148,8 +148,7 @@ class TheHomeBannersAreLitTest {
     }
 
     private static app.myono.dto.PlannedSessionView gymOn(UUID plan, app.myono.model.PlannedStatus status) {
-        return new app.myono.dto.PlannedSessionView(UUID.randomUUID(), app.myono.model.SportType.STRENGTH, SUNDAY,
-                null, null, (short) 60, plan, "Gambe A", null, status, null, null, SessionKind.STRENGTH, null);
+        return new app.myono.dto.PlannedSessionView(UUID.randomUUID(), app.myono.model.SportType.STRENGTH, SUNDAY, null, (short) 60, plan, "Gambe A", null, status, null, null, SessionKind.STRENGTH, null);
     }
 
     /**

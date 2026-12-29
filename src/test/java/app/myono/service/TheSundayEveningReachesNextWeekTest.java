@@ -63,7 +63,7 @@ class TheSundayEveningReachesNextWeekTest {
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km,
             String note) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, day, null, km == null ? null : new BigDecimal(km), null, null, note);
+        session.describe(sport, day, km == null ? null : new BigDecimal(km), null, null, note);
         session.classify(kind);
         return session;
     }

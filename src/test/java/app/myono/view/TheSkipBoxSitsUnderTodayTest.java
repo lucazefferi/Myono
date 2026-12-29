@@ -35,7 +35,7 @@ class TheSkipBoxSitsUnderTodayTest {
     void theQuestionComesFirst() throws Exception {
         HomePages home = new HomePages();
         when(home.planned.missed(any())).thenReturn(List.of(new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
-                LocalDate.of(2026, 11, 12), null, null, null, null, null, null, PlannedStatus.PLANNED, null, null)));
+                LocalDate.of(2026, 11, 12), null, null, null, null, null, PlannedStatus.PLANNED, null, null)));
         when(home.racesWaiting.waitingFor(any(), any())).thenReturn(List.of(new ResultPrompt(UUID.randomUUID(),
                 "Test di forza", LocalDate.of(2026, 11, 12), 1, EventKind.TEST, SportType.STRENGTH)));
 
@@ -60,7 +60,7 @@ class TheSkipBoxSitsUnderTodayTest {
     void theMagentaNoticesComeFirst() throws Exception {
         HomePages home = new HomePages();
         when(home.planned.missed(any())).thenReturn(List.of(new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
-                LocalDate.of(2026, 11, 12), null, null, null, null, null, null, PlannedStatus.PLANNED, null, null)));
+                LocalDate.of(2026, 11, 12), null, null, null, null, null, PlannedStatus.PLANNED, null, null)));
         when(home.planNudge.showsFor(org.mockito.ArgumentMatchers.eq(BodyPages.ATHLETE), any())).thenReturn(true);
         Map<String, Object> flash = Map.of("setupBanners", List.of(new app.myono.dto.SetupBanner("dashboard.weightReminder.title",
                 "dashboard.weightReminder", "dashboard.weightReminder.action", "/weight?pesa=true#pesa")));

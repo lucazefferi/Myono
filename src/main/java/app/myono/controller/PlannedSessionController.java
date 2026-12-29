@@ -568,7 +568,6 @@ public class PlannedSessionController {
     @PostMapping("/planned")
     public String add(
             @RequestParam(required = false) String day,
-            @RequestParam(required = false) String time,
             @RequestParam(required = false) String sport,
             @RequestParam(required = false) String distanceKm,
             @RequestParam(required = false) String durationMin,
@@ -581,7 +580,7 @@ public class PlannedSessionController {
 
         CurrentUser user = currentUserProvider.get();
         PlannedSessionForm written =
-                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations, sportName);
+                new PlannedSessionForm(day, sport, distanceKm, durationMin, planId, note, stations, sportName);
         String errorKey = planned.schedule(user.id(), written);
         if (errorKey != null) {
             if (fromTheHome(back)) {
@@ -598,7 +597,7 @@ public class PlannedSessionController {
 
     /**
      * Gli errori dei campi del passo 2 del foglio «Nuova seduta» - i numeri e la scheda - e solo
-     * quelli: il foglio respinto riapre sul passo del campo da correggere. Il resto (il giorno, l'ora,
+     * quelli: il foglio respinto riapre sul passo del campo da correggere. Il resto (il giorno,
      * la disciplina, troppe sedute aperte) sta sul passo 1.
      */
     private static final java.util.Set<String> SECOND_STEP = java.util.Set.of(
@@ -612,11 +611,11 @@ public class PlannedSessionController {
 
     /**
      * Il foglio che un «Modifica» respinto riapre: quello del campo sbagliato, come {@link #SECOND_STEP} per «Nuova
-     * seduta». Il giorno e l'ora stanno in «Quando», la disciplina e i numeri in «Allenamento»; la nota non si
+     * seduta». Il giorno sta in «Quando», la disciplina e i numeri in «Allenamento»; la nota non si
      * rifiuta (il server la taglia). Un errore che non e' di un campo - la seduta sparita - torna nel solo pannello.
      */
     private static final java.util.Map<String, String> SHEET_OF_ERROR = java.util.Map.of(
-            "planned.error.day", "quando", "planned.error.dayRange", "quando", "planned.error.time", "quando",
+            "planned.error.day", "quando", "planned.error.dayRange", "quando",
             "planned.error.sport", "allenamento", "planned.error.distance", "allenamento",
             "planned.error.duration", "allenamento", "planned.error.plan", "allenamento",
             "planned.error.stations", "allenamento", "planned.error.sportName", "allenamento");
@@ -633,7 +632,6 @@ public class PlannedSessionController {
     @PostMapping("/planned/{sessionId}")
     public String edit(@PathVariable UUID sessionId,
             @RequestParam(required = false) String day,
-            @RequestParam(required = false) String time,
             @RequestParam(required = false) String sport,
             @RequestParam(required = false) String distanceKm,
             @RequestParam(required = false) String durationMin,
@@ -647,7 +645,7 @@ public class PlannedSessionController {
         CurrentUser user = currentUserProvider.get();
         // Il nome di «Altro» (08/11): il foglio «Allenamento» lo manda, gli altri no, e allora resta quello che c'era.
         PlannedSessionForm written =
-                new PlannedSessionForm(day, time, sport, distanceKm, durationMin, planId, note, stations, sportName);
+                new PlannedSessionForm(day, sport, distanceKm, durationMin, planId, note, stations, sportName);
         // Il giorno di prima si legge prima di salvare: con un giorno nuovo la data «Test» segue la seduta, come nel
         // trascinamento (30/11, revisione: il foglio la segna spostata a mano, e senza il test restava sul giorno di prima).
         java.util.Optional<PlannedSessionService.Moved> move = dateOf(day)

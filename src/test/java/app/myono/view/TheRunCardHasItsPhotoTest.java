@@ -33,7 +33,7 @@ class TheRunCardHasItsPhotoTest {
     private static final Path CSS_FILE = Path.of("src/main/resources/static/css/app.css");
 
     private static PlannedSessionView session(SportType sport, String note) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, OGGI, null, null, (short) 60, null, null, note,
+        return new PlannedSessionView(UUID.randomUUID(), sport, OGGI, null, (short) 60, null, null, note,
                 PlannedStatus.PLANNED, null, null);
     }
 
@@ -109,14 +109,14 @@ class TheRunCardHasItsPhotoTest {
         record Case(SessionKind kind, String expected) { }
         for (Case c : List.of(new Case(SessionKind.LONG_RUN, "Lungo"), new Case(SessionKind.EASY_RUN, "Fondo lento"),
                 new Case(SessionKind.QUALITY, "Ripetute"))) {
-            PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, OGGI, null, null,
+            PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, OGGI, null,
                     (short) 60, null, null, "Una nota qualsiasi · con dei dettagli", PlannedStatus.PLANNED, null, null,
                     c.kind());
             String title = box(null, run);
             title = title.substring(title.indexOf("next-planned-title"), title.indexOf("</h3>"));
             assertThat(title).contains("Corsa").contains(c.expected()).doesNotContain("Una nota qualsiasi");
         }
-        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, OGGI, null, null,
+        PlannedSessionView gym = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, OGGI, null,
                 (short) 45, null, null, "Forza B", PlannedStatus.PLANNED, null, null, SessionKind.STRENGTH);
         String title = box(null, gym);
         assertThat(title.substring(title.indexOf("next-planned-title"), title.indexOf("</h3>")))
@@ -145,13 +145,13 @@ class TheRunCardHasItsPhotoTest {
     @Test
     @DisplayName("«Altro» col nome: la carta dice «Motocross», con la sua foto")
     void anotherSportSaysItsName() {
-        PlannedSessionView motocross = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, OGGI, null, null,
+        PlannedSessionView motocross = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, OGGI, null,
                 (short) 90, null, null, null, PlannedStatus.PLANNED, null, null, null, null, null, "Motocross");
         String card = box(null, motocross);
         assertThat(opening(card)).contains("data-photo=\"other\"");
         assertThat(card.substring(card.indexOf("next-planned-title"), card.indexOf("</h3>"))).contains("Motocross")
                 .doesNotContain("Altro");
-        PlannedSessionView nameless = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, OGGI, null, null,
+        PlannedSessionView nameless = new PlannedSessionView(UUID.randomUUID(), SportType.OTHER, OGGI, null,
                 (short) 90, null, null, null, PlannedStatus.PLANNED, null, null);
         String plain = box(null, nameless);
         assertThat(plain.substring(plain.indexOf("next-planned-title"), plain.indexOf("</h3>")))

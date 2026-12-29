@@ -28,7 +28,7 @@ class TheDoneSessionSaysItWasDoneTest {
     private static final String CARD = "<div class=\"card next-planned week-plan";
 
     private static PlannedSessionView session(SportType sport, PlannedStatus status) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, OGGI, null, null, (short) 30, null, null, null,
+        return new PlannedSessionView(UUID.randomUUID(), sport, OGGI, null, (short) 30, null, null, null,
                 status, null, null);
     }
 

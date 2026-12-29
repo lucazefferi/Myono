@@ -269,7 +269,7 @@ class WhyDidYouSkipItTest {
 
     private static String render() {
         return render(new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
-                LocalDate.of(2026, 9, 12), null, null, null, null, null, null,
+                LocalDate.of(2026, 9, 12), null, null, null, null, null,
                 PlannedStatus.PLANNED, null, null));
     }
 
@@ -284,7 +284,7 @@ class WhyDidYouSkipItTest {
     @DisplayName("il giorno proposto è oggi, e un giorno rifiutato ha il suo perché")
     void movingProposesTodayAndSaysNo() {
         String html = render(new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
-                LocalDate.of(2026, 9, 12), null, null, null, null, null, null,
+                LocalDate.of(2026, 9, 12), null, null, null, null, null,
                 PlannedStatus.PLANNED, null, null),
                 java.util.Map.of("skipMoveFrom", LocalDate.of(2026, 9, 13),
                         "skipMoveTo", LocalDate.of(2027, 9, 12),
@@ -298,7 +298,7 @@ class WhyDidYouSkipItTest {
         assertThat(movedOption(html)).as("la voce dello spostamento è aperta").containsPattern("\\sopen\\b");
         assertThat(html).containsPattern("<p class=\"field-error\">[^<]*da oggi in avanti");
         assertThat(movedOption(render(new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
-                LocalDate.of(2026, 9, 12), null, null, null, null, null, null,
+                LocalDate.of(2026, 9, 12), null, null, null, null, null,
                 PlannedStatus.PLANNED, null, null))))
                 .as("senza errore resta chiusa").doesNotContainPattern("\\sopen\\b");
     }

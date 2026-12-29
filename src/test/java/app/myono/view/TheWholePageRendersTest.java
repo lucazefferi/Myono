@@ -244,7 +244,7 @@ class TheWholePageRendersTest {
     @DisplayName("sull'agenda una seduta saltata ha il segno della saltata, una da fare no")
     void aSkippedSessionLooksSkippedOnTheAgenda() {
         PlannedSessionView tolta = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
-                LUNEDI.plusDays(3), null, null, (short) 60, null, null, null,
+                LUNEDI.plusDays(3), null, (short) 60, null, null, null,
                 PlannedStatus.SKIPPED, null, null);
         String main = render(context -> {
             context.setVariable("agendaWeek", java.util.stream.IntStream.range(0, 7)
@@ -279,7 +279,7 @@ class TheWholePageRendersTest {
     }
 
     private static PlannedSessionView seduta(LocalDate day) {
-        return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, day, null,
+        return new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, day,
                 new BigDecimal("8.0"), (short) 45, null, null, null,
                 PlannedStatus.PLANNED, null, null);
     }

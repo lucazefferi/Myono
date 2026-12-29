@@ -30,7 +30,7 @@ class TheGymCardOpensOntoTheSchedulesTest {
     private static final LocalDate OGGI = LocalDate.of(2026, 9, 29);
 
     private static PlannedSessionView session(SportType sport, LocalDate day) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, day, null, null, (short) 60, null, null, null,
+        return new PlannedSessionView(UUID.randomUUID(), sport, day, null, (short) 60, null, null, null,
                 PlannedStatus.PLANNED, null, null);
     }
 

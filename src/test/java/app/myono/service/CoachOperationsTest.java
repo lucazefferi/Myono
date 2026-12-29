@@ -291,7 +291,7 @@ class CoachOperationsTest {
 
         assertThat(confirmed).containsEntry("status", "not_applied").containsEntry("reason", "unknown_action");
         assertThat(conversation.getPendingActionType()).isNull();
-        verify(planned, never()).adopt(any(), any(), any(), any(), any(), any(), any());
+        verify(planned, never()).adopt(any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -377,7 +377,7 @@ class CoachOperationsTest {
     private static final java.time.LocalDate TODAY = java.time.LocalDate.of(2026, 8, 26);
 
     private PlannedSessionView weekSession(java.util.UUID id, SportType sport, java.time.LocalDate day) {
-        return new PlannedSessionView(id, sport, day, null,
+        return new PlannedSessionView(id, sport, day,
                 sport.isDistanceBased() ? new java.math.BigDecimal("8.0") : null, null, null, null,
                 null, PlannedStatus.PLANNED, null, null);
     }
@@ -446,7 +446,7 @@ class CoachOperationsTest {
         java.util.UUID gym = java.util.UUID.randomUUID();
         java.util.UUID tomorrow = java.util.UUID.randomUUID();
         java.util.UUID done = java.util.UUID.randomUUID();
-        PlannedSessionView finished = new PlannedSessionView(done, SportType.RUNNING, TODAY, null, null, null, null, null,
+        PlannedSessionView finished = new PlannedSessionView(done, SportType.RUNNING, TODAY, null, null, null, null,
                 null, PlannedStatus.DONE, null, null);
         when(planned.plannedBetween(athlete, TODAY, TODAY.plusDays(1))).thenReturn(List.of(
                 weekSession(gym, SportType.STRENGTH, TODAY), weekSession(tomorrow, SportType.STRENGTH, TODAY.plusDays(1)),
@@ -2185,7 +2185,7 @@ class CoachOperationsTest {
     }
 
     private PlannedSessionView aSession(UUID id, LocalDate day, PlannedStatus status) {
-        return new PlannedSessionView(id, SportType.RUNNING, day, java.time.LocalTime.of(7, 0), new BigDecimal("8"),
+        return new PlannedSessionView(id, SportType.RUNNING, day, new BigDecimal("8"),
                 (short) 45, null, null, "ripetute 6x800", status, null, null, null, null, null);
     }
 
@@ -2200,20 +2200,20 @@ class CoachOperationsTest {
                 aSession(skipped, LocalDate.of(2026, 8, 27), PlannedStatus.SKIPPED),
                 aSession(open, LocalDate.of(2026, 9, 20), PlannedStatus.PLANNED)));
 
-        assertThat(gestures.proposeSessionChange(open.toString(), "REOPEN", null, null, null, null, context("rimettila")))
+        assertThat(gestures.proposeSessionChange(open.toString(), "REOPEN", null, null, null, context("rimettila")))
                 .containsEntry("reason", "not_a_skipped_session");
-        gestures.proposeSessionChange(skipped.toString(), "REOPEN", null, null, null, null, context("rimettila"));
+        gestures.proposeSessionChange(skipped.toString(), "REOPEN", null, null, null, context("rimettila"));
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "session_reopened");
         verify(planned).reopen(athlete, skipped);
 
-        assertThat(gestures.proposeSessionChange(open.toString(), "UPDATE", "2026-08-29", null, null, null,
+        assertThat(gestures.proposeSessionChange(open.toString(), "UPDATE", "2026-08-29", null, null,
                 context("sabato"))).containsEntry("reason", "move_within_two_weeks");
-        Map<String, Object> proposed = gestures.proposeSessionChange(open.toString(), "UPDATE", null, null, "10", 50,
+        Map<String, Object> proposed = gestures.proposeSessionChange(open.toString(), "UPDATE", null, "10", 50,
                 context("falla di 10 km"));
-        assertThat(proposed.get("summary").toString()).contains("10 km", "50 minuti", "07:00");
+        assertThat(proposed.get("summary").toString()).contains("10 km", "50 minuti");
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "session_updated");
         // Il giorno lo sceglie il coach, non le mani dell'atleta (30/11): una riscrittura del piano lo può rifare.
-        verify(planned).update(athlete, open, new app.myono.dto.PlannedSessionForm("2026-09-20", "07:00", "RUNNING",
+        verify(planned).update(athlete, open, new app.myono.dto.PlannedSessionForm("2026-09-20", "RUNNING",
                 "10", "50", null, "ripetute 6x800", null), false);
     }
 

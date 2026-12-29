@@ -107,7 +107,7 @@ class DeletedWorkoutTest {
                 mock(ActivityRepository.class), mock(TrainingPlanService.class),
                 clock(), mock(DashboardService.class), mock(MemoryService.class));
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(SportType.STRENGTH, TODAY, null, null, (short) 60, null, null);
+        session.describe(SportType.STRENGTH, TODAY, null, (short) 60, null, null);
         session.fulfilledBy(ACTIVITY);
         assertThat(session.getStatus()).isEqualTo(PlannedStatus.DONE);
 
@@ -143,7 +143,7 @@ class DeletedWorkoutTest {
         PlannedSessionService planned = new PlannedSessionService(sessions, activities,
                 mock(TrainingPlanService.class), clock(), mock(DashboardService.class), mock(MemoryService.class));
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, yesterday, null, null, (short) 30, null, null);
+        run.describe(SportType.RUNNING, yesterday, null, (short) 30, null, null);
         run.fulfilledBy(ACTIVITY);
         UUID trailId = UUID.randomUUID();
         java.time.Instant evening = yesterday.atTime(18, 15).atZone(ROME).toInstant();

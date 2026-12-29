@@ -17,7 +17,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
@@ -66,9 +65,9 @@ class OneDayOnePillTest {
                 mock(MemoryService.class));
     }
 
-    private static PlannedSession planned(LocalDate day, LocalTime at, SportType sport) {
+    private static PlannedSession planned(LocalDate day, SportType sport) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, day, at, null, null, null, null);
+        session.describe(sport, day, null, null, null, null);
         return session;
     }
 
@@ -77,8 +76,8 @@ class OneDayOnePillTest {
     @DisplayName("due sedute oggi arrivano tutte e due")
     void bothOfTodaysSessionsArrive() {
         when(sessions.nextOpen(eq(ATHLETE), any(LocalDate.class))).thenReturn(List.of(
-                planned(TODAY, LocalTime.of(8, 0), SportType.WALKING),
-                planned(TODAY, LocalTime.of(18, 30), SportType.STRENGTH)));
+                planned(TODAY, SportType.WALKING),
+                planned(TODAY, SportType.STRENGTH)));
 
         List<PlannedSessionView> day = service.next(ATHLETE);
 
@@ -97,9 +96,9 @@ class OneDayOnePillTest {
     @DisplayName("si ferma al primo giorno: quelle di domani non entrano nella pillola di oggi")
     void itStopsAtTheFirstDay() {
         when(sessions.nextOpen(eq(ATHLETE), any(LocalDate.class))).thenReturn(List.of(
-                planned(TODAY, LocalTime.of(8, 0), SportType.WALKING),
-                planned(TODAY, LocalTime.of(18, 30), SportType.STRENGTH),
-                planned(TODAY.plusDays(1), null, SportType.RUNNING)));
+                planned(TODAY, SportType.WALKING),
+                planned(TODAY, SportType.STRENGTH),
+                planned(TODAY.plusDays(1), SportType.RUNNING)));
 
         assertThat(service.next(ATHLETE))
                 .as("la corsa di domani è un'altra giornata")
@@ -111,9 +110,9 @@ class OneDayOnePillTest {
     @DisplayName("senza niente oggi, la pillola è il prossimo giorno che ha qualcosa")
     void withNothingTodayItIsTheNextDayThatHasSomething() {
         when(sessions.nextOpen(eq(ATHLETE), any(LocalDate.class))).thenReturn(List.of(
-                planned(TODAY.plusDays(3), null, SportType.RUNNING),
-                planned(TODAY.plusDays(3), null, SportType.STRENGTH),
-                planned(TODAY.plusDays(5), null, SportType.RUNNING)));
+                planned(TODAY.plusDays(3), SportType.RUNNING),
+                planned(TODAY.plusDays(3), SportType.STRENGTH),
+                planned(TODAY.plusDays(5), SportType.RUNNING)));
 
         assertThat(service.next(ATHLETE)).hasSize(2);
         assertThat(service.next(ATHLETE).get(0).plannedOn()).isEqualTo(TODAY.plusDays(3));

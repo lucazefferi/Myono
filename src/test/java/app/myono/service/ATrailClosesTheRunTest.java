@@ -83,9 +83,9 @@ class ATrailClosesTheRunTest {
     @DisplayName("due sedute di corsa in programma (ripetute e lento), una corsa normale fatta: chiude tutte e due")
     void oneRunClosesEveryRun() {
         PlannedSession intervals = new PlannedSession(ATHLETE);
-        intervals.describe(SportType.RUNNING, TODAY, null, null, (short) 50, null, null);
+        intervals.describe(SportType.RUNNING, TODAY, null, (short) 50, null, null);
         PlannedSession easy = new PlannedSession(ATHLETE);
-        easy.describe(SportType.RUNNING, TODAY, null, null, (short) 40, null, null);
+        easy.describe(SportType.RUNNING, TODAY, null, (short) 40, null, null);
         when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(ATHLETE, TODAY, SportType.RUNNING,
                 PlannedStatus.PLANNED)).thenReturn(List.of(intervals, easy));
         recorded("Run");
@@ -143,7 +143,7 @@ class ATrailClosesTheRunTest {
     @Test
     @DisplayName("dal vivo: un trail senza seduta di trail prende la corsa di oggi, come quando si salva")
     void theLiveRunTakesTheSameSession() {
-        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null, null,
+        PlannedSessionView run = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
                 null, null, null, null, PlannedStatus.PLANNED, null, null);
         assertThat(PlannedSessionService.closedByALiveRun(List.of(run), SportType.TRAIL)).contains(run);
         assertThat(PlannedSessionService.closedByALiveRun(List.of(run), SportType.SWIMMING)).isEmpty();
@@ -161,7 +161,7 @@ class ATrailClosesTheRunTest {
     /** Una seduta che il repository trova per il suo stato di adesso, come il database: chiusa, non è più fra le aperte. */
     private PlannedSession kept(SportType sport) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, TODAY, null, null, (short) 45, null, null);
+        session.describe(sport, TODAY, null, (short) 45, null, null);
         when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(eq(ATHLETE), eq(TODAY), eq(sport), any()))
                 .thenAnswer(asked -> session.getStatus() == asked.getArgument(3) ? List.of(session) : List.of());
         everyKept.add(session);
@@ -172,7 +172,7 @@ class ATrailClosesTheRunTest {
 
     private PlannedSession plannedAs(SportType sport) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, TODAY, null, null, (short) 45, null, null);
+        session.describe(sport, TODAY, null, (short) 45, null, null);
         when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(ATHLETE, TODAY, sport,
                 PlannedStatus.PLANNED)).thenReturn(List.of(session));
         return session;

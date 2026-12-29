@@ -91,7 +91,7 @@ class TheLifestyleIsReadUnderConsentIT extends DatabaseIntegrationTestBase {
     void aMovedSessionIsStored() {
         UUID athlete = ItUsers.insert(jdbc, "seduta-spostata");
         PlannedSession session = new PlannedSession(athlete);
-        session.describe(SportType.RUNNING, TODAY, null, null, null, null, null);
+        session.describe(SportType.RUNNING, TODAY, null, null, null, null);
         planned.saveAndFlush(session);
         PlannedSession loaded = planned.findById(session.getId()).orElseThrow();
         loaded.moveTo(TODAY.plusDays(1));

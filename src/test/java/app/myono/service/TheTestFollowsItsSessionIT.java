@@ -40,7 +40,7 @@ class TheTestFollowsItsSessionIT extends DatabaseIntegrationTestBase {
 
     private UUID run(UUID athlete, LocalDate day) {
         PlannedSession session = new PlannedSession(athlete);
-        session.describe(SportType.RUNNING, day, null, new java.math.BigDecimal("5"), null, null, "Test dei 5 km");
+        session.describe(SportType.RUNNING, day, new java.math.BigDecimal("5"), null, null, "Test dei 5 km");
         return sessions.save(session).getId();
     }
 

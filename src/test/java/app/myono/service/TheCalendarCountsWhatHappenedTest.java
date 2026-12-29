@@ -60,7 +60,7 @@ class TheCalendarCountsWhatHappenedTest {
 
     private static PlannedSession planned(LocalDate day, SportType sport) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, day, null, null, null, null, null);
+        session.describe(sport, day, null, null, null, null);
         return session;
     }
 

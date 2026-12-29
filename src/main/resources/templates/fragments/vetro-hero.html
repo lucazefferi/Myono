@@ -73,8 +73,7 @@
    th:href="${booked != null and booked.hasPlan()} ? @{/plans/{id}(id=${booked.planId()})}
             : (${booked != null} ? @{/planned(seduta=${booked.id()})} + '#settimana'
             : (${trained != null} ? @{${trained.detailsHref()}} : @{/planned} + '#settimana'))">
-    <span class="vetro-today-when" th:text="#{planned.today} + (${booked != null and booked.hasTime()} ? ' · ' + ${booked.timeLabel()} : '')
-              + (${trained != null or (booked != null and booked.isDone())} ? ' · ' + #{next.planned.done} : '')">today · 18:30</span>
+    <span class="vetro-today-when" th:text="#{planned.today} + (${trained != null or (booked != null and booked.isDone())} ? ' · ' + #{next.planned.done} : '')">today</span>
     <span class="vetro-today-go" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
     <span class="vetro-today-sign" aria-hidden="true"><span
           th:replace="~{fragments/icons :: icon(${booked != null ? booked.iconName() : (trained != null ? trained.iconName() : (race != null ? 'race-flag' : 'rest'))})}"></span></span>

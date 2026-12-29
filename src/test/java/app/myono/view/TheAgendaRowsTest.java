@@ -251,7 +251,7 @@ class TheAgendaRowsTest {
     @DisplayName("gli elenchi dell'agenda non hanno una disciplina da un altro mondo: il nome della scheda vince")
     void aGymSessionIsNamedByItsSchedule() {
         PlannedSessionView palestra = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
-                LocalDate.of(2026, 10, 21), null, null, (short) 50, UUID.randomUUID(), "Forza B",
+                LocalDate.of(2026, 10, 21), null, (short) 50, UUID.randomUUID(), "Forza B",
                 null, PlannedStatus.PLANNED, null, null);
         String page = AgendaPages.planned(model -> AgendaPages.fuori(model, palestra));
         String row = AgendaPages.whole(page, page.lastIndexOf("<li",

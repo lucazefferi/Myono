@@ -124,7 +124,7 @@ class APlanSitsBesideTheOthersTest {
     @DisplayName("una palestra senza scheda contata leggera dal suo piano si legge leggera; senza il segno, come prima, pesante")
     void aLightGymIsReadLight() {
         app.myono.model.PlannedSession light = new app.myono.model.PlannedSession(java.util.UUID.randomUUID());
-        light.describe(SportType.STRENGTH, MONDAY, null, null, null, null, "Forza");
+        light.describe(SportType.STRENGTH, MONDAY, null, null, null, "Forza");
         light.classify(app.myono.model.SessionKind.STRENGTH);
         assertThat(PlanCalendar.workoutOf(light).hard()).as("senza il segno, come fino a qui").isTrue();
         light.markHard(false);

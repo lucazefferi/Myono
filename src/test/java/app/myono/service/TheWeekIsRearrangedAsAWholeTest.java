@@ -77,7 +77,7 @@ class TheWeekIsRearrangedAsAWholeTest {
     private static PlannedSession row(SportType sport, SessionKind kind, LocalDate day, String km,
             String note) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, day, null, km == null ? null : new BigDecimal(km), null, null, note);
+        session.describe(sport, day, km == null ? null : new BigDecimal(km), null, null, note);
         session.classify(kind);
         return session;
     }
@@ -444,7 +444,7 @@ class TheWeekIsRearrangedAsAWholeTest {
     @DisplayName("un lento di 10 km in 50 minuti accorciato a 7 km dura 35 minuti, e l'annulla lo rimette a 10 km e 50")
     void aShortenedRunTakesLessTime() {
         PlannedSession easy = new PlannedSession(ATHLETE);
-        easy.describe(SportType.RUNNING, THU, null, new BigDecimal("10"), (short) 50, null, null);
+        easy.describe(SportType.RUNNING, THU, new BigDecimal("10"), (short) 50, null, null);
         easy.classify(SessionKind.EASY_RUN);
         when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(List.of(easy));
 
@@ -463,7 +463,7 @@ class TheWeekIsRearrangedAsAWholeTest {
     @DisplayName("una spalla e un Hyrox di 60 minuti: 45 minuti con il sì, 60 con l'annulla")
     void aPainShortensMinutesAndBack() {
         PlannedSession hyrox = new PlannedSession(ATHLETE);
-        hyrox.describe(SportType.HYROX, THU, null, null, (short) 60, null, null);
+        hyrox.describe(SportType.HYROX, THU, null, (short) 60, null, null);
         List<PlannedSession> week = List.of(hyrox);
         when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
         when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(week);
@@ -586,7 +586,7 @@ class TheWeekIsRearrangedAsAWholeTest {
     @DisplayName("Hyrox già a 48 da 60, dolore a 7: la metà è 30, e la riga tiene 60")
     void aSecondEaseKeepsTheFirstBefore() {
         PlannedSession hyrox = new PlannedSession(ATHLETE);
-        hyrox.describe(SportType.HYROX, THU, null, null, (short) 48, null, null);
+        hyrox.describe(SportType.HYROX, THU, null, (short) 48, null, null);
         List<PlannedSession> week = List.of(hyrox);
         when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
         when(repository.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(week);
@@ -638,7 +638,7 @@ class TheWeekIsRearrangedAsAWholeTest {
         chest.addExercise(UUID.randomUUID(), "Panca piana", null)
                 .linkToCatalog("Barbell_Bench_Press_-_Medium_Grip", app.myono.model.CatalogLinkedBy.CHOICE);
         PlannedSession chestDay = new PlannedSession(ATHLETE);
-        chestDay.describe(SportType.STRENGTH, THU, null, null, null, chest.getId(), null);
+        chestDay.describe(SportType.STRENGTH, THU, null, null, chest.getId(), null);
         List<PlannedSession> week = List.of(chestDay);
         when(repository.between(eq(ATHLETE), any(), any())).thenReturn(week);
         when(planExercises.inPlans(eq(ATHLETE), anyCollection())).thenAnswer(ask -> chest.getExercises());
@@ -664,10 +664,10 @@ class TheWeekIsRearrangedAsAWholeTest {
     @DisplayName("ginocchio 4/10: la gara di sabato è nominata, il metcon del programma si accorcia, l'altro allenamento di venerdì è fra quelli senza dati, il rientro no")
     void theRacesAndTheUnknownAreReadFromTheCalendar() {
         PlannedSession course = new PlannedSession(ATHLETE);
-        course.describe(SportType.TRAINING, MON.plusDays(4), null, null, (short) 50, null, null);
+        course.describe(SportType.TRAINING, MON.plusDays(4), null, (short) 50, null, null);
         // Il metcon di un programma: lo stesso «altro allenamento», ma con il tipo salvato (Luca, 06/10: «come un Hyrox»).
         PlannedSession metcon = row(SportType.TRAINING, SessionKind.METCON, THU, null, null);
-        metcon.describe(SportType.TRAINING, THU, null, null, (short) 45, null, null);
+        metcon.describe(SportType.TRAINING, THU, null, (short) 45, null, null);
         when(repository.between(eq(ATHLETE), any(), any())).thenReturn(List.of(course, metcon));
         app.myono.model.AthleteEvent race = new app.myono.model.AthleteEvent(ATHLETE, MON.plusDays(5),
                 app.myono.model.EventKind.RACE, "10 km del parco", null, SportType.RUNNING);

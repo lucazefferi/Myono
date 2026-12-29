@@ -30,7 +30,7 @@ class ADoneSessionIsCelebratedTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 12);
 
     private static PlannedSessionView session(SportType sport, PlannedStatus status) {
-        return new PlannedSessionView(UUID.randomUUID(), sport, TODAY, null, null, null, null, null, null, status, null,
+        return new PlannedSessionView(UUID.randomUUID(), sport, TODAY, null, null, null, null, null, status, null,
                 null);
     }
 

@@ -169,7 +169,7 @@ class AdherenceWindowTest {
     /** Built the way the application builds one: a tenant, then a description, then its fate. */
     private PlannedSession planned(LocalDate day, SportType sport, PlannedStatus status) {
         PlannedSession session = new PlannedSession(athlete);
-        session.describe(sport, day, null, null, null, null, null);
+        session.describe(sport, day, null, null, null, null);
         if (status == PlannedStatus.DONE) {
             session.fulfilledBy(UUID.randomUUID());
         } else if (status == PlannedStatus.SKIPPED) {

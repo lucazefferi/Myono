@@ -46,13 +46,13 @@ class APastSessionIsFinalAfterThreeDaysTest {
 
     private PlannedSession on(LocalDate day) {
         PlannedSession run = new PlannedSession(ATHLETE);
-        run.describe(SportType.RUNNING, day, null, null, null, null, "lento");
+        run.describe(SportType.RUNNING, day, null, null, null, "lento");
         when(sessions.findByIdAndUserId(run.getId(), ATHLETE)).thenReturn(Optional.of(run));
         return run;
     }
 
     private static PlannedSessionForm form(LocalDate day, String note) {
-        return new PlannedSessionForm(day.toString(), null, "RUNNING", null, null, null, note, null);
+        return new PlannedSessionForm(day.toString(), "RUNNING", null, null, null, note, null);
     }
 
     @Test

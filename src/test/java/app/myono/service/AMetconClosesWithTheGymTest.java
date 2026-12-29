@@ -98,7 +98,7 @@ class AMetconClosesWithTheGymTest {
 
     private PlannedSession plannedAs(SportType sport) {
         PlannedSession session = new PlannedSession(ATHLETE);
-        session.describe(sport, TODAY, null, null, (short) 45, null, null);
+        session.describe(sport, TODAY, null, (short) 45, null, null);
         when(sessions.findByUserIdAndPlannedOnAndSportAndStatus(ATHLETE, TODAY, sport,
                 PlannedStatus.PLANNED)).thenReturn(List.of(session));
         return session;
