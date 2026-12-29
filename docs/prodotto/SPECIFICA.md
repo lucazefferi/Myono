@@ -1865,6 +1865,9 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.924] (2026-12-29)** **«Quando e dove?» è a riquadri**, uno per il giorno, uno per il nome e uno per il luogo, con in cima la carta
+> della gara come starà in app, che si riempie mentre si scrive. Un giorno e «Fra 3 mesi» sono una risposta sola: vale l'ultima toccata
+> (`docs/DECISIONI.md`, 2026-12-29 (4)).
 > **[v4.923] (2026-12-29)** **L'ora di partenza e la durata di una gara non ci sono più**: né nel foglio della data, né sulla carta della
 > gara e del test, né fra le attività recenti, né per il coach. **Una gara di oggi è finita quando arriva la sua corsa o quando il
 > risultato è scritto**, se no il giorno dopo: da lì l'app chiede com'è andata. La corsa collegata da sola è la più lunga del giorno

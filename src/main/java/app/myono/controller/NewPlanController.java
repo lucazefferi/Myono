@@ -2,12 +2,14 @@ package app.myono.controller;
 
 import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.AthleteEventView;
+import app.myono.dto.Days;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.SportCardBrief;
 import app.myono.dto.RaceCourse;
 import app.myono.dto.RaceAnswer;
 import app.myono.dto.TextLimits;
 import app.myono.dto.WeekdayChoice;
+import app.myono.model.EventKind;
 import app.myono.model.RaceDistance;
 import app.myono.model.PlanReason;
 import app.myono.model.SportType;
@@ -26,6 +28,7 @@ import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
@@ -35,8 +38,10 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -263,7 +268,7 @@ public class NewPlanController {
 
     /** «Quando e dove?», for a race that is not in the calendar: it goes there with the plan. */
     @GetMapping("/piani/nuovo/gara/quando")
-    public String date(HttpSession session, Model model) {
+    public String date(Locale locale, HttpSession session, Model model) {
         PlanAnswers answers = answersOf(session, currentUser.get().id());
         if (answers.reason() != PlanReason.RACE || !answers.race().knowsWhat()) {
             return "redirect:" + (answers.reason() != PlanReason.RACE ? WHY : RACE_KIND);
@@ -274,10 +279,20 @@ public class NewPlanController {
         LocalDate today = athlete.now().today();
         RaceAnswer race = answers.race();
         model.addAttribute("race", race);
-        model.addAttribute("months", PlanAnswers.MONTHS);
+        model.addAttribute("months", PlanAnswers.MONTHS.stream().collect(Collectors.toMap(many -> many,
+                many -> PlanFromAnswers.sundayIn(many, today), (one, same) -> one, TreeMap::new)));
+        model.addAttribute("today", today);
         model.addAttribute("firstDay", today.plusDays(1));
         model.addAttribute("lastDay", today.plusDays(MOST_DAYS_AHEAD));
         model.addAttribute("version", version(race.name(), race.place(), race.months(), race.on()));
+        // The race as its card will show it, filled by race-date.js while it is written.
+        String unnamed = race.sport() == SportType.OTHER ? race.sportName() : book.unnamedRace(race.goal(), race.sport(), race.course());
+        LocalDate on = PlanFromAnswers.raceDayOf(answers, today);
+        model.addAttribute("unnamed", unnamed);
+        model.addAttribute("raceCard", new AthleteEventView(null, on, EventKind.RACE, race.name() == null ? unnamed : race.name(), null,
+                race.sport(), on == null ? 0 : ChronoUnit.DAYS.between(today, on), null, false, race.course()));
+        model.addAttribute("monthNames", IntStream.rangeClosed(1, 12).mapToObj(month -> Days.month(LocalDate.of(2027, month, 1), locale))
+                .collect(Collectors.joining(" ")));
         return page("training/plan-race-date", RACE_DATE, answers, null, model);
     }
 

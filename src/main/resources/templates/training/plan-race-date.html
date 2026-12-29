@@ -3,6 +3,10 @@
   «Quando e dove?» (29/12, Davide: «una schermata per nome data e luogo»): only for a race that is not in the calendar yet, and
   it goes there with the plan. The day, or in how many months for who does not know it; the name and the place are optional, and
   a race without a name is called what it is («10 km», «Gara trail»).
+
+  The same day: «più carina, più bella, con dei box, non così tutto testo». At the top the race as its card will be, the very
+  fragment of the Home (week-strip :: raceCard), filled by race-date.js while the athlete writes; under it a box for each thing
+  asked, with its sign. Every word the script shows is here. Without script the card is not shown: it would stay as it began.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -18,31 +22,48 @@
 
         <div class="step-body">
             <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
-            <form class="race-date" th:action="@{/piani/nuovo/gara/quando}" method="post" autocomplete="off" data-send-once data-steps-keep
-                  data-steps-ends="" th:attr="data-steps-version=${version}">
-                <fieldset class="programme-kinds race-when">
-                    <legend class="sr-only" th:text="#{plan.race.when}">When is it?</legend>
-                    <label class="programme-pill race-on-a-day">
-                        <input type="radio" name="fra" value="giorno" th:checked="${race.months() == null}">
-                        <span th:text="#{plan.race.day}">I know the day</span>
-                    </label>
-                    <label class="programme-pill" th:each="many : ${months}">
-                        <input type="radio" name="fra" th:value="${many}" th:checked="${many == race.months()}">
-                        <span th:text="#{plan.race.months(${many})}">In 2 months</span>
-                    </label>
-                </fieldset>
-                <label class="race-asked is-day"><span th:text="#{plan.race.on}">The day of the race</span>
-                    <input type="date" name="giorno" th:value="${race.on()}" th:min="${firstDay}" th:max="${lastDay}"></label>
+            <form id="race-date" class="race-date" th:action="@{/piani/nuovo/gara/quando}" method="post" autocomplete="off" data-send-once
+                  data-steps-keep data-steps-ends="" th:attr="data-steps-version=${version}">
+                <div class="plan-next race-preview" aria-hidden="true" data-race-preview th:with="racePreview=true"
+                     th:attr="data-today=${today},data-months=${monthNames},data-unnamed=${unnamed},
+                              data-tomorrow=#{planned.tomorrow},data-ahead=#{plan.race.ahead('%N%')}">
+                    <th:block th:replace="~{fragments/week-strip :: raceCard}"></th:block>
+                </div>
 
-                <label class="race-said"><span th:text="#{plan.race.name}">What is it called? Optional.</span>
-                    <input type="text" name="nome" th:value="${race.name()}" autocomplete="off" th:placeholder="#{event.field.title.hint}"
+                <fieldset class="race-box is-when">
+                    <legend class="sr-only" th:text="#{plan.race.when}">When is it?</legend>
+                    <label class="race-box-line">
+                        <span class="race-box-ico" th:insert="~{fragments/icons :: icon('calendar')}"></span>
+                        <span class="race-box-name" th:text="#{plan.race.on}">Day</span>
+                        <input type="date" name="giorno" th:value="${race.on()}" th:min="${firstDay}" th:max="${lastDay}">
+                        <span class="race-box-unset" data-race-unset hidden th:text="#{plan.race.pickDay}">Choose the day</span>
+                    </label>
+                    <label class="sr-only"><input type="radio" name="fra" value="giorno" th:checked="${race.months() == null}">
+                        <span th:text="#{plan.race.day}">I know the day</span></label>
+                    <span class="race-box-ask" th:text="#{plan.race.noDay}">You don't know it yet?</span>
+                    <span class="programme-kinds race-months">
+                        <label class="programme-pill" th:each="many : ${months}">
+                            <input type="radio" name="fra" th:value="${many.key}" th:checked="${many.key == race.months()}"
+                                   th:attr="data-day=${many.value}">
+                            <span th:text="#{plan.race.months(${many.key})}">In 2 months</span>
+                        </label>
+                    </span>
+                </fieldset>
+
+                <label class="race-box race-box-line">
+                    <span class="race-box-ico" th:insert="~{fragments/icons :: icon('race-flag')}"></span>
+                    <span class="race-box-name" th:text="#{plan.race.name}">Name, if it has one</span>
+                    <input type="text" name="nome" th:value="${race.name()}" autocomplete="off" th:placeholder="#{plan.race.name.hint}"
                            th:maxlength="${T(app.myono.dto.TextLimits).EVENT_TITLE}"></label>
-                <label class="race-said"><span th:text="#{plan.race.place}">Where is it? Optional.</span>
-                    <input type="text" name="luogo" th:value="${race.place()}" autocomplete="off"
+                <label class="race-box race-box-line">
+                    <span class="race-box-ico" th:insert="~{fragments/icons :: icon('pin')}"></span>
+                    <span class="race-box-name" th:text="#{plan.race.place}">Place, optional</span>
+                    <input type="text" name="luogo" th:value="${race.place()}" autocomplete="off" th:placeholder="#{plan.race.place.hint}"
                            th:maxlength="${T(app.myono.dto.TextLimits).EVENT_PLACE}"></label>
 
                 <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.race.go}">Next</button>
             </form>
+            <script th:src="@{/js/race-date.js}" defer></script>
         </div>
     </div>
 </main>

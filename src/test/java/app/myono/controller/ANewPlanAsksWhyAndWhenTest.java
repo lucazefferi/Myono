@@ -277,7 +277,7 @@ class ANewPlanAsksWhyAndWhenTest {
 
     private String dateVersion() {
         ExtendedModelMap model = new ExtendedModelMap();
-        assertThat(plan.questions.date(plan.session, model)).isEqualTo("training/plan-race-date");
+        assertThat(plan.questions.date(Locale.ITALIAN, plan.session, model)).isEqualTo("training/plan-race-date");
         return (String) model.get("version");
     }
 
@@ -325,13 +325,19 @@ class ANewPlanAsksWhyAndWhenTest {
         assertThat(which(new ExtendedModelMap())).as("niente in calendario: non c'è un elenco da mostrare")
                 .isEqualTo("redirect:/piani/nuovo/gara/tipo");
         assertThat(kind()).containsEntry("stepNumber", 2).containsEntry("stepCount", 5).containsEntry("backTo", "/piani/nuovo");
-        assertThat(plan.questions.date(plan.session, new ExtendedModelMap())).as("prima si dice che gara è")
+        assertThat(plan.questions.date(Locale.ITALIAN, plan.session, new ExtendedModelMap())).as("prima si dice che gara è")
                 .isEqualTo("redirect:/piani/nuovo/gara/tipo");
 
         assertThat(plan.race("RUNNING", null, "MARATHON", null, null, "Piatta", new RedirectAttributesModelMap()))
                 .isEqualTo("redirect:/piani/nuovo/gara/quando");
         ExtendedModelMap when = new ExtendedModelMap();
-        plan.questions.date(plan.session, when);
+        plan.questions.date(Locale.ITALIAN, plan.session, when);
+        assertThat(when.get("months")).as("ogni «Fra N mesi» con la sua domenica, la stessa del piano")
+                .isEqualTo(java.util.Map.of(2, LocalDate.of(2027, 2, 28), 3, LocalDate.of(2027, 3, 28), 6, LocalDate.of(2027, 7, 4)));
+        assertThat((AthleteEventView) when.get("raceCard")).as("la gara com'è, prima di dire quando")
+                .extracting(AthleteEventView::eventOn, AthleteEventView::sport, AthleteEventView::course)
+                .containsExactly(null, SportType.RUNNING, new RaceCourse(new BigDecimal("42.195"), null, null));
+        assertThat(when.get("monthNames")).asString().startsWith("GEN FEB").endsWith("NOV DIC");
         assertThat(when).containsEntry("stepNumber", 3).containsEntry("stepCount", 4).containsEntry("backTo", "/piani/nuovo/gara/tipo");
         assertThat(plan.date("Maratona di Roma", "Roma", "3", null, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo/giorni");
         ExtendedModelMap days = new ExtendedModelMap();
@@ -434,7 +440,7 @@ class ANewPlanAsksWhyAndWhenTest {
         RaceAnswer known = (RaceAnswer) itsKind.get("race");
         assertThat(known.sport()).as("quello che la data dice già").isEqualTo(SportType.RUNNING);
         assertThat(known.distance()).as("il nome la dice: una mezza").isEqualTo(RaceDistance.HALF);
-        assertThat(plan.questions.date(plan.session, new ExtendedModelMap())).as("il suo giorno è in calendario")
+        assertThat(plan.questions.date(Locale.ITALIAN, plan.session, new ExtendedModelMap())).as("il suo giorno è in calendario")
                 .isEqualTo("redirect:/piani/nuovo/gara/tipo");
         assertThat(plan.race("RUNNING", null, "HALF", null, null, "Tanti ponti", new RedirectAttributesModelMap()))
                 .isEqualTo("redirect:/piani/nuovo/giorni");

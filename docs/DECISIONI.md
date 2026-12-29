@@ -741,6 +741,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
 - 2026-12-29 (3) — Una gara non ha più l'ora né la durata
+- 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
 - 2026-12-29 (2) — La gara di un piano si chiede per intero
 - 2026-12-29 (1) — Un piano dice per quali sport è, e il trail resta trail
 - 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
@@ -66722,3 +66723,22 @@ gara. Il tempo fatto, nel risultato, resta: è com'è andata, non una previsione
 
 Prove: `ARaceOfTodayIsOverTest`, `OnlyAFinishedRaceIsAskedAboutTest`, `ARaceFindsItsRunTest`, `TrainingDayGroupingTest`,
 `TheRaceHasItsCardTest`, `TheHistoryAndRecordsPagesRenderTest`, `AnEventWithoutAResultHasNoCourseTest`.
+
+## 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
+
+Davide, 29/12, della prima versione della schermata: *«falla un po' più carina, un po' più bella, con dei box … non così tutto testo»*.
+
+**Com'era.** Quattro pastiglie («So il giorno», «Fra 2 mesi»…), un campo che compariva sotto e due campi di testo: nessun segno, e niente che
+dicesse cosa si stava scrivendo.
+
+**Adesso** ogni cosa chiesta ha il suo riquadro con il suo segno: il giorno, il nome, il luogo. I mesi stanno nel riquadro del giorno, sotto «Non lo
+sai ancora?»: un giorno e «Fra 3 mesi» sono una risposta sola, e vale l'ultima toccata. In cima c'è **la carta della gara come starà in app**, che si
+riempie mentre si scrive (`race-date.js`): con «Fra 3 mesi» dice già la domenica su cui il piano la segna.
+
+**È la carta che c'è, non una rifatta.** Davide, della cattura: *«la card gara di adesso va già bene, perché devi modificarla?»*. La pagina include lo
+stesso frammento della Home (`week-strip :: raceCard`) senza la parte che si apre. L'unica differenza in app è una gara senza nome: «Gara trail»
+si legge una volta, non due.
+
+Senza JavaScript la carta non si mostra: resterebbe com'era all'inizio.
+
+Prove: `TheNewPlanPagesRenderTest`, `ANewPlanAsksWhyAndWhenTest`, `TheRaceHasItsCardTest`, `mobile/tests/race-date.test.mjs`.

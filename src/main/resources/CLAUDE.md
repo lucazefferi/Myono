@@ -760,7 +760,8 @@ lo e' stato dal 25/09 al 03/10, con i passi del programma e un secondo indirizzo
 - **«Nuovo piano» sono tre domande** (28/12, *«dobbiamo snellire al massimo»*; `docs/lavoro/SNELLIRE.md`): «Perché ti alleni?»,
   «Cosa vuoi allenare?» (29/12: il profilo dice che sport fai, il piano per quali è) e «Che giorni puoi?» (`training/plan-why.html`,
   `plan-sports.html`, `plan-days.html`). **Chi prepara una gara ne ha due in più** (29/12, `docs/DECISIONI.md` (2)): «Che gara è?»
-  (`plan-race-kind.html`) e «Quando e dove?» (`plan-race-date.html`), con l'elenco `plan-race.html` prima, solo se in calendario ce n'è una. Ognuna è una pagina del server nel guscio dell'ingresso (`fragments/onboarding-shell`), non un passo dentro un
+  (`plan-race-kind.html`) e «Quando e dove?» (`plan-race-date.html`), con l'elenco `plan-race.html` prima, solo se in calendario ce n'è una. La gara che si sta scrivendo si vede con la **sua carta**, il
+  frammento della Home (`week-strip :: raceCard`, `racePreview`), mai con un disegno rifatto per la pagina. Ognuna è una pagina del server nel guscio dell'ingresso (`fragments/onboarding-shell`), non un passo dentro un
   modulo lungo: le risposte stanno nella sessione (`PlanAnswers`), quindi «Indietro» è la pagina prima, già risposta. **Una domanda
   nuova non si aggiunge: si decide in Java** (`PlanFromAnswers`, `WeekShare`) e si lascia cambiare a parole sotto la proposta. Una
   sigla o un segno di una risposta (`.day-key`, `.why-tile`, `.race-pick`) ha le sue regole dopo «fine dell'ingresso» in `app.css`.

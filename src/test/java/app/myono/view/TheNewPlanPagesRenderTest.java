@@ -9,11 +9,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -24,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.RaceAnswer;
+import app.myono.dto.RaceCourse;
 import app.myono.dto.PlanCard;
 import app.myono.service.PlanFromAnswers;
 import app.myono.dto.PlanGymCard;
@@ -141,8 +144,7 @@ class TheNewPlanPagesRenderTest {
     @Test
     @DisplayName("«Quando e dove?»: il giorno, o fra quanti mesi per chi non lo sa; il nome e il luogo sono facoltativi")
     void whenAndWhereItIs() {
-        Map<String, Object> model = shell(PlanAnswers.none(ATHLETE).because(PlanReason.RACE), "/piani/nuovo/gara/tipo");
-        model.put("months", PlanAnswers.MONTHS);
+        Map<String, Object> model = whenAndWhere(null, "Gara trail");
         model.put("firstDay", LocalDate.of(2026, 12, 29));
         model.put("lastDay", LocalDate.of(2028, 12, 28));
         model.put("version", "d4");
@@ -150,6 +152,8 @@ class TheNewPlanPagesRenderTest {
         String page = page("training/plan-race-date", model);
         assertThat(all("(?s)name=\"fra\" value=\"[a-z0-9]+\"[^>]*>\\s*<span>([^<]+)</span>", page))
                 .containsExactly("So il giorno", "Fra 2 mesi", "Fra 3 mesi", "Fra 6 mesi");
+        assertThat(all("name=\"fra\" value=\"\\d\"[^>]*data-day=\"([^\"]+)\"", page)).as("il giorno che la carta dice")
+                .containsExactly("2027-02-28", "2027-04-04", "2027-07-04");
         assertThat(all("name=\"fra\" value=\"([a-z0-9]+)\"[^>]*checked", page)).as("si parte dal giorno").containsExactly("giorno");
         assertThat(page).containsPattern("<input type=\"date\" name=\"giorno\"[^>]*min=\"2026-12-29\"[^>]*max=\"2028-12-28\"")
                 .containsPattern("name=\"nome\"[^>]*maxlength=\"120\"").containsPattern("name=\"luogo\"[^>]*maxlength=\"120\"").contains(">Avanti<")
@@ -165,6 +169,45 @@ class TheNewPlanPagesRenderTest {
         assertThat(all("name=\"fra\" value=\"([a-z0-9]+)\"[^>]*checked", page("training/plan-race-date", model))).containsExactly("3");
     }
 
+    /**
+     * Davide, 29/12, of the first version of the page: <i>«più bella, con dei box, non così tutto testo»</i>. The box at the top is
+     * the race's card, the one of the Home and not a copy: <i>«la card gara di adesso va già bene, perché devi modificarla?»</i>.
+     */
+    @Test
+    @DisplayName("«Quando e dove?»: in cima la carta della gara, la stessa della Home, senza niente da aprire; e un riquadro per ogni cosa chiesta")
+    void theRaceIsShownWhileItIsWritten() {
+        String page = page("training/plan-race-date", whenAndWhere(null, "Gara trail"));
+        assertThat(page).containsPattern("class=\"plan-next race-preview\" aria-hidden=\"true\"[^>]*data-race-preview[^>]*data-today=\"2026-12-29\"")
+                .containsPattern("data-ahead=\"fra %N% giorni\"").contains("class=\"card next-planned week-plan race-card\"")
+                .as("niente giorno, niente nome: i posti ci sono, chiusi").contains("<b>?</b><span></span>")
+                .containsPattern("class=\"next-planned-when\" hidden").containsPattern("class=\"race-card-name\" hidden[^>]*>Gara trail<")
+                .containsPattern("class=\"race-card-place\" hidden").contains("21,5 km").contains("900 m di salita")
+                .as("non si apre e non si modifica: è quella che si sta scrivendo").doesNotContain("<details").doesNotContain("/events?edit=")
+                .contains("/js/race-date.js");
+        assertThat(all("class=\"race-box-name\">([^<]+)<", page)).containsExactly("Giorno", "Nome, facoltativo", "Luogo, facoltativo");
+
+        String written = page("training/plan-race-date", whenAndWhere(LocalDate.of(2027, 4, 11), "Trail dei tre rifugi"));
+        assertThat(written).contains("<b>11</b><span>APR</span>").contains("<span class=\"race-card-name\">Trail dei tre rifugi</span>")
+                .contains("<span class=\"race-card-place\">Bobbio</span>");
+    }
+
+    private static Map<String, Object> whenAndWhere(LocalDate on, String title) {
+        LocalDate today = LocalDate.of(2026, 12, 29);
+        Map<String, Object> model = shell(PlanAnswers.none(ATHLETE).because(PlanReason.RACE), "/piani/nuovo/gara/tipo");
+        model.put("race", RaceAnswer.NONE);
+        model.put("version", "d4");
+        model.put("today", today);
+        model.put("firstDay", today.plusDays(1));
+        model.put("lastDay", LocalDate.of(2028, 12, 28));
+        model.put("months", new TreeMap<>(Map.of(2, LocalDate.of(2027, 2, 28), 3, LocalDate.of(2027, 4, 4), 6, LocalDate.of(2027, 7, 4))));
+        model.put("monthNames", "GEN FEB MAR APR MAG GIU LUG AGO SET OTT NOV DIC");
+        model.put("unnamed", "Gara trail");
+        model.put("raceCard", new AthleteEventView(null, on, EventKind.RACE, title, null, SportType.TRAIL,
+                on == null ? 0 : ChronoUnit.DAYS.between(today, on), null, false,
+                new RaceCourse(new BigDecimal("21.5"), 900, on == null ? null : "Bobbio")));
+        return model;
+    }
+
     /** What a sport does not need is not on its screen: only the sheet hides it, and each case is one line there. */
     @Test
     @DisplayName("ogni sport mostra solo le sue domande: le distanze per la corsa, i chilometri dove servono, il dislivello per il trail")
@@ -172,7 +215,6 @@ class TheNewPlanPagesRenderTest {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(css).containsPattern("\\.race-asked[^{}]*\\{[^}]*display:\\s*none")
-                .containsPattern(":has\\([^)]*value=\"giorno\"\\]:checked\\)[^{}]*\\.is-day[^{}]*\\{")
                 .containsPattern("name=\"sport\"\\]\\[value=\"RUNNING\"\\]:checked\\) \\.is-distance \\{[^}]*display: grid")
                 .containsPattern("name=\"sport\"\\]\\[value=\"OTHER\"\\]:checked\\) \\.is-name,")
                 .containsPattern("name=\"distanza\"\\]\\[value=\"OTHER\"\\]:checked\\) \\.is-km,")

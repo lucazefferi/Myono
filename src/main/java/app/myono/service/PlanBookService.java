@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.PlanCard;
+import app.myono.dto.RaceCourse;
 import app.myono.dto.TextLimits;
 import app.myono.model.BesideChoice;
 import app.myono.model.CycleStatus;
@@ -1158,16 +1159,16 @@ public class PlanBookService {
      */
     private String raceNameFor(Request request, RaceGoal goal) {
         String written = TextLimits.clip(request.raceName(), TextLimits.EVENT_TITLE);
-        if (written != null) {
-            return written;
-        }
+        return written != null ? written : unnamedRace(goal, request.race().sport(), request.race().course());
+    }
+
+    /** What a race without a name is called, which is what it is: «Mezza maratona», «10 km», «Gara trail», «Gara OCR». */
+    public String unnamedRace(RaceGoal goal, SportType sport, RaceCourse course) {
         Locale locale = LocaleHolder.current();
         if (goal != null) {
             return say("programme.goal." + goal.messageSuffix(), locale);
         }
-        // Without a name it is what it is: «10 km», «Gara trail», «Gara OCR».
-        SportType sport = request.race().sport();
-        String km = request.race().course().kmAsWritten(locale);
+        String km = course.kmAsWritten(locale);
         return sport == SportType.RUNNING && km != null ? km + " km"
                 : say(sport == null ? "event.kind.race" : "race.card.name." + sport.name().toLowerCase(Locale.ROOT), locale);
     }

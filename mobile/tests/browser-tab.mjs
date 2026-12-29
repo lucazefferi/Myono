@@ -35,11 +35,13 @@ class Target {
 }
 
 class Element extends Target {
+  #checked = false;
+
   constructor(tag, attributes = {}) {
     super();
     const classes = new Set((attributes.class ?? '').split(' '));
     Object.assign(this, { tag, attributes, above: null, nodes: [], dataset: {}, style: { setProperty() {} },
-      value: attributes.value ?? '', checked: 'checked' in attributes,
+      value: attributes.value ?? '',
       classList: { contains: (name) => classes.has(name), add: (name) => classes.add(name),
         remove: (...names) => names.forEach((name) => classes.delete(name)),
         toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) } });
@@ -47,6 +49,14 @@ class Element extends Target {
 
   get parentElement() { return this.above instanceof Element ? this.above : null; }
   get elements() { return this.querySelectorAll('input, button'); }
+  get checked() { return this.#checked; }
+  /** One radio of a group at a time, as in a browser. */
+  set checked(on) {
+    let top = this;
+    while (on && this.type === 'radio' && top.parentElement) top = top.parentElement;
+    if (top !== this) top.querySelectorAll(`[name="${this.name}"]`).forEach((one) => { one.#checked = false; });
+    this.#checked = on;
+  }
   get name() { return this.getAttribute('name') ?? ''; }
   get type() { return this.getAttribute('type') ?? (this.tag === 'button' ? 'submit' : 'text'); }
   get href() { return new URL(this.getAttribute('href'), SITE).href; }
@@ -73,7 +83,7 @@ class Element extends Target {
 /** «form [data-a] >.b[c="d"]:checked», read from its last piece upwards. */
 function fits(element, pieces) {
   const child = pieces.at(-1).startsWith('>');
-  const parts = pieces.at(-1).slice(child ? 1 : 0).match(/^[a-z]+|#[\w-]+|\.[\w-]+|\[[\w-]+(?:="[^"]*")?\]|:checked/g) ?? [];
+  const parts = pieces.at(-1).slice(child ? 1 : 0).match(/^[a-z][a-z0-9]*|#[\w-]+|\.[\w-]+|\[[\w-]+(?:="[^"]*")?\]|:checked/g) ?? [];
   if (parts.join('').length !== pieces.at(-1).length - (child ? 1 : 0)) throw new Error('selector not read: ' + pieces.join(' '));
   const own = parts.every((part) => {
     if (part === ':checked') return element.checked;
@@ -93,7 +103,7 @@ function fits(element, pieces) {
 /** The elements of a page written as HTML, under the document. */
 function grow(html, document) {
   let at = document;
-  for (const [, close, tag, inside, words] of html.matchAll(/<(\/?)([a-z]+)((?:\s+[\w-]+(?:="[^"]*")?)*)\s*>|([^<]+)/g)) {
+  for (const [, close, tag, inside, words] of html.matchAll(/<(\/?)([a-z][a-z0-9]*)((?:\s+[\w-]+(?:="[^"]*")?)*)\s*>|([^<]+)/g)) {
     if (words !== undefined) {
       at.nodes.push(words);
     } else if (close) {
@@ -102,6 +112,7 @@ function grow(html, document) {
       const attributes = [...inside.matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map(([, name, value]) => [name, value ?? '']);
       const element = new Element(tag, Object.fromEntries(attributes));
       element.above = at;
+      element.checked = 'checked' in element.attributes;
       at.nodes.push(element);
       if (tag !== 'input') at = element;
     }
@@ -149,7 +160,7 @@ export function browserTab(site, scripts, { now = 0, capacitor, tellsHistory = t
       navigation: tellsHistory ? { entries: () => entries.map(({ key }) => ({ key })),
         get currentEntry() { return { key: entries[at].key, index: at }; } } : undefined });
     entries[at].page.window = window;
-    const context = vm.createContext({ window, document, URL, Element, Event, CustomEvent: Event, Date: { now: () => now } });
+    const context = vm.createContext({ window, document, URL, Element, Event, CustomEvent: Event, Date: { now: () => now, UTC: Date.UTC } });
     scripts.forEach((name) => vm.runInContext(readFileSync(new URL(name, SCRIPTS), 'utf8'), context));
     document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
     document.readyState = 'complete';

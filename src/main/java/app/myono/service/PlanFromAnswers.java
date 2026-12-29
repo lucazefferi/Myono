@@ -273,8 +273,12 @@ public final class PlanFromAnswers {
     /** The day of a race the calendar does not have: the one said, or the Sunday the months lead to. */
     public static LocalDate raceDayOf(PlanAnswers answers, LocalDate today) {
         RaceAnswer race = answers.race();
-        return race.on() != null ? race.on() : race.months() == null ? null
-                : today.plusMonths(race.months()).with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+        return race.on() != null ? race.on() : race.months() == null ? null : sundayIn(race.months(), today);
+    }
+
+    /** The day a race «fra 3 mesi» is written on. */
+    public static LocalDate sundayIn(int months, LocalDate today) {
+        return today.plusMonths(months).with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
     }
 
     /**

@@ -1682,17 +1682,12 @@ dialog > p.muted,
 
 /* «Perché ti alleni?»: four answers one under the other (.why-tile, below the entrance); the answer is the command. */
 .onboarding form.why-tiles { display: grid; align-content: start; gap: 16px; }
-/* «Quale gara?»: the ones of the calendar, a row each (.race-pick), then the pills. A name and a day are asked only when they
-   are needed. */
+/* «Quale gara?»: the ones of the calendar, a row each (.race-pick), and «Un'altra gara». */
 .onboarding form.race-marked { flex: none; display: grid; gap: 8px; margin-bottom: 24px; }
 .onboarding .step-ask { margin: 0; padding: 24px 0 8px; font-size: 18px; font-weight: 500; line-height: 24px; letter-spacing: 0;
   text-transform: none; color: var(--ink); }
-.onboarding .race-when { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border: 0; }
-.onboarding .race-on-a-day { grid-column: 1 / -1; }
-.onboarding .race-asked, .onboarding .race-said, .onboarding .plan-other-name { display: none; margin: 16px 0 0; font-family: var(--sans); font-size: 16px;
+.onboarding .race-asked, .onboarding .plan-other-name { display: none; margin: 16px 0 0; font-family: var(--sans); font-size: 16px;
   letter-spacing: 0; text-transform: none; color: var(--mut); }
-.onboarding .race-said,
-.onboarding form:has(input[value="giorno"]:checked) .race-asked.is-day,
 .onboarding .plan-sports:has(input[value="OTHER"]:checked) .plan-other-name { display: block; }
 
 /* «Che gara è?»: a length only where the sport has one to say. On the road it is touched, and written when it is none of those;
@@ -1709,7 +1704,39 @@ dialog > p.muted,
 .onboarding .race-kind:has(input[name="sport"][value="RUNNING"]:checked):has(input[name="distanza"][value="OTHER"]:checked) .is-km,
 .onboarding .race-kind:has(input[name="sport"][value="TRAIL"]:checked) .is-climb { display: block; }
 .onboarding .race-kind .plan-change-field { margin-bottom: 24px; }
-.onboarding .race-date > .race-said:last-of-type { margin-bottom: 24px; }
+
+/* «Quando e dove?» (29/12, «più bella, con dei box, non così tutto testo»): the race's card, then a box for each thing asked: its
+   sign, its name small, and the answer large and without a frame of its own, because the box is the frame. */
+.onboarding .race-preview { margin-bottom: 24px; }
+.onboarding .race-preview .card-head { margin-bottom: 0; }
+.onboarding .race-box { margin: 0 0 16px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--field); }
+.onboarding .race-box:focus-within { border-color: var(--accent); }
+.onboarding .race-box-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  font-family: var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.onboarding .race-box-ico { grid-row: 1 / span 2; display: grid; color: var(--accent-text); }
+.onboarding .race-box-ico .ico { width: 24px; height: 24px; }
+.onboarding .race-box-name { font-size: 14px; line-height: 20px; color: var(--mut); }
+.onboarding .race-box-line > input { grid-area: 2 / 2; min-height: 32px; padding: 0; border: 0; border-radius: 0; background: none;
+  box-shadow: none; font-size: 18px; line-height: 24px; text-align: left; }
+.onboarding .race-box-line > input:focus-visible { outline: none; }
+.onboarding .race-box-line > input::-webkit-date-and-time-value { text-align: left; }
+.onboarding .race-box-line > input.is-unset { color: transparent; }
+/* Where the browser has a sign that opens the calendar, the whole line is that sign. */
+.onboarding .race-box-line > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer; }
+.onboarding .race-box-unset { grid-area: 2 / 2; font-size: 18px; line-height: 24px; color: var(--ink); pointer-events: none; }
+.onboarding .race-box.is-when { min-width: 0; }
+.onboarding .race-box.is-when > .race-box-line { margin: 0; }
+.onboarding .race-box-ask { display: block; margin: 16px 0 8px; padding-top: 16px; border-top: 1px solid var(--line-soft); font-size: 14px;
+  line-height: 20px; color: var(--mut); }
+.onboarding .race-months { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
 
 /* «Cosa vuoi allenare?»: the tiles of every other choice of a sport (.plan-tile), without the browser's frame of a group. */
 .onboarding .plan-sports > .sport-tiles { margin: 0 0 24px; padding: 0; border: 0; }
@@ -1809,6 +1836,9 @@ dialog > p.muted,
   /* The sport, the length and the details of a race on one screen. */
   .onboarding .race-kind .plan-tile { height: 64px; }
   .onboarding .race-kind .plan-tile-name { font-size: 16px; line-height: 20px; }
+  .onboarding .race-preview { margin-bottom: 16px; }
+  .onboarding .race-box { margin-bottom: 8px; padding: 8px 16px; }
+  .onboarding .race-box-ask { margin-top: 8px; padding-top: 8px; }
 }
 
 /* ---------- fine dell'ingresso ----------

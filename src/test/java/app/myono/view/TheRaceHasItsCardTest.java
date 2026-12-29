@@ -66,7 +66,11 @@ class TheRaceHasItsCardTest {
                 .doesNotContain("race-card-facts").doesNotContain("alle ").doesNotContain("min<");
         model.put("raceCard", new AthleteEventView(race.id(), race.eventOn(), EventKind.RACE, "Trail del Conero", null, SportType.TRAIL, 1, null, false, new RaceCourse(new java.math.BigDecimal("21.5"), 900, "Sirolo")));
         assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model)).as("e quello che si è detto c'è (29/12)")
-                .containsPattern("(?s)class=\"race-card-course\">\\s*<span>21,5 km</span>\\s*<span>900 m di salita</span>\\s*<span>Sirolo</span>");
+                .containsPattern("(?s)class=\"race-card-course\">\\s*<span>21,5 km</span>\\s*<span>900 m di salita</span>\\s*<span class=\"race-card-place\">Sirolo</span>");
+
+        model.put("raceCard", new AthleteEventView(race.id(), race.eventOn(), EventKind.RACE, "Gara trail", null, SportType.TRAIL, 1, null, false));
+        assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model)).as("una gara senza nome si chiama come è, una volta (29/12)")
+                .contains("<span>Gara trail</span></h3>").doesNotContain("race-card-name");
 
         model.put("raceCard", null);
         assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model)).doesNotContain("race-card");
