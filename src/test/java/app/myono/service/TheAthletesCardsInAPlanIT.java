@@ -19,6 +19,7 @@ import app.myono.DatabaseIntegrationTestBase;
 import app.myono.ItUsers;
 import app.myono.RequiresDocker;
 import app.myono.dto.DisciplineMix;
+import app.myono.dto.GymDays;
 import app.myono.model.PlanPurpose;
 import app.myono.model.SportType;
 import app.myono.model.TrainingPlan;
@@ -58,7 +59,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
     }
 
     private static PlanBookService.Request runAndGym(List<UUID> cards, Boolean alike) {
-        return runAndGym(new PlanBookService.Gym(cards, alike == null ? null : alike ? "si" : "mai"));
+        return runAndGym(new PlanBookService.Gym(alike == null ? null : alike ? "si" : "mai", null, new GymDays(null, null, cards)));
     }
 
     private static PlanBookService.Request runAndGym(PlanBookService.Gym gym) {
@@ -140,8 +141,8 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                     || (SELECT count(*) FROM training_plans WHERE user_id = ?)""";
         String before = jdbc.queryForObject(counts, String.class, athlete, athlete, athlete);
 
-        PlanBookService.Request asked = runAndGym(new PlanBookService.Gym(List.of(), null,
-                new app.myono.dto.GymBrief(2, false, null, 45, null, null, null, true)));
+        PlanBookService.Request asked = runAndGym(new PlanBookService.Gym(null,
+                new app.myono.dto.GymBrief(2, false, null, 45, null, null, null, true), null));
         PlanProposals.Proposal proposal = proposals.propose(athlete, asked, draft, java.util.Locale.ITALIAN);
 
         assertThat(jdbc.queryForObject(counts, String.class, athlete, athlete, athlete))
@@ -158,7 +159,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 .contains("Gambe e tirata", "Parte alta");
 
         var confirmed = book.create(athlete, runAndGym(List.of(), null));
-        proposals.writeCards(athlete, confirmed.planId(), draft);
+        proposals.writeCards(athlete, confirmed.planId(), asked, draft);
         for (app.myono.dto.ProposedWeek.Day day : proposal.week().days()) {
             for (app.myono.dto.ProposedWeek.Session gym : day.sessions().stream().filter(one -> one.card() != null).toList()) {
                 assertThat(daysOf(confirmed.planId(), gym.detail())).as(gym.detail()).contains(day.on());
@@ -183,7 +184,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         var confirmed = book.create(athlete, runAndGym(List.of(), null));
         List<UUID> saved = builder.saveForAPlan(athlete, draft);
         theExercisesAreRead(athlete);
-        book.attachMyonoCards(athlete, confirmed.planId(), saved);
+        book.attachMyonoCards(athlete, confirmed.planId(), saved, List.of());
 
         for (String card : List.of("Gambe e tirata", "Parte alta")) {
             assertThat(daysOf(confirmed.planId(), card)).as(card + " nei giorni della proposta").isEqualTo(daysShown(proposal, card));
@@ -365,7 +366,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 """, Long.class, outcome.planId())).as("prima, l'altra palestra è del generatore").isPositive();
 
         List<UUID> written = builder.createAll(athlete, proposed(1)).ids();
-        var again = book.attachMyonoCards(athlete, outcome.planId(), written);
+        var again = book.attachMyonoCards(athlete, outcome.planId(), written, List.of());
 
         assertThat(written).hasSize(1);
         assertThat(again).isPresent();
@@ -394,7 +395,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                         .with(java.time.DayOfWeek.MONDAY), first.with(java.time.DayOfWeek.MONDAY)) + 1;
         assertThat(calendar.week(athlete, outcome.planId(), number, java.util.Locale.ITALIAN).orElseThrow().rows())
                 .filteredOn(row -> "trainingPlan.weeks.byMyono".equals(row.tag())).isNotEmpty();
-        book.attachMyonoCards(athlete, outcome.planId(), List.of(legs));
+        book.attachMyonoCards(athlete, outcome.planId(), List.of(legs), List.of());
         assertThat(planCards.ofPlan(athlete, outcome.planId())).as("una scheda già nel piano non entra due volte")
                 .hasSize(2);
     }
@@ -411,7 +412,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         UUID athlete = ItUsers.insert(jdbc, "plan-cards-real");
         var outcome = book.create(athlete, runAndGym(List.of(), null));
         List<UUID> written = builder.createAll(athlete, proposed(2)).ids();
-        book.attachMyonoCards(athlete, outcome.planId(), written);
+        book.attachMyonoCards(athlete, outcome.planId(), written, List.of());
         assertThat(written).hasSize(2);
         UUID card = written.get(0);
 

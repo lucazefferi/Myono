@@ -1,9 +1,11 @@
 package app.myono.controller;
 
-import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.Days;
+import app.myono.dto.GymDays;
 import app.myono.dto.PlanAnswers;
+import app.myono.dto.PlanGymCard;
+import app.myono.dto.PlanSplit;
 import app.myono.dto.SportCardBrief;
 import app.myono.dto.RaceCourse;
 import app.myono.dto.RaceAnswer;
@@ -30,11 +32,13 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -75,6 +79,9 @@ public class NewPlanController {
     static final String RACE_DATE = "/piani/nuovo/gara/quando";
     static final String SPORTS = "/piani/nuovo/discipline";
     static final String DAYS = "/piani/nuovo/giorni";
+    static final String WHO = "/piani/nuovo/chi";
+    static final String WORDS = "/piani/nuovo/come";
+    static final String CARDS = "/piani/nuovo/schede";
 
     /** «So il giorno», beside the months for who does not know it yet. */
     static final String ON_A_DAY = "giorno";
@@ -92,6 +99,7 @@ public class NewPlanController {
     private final PlanBookService book;
     private final PlanProposals proposals;
     private final PendingPlans pending;
+    private final PlanWords words;
     private final PlanFeatures features;
     private final AthleteEventService events;
     private final UserService users;
@@ -101,12 +109,13 @@ public class NewPlanController {
     private final RateLimiter rateLimiter;
     private final long eventsPerHour;
 
-    public NewPlanController(PlanBookService book, PlanProposals proposals, PendingPlans pending, PlanFeatures features,
+    public NewPlanController(PlanBookService book, PlanProposals proposals, PendingPlans pending, PlanWords words, PlanFeatures features,
             AthleteEventService events, UserService users, FeatureUses uses, CurrentUserProvider currentUser,
             CurrentAthlete athlete, RateLimiter rateLimiter, @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour) {
         this.book = book;
         this.proposals = proposals;
         this.pending = pending;
+        this.words = words;
         this.features = features;
         this.events = events;
         this.users = users;
@@ -415,60 +424,184 @@ public class NewPlanController {
         return "redirect:" + DAYS;
     }
 
-    /** «Che giorni puoi?», with what the plan will train in one line, and the athlete's gym cards when it lifts. */
+    /** «Che giorni puoi?». No day is ticked for the athlete: it would be a workout they did not ask for (Luca, 25/11). */
     @GetMapping("/piani/nuovo/giorni")
     public String days(Locale locale, HttpSession session, Model model, RedirectAttributes redirect) {
-        UUID userId = currentUser.get().id();
-        PlanAnswers answers = answersOf(session, userId);
+        PlanAnswers answers = answersOf(session, currentUser.get().id());
         AthleteEventView date = dateOf(answers);
         String first = toAnswerFirst(answers, date, redirect);
         if (first != null) {
             return first;
         }
-        PlanFromAnswers.Trained trained = PlanFromAnswers.trainedFor(answers, users.getDisciplines(userId), date);
-        // A race with a block of its own has its own sports: nothing was asked before this page, and no card of the athlete is in it.
-        boolean asked = !PlanFromAnswers.choicesFor(answers, date).isEmpty();
-        model.addAttribute("answers", answers);
-        // The sports as they are drawn, not only as they were answered: a race draws others, and its cards are not a plan's.
-        model.addAttribute("version", version(answers.trainable(), trained.sports(), trained.written(), asked, answers.cards()));
+        model.addAttribute("version", version(answers.trainable()));
         model.addAttribute("chosenDays", answers.trainable().stream().map(DayOfWeek::name).toList());
         model.addAttribute("weekdays", WeekdayChoice.week(locale));
-        model.addAttribute("trained", trained);
-        model.addAttribute("trainedKeys", trained.sports().stream()
-                .map(sport -> "sport." + sport.name().toLowerCase(Locale.ROOT)).toList());
-        model.addAttribute("gymCards", asked && trained.sports().contains(SportType.STRENGTH) ? book.gymCards(userId, locale) : List.of());
         return page("training/plan-days", DAYS, answers, date, model);
     }
 
-    /**
-     * The days, and the plan: written, read and thrown away once ({@link PlanProposals#outcomeOf}), so a refusal or the question
-     * about a race plan already open is said here, and not on the proposal.
-     *
-     * @param conflitto the answer to «Hai già un piano verso una gara»: {@code unisci} or {@code sostituisci}
-     */
+    /** The days. The cards just made by the guided creation go on them at once: who divides the week is already said. */
     @PostMapping("/piani/nuovo/giorni")
-    public String on(@RequestParam(required = false) List<String> giorni, @RequestParam(required = false) List<String> scheda,
-            @RequestParam(required = false) String conflitto, HttpSession session, RedirectAttributes redirect) {
-        UUID userId = currentUser.get().id();
-        PlanAnswers before = answersOf(session, userId);
-        if (before.reason() == null || before.reason() == PlanReason.RACE && !before.raceKnown()) {
+    public String on(@RequestParam(required = false) List<String> giorni, HttpSession session, RedirectAttributes redirect) {
+        PlanAnswers before = answersOf(session, currentUser.get().id());
+        if (toAnswerFirst(before, dateOf(before), redirect) != null) {
             return "redirect:" + DAYS;
         }
-        PlanAnswers answers = before.on(daysOf(giorni), before.sports(), before.sportName(), uuids(scheda));
+        PlanAnswers answers = before.on(daysOf(giorni));
         session.setAttribute(ANSWERS, answers);
-        if (answers.days().isEmpty()) {
-            return refused("trainingPlan.error.noDays", answers, redirect);
+        return answers.days().isEmpty() ? refused("trainingPlan.error.noDays", answers, redirect)
+                : "redirect:" + (!answers.cards().isEmpty() && lifts(answers) ? CARDS : WHO);
+    }
+
+    /**
+     * «Chi divide la settimana?» (29/12, Davide: «deve esserci anche l'opzione decide Myono […] quello che vuole invece se le
+     * sceglie da solo»): Myono, and the plan is written; the athlete's words; or their own cards, for who has some and a plan
+     * that lifts.
+     */
+    @GetMapping("/piani/nuovo/chi")
+    public String who(HttpSession session, Model model, RedirectAttributes redirect) {
+        PlanAnswers answers = answersOf(session, currentUser.get().id());
+        String first = toDivideFirst(answers, redirect);
+        if (first != null) {
+            return first;
         }
+        model.addAttribute("split", answers.split());
+        model.addAttribute("hasCards", lifts(answers) && !book.gymCardNames(answers.userId()).isEmpty());
+        return page("training/plan-who", WHO, answers, dateOf(answers), model);
+    }
+
+    @PostMapping("/piani/nuovo/chi")
+    public String myonoDoes(HttpSession session, RedirectAttributes redirect) {
+        PlanAnswers answers = answersOf(session, currentUser.get().id());
+        String first = toDivideFirst(answers, redirect);
+        return first != null ? first
+                : write(answers.dividedBy(PlanSplit.MYONO, null, GymDays.NONE), PlanBookService.Choice.ASK, false, session, redirect);
+    }
+
+    /** «Come la vuoi?»: the week in the athlete's words, written or dictated. */
+    @GetMapping("/piani/nuovo/come")
+    public String how(HttpSession session, Model model, RedirectAttributes redirect) {
+        PlanAnswers answers = answersOf(session, currentUser.get().id());
+        String first = toDivideFirst(answers, redirect);
+        if (first != null) {
+            return first;
+        }
+        // The words of a reading that failed come back with the refusal.
+        Object kept = model.getAttribute("planWords");
+        model.addAttribute("said", kept != null ? kept : answers.said());
+        model.addAttribute("lifts", lifts(answers));
+        model.addAttribute("version", version(answers.said()));
+        return page("training/plan-words", WORDS, answers, dateOf(answers), model);
+    }
+
+    /** Words the plan can do nothing with do not stop it: the proposal says that a part of them stayed out. */
+    @PostMapping("/piani/nuovo/come")
+    public String asSaid(@RequestParam(required = false) String parole, HttpSession session, RedirectAttributes redirect) {
+        PlanAnswers before = answersOf(session, currentUser.get().id());
+        String first = toDivideFirst(before, redirect);
+        if (first != null) {
+            return first;
+        }
+        String said = TextLimits.clip(parole, TextLimits.PLAN_NOTE);
+        if (said == null) {
+            return refusedOn(WORDS, "plan.words.error.none", null, redirect);
+        }
+        if (before.isDividedBy(PlanSplit.WORDS, said)) {
+            return write(before, PlanBookService.Choice.ASK, false, session, redirect);
+        }
+        PlanAnswers fresh = before.dividedBy(PlanSplit.WORDS, said, GymDays.NONE);
+        PlanWords.Heard heard = words.hear(fresh, pending.requestOf(fresh, athlete.now(), PlanBookService.Choice.ASK, null), said, null);
+        if (heard.unusable()) {
+            redirect.addFlashAttribute("planWords", said);
+            return refusedOn(WORDS, heard.errorKey(), null, redirect);
+        }
+        return write(heard.answers(), PlanBookService.Choice.ASK, heard.errorKey() != null || heard.read().left(), session, redirect);
+    }
+
+    /** «Quale scheda, che giorno?»: a row for each day, with one of the athlete's cards on it, or Myono. */
+    @GetMapping("/piani/nuovo/schede")
+    public String cards(Locale locale, HttpSession session, Model model, RedirectAttributes redirect) {
+        PlanAnswers answers = answersOf(session, currentUser.get().id());
+        String first = toDivideFirst(answers, redirect);
+        if (first != null) {
+            return first;
+        }
+        List<PlanGymCard> gymCards = lifts(answers) ? book.gymCards(answers.userId(), locale) : List.of();
+        if (gymCards.isEmpty()) {
+            return "redirect:" + WHO;
+        }
+        Map<DayOfWeek, UUID> chosen = answers.cards().isEmpty() ? answers.gymDays().cards()
+                : spread(answers.cards(), List.copyOf(answers.trainable()));
+        Map<UUID, PlanGymCard> byId = gymCards.stream().collect(Collectors.toMap(PlanGymCard::id, one -> one));
+        model.addAttribute("gymCards", gymCards);
+        model.addAttribute("cardDays", WeekdayChoice.week(locale).stream()
+                .filter(day -> answers.trainable().contains(DayOfWeek.valueOf(day.id())))
+                .map(day -> new CardDay(day.id(), day.name(), byId.get(chosen.get(DayOfWeek.valueOf(day.id()))))).toList());
+        model.addAttribute("version", version(answers.trainable(), chosen));
+        return page("training/plan-cards", CARDS, answers, dateOf(answers), model);
+    }
+
+    /** @param card the card of the day, or null: Myono decides */
+    public record CardDay(String id, String name, PlanGymCard card) {
+    }
+
+    /** The cards over the days, with the rest between them as even as it comes: three cards on five days are the first, the third and the fifth. */
+    private static Map<DayOfWeek, UUID> spread(List<UUID> cards, List<DayOfWeek> days) {
+        Map<DayOfWeek, UUID> on = new EnumMap<>(DayOfWeek.class);
+        int many = Math.min(cards.size(), days.size());
+        for (int i = 0; i < many; i++) {
+            on.put(days.get(many == 1 ? 0 : Math.round((float) i * (days.size() - 1) / (many - 1))), cards.get(i));
+        }
+        return on;
+    }
+
+    /** @param giorno a value for each day, {@code MONDAY:id}; without an id Myono decides */
+    @PostMapping("/piani/nuovo/schede")
+    public String onTheirDays(@RequestParam(required = false) List<String> giorno, HttpSession session, RedirectAttributes redirect) {
+        PlanAnswers answers = answersOf(session, currentUser.get().id());
+        String first = toDivideFirst(answers, redirect);
+        if (first != null) {
+            return first;
+        }
+        Map<DayOfWeek, UUID> chosen = new EnumMap<>(DayOfWeek.class);
+        for (String one : giorno == null ? List.<String>of() : giorno) {
+            int at = one.indexOf(':');
+            UUID card = at < 0 ? null : uuid(one.substring(at + 1));
+            if (card != null) {
+                daysOf(List.of(one.substring(0, at))).stream().filter(answers.trainable()::contains).forEach(day -> chosen.put(day, card));
+            }
+        }
+        return write(answers.dividedBy(PlanSplit.CARDS, null, new GymDays(chosen, null, null)), PlanBookService.Choice.ASK, false,
+                session, redirect);
+    }
+
+    /** The answer to «Hai già un piano verso una gara»: {@code unisci} or {@code sostituisci}. */
+    @PostMapping("/piani/nuovo/conflitto")
+    public String withTheOther(@RequestParam(required = false) String conflitto, HttpSession session, RedirectAttributes redirect) {
+        PlanAnswers answers = answersOf(session, currentUser.get().id());
+        return answers.split() == null ? "redirect:" + WHO
+                : write(answers, PlanBookService.Choice.from(conflitto), false, session, redirect);
+    }
+
+    /**
+     * The plan of these answers, once the week has who divides it: written, read and thrown away once
+     * ({@link PlanProposals#outcomeOf}), so a refusal or the question about a race plan already open is said here, and not on the
+     * proposal.
+     *
+     * @param left a part of the words stayed out: said beside the proposal
+     */
+    private String write(PlanAnswers answers, PlanBookService.Choice choice, boolean left, HttpSession session,
+            RedirectAttributes redirect) {
+        UUID userId = answers.userId();
+        session.setAttribute(ANSWERS, answers);
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
             return refused("event.error.tooFast", answers, redirect);
         }
-        PlanProposals.Tried tried = proposals.tried(userId,
-                pending.requestOf(answers, athlete.now(), PlanBookService.Choice.from(conflitto), null));
+        PlanProposals.Tried tried = proposals.tried(userId, pending.requestOf(answers, athlete.now(), choice, null));
         PlanBookService.Request request = tried.request();
         PlanBookService.Outcome outcome = tried.outcome();
         if (outcome.asks()) {
             redirect.addFlashAttribute("conflict", outcome.conflict());
-            return "redirect:" + DAYS;
+            return "redirect:" + lastOf(answers);
         }
         if (!outcome.created()) {
             return refused(outcome.error(), answers, request, redirect);
@@ -476,8 +609,30 @@ public class NewPlanController {
         if (outcome.empty()) {
             return refused("plan.race.error.tooClose", answers, redirect);
         }
-        pending.propose(session, new PendingPlans.Pending(answers, request, false));
+        pending.propose(session, new PendingPlans.Pending(answers, request, left));
         return "redirect:" + PlanProposalController.PROPOSAL;
+    }
+
+    /** The page that asked the last question of these answers: where the proposal, and what it refuses, go back to. */
+    static String lastOf(PlanAnswers answers) {
+        return answers.split() == null ? DAYS : switch (answers.split()) {
+            case MYONO -> WHO;
+            case WORDS -> WORDS;
+            case CARDS -> CARDS;
+        };
+    }
+
+    /** The question before «Chi divide la settimana?», when it has no answer yet; null when this one can be asked. */
+    private String toDivideFirst(PlanAnswers answers, RedirectAttributes redirect) {
+        String first = toAnswerFirst(answers, dateOf(answers), redirect);
+        return first != null ? first : answers.trainable().isEmpty() ? "redirect:" + DAYS : null;
+    }
+
+    /** Whether the gym of this plan can have the athlete's cards: a race with a block of its own writes its own sessions. */
+    private boolean lifts(PlanAnswers answers) {
+        AthleteEventView date = dateOf(answers);
+        return !PlanFromAnswers.choicesFor(answers, date).isEmpty()
+                && PlanFromAnswers.trainedFor(answers, users.getDisciplines(answers.userId()), date).sports().contains(SportType.STRENGTH);
     }
 
     /** The answers of this athlete: the ones another account left in the session are nobody's. */
@@ -493,12 +648,16 @@ public class NewPlanController {
 
     /** @param plan the request refused, or null when no plan was asked for yet */
     static String refused(String why, PlanAnswers answers, PlanBookService.Request plan, RedirectAttributes redirect) {
+        return refusedOn(pageOf(why, answers), why, plan, redirect);
+    }
+
+    private static String refusedOn(String page, String why, PlanBookService.Request plan, RedirectAttributes redirect) {
         redirect.addFlashAttribute("planError", why);
         Integer number = argumentOf(why, plan);
         if (number != null) {
             redirect.addFlashAttribute("planErrorArg", number);
         }
-        return "redirect:" + pageOf(why, answers);
+        return "redirect:" + page;
     }
 
     /** The number a refusal says: how many plans can be open, or how many of the athlete's cards this one takes. */
@@ -508,7 +667,7 @@ public class NewPlanController {
                         ? Integer.valueOf(PlanBookService.MOST_CARDS_PER_GYM_DAY * PlanBookService.gymDaysOf(plan)) : null;
     }
 
-    /** The page of a refusal: the reason, the race or its day, the sports, or the days. */
+    /** The page of a refusal: the reason, the race or its day, the sports, the days, or the last question. */
     static String pageOf(String why, PlanAnswers answers) {
         if ("trainingPlan.error.purpose".equals(why) || PlanFeatures.Feature.RACE_PLANS.messageKey().equals(why)
                 || answers.reason() == null) {
@@ -520,7 +679,7 @@ public class NewPlanController {
         boolean aboutTheDate = Set.of("plan.race.error.when", "plan.race.error.day", "plan.race.error.tooClose", "trainingPlan.error.event",
                 "trainingPlan.error.raceDate", "trainingPlan.error.notOpened", "trainingPlan.error.duration").contains(why);
         if (!aboutTheDate && !why.startsWith("plan.race.error.")) {
-            return DAYS;
+            return "trainingPlan.error.noDays".equals(why) ? DAYS : lastOf(answers);
         }
         // A return that is no longer in the calendar has no race to ask about: from the start. A race of the calendar has its
         // day there, so what is wrong with it is which one it is.
@@ -555,8 +714,8 @@ public class NewPlanController {
         return WHY + cards.stream().map(card -> "scheda=" + card).collect(Collectors.joining("&", "?", ""));
     }
 
-    /** The questions of these answers, in their order. */
-    private List<String> pathOf(PlanAnswers answers, AthleteEventView date) {
+    /** The questions of these answers up to this page and, when it has one, the next, in their order. */
+    private List<String> pathOf(String at, PlanAnswers answers, AthleteEventView date) {
         List<String> path = new ArrayList<>();
         path.add(WHY);
         boolean race = answers.reason() == PlanReason.RACE;
@@ -573,6 +732,10 @@ public class NewPlanController {
             path.add(SPORTS);
         }
         path.add(DAYS);
+        path.add(WHO);
+        if (at.equals(WORDS) || at.equals(CARDS)) {
+            path.add(at);
+        }
         return path;
     }
 
@@ -581,7 +744,7 @@ public class NewPlanController {
      * question before and the dashes at the top come from the path of these answers, which a race makes longer.
      */
     private String page(String view, String at, PlanAnswers answers, AthleteEventView date, Model model) {
-        List<String> path = pathOf(answers, date);
+        List<String> path = pathOf(at, answers, date);
         int step = path.indexOf(at);
         model.addAttribute("stepNumber", step + 1);
         model.addAttribute("stepCount", path.size());
@@ -625,7 +788,7 @@ public class NewPlanController {
         }
     }
 
-    /** The ids that read, each once, at most as many as a plan can use: a request written by hand fills nothing. */
+    /** The ids that read, each once, at most as many as a plan can use. */
     private static List<UUID> uuids(List<String> raw) {
         return raw == null ? List.of() : raw.stream().map(NewPlanController::uuid).filter(Objects::nonNull).distinct()
                 .limit(PlanBookService.MOST_CARD_ROWS).toList();

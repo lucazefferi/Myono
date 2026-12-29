@@ -1136,6 +1136,12 @@ public class GymDesigner {
             text.append("- In their own words, about these cards - BINDING, every exercise they name here is in the"
                     + " cards (rule 7b): \"").append(brief.words().replace('"', '\'')).append("\"\n");
         }
+        int card = 1;
+        for (var day : brief.days().entrySet().stream().limit(brief.cards()).toList()) {
+            // The first cards are these days' (29/12): the plan puts card 1 on the first day, and so on.
+            text.append("- CARD ").append(card++).append(" is ").append(day.getKey().getDisplayName(TextStyle.FULL, Locale.ENGLISH))
+                    .append("'s, and trains - BINDING: \"").append(day.getValue().replace('"', '\'')).append("\"\n");
+        }
         if (alongside != null && !alongside.isEmpty()) {
             text.append("- They already have and keep these cards: ").append(String.join(", ", alongside))
                     .append(". Design cards that COMPLETE them: train what those leave out.\n");

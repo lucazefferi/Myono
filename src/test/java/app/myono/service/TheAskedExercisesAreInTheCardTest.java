@@ -181,6 +181,23 @@ class TheAskedExercisesAreInTheCardTest {
         assertThat(idsOf(draft)).contains(BENCH, RAISE).doesNotContain("Plank");
     }
 
+    /** «Lunedì petto e tricipiti» in «Nuovo piano» (29/12): the first cards are those days', in the order of the week. */
+    @Test
+    @DisplayName("le schede di un piano sanno di che giorno sono e che cosa quel giorno deve allenare; non più giorni che schede")
+    void theCardsKnowTheirDay() {
+        ChatClient client = answering(card(List.of(), BENCH, ROW, PULLDOWN, RAISE, PRESS));
+        java.util.Map<java.time.DayOfWeek, String> days = new java.util.EnumMap<>(java.time.DayOfWeek.class);
+        days.put(java.time.DayOfWeek.WEDNESDAY, "schiena \"larga\"");
+        days.put(java.time.DayOfWeek.MONDAY, "petto e tricipiti");
+
+        designer.design(ATHLETE, ASKED.withDays(days), List.of(), List.of());
+
+        ArgumentCaptor<String> user = ArgumentCaptor.forClass(String.class);
+        verify(client.prompt().options(any()).system(anyString()), atLeastOnce()).user(user.capture());
+        assertThat(String.join("\n", user.getAllValues())).contains("- CARD 1 is Monday's, and trains - BINDING: \"petto e tricipiti\"")
+                .doesNotContain("CARD 2");
+    }
+
     @Test
     @DisplayName("il coach sa che una lista di esercizi chiesti è la scheda, e ragiona al livello delle schede")
     void theCoachIsToldAndThinksHard() {

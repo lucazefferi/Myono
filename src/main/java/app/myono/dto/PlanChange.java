@@ -21,22 +21,29 @@ import java.util.Set;
  * @param place   where they lift, or null
  * @param gym     whether the words ask something of the gym sessions: only then Myono writes the cards again with them
  * @param km      the kilometres they run in a week now, or null: what a plan that runs starts from
+ * @param gymDays what the gym has on the days they named (29/12); {@link PlanAnswers#then} takes it, and nobody else keeps it
  */
 public record PlanChange(Set<DayOfWeek> on, Integer total, Map<SportType, Integer> times, Integer minutes, Integer weeks,
-        GymPlace place, boolean gym, Integer km) implements Serializable {
+        GymPlace place, boolean gym, Integer km, GymDays gymDays) implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     public static final PlanChange NONE = new PlanChange(null, null, null, null, null, null, false, null);
 
+    public PlanChange(Set<DayOfWeek> on, Integer total, Map<SportType, Integer> times, Integer minutes, Integer weeks,
+            GymPlace place, boolean gym, Integer km) {
+        this(on, total, times, minutes, weeks, place, gym, km, GymDays.NONE);
+    }
+
     public PlanChange {
+        gymDays = gymDays == null ? GymDays.NONE : gymDays;
         on = on == null || on.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(on));
         times = times == null || times.isEmpty() ? Map.of() : Map.copyOf(new EnumMap<>(times));
     }
 
     public boolean isEmpty() {
         return on.isEmpty() && total == null && times.isEmpty() && minutes == null && weeks == null && place == null && !gym
-                && km == null;
+                && km == null && gymDays.isEmpty();
     }
 
     /** What was asked before, and then this: where they disagree the last word wins. {@code off} is what it took back. */
@@ -66,7 +73,7 @@ public record PlanChange(Set<DayOfWeek> on, Integer total, Map<SportType, Intege
             return this;
         }
         return new PlanChange(on, later.total == null && total != null && sessions(later.times) > total ? null : total,
-                later.times, minutes, weeks, place, gym, km);
+                later.times, minutes, weeks, place, gym, km, gymDays);
     }
 
     private static int sessions(Map<SportType, Integer> times) {
@@ -75,7 +82,7 @@ public record PlanChange(Set<DayOfWeek> on, Integer total, Map<SportType, Intege
 
     /** The same with other numbers for its sessions: what the plan has of the ones asked for. */
     public PlanChange withSessions(Integer inAll, Map<SportType, Integer> each) {
-        return new PlanChange(on, inAll, each, minutes, weeks, place, gym, km);
+        return new PlanChange(on, inAll, each, minutes, weeks, place, gym, km, gymDays);
     }
 
     /** Whether these words ask for more sessions than the ones written, in all or of a sport. */
@@ -86,7 +93,7 @@ public record PlanChange(Set<DayOfWeek> on, Integer total, Map<SportType, Intege
 
     /** The same without what is asked of the gym sessions: with the athlete's own cards there is nobody to ask. */
     public PlanChange withoutTheGym() {
-        return new PlanChange(on, total, times, null, weeks, null, false, km);
+        return new PlanChange(on, total, times, null, weeks, null, false, km, gymDays);
     }
 
     /** The same without the days added: their page has them among the ticked ones now. */

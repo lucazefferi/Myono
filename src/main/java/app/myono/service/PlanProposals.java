@@ -310,11 +310,12 @@ public class PlanProposals {
     }
 
     /** One gesture for the proposal, the coach that reads it and the yes: the drafted cards saved and put on the plan's gym days. */
-    private Attached attach(UUID userId, UUID planId, app.myono.dto.GymDraft drafted) {
+    private Attached attach(UUID userId, UUID planId, PlanBookService.Request request, app.myono.dto.GymDraft drafted) {
         List<UUID> saved = gym == null || drafted == null ? List.of() : gym.saveForAPlan(userId, drafted);
         // Le righe sono ancora nella sessione di Hibernate: le letture fatte con JDBC non le vedrebbero.
         entities.flush();
-        return new Attached(saved, saved.isEmpty() ? Optional.empty() : book.attachMyonoCards(userId, planId, saved));
+        return new Attached(saved, saved.isEmpty() ? Optional.empty()
+                : book.attachMyonoCards(userId, planId, saved, PlanBookService.daysOfMyonosCards(request)));
     }
 
     /**
@@ -323,8 +324,9 @@ public class PlanProposals {
      *
      * @return what the plan wrote, or empty when no card was saved and its gym days stay the planner's
      */
-    public Optional<PlanCalendar.Written> writeCards(UUID userId, UUID planId, app.myono.dto.GymDraft drafted) {
-        return transactions.execute(status -> attach(userId, planId, drafted).written());
+    public Optional<PlanCalendar.Written> writeCards(UUID userId, UUID planId, PlanBookService.Request request,
+            app.myono.dto.GymDraft drafted) {
+        return transactions.execute(status -> attach(userId, planId, request, drafted).written());
     }
 
     /** The plan of this request as the yes would write it, in a transaction that is rolled back; null when it is not created. */
@@ -335,7 +337,7 @@ public class PlanProposals {
             if (!planned.created()) {
                 return null;
             }
-            Attached attached = attach(userId, planned.planId(), drafted);
+            Attached attached = attach(userId, planned.planId(), request, drafted);
             return new ToReview(attached.written().map(planned::with).orElse(planned).weeks(), attached.saved());
         });
     }
@@ -352,7 +354,7 @@ public class PlanProposals {
             if (!planned.created()) {
                 return new Proposal(planned, null, null, null, null, null);
             }
-            Attached attached = attach(userId, planned.planId(), drafted);
+            Attached attached = attach(userId, planned.planId(), request, drafted);
             PlanBookService.Outcome outcome = attached.written().map(planned::with).orElse(planned);
             entities.flush();
             List<PlanWeekView> weeks = new ArrayList<>();

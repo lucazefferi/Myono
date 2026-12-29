@@ -33,6 +33,8 @@ class EachRowOpensItsOwnSheetTest {
     private static final Pattern TAG = Pattern.compile("<(/?)([a-zA-Z][\\w:-]*)((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>");
     /** The name written in the markup, the same for every row. */
     private static final Pattern FIXED = Pattern.compile("(?<![\\w:-])data-sheet-open=\"");
+    /** One sheet for all the rows on purpose: the script keeps the row tapped, and nothing in the sheet is a row's (29/12). */
+    private static final Pattern SHARED = Pattern.compile("data-sheet-open=\"quale-scheda\"");
     private static final List<String> NEVER_CLOSED = List.of("input", "img", "br", "hr", "meta", "link", "source", "path",
             "circle", "rect", "line", "use", "col", "wbr");
 
@@ -57,7 +59,7 @@ class EachRowOpensItsOwnSheetTest {
                     if (attributes.contains("data-sheet-open=")
                             && (loops || open.stream().anyMatch(parent -> !parent[1].isEmpty()))) {
                         rows++;
-                        if (FIXED.matcher(attributes).find()) {
+                        if (FIXED.matcher(attributes).find() && !SHARED.matcher(attributes).find()) {
                             offenders.add(TEMPLATES.relativize(file) + ": <" + name + attributes.replaceAll("\\s+", " ") + ">");
                         }
                     }

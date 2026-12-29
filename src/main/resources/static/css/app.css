@@ -1609,8 +1609,9 @@ dialog > p.muted,
   grande con una riga sotto, le risposte che si toccano, e un comando solo in fondo allo schermo. Tutto quello che si vede è
   deciso qui, sotto .onboarding: le classi dei campi, delle pastiglie e delle tessere sono quelle delle altre pagine.
 */
-/* Alta quanto lo schermo sotto la testata: così il comando sta in fondo anche quando la domanda è corta. */
-.onboarding { display: flex; flex-direction: column; max-width: 560px; min-height: calc(100dvh - 104px); margin: 0 auto; }
+/* Alta quanto lo schermo fra la testata e il margine sotto (61 + 16 + 56), tacca compresa: il comando sta in fondo anche quando la
+   domanda è corta, e una pagina che ci sta non scorre (fino al 29/12 erano 104, e scorreva di trenta punti). */
+.onboarding { display: flex; flex-direction: column; max-width: 560px; min-height: calc(100dvh - 136px - var(--safe-top, 0px)); margin: 0 auto; }
 .onboarding > .step-body, .onboarding > .step-body > form { flex: 1; display: flex; flex-direction: column; }
 .onboarding .onboarding-head { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .onboarding .onboarding-head .dash-progress { flex: 1; margin: 0; }
@@ -1741,33 +1742,30 @@ dialog > p.muted,
 /* «Cosa vuoi allenare?»: the tiles of every other choice of a sport (.plan-tile), without the browser's frame of a group. */
 .onboarding .plan-sports > .sport-tiles { margin: 0 0 24px; padding: 0; border: 0; }
 
-/* «Che giorni puoi?»: seven keys (.day-key), and what they add up to under them. */
-.onboarding .day-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 -4px; padding: 0; border: 0; }
-@media (min-width: 400px) { .onboarding .day-keys { gap: 8px; margin: 0; } }
-.onboarding .day-said { margin: 24px 0 8px; font-size: 20px; font-weight: 500; line-height: 26px; color: var(--ink); }
-.onboarding .day-with { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 44px; margin: 0; font-size: 16px;
-  line-height: 24px; color: var(--mut); }
-.onboarding .day-with[hidden] { display: none; }
+/* The days, who divides them, the words and the cards (29/12, «quel font così piccolo buttato su una schermata enorme»): the answers
+   share the height of the screen, large, and only the longest list scrolls. Their faces are below the entrance. */
+.onboarding .page-top [data-days-said] { font-size: 18px; color: var(--ink); }
+.onboarding .day-rows { flex: 1; display: grid; grid-template-rows: repeat(5, minmax(48px, 1fr)) 8px repeat(2, minmax(48px, 1fr)); gap: 8px;
+  max-height: 640px; margin-bottom: 16px; }
+.onboarding .day-row:nth-child(6) { grid-row: 7; }
+.onboarding .day-row:nth-child(7) { grid-row: 8; }
+.onboarding form.who-boxes { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 16px; max-height: 720px; }
+.onboarding form > .say-box { flex: 1; display: flex; max-height: 480px; margin-bottom: 16px; }
+.onboarding .card-days { flex: 1; display: grid; grid-auto-rows: minmax(88px, 144px); align-content: start; gap: 8px; margin-bottom: 16px; }
 .onboarding .day-change { min-height: 44px; padding: 0; background: none; box-shadow: none; font-family: var(--sans); font-size: 16px;
   color: var(--accent-2-text); }
-/* Without script nothing opens a sheet: its choices stand under the days, and its commands have nothing to do. */
-@media (scripting: none) {
-  .onboarding #plan-days > .checkin-dialog:not([open]) { display: block; position: static; width: 100%; max-width: none; margin: 16px 0 0; }
-  .onboarding .day-change, .onboarding #plan-days > .checkin-dialog:not([open]) [data-sheet-close] { display: none; }
-}
 
 /* «Ecco la tua settimana»: a row a day, and a tap opens what the session is. */
-.onboarding .typical-week { margin: 0; padding: 4px 16px; list-style: none; }
-.onboarding .typical-day + .typical-day { border-top: 1px solid var(--line-soft); }
+.onboarding .typical-week { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .onboarding .typical-row {
   display: grid;
-  grid-template-columns: 40px 24px minmax(0, 1fr) auto 16px;
+  grid-template-columns: 48px 24px minmax(0, 1fr) auto 16px;
   align-items: center;
   gap: 8px;
-  min-height: 56px;
-  font-size: 16px;
-  line-height: 20px;
-  color: var(--mut);
+  min-height: 72px;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--ink-2);
   list-style: none;
 }
 .onboarding summary.typical-row { cursor: pointer; }
@@ -1786,13 +1784,13 @@ dialog > p.muted,
 .onboarding details[open] > summary.typical-row::after, .onboarding .all-weeks[open] > .all-weeks-top::after {
   transform: rotate(225deg) translate(-1px, -1px);
 }
-.onboarding .typical-row.is-rest { min-height: 40px; }
-.onboarding .typical-row.is-rest .typical-what { grid-column: 3; font-size: 16px; color: var(--mut); }
+.onboarding .typical-day.is-rest .typical-row { min-height: 48px; }
+.onboarding .typical-day.is-rest .typical-what { grid-column: 3; font-size: 18px; color: var(--mut); }
 .onboarding .typical-when abbr { text-decoration: none; }
 .onboarding .typical-ico { display: grid; color: var(--accent-text); }
-.onboarding .typical-ico .ico { width: 20px; height: 20px; }
-.onboarding .typical-what { min-width: 0; font-size: 18px; line-height: 24px; color: var(--ink); }
-.onboarding .typical-what small { display: block; font-size: 14px; line-height: 16px; color: var(--mut); }
+.onboarding .typical-ico .ico { width: 24px; height: 24px; }
+.onboarding .typical-what { min-width: 0; font-size: 20px; line-height: 24px; color: var(--ink); }
+.onboarding .typical-what small { display: block; font-size: 16px; line-height: 20px; color: var(--ink-2); }
 .onboarding .typical-much { grid-column: 4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .onboarding .typical-row::after { grid-column: 5; }
 .onboarding .typical-session[open] { padding-bottom: 16px; }
@@ -1900,29 +1898,109 @@ dialog > p.muted,
 .race-pick-ico .ico { width: 20px; height: 20px; }
 .race-pick-when { color: var(--mut); }
 
-.day-key {
+/* A day of the week: the row is the tick, and the one chosen has the accent on its letter, its edge and its face. */
+.day-row {
   position: relative;
   display: grid;
-  place-items: center;
-  min-height: 64px;
+  grid-template-columns: 44px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 16px;
   margin: 0;
-  border: 1px solid var(--line);
+  padding: 0 16px 0 8px;
+  border: 1.5px solid var(--line);
   border-radius: 16px;
   background: var(--field);
   font-family: var(--sans);
-  font-size: 20px;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--ink);
+  color: var(--ink-2);
   cursor: pointer;
   user-select: none;
 }
-.day-key input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.day-key:has(input:checked) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.day-key:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.day-row input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.day-row-letter { display: grid; place-items: center; width: 44px; height: 40px; border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.day-row-tick { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--line); border-radius: 50%; }
+.day-row-tick .ico { width: 16px; height: 16px; opacity: 0; stroke-width: 3; }
+.day-row:has(input:checked) { border-color: var(--accent); color: var(--ink);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, var(--field)), color-mix(in srgb, var(--accent) 12%, var(--field))); }
+.day-row:has(input:checked) .day-row-letter { background: var(--accent); color: var(--on-accent); }
+.day-row:has(input:checked) .day-row-tick { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.day-row:has(input:checked) .day-row-tick .ico { opacity: 1; }
+.day-row:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+/* «Ecco la tua settimana»: the days with a session are the ones ticked, and look like them; a rest is a line, without a box. */
+.typical-day { padding: 0 16px; border: 1.5px solid var(--accent); border-radius: 16px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 32%, var(--field)), color-mix(in srgb, var(--accent) 8%, var(--field))); }
+.typical-day .typical-ico { color: var(--ink); }
+.typical-day.is-rest { border-color: var(--line); background: none; }
+.typical-day .typical-session + .typical-session, .typical-day .typical-row + .typical-session,
+.typical-day .typical-session + .typical-row { border-top: 1px solid var(--line-soft); }
+
+/* The boxes of who divides the week, and the days with their card: an edge and a face of one colour, the accent for what Myono
+   does and the second one for what the athlete does (29/12, «se facciamo tutto con i bordini colorati, con i box colorati…»). */
+.who-box, .card-day, .say-box { --box: var(--accent-2); --box-text: var(--accent-2-text); }
+.who-box:not(.is-mine), .card-day.is-myono { --box: var(--accent); --box-text: var(--ink-2); }
+/* [class]: a button's own face (button[class]) would win. */
+.who-box[class], .card-day[class] {
+  display: grid;
+  align-items: center;
+  margin: 0;
+  border: 1.5px solid var(--box);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--box) 36%, var(--field)), color-mix(in srgb, var(--box) 10%, var(--field)) 80%);
+  box-shadow: none;
+  font-family: var(--sans);
+  letter-spacing: 0;
+  text-align: left;
+  text-decoration: none;
+  text-transform: none;
+  color: var(--ink);
+}
+.who-box[class] { grid-template-columns: 80px minmax(0, 1fr); align-content: center; gap: 4px 16px; min-height: 128px; padding: 16px; border-radius: 24px; }
+.who-box[class][aria-current] { box-shadow: inset 0 0 0 2px var(--box); }
+.who-box-ico { grid-row: 1 / span 2; display: grid; place-items: center; width: 80px; height: 80px; border-radius: 24px;
+  background: color-mix(in srgb, var(--box) 30%, transparent); }
+.who-box-ico .ico { width: 40px; height: 40px; }
+.who-box-what { align-self: end; font-size: 26px; font-weight: 500; line-height: 32px; }
+.who-box-how { align-self: start; font-size: 17px; line-height: 24px; color: var(--ink-2); }
+
+.card-day[class] { grid-template-columns: 80px minmax(0, 1fr) 24px; align-content: center; column-gap: 16px; width: 100%; min-height: 88px;
+  padding: 8px 16px 8px 8px; border-radius: 20px; }
+.card-day-pic { grid-row: 1 / span 3; grid-column: 1; display: flex; align-items: center; justify-content: center; gap: 4px; width: 80px; height: 72px;
+  border-radius: 12px; background: color-mix(in srgb, var(--box) 18%, transparent); }
+.card-day-pic svg { display: block; width: auto; height: 64px; }
+.card-day-pic .ico { width: 32px; height: 32px; }
+.card-day:not(:has(> .card-day-when)) > .card-day-pic { grid-row: 1 / span 2; }
+.card-day:not(:has(> .card-day-when)) > .card-day-what { align-self: end; }
+.card-day-when, .card-day-what, .card-day-much { grid-column: 2; }
+.day-row-name::first-letter, .card-day-when::first-letter, [data-card-day]::first-letter { text-transform: uppercase; }
+.card-day-when { align-self: end; font-size: 16px; line-height: 20px; color: var(--box-text); }
+.card-day-what { font-size: 20px; font-weight: 500; line-height: 24px; overflow-wrap: anywhere; }
+.card-day-much { align-self: start; font-size: 16px; line-height: 20px; color: var(--ink-2); }
+.card-day-more { grid-row: 1 / span 3; grid-column: 3; }
+.card-day-more .ico { display: block; width: 24px; height: 24px; }
+.card-day[class][aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--box); }
+/* A card in the sheet: under it who wrote it, when, and what is inside. */
+.plan-gym-row { list-style: none; }
+.plan-gym-row + .plan-gym-row { margin-top: 8px; }
+
+.say-box textarea { min-height: 160px; padding: 24px 24px 72px; border: 1.5px solid var(--box); border-radius: 24px; font-size: 20px; line-height: 30px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--box) 24%, var(--field)), color-mix(in srgb, var(--box) 6%, var(--field)) 80%); }
+.say-box.replan-field.replan-field-solo .replan-mic { right: 16px; bottom: 16px; width: 56px; height: 56px; background: var(--box); color: var(--on-accent-2); }
+.say-box textarea::placeholder { color: var(--ink-2); opacity: 1; }
+.say-box.replan-field .replan-mic .ico { width: 28px; height: 28px; }
+
 @media (max-height: 800px) {
   .why-tile { min-height: 104px; }
-  .day-key { min-height: 56px; }
+  .day-row { font-size: 20px; }
+  .who-box[class] { grid-template-columns: 64px minmax(0, 1fr); min-height: 104px; }
+  .who-box-ico { width: 64px; height: 64px; border-radius: 20px; }
+  .who-box-ico .ico { width: 32px; height: 32px; }
+  .who-box-what { font-size: 22px; line-height: 28px; }
+  .who-box-how { font-size: 16px; line-height: 20px; }
 }
 
 /*
@@ -9401,6 +9479,7 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 }
 .meal-field .meal-mic svg,
 .replan-field .replan-mic svg { display: block; }
+.replan-field .replan-mic .ico { width: 20px; height: 20px; }
 .meal-field.has-dictate textarea:not(.has-photo) { padding-right: 48px; }
 .meal-field .meal-photo-clear:not([hidden]) ~ .meal-mic { display: none; }
 .meal-field .meal-mic.is-listening::after,
@@ -9572,17 +9651,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 .goal-tiles > .goal > .goal-pick:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.plan-gym-pick input[type="checkbox"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-/* L'anello del fuoco attorno al cerchio, e solo dalla tastiera (25/10, Luca, sulla riga toccata: «La linea che indico non
-   ci deve essere»): con :focus-within sull'etichetta, dopo un tocco la casella restava col fuoco e la testa della carta si
-   disegnava un bordo suo. */
-.plan-gym-pick input:focus-visible ~ .plan-gym-tick { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-/* Il cerchio della spunta, e la stessa regola per le schede del modulo del piano (02/11, «Vuoi usare le tue schede?»). */
-.plan-gym-pick .plan-gym-tick { flex: 0 0 28px; width: 28px; height: 28px; border: 2px solid var(--line); border-radius: 50%; }
-.plan-gym-pick:has(input:checked) .plan-gym-tick {
-  border-color: var(--accent);
-  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") center / 16px no-repeat;
-}
 /* Un tempo in caselle (26/11, la tastiera numerica dell'iPhone non ha i due punti): minuti e secondi, o ore, minuti e
    secondi, centrati nel riquadro come il numero degli altri, con i due punti fra loro come in «Nuovo piano». */
 /* Le caselle hanno l'altezza e la faccia del campo degli anni accanto, piu' strette: due cifre ciascuna. */
@@ -20564,31 +20632,12 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   line-height: 1;
   color: var(--mut2);
 }
-/* «Vuoi usare le tue schede o crearne di nuove?» (02/11, mock «piano con le tue schede»). La riga e' l'etichetta della
-   casella, e l'etichetta e' la riga: il margine interno sta su di lei, non sulla tessera (il bersaglio e' la tessera
-   intera). La regola dei moduli fa le etichette maiuscole e spaziate: la riga lo annulla. */
-.record-tile.plan-gym-row { display: block; padding: 0; }
-.record-tile.plan-gym-row:has(input:checked) { border-color: var(--accent-line); }
-.record-tile.plan-gym-row > .plan-gym-pick {
-  position: relative;
-  gap: 16px;
-  margin: 0;
-  padding: 16px;
-  font-family: var(--sans);
-  font-size: 16px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-}
 .plan-gym-list { margin: 8px 0; }
 .plan-gym-unread { margin: 0 0 4px; }
 /* WHO WROTE IT, WHEN, AND WHAT IS INSIDE (28/12, Davide: «Devo poterle aprire e vedere cosa c'è dentro, devo vedere data di
    creazione e chi le ha create»): the line under the tick, whose tap opens the exercises. */
 .plan-gym-group { margin: 24px 0 8px; list-style: none; }
 .plan-gym-group:first-child { margin-top: 0; }
-/* A long name on two lines: it is how they tell one card from the other. */
-.plan-gym-pick .record-what { white-space: normal; overflow: visible; }
-.plan-gym-look { border-top: 1px solid var(--line-soft); }
 .plan-gym-look > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 13px;
   line-height: 1.3; color: var(--mut); list-style: none; cursor: pointer; }
 .plan-gym-look > summary::-webkit-details-marker { display: none; }
@@ -20596,7 +20645,6 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   border-bottom: 2px solid var(--ink-2); transform: rotate(45deg) translate(-2px, -2px); transition: transform .16s ease; }
 .plan-gym-look[open] > summary::after { transform: rotate(225deg) translate(-1px, -1px); }
 .plan-gym-born { flex: 1 1 0; min-width: 0; }
-.plan-gym-n { flex: none; color: var(--ink); }
 .plan-gym-lines { margin: 0; padding: 0 16px 16px; list-style: none; }
 .plan-gym-lines > li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; font-size: 14px; line-height: 1.4;
   color: var(--ink-2); }

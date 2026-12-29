@@ -23,9 +23,11 @@ import app.myono.model.GymSplit;
  * @param onlyPicked    «Solo questi esercizi»: le schede sono fatte di quelli e basta; mai senza esercizi scelti
  * @param beside        the other sessions of every week of the plan these cards are for (23/12): three runs, so the coach
  *                      knows whose legs they are; empty outside a plan
+ * @param days          what the first cards are about, by the weekday the athlete gave them (29/12): the first card is the first
+ *                      day's, and so on; empty when the coach divides the week
  */
 public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, GymFocus focus, GymPlace place, String words, boolean daysByThePlan, List<String> picked,
-        boolean onlyPicked, List<DisciplineMix.Part> beside) implements java.io.Serializable {
+        boolean onlyPicked, List<DisciplineMix.Part> beside, java.util.Map<java.time.DayOfWeek, String> days) implements java.io.Serializable {
 
     private static final long serialVersionUID = 2L;
 
@@ -50,7 +52,7 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
     /** Senza esercizi scelti: ogni ingresso tranne la creazione guidata. */
     public GymBrief(int times, boolean oneCard, GymSplit split, int minutes, GymFocus focus, GymPlace place,
             String words, boolean daysByThePlan) {
-        this(times, oneCard, split, minutes, focus, place, words, daysByThePlan, List.of(), false, List.of());
+        this(times, oneCard, split, minutes, focus, place, words, daysByThePlan, List.of(), false, List.of(), null);
     }
 
     /** Le volte dentro ai limiti, e le scelte mancanti lasciate al coach: chi chiama non deve ricordarselo. */
@@ -66,6 +68,7 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
                 .distinct().limit(MOST_PICKED).toList());
         onlyPicked = onlyPicked && !picked.isEmpty();
         beside = beside == null ? List.of() : List.copyOf(beside);
+        days = java.util.Collections.unmodifiableMap(new GymDays(null, days, null).asked());
     }
 
     /** Quello che l'atleta ha chiesto in chat: le volte, e il resto solo se l'ha detto. */
@@ -84,12 +87,17 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
      * piano. Una scheda per volta: con «Una sola» il piano avrebbe una palestra senza scheda.
      */
     public GymBrief forThePlan(int count) {
-        return new GymBrief(count, false, split, minutes, focus, place, words, true, picked, onlyPicked, beside);
+        return new GymBrief(count, false, split, minutes, focus, place, words, true, picked, onlyPicked, beside, days);
+    }
+
+    /** The same, with what the first cards are about ({@link #days}). */
+    public GymBrief withDays(java.util.Map<java.time.DayOfWeek, String> asked) {
+        return new GymBrief(times, oneCard, split, minutes, focus, place, words, daysByThePlan, picked, onlyPicked, beside, asked);
     }
 
     /** The same, knowing the other sessions of every week of the plan ({@link #beside}). */
     public GymBrief withBeside(List<DisciplineMix.Part> others) {
-        return new GymBrief(times, oneCard, split, minutes, focus, place, words, daysByThePlan, picked, onlyPicked, others);
+        return new GymBrief(times, oneCard, split, minutes, focus, place, words, daysByThePlan, picked, onlyPicked, others, days);
     }
 
     /**
@@ -104,7 +112,7 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
         String all = words == null ? more.strip() : words + "\n" + more.strip();
         int most = 2 * TextLimits.GYM_PREFERENCES;
         return new GymBrief(times, oneCard, split, minutes, focus, place,
-                all.length() <= most ? all : all.substring(all.length() - most), daysByThePlan, picked, onlyPicked, beside);
+                all.length() <= most ? all : all.substring(all.length() - most), daysByThePlan, picked, onlyPicked, beside, days);
     }
 
     /** Quante schede si chiedono: una per volta, o una sola. */

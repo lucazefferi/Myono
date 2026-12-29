@@ -124,7 +124,7 @@ class TheProposalShowsItsCardsTest {
         plan.page(new ExtendedModelMap());
 
         assertThat(plan.yes()).isEqualTo("redirect:/dashboard");
-        verify(plan.proposals).writeCards(NewPlanForTests.ATHLETE, NewPlanForTests.PLAN, cards);
+        verify(plan.proposals).writeCards(eq(NewPlanForTests.ATHLETE), eq(NewPlanForTests.PLAN), any(), eq(cards));
         verify(plan.gymBuilder, never()).writeForAPlan(any(), anyInt(), any(), any());
     }
 

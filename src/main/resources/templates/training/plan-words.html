@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+  «Come la vuoi?» (29/12): the week in the athlete's words, written or dictated, read once into days, sports, cards and numbers
+  (PlanNoteReader). What the plan cannot take is said beside the proposal.
+
+  said   the words given before, or the ones that could not be read
+  lifts  the plan has the gym: the example is of a split
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.words.heading}">How do you want it?</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" id="plan-words-h" th:text="#{plan.words.heading}">How do you want it?</h1>
+        </th:block>
+
+        <div class="step-body">
+            <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
+            <form id="plan-words" th:action="@{/piani/nuovo/come}" method="post" autocomplete="off" data-send-once data-steps-keep
+                  data-steps-ends="" data-waiting="plan-days-wait" th:attr="data-steps-version=${version}">
+                <span class="replan-field replan-field-solo say-box">
+                    <textarea name="parole" rows="4" aria-labelledby="plan-words-h" th:text="${said}"
+                              th:maxlength="${T(app.myono.dto.TextLimits).PLAN_NOTE}"
+                              th:placeholder="${lifts} ? #{plan.words.hint.gym} : #{plan.words.hint}"></textarea>
+                    <button type="button" class="replan-mic" data-dictate hidden
+                            th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}"><span
+                            th:replace="~{fragments/icons :: icon('mic')}"></span></button>
+                </span>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"><span class="ai-mark" aria-hidden="true"><span
+                        th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
+                        th:text="#{plan.days.go}">Write my plan</span></button>
+            </form>
+            <th:block th:replace="~{fragments/onboarding-shell :: conflict}"></th:block>
+            <!--/* The page of the wait, at once: the same one the proposal shows until the plan is ready. */-->
+            <div id="plan-days-wait" hidden th:with="planWait=true"><th:block
+                    th:replace="~{fragments/proposal-wait :: screen(null)}"></th:block></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

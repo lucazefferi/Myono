@@ -13,9 +13,11 @@ import app.myono.dto.AthleteEventView;
 import app.myono.dto.AthleteNow;
 import app.myono.dto.DisciplineMix;
 import app.myono.dto.GymBrief;
+import app.myono.dto.GymDays;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanNoteSaid;
+import app.myono.dto.PlanSplit;
 import app.myono.dto.PlanWishes;
 import app.myono.dto.ProposedWeek;
 import app.myono.dto.TextLimits;
@@ -115,10 +117,14 @@ class ThePlanOfTwoAnswersTest {
     @DisplayName("le schede dell'atleta hanno le loro palestre: tre su due, invece di un rifiuto che la pagina non sa risolvere")
     void theirCardsHaveTheirSessions() {
         List<UUID> three = Stream.generate(UUID::randomUUID).limit(3).toList();
-        PlanAnswers answers = PlanAnswers.none(ATHLETE).because(PlanReason.FIT).on(days(3), List.of(), null, three);
-        assertThat(mix(answers, null)).isEqualTo(Map.of(SportType.RUNNING, 1, SportType.STRENGTH, 2));
-        assertThat(mix(answers.on(days(3), List.of(), null, three.subList(0, 1)), null)).as("una sola non sposta niente")
-                .isEqualTo(Map.of(SportType.RUNNING, 2, SportType.STRENGTH, 1));
+        PlanAnswers answers = PlanAnswers.none(ATHLETE).because(PlanReason.FIT).on(days(3), List.of(), null, null);
+        assertThat(mix(answers.dividedBy(PlanSplit.WORDS, "le mie tre", new GymDays(null, null, three)), null))
+                .isEqualTo(Map.of(SportType.RUNNING, 1, SportType.STRENGTH, 2));
+        assertThat(mix(answers.dividedBy(PlanSplit.WORDS, "la mia", new GymDays(null, null, three.subList(0, 1))), null))
+                .as("una sola non sposta niente").isEqualTo(Map.of(SportType.RUNNING, 2, SportType.STRENGTH, 1));
+        Map<DayOfWeek, UUID> twice = Map.of(days(3).get(0), three.get(0), days(3).get(1), three.get(0));
+        assertThat(mix(answers.dividedBy(PlanSplit.CARDS, null, new GymDays(twice, null, null)), null))
+                .as("la stessa scheda in due giorni sono due palestre").isEqualTo(Map.of(SportType.RUNNING, 1, SportType.STRENGTH, 2));
     }
 
     @Test
@@ -180,10 +186,11 @@ class ThePlanOfTwoAnswersTest {
     @DisplayName("con le sole schede dell'atleta le parole sulla palestra non cambiano niente, e non hanno una spunta")
     void theirOwnCardsAreNotRewritten() {
         PlanChange words = new PlanChange(null, null, null, 45, null, null, true, null);
-        PlanAnswers mine = PlanAnswers.none(ATHLETE).because(PlanReason.FIT).on(days(2), List.of(), null, List.of(UUID.randomUUID()));
+        PlanAnswers mine = PlanAnswers.none(ATHLETE).because(PlanReason.FIT).on(days(2), List.of(), null, null)
+                .dividedBy(PlanSplit.CARDS, null, new GymDays(Map.of(days(2).get(0), UUID.randomUUID()), null, null));
         PlanNoteReader.Read read = new PlanNoteReader.Read(PlanWishes.NONE, words, false, null);
         assertThat(PlanFromAnswers.withoutTheGym(read, request(mine, null, null)).nothing()).isTrue();
-        assertThat(PlanFromAnswers.withoutTheGym(read, request(mine.on(days(2), List.of(), null, null), null, null))).isEqualTo(read);
+        assertThat(PlanFromAnswers.withoutTheGym(read, request(mine.dividedBy(PlanSplit.MYONO, null, GymDays.NONE), null, null))).isEqualTo(read);
     }
 
     @Test

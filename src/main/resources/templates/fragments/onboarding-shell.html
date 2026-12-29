@@ -44,5 +44,26 @@
          th:text="${planErrorArg != null} ? #{${planError}(${planErrorArg})} : #{${planError}}">Choose at least one day.</div>
 </th:block>
 
+<!--/* There is already a block towards a race, and the week was just divided: two buttons, and the plan is asked for again. */-->
+<dialog class="checkin-dialog" id="conflitto" th:fragment="conflict" th:if="${conflict}"
+        th:attr="open='open', data-sheet-autoopen='1', aria-label=#{trainingPlan.conflict.title}">
+    <form class="checkin-form" th:action="@{/piani/nuovo/conflitto}" method="post" data-send-once data-waiting="plan-days-wait">
+        <header class="checkin-dialog-head">
+            <h2 th:text="#{trainingPlan.conflict.title}">You already have a plan towards a race</h2>
+            <a class="orb-x" data-sheet-close th:href="@{/piani/nuovo/chi}" th:attr="aria-label=#{records.edit.close}"><span
+                    th:replace="~{fragments/icons :: icon('remove')}"></span></a>
+        </header>
+        <div class="record-sheet-body">
+            <p th:text="#{trainingPlan.conflict.body(${conflict.title()}, ${conflict.endLabel()})}">Its weeks run to 22 Mar.</p>
+            <button class="btn btn-primary plan-choice" type="submit" name="conflitto" value="unisci"><span
+                    th:text="#{trainingPlan.conflict.merge}">Link them into one plan</span></button>
+            <p class="programme-help" th:text="#{trainingPlan.conflict.merge.help}">The new race joins the plan.</p>
+            <button class="btn btn-secondary plan-choice" type="submit" name="conflitto" value="sostituisci"><span
+                    th:text="#{trainingPlan.conflict.replace}">Replace the plan</span></button>
+            <p class="programme-help" th:text="#{trainingPlan.conflict.replace.help}">The old one closes.</p>
+        </div>
+    </form>
+</dialog>
+
 </body>
 </html>

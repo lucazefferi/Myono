@@ -834,17 +834,17 @@ public class PlanCalendar {
         // La scheda del test di forza non è una palestra del piano (06/11): spuntata prima che il modulo la togliesse, la si
         // ignora qui, o il test tornerebbe ogni settimana.
         UUID testCard = strengthTestCard == null ? null : strengthTestCard.existing(userId).orElse(null);
-        List<UUID> ids = planCards.ofPlan(userId, planId).stream().map(MacroCycleCard::getPlanId)
-                .filter(id -> !id.equals(testCard)).toList();
+        List<MacroCycleCard> rows = planCards.ofPlan(userId, planId).stream().filter(row -> !row.getPlanId().equals(testCard)).toList();
+        List<UUID> ids = rows.stream().map(MacroCycleCard::getPlanId).distinct().toList();
         if (ids.isEmpty()) {
             return List.of();
         }
         schedules.library(userId).stream().filter(view -> view.sport() == SportType.STRENGTH && ids.contains(view.id()))
                 .forEach(view -> names.put(view.id(), view.name()));
         Map<UUID, SessionLoads.Card> read = loads.ofCards(userId, ids);
-        return ids.stream().filter(names::containsKey).map(id -> {
-            SessionLoads.Card card = read.get(id);
-            return new MixedWeeks.Card(id, card.load(), card.heavy(), card.heavyOn().size(), card.sets());
+        return rows.stream().filter(row -> names.containsKey(row.getPlanId())).map(row -> {
+            SessionLoads.Card card = read.get(row.getPlanId());
+            return new MixedWeeks.Card(row.getPlanId(), card.load(), card.heavy(), card.heavyOn().size(), card.sets(), row.getWeekday());
         }).toList();
     }
 

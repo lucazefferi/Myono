@@ -4,6 +4,7 @@ import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.DisciplineMix;
 import app.myono.dto.GymBrief;
+import app.myono.dto.GymDays;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanWishes;
@@ -98,7 +99,7 @@ public final class PlanFromAnswers {
                 answers.eventId(), newRace ? raceNameOf(answers) : null, newRace ? raceDayOf(answers, today) : null, goal,
                 (short) perWeek, change.km() != null ? BigDecimal.valueOf(change.km()) : goal == null ? null : kmOf(mine, runKm),
                 goal == null ? null : paceOf(mine), wishes.nextWeek(), off, choice,
-                mixed ? new DisciplineMix(share) : DisciplineMix.NONE, gymOf(answers, change, mine, share, place), wishes,
+                mixed ? new DisciplineMix(share) : DisciplineMix.NONE, gymOf(answers, change, mine, share, place, gymDaysOf(answers, trained, days)), wishes,
                 false, false).towards(race ? RaceBrief.of(answers.race()) : RaceBrief.NONE);
     }
 
@@ -137,7 +138,8 @@ public final class PlanFromAnswers {
         times.putAll(asked.times());
         times.keySet().removeIf(sport -> block || !(written ? sport == SportType.OTHER : trained.sports().contains(sport)));
         PlanChange change = new PlanChange(asked.on(), written ? null : asked.total(), times, gym ? asked.minutes() : null,
-                race ? null : asked.weeks(), gym ? asked.place() : null, gym && asked.gym(), runs ? asked.km() : null);
+                race ? null : asked.weeks(), gym ? asked.place() : null, gym && asked.gym(), runs ? asked.km() : null,
+                gym ? asked.gymDays() : GymDays.NONE);
         boolean left = read.left() || !wishes.equals(rules) || !change.equals(asked);
         return new PlanNoteReader.Read(withDaysOff(wishes, trained.sports()), change, left, read.errorKey());
     }
@@ -178,7 +180,7 @@ public final class PlanFromAnswers {
      */
     public static PlanNoteReader.Read withoutTheGym(PlanNoteReader.Read read, PlanBookService.Request plan) {
         PlanChange change = read.change().withoutTheGym();
-        return change.equals(read.change()) || PlanBookService.myonoCardsOf(plan, plan.gym().cards()) > 0 ? read
+        return change.equals(read.change()) || PlanBookService.myonoCardsOf(plan, plan.gym().days().theirs()) > 0 ? read
                 : new PlanNoteReader.Read(read.wishes(), change, true, read.errorKey());
     }
 
@@ -204,21 +206,32 @@ public final class PlanFromAnswers {
             Set<DayOfWeek> days, int most, WeekShare.Lean lean, Function<SportType, Experience> years) {
         PlanChange change = words.change();
         Map<SportType, Integer> placed = new EnumMap<>(SportType.class);
+        GymDays decided = gymDaysOf(answers, trained, days);
+        Set<DayOfWeek> gym = decided.days();
         words.wishes().sports().forEach((day, sport) -> {
-            if (days.contains(day)) {
+            if (days.contains(day) && !gym.contains(day)) {
                 placed.merge(sport, 1, Integer::sum);
             }
         });
+        if (!gym.isEmpty()) {
+            placed.merge(SportType.STRENGTH, gym.size(), Integer::sum);
+        }
         List<DisciplineMix.Part> share = WeekShare.of(trained.sports(), most, lean, years, change.times(), placed);
         int perSession = PlanBookService.MOST_CARDS_PER_GYM_DAY;
-        if (change.times().containsKey(SportType.STRENGTH) || answers.cards().size() <= perSession * gymTimes(share)
-                || gymTimes(share) == 0) {
+        // Two cards without a day take turns on one session.
+        int needed = gym.size() + (decided.theirs().size() - decided.cards().size() + perSession - 1) / perSession;
+        if (change.times().containsKey(SportType.STRENGTH) || needed <= gymTimes(share) || gymTimes(share) == 0) {
             return share;
         }
         Map<SportType, Integer> asked = new EnumMap<>(SportType.class);
         asked.putAll(change.times());
-        asked.put(SportType.STRENGTH, (answers.cards().size() + perSession - 1) / perSession);
+        asked.put(SportType.STRENGTH, needed);
         return WeekShare.of(trained.sports(), most, lean, years, asked, placed);
+    }
+
+    /** What the gym has on the days of this plan, where the athlete decided it; nothing for a plan without the gym. */
+    private static GymDays gymDaysOf(PlanAnswers answers, Trained trained, Set<DayOfWeek> days) {
+        return trained.sports().contains(SportType.STRENGTH) ? answers.gymDays().within(days) : GymDays.NONE;
     }
 
     private static int gymTimes(List<DisciplineMix.Part> share) {
@@ -374,7 +387,7 @@ public final class PlanFromAnswers {
         asked.times().forEach((sport, n) -> times.merge(here.apply(sport), n, Math::max));
         return new PlanNoteReader.Read(new PlanWishes(rules.off(), days, rules.easy(), rules.apart(), rules.nextWeek(), never,
                 rules.runs()), new PlanChange(asked.on(), asked.total(), times, asked.minutes(), asked.weeks(), asked.place(),
-                asked.gym(), asked.km()), said.left(), said.errorKey());
+                asked.gym(), asked.km(), asked.gymDays()), said.left(), said.errorKey());
     }
 
     /** What goes beside a race that is run. */
@@ -491,7 +504,7 @@ public final class PlanFromAnswers {
 
     /** The athlete's cards, and what Myono's ones are asked: the reason, the level's minutes, the profile's place, the words. */
     private static PlanBookService.Gym gymOf(PlanAnswers answers, PlanChange change, List<AthleteDiscipline> mine,
-            List<DisciplineMix.Part> share, GymPlace place) {
+            List<DisciplineMix.Part> share, GymPlace place, GymDays decided) {
         int times = gymTimes(share);
         Experience years = yearsOf(SportType.STRENGTH, mine);
         int minutes = change.minutes() != null ? change.minutes()
@@ -499,6 +512,7 @@ public final class PlanFromAnswers {
         GymBrief asked = new GymBrief(Math.max(1, times), false, null, minutes, answers.reason().gymFocus(),
                 change.place() != null ? change.place() : place,
                 answers.gymWords(), true);
-        return new PlanBookService.Gym(times > 0 ? answers.cards() : List.of(), null, asked);
+        return times <= 0 ? new PlanBookService.Gym(null, asked, GymDays.NONE)
+                : new PlanBookService.Gym(null, asked.withDays(decided.asked()), decided);
     }
 }

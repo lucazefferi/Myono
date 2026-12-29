@@ -69,8 +69,8 @@ public class NextCard {
         }
         StrengthTestCard test = strengthTest.getIfAvailable();
         UUID testCard = test == null ? null : test.existing(userId).orElse(null);
-        List<UUID> ids = planCards.ofPlan(userId, planId).stream().map(MacroCycleCard::getPlanId)
-                .filter(id -> !id.equals(testCard)).toList();
+        List<MacroCycleCard> rows = planCards.ofPlan(userId, planId).stream().filter(row -> !row.getPlanId().equals(testCard)).toList();
+        List<UUID> ids = rows.stream().map(MacroCycleCard::getPlanId).distinct().toList();
         if (ids.isEmpty()) {
             return Optional.empty();
         }
@@ -80,6 +80,12 @@ public class NextCard {
         List<UUID> cards = ids.stream().filter(existing::containsKey).toList();
         if (cards.isEmpty()) {
             return Optional.empty();
+        }
+        // The card the athlete gave that weekday (29/12): the turn is for the days without one.
+        UUID theirs = rows.stream().filter(row -> row.getWeekday() == day.getDayOfWeek() && existing.containsKey(row.getPlanId()))
+                .map(MacroCycleCard::getPlanId).findFirst().orElse(null);
+        if (theirs != null) {
+            return Optional.of(new Card(theirs, existing.get(theirs).getName()));
         }
         Optional<UUID> last = sessions.between(userId, day.minusWeeks(WEEKS_BACK), day.minusDays(1)).stream()
                 .filter(one -> one.getSport() == SportType.STRENGTH && cards.contains(one.getPlanId()))

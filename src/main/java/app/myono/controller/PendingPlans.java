@@ -87,7 +87,7 @@ class PendingPlans {
 
         /** The athlete's own gym cards in the plan. */
         List<UUID> cards() {
-            return request.gym().cards();
+            return request.gym().days().theirs();
         }
 
         /** Myono's gym cards as the athlete sees them; none while they are not written. */

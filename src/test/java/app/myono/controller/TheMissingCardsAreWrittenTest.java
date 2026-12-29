@@ -78,7 +78,7 @@ class TheMissingCardsAreWrittenTest {
         assertThat(plan.queued).isEmpty();
         plan.yes();
         verify(plan.gymBuilder, never()).writeForAPlan(any(), anyInt(), anyList(), any());
-        verify(plan.proposals, never()).writeCards(any(), any(), any());
+        verify(plan.proposals, never()).writeCards(any(), any(), any(), any());
     }
 
     @Test
@@ -94,7 +94,7 @@ class TheMissingCardsAreWrittenTest {
         assertThat(plan.page(shown)).isEqualTo("training/plan-proposal");
 
         plan.yes();
-        verify(plan.book).attachMyonoCards(NewPlanForTests.ATHLETE, NewPlanForTests.PLAN, written);
-        verify(plan.proposals, never()).writeCards(any(), any(), any());
+        verify(plan.book).attachMyonoCards(NewPlanForTests.ATHLETE, NewPlanForTests.PLAN, written, List.of());
+        verify(plan.proposals, never()).writeCards(any(), any(), any(), any());
     }
 }

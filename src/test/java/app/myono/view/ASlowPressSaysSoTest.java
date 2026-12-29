@@ -77,7 +77,8 @@ class ASlowPressSaysSoTest {
         for (Path file : pages()) {
             String source = Files.readString(file);
             for (Matcher m = declares.matcher(source); m.find(); ) {
-                if (!source.contains("id=\"" + m.group(1) + "\"")) {
+                if (!source.contains("id=\"" + m.group(1) + "\"")
+                        && !everyPageOf(file, source.substring(0, m.start()), "id=\"" + m.group(1) + "\"")) {
                     dangling.add(file.getFileName() + " → " + m.group(1));
                 }
             }
@@ -87,6 +88,27 @@ class ASlowPressSaysSoTest {
                 .as("un data-waiting che punta a un id che non c'è non scopre niente, non solleva"
                         + " niente e lascia la pressione muta esattamente come prima")
                 .isEmpty();
+    }
+
+    /** A form in a fragment (29/12): the element is in every page that includes that fragment, and there is one at least. */
+    private static boolean everyPageOf(Path file, String before, String element) throws IOException {
+        Matcher named = Pattern.compile("th:fragment=\"(\\w+)").matcher(before);
+        String fragment = null;
+        while (named.find()) {
+            fragment = named.group(1);
+        }
+        String included = file.getFileName().toString().replace(".html", "") + " :: " + fragment + "}";
+        int pages = 0;
+        for (Path page : pages()) {
+            String source = Files.readString(page);
+            if (source.contains(included)) {
+                pages++;
+                if (!source.contains(element)) {
+                    return false;
+                }
+            }
+        }
+        return pages > 0;
     }
 
     /** Il testo del {@code <form>} che invia a quell'indirizzo, o null se non ce n'è nessuno. */

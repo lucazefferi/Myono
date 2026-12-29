@@ -89,7 +89,7 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
         plan.runTheJobs();
         ExtendedModelMap shown = new ExtendedModelMap();
         assertThat(plan.page(shown)).isEqualTo("training/plan-proposal");
-        assertThat(shown).containsEntry("backTo", "/piani/nuovo/giorni").containsEntry("backExact", true);
+        assertThat(shown).containsEntry("backTo", "/piani/nuovo/chi").containsEntry("backExact", true);
 
         ExtendedModelMap days = new ExtendedModelMap();
         assertThat(plan.questions.days(Locale.ITALIAN, plan.session, days, new RedirectAttributesModelMap()))
@@ -267,13 +267,13 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
         plan.asked();
         plan.runTheJobs();
         plan.answers(new PlanBookService.Outcome(null, "trainingPlan.error.tooMany", null));
-        assertThat(plan.yes()).isEqualTo("redirect:/piani/nuovo/giorni");
+        assertThat(plan.yes()).isEqualTo("redirect:/piani/nuovo/chi");
         assertThat(waiting()).isNull();
 
         plan.answers(new PlanBookService.Outcome(NewPlanForTests.PLAN, null, null, 16, 0, 0));
         plan.asked();
         plan.answers(new PlanBookService.Outcome(null, "trainingPlan.error.tooMany", null));
-        assertThat(plan.page(new ExtendedModelMap())).isEqualTo("redirect:/piani/nuovo/giorni");
+        assertThat(plan.page(new ExtendedModelMap())).isEqualTo("redirect:/piani/nuovo/chi");
         assertThat(waiting()).isNull();
     }
 }
