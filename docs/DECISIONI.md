@@ -740,6 +740,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2026-12-29 (2) — La gara di un piano si chiede per intero
 - 2026-12-29 (1) — Un piano dice per quali sport è, e il trail resta trail
 - 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
 - 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
@@ -66642,3 +66643,39 @@ la guida preferisce il tempo: cambiarli è una regola per Davide.
 
 Prove: `TheTrailIsARunOfItsOwnTest`, `ANewPlanAsksWhyAndWhenTest`, `TheNewPlanPagesRenderTest`, `ThePlanOfTwoAnswersTest`,
 `mobile/tests/plan-days.test.mjs`.
+
+## 2026-12-29 (2) — La gara di un piano si chiede per intero
+
+Davide, 29/12: *«Se scelgo piano per gara deve chiedermi espressamente che tipo di gara è, sport, eventuale distanza, data, luogo ecc. per
+il piano e per la card in app. Sempre a step per schermate, quello che non sta in una schermata si suddivide con logica: una sola
+schermata per disciplina ed eventuali distanze più un box per scrivere dettagli sulla gara che usa il modello per fare il piano, una
+schermata per nome, data e luogo»*.
+
+**Com'era.** Una schermata sola, «Quale gara?», con sei distanze (5 km, 10 km, mezza, maratona, Hyrox, trail) e quando. Una gara OCR, di
+CrossFit o di uno sport scritto a mano non si poteva dire; un trail non aveva chilometri né dislivello; il luogo e i dettagli non
+c'erano da nessuna parte. E una Hyrox finiva in calendario come una corsa.
+
+**Adesso sono due schermate.** «Che gara è?» (`/piani/nuovo/gara/tipo`): lo sport con le tessere di sempre - Corsa, Trail, Hyrox, OCR,
+CrossFit, Altro scritto a mano -, la distanza sulla strada o i chilometri e il dislivello altrove, e «Dettagli della gara», scritti o
+dettati. «Quando e dove?» (`/piani/nuovo/gara/quando`): il giorno, o fra 2, 3 o 6 mesi per chi non lo sa, il nome e il luogo. Chi ha già
+una gara in calendario la sceglie da un elenco (`/piani/nuovo/gara`), e gli si chiede solo che gara è, con quello che la data dice già
+scritto. **Obbligatorio è quello senza cui il piano non si scrive**: lo sport, la distanza sulla strada, il giorno. Un numero che non si legge si
+dice, non si perde. È la seconda eccezione decisa alla regola «una domanda nuova non si aggiunge»: che gara è Java non lo indovina.
+
+**Quello che si dice resta sulla data della gara** (V309: `place`, `distance_km`, `climb_m` su `athlete_events`), quindi vale anche fuori dal
+piano: la carta della gara mostra luogo, chilometri e dislivello, il foglio della data li fa correggere, il coach li legge con le date.
+I dettagli sono la nota della data. Una parte lasciata vuota nel piano non cancella quella scritta prima. Senza un nome la gara si chiama
+per quello che è: «10 km», «Gara trail».
+
+**I dettagli li legge il coach, non Java.** Un piano senza blocchi suoi aveva già la sua rilettura: ora ci trova anche la gara. Mezza e
+maratona no, perché le loro settimane sono della guida: con un dislivello o dei dettagli il coach le legge e sceglie **solo il giro delle
+corse dure** di costruzione e picco (`PlanReviewer.RACE_CONTRACT`) - salite per una mezza in salita -, e un giro senza soglia né ripetute
+non si prende. Le parole dell'atleta gli arrivano tra virgolette, come un dato. **La proposta dice cosa ne è stato**: «Corse dure per questa
+gara: salite, soglia», o che i dettagli vanno nella nota della gara.
+
+**Non fatto apposta.** Hyrox ha una sola seduta dura e il suo blocco: i dettagli restano nella nota. Il dislivello non cambia da solo i
+chilometri né il lungo: quanto, è una regola per Davide. Spostare la gara in calendario non sposta il piano, com'era già.
+
+Prove: `ANewPlanAsksWhyAndWhenTest`, `TheNewPlanPagesRenderTest`, `ARaceSaysWhatItIsTest`, `TheCoachReadsThePlanTest`,
+`ARaceBlockReadsLikeACoachsTest`, `APlanMarksItsRaceTest`, `ARaceSaysItsSportTest`, `TheRaceHasItsCardTest`,
+`ThePlanIsProposedBeforeItIsWrittenTest`, `ARaceSaysWhereAndHowFarIT`.

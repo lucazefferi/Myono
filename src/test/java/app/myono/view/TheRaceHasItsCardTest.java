@@ -62,11 +62,11 @@ class TheRaceHasItsCardTest {
                 .contains("<span class=\"race-card-name\">10k Sestri Levante</span>").contains("alle 9:30").contains("~55 min")
                 .contains("href=\"/events?edit=" + race.id() + "&amp;from=dashboard#evento\"").contains("Modifica la gara");
 
-        assertThat(card).as("di una gara di cui non si sa altro non si scrive altro").doesNotContain("race-card-place").doesNotContain(" km<");
+        assertThat(card).as("di una gara di cui non si sa altro non si scrive altro").doesNotContain("race-card-course");
         model.put("raceCard", new AthleteEventView(race.id(), race.eventOn(), EventKind.RACE, "Trail del Conero", null, SportType.TRAIL, 1,
                 null, null, null, false, new RaceCourse(new java.math.BigDecimal("21.5"), 900, "Sirolo")));
         assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model)).as("e quello che si è detto c'è (29/12)")
-                .contains("<span class=\"race-card-place\">Sirolo</span>").contains(">21,5 km<").contains(">900 m di salita<");
+                .containsPattern("(?s)class=\"race-card-course\">\\s*<span>21,5 km</span>\\s*<span>900 m di salita</span>\\s*<span>Sirolo</span>");
 
         model.put("raceCard", null);
         assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model)).doesNotContain("race-card");

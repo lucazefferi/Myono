@@ -1865,6 +1865,11 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.922] (2026-12-29)** **La gara di un piano si chiede in due schermate**: «Che gara è?» (sport, distanza sulla strada o chilometri e
+> dislivello, e i dettagli scritti o dettati) e «Quando e dove?» (giorno o mesi, nome, luogo). Tutto resta sulla data della gara: la sua
+> carta mostra luogo, chilometri e dislivello, e il foglio della data li corregge. **I dettagli li legge il coach**: nei blocchi di mezza
+> e maratona sceglie solo il giro delle corse dure, e la proposta dice cosa ne è stato (`docs/DECISIONI.md`, 2026-12-29 (2)).
+> Sostituisce la schermata «Quale gara?» della v4.918, che resta l'elenco per chi ha già una gara in calendario.
 > **[v4.921] (2026-12-29)** **«Nuovo piano» chiede anche «Cosa vuoi allenare?»**, sempre, fra il motivo (o la gara) e i giorni: gli sport
 > del profilo sono spuntati, e quello che si cambia vale per quel piano. Verso una gara che si corre le tessere sono corsa, trail e
 > palestra, con la sua ferma; una gara con le sue sedute non lo chiede. **Il trail resta trail accanto ad altri sport**, e corsa e trail
