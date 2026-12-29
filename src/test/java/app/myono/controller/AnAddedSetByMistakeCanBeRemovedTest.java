@@ -55,7 +55,11 @@ class AnAddedSetByMistakeCanBeRemovedTest {
 
         String rows = rowsOf(new TrackerPages().with(workout).open(workout.id()).page(), exercise.id());
 
-        assertThat(rows.split("class=\"session-row-x\"", -1)).as("una sola «×»: la serie aggiunta e non spuntata").hasSize(2);
+        assertThat(rows.split("class=\"session-row-x ", -1)).as("una sola «×»: la serie aggiunta e non spuntata").hasSize(2);
+        // 29/12: added when the others were all done, it is the next one, and its row stands apart like any next set. The «×»
+        // did not say so, and the frame of the row stretched over an empty band of 48 points without «Prossima».
+        assertThat(rows).as("la riga aggiunta che è la prossima ha lo stacco, e la sua scritta")
+                .containsPattern("class=\"session-row-x is-now is-gap\"[^>]*data-next=\"Prossima\"");
         assertThat(rows).contains("name=\"removeSet\" value=\"" + mistaken.id() + "\"")
                 .doesNotContain("value=\"" + done.id() + "\"> ")
                 .contains("Togli la serie 3");

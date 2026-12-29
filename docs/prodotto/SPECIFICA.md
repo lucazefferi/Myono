@@ -1866,6 +1866,10 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.930] (2026-12-29)** **In seduta la spunta si accende al tocco** e la pagina non si muove; con un lato alla volta il recupero
+> parte dopo il secondo lato. **La testata dell'esercizio in corso**: foto, nome, variante e «Al posto di…», poi «Come si fa»,
+> «Sostituisci», «Variante» e «Trend» in una riga di quattro, poi le serie da fare con il RIR e la casella «Gamba singola». Sotto le
+> serie «Copia serie» e «Aggiungi serie» stanno affiancati (`docs/DECISIONI.md`, 2026-12-29 (11)).
 > **[v4.929] (2026-12-29)** **Una seduta in programma è un giorno, senza un'ora**: nessun modulo la chiede, nessuna pagina la mostra e il
 > coach non la propone né la legge. La colonna resta nel database, non letta (`docs/DECISIONI.md`, 2026-12-29 (9)). **Un piano che non
 > parte di lunedì ha una corsa dura sola nella seconda settimana**, dopo il test, e il lungo torna nel weekend (`docs/DECISIONI.md`,
@@ -3124,7 +3128,7 @@ informativo senza vendor lock-in.
   seduta per seduta.
   > **[v4.759] (2026-12-10)** Non più una voce sotto le serie: «Trend» è il terzo comando sotto il nome, accanto a «Come si
   > fa» e «Sostituisci» (Davide: *«Trend carichi spostalo lì così accorciamo le card degli esercizi»*), anche a seduta finita.
-  > Nella stessa carta, sopra le serie, la casella «Gamba singola» o «Braccio singolo» (dalla [v4.874] la scheda la ricorda; dalla [v4.876] accanto c'è «Imposta una variante»; dall'etichetta del catalogo; «Lato
+  > Nella stessa carta, sopra le serie, la casella «Gamba singola» o «Braccio singolo» (dalla [v4.874] la scheda la ricorda; dalla [v4.930] sta nella riga delle serie da fare; dall'etichetta del catalogo; «Lato
   > singolo» su un nome scritto a mano che il catalogo non riconosce; niente su un esercizio del catalogo neutro): spuntata, la spunta di ogni serie è in due metà, una per lato (dalla [v4.914]; prima erano due, Sx e Dx, al posto del recupero), le ripetizioni sono per lato e il totale dei kg conta tutti e
   > due. Sotto, il campo «Appunti» con «Memorizza appunto», che lo riporta nelle prossime sedute della scheda. Un esercizio
   > aperto alla volta: aprirne uno chiude gli altri (`docs/DECISIONI.md`, 2026-12-10 (7)).
@@ -3441,11 +3445,11 @@ informativo senza vendor lock-in.
   > **[v4.874] (2026-12-24)** **La seduta di palestra: «In esecuzione» sta su tre righe** (nome e serie, barra, tempo e
   > comandi); **con «Braccio singolo» le serie fatte si accendono come le altre, e la scheda ricorda la casella** per la prossima
   > «Esegui» (V301 porta sulla scheda quelle spuntate prima); **«Come si fa», «Sostituisci» e «Trend» stanno accanto alla foto**,
-  > sotto il nome, nell'esercizio in corso. `docs/DECISIONI.md`, 2026-12-24 (3).
+  > sotto il nome, nell'esercizio in corso (dalla [v4.930] in una riga di quattro sotto la foto, con «Variante»). `docs/DECISIONI.md`, 2026-12-24 (3).
   > **[v4.875] (2026-12-24)** **Gli avvisi della Home si aprono sopra la pagina finché non sono risolti**: le stesse carte, a
   > tutto schermo, con una X che le chiude per oggi e le lascia nella pagina; il giorno dopo, se qualcosa chiede ancora, si
   > riaprono (Luca: *«che siano fastidiosi finché non vengono risolti»*). `docs/DECISIONI.md`, 2026-12-24 (4).
-  > **[v4.876] (2026-12-24)** **Un esercizio ha le sue varianti**: in seduta «Imposta una variante» apre una casella di testo
+  > **[v4.876] (2026-12-24)** **Un esercizio ha le sue varianti**: in seduta «Imposta una variante» (dalla [v4.930] «Variante», nella riga dei comandi, con il «?» dentro la casella) apre una casella di testo
   > libero (al più 40 caratteri) con un «?» accanto e le varianti già usate a un tocco. La variante tiene la foto e i muscoli
   > dell'esercizio e ne porta il nome - «variante braccio singolo» su una riga sua sotto il nome in seduta, nel riepilogo e
   > nella riga della scheda, «Push down al cavo · braccio singolo» nel titolo del trend e nei record - e ha lo storico, i

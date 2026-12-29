@@ -35,9 +35,10 @@ class TheWorkoutIsTheMockBTest {
         assertThat(html.indexOf("class=\"session-tools\""))
                 .as("i comandi stanno sotto il nome, prima delle serie")
                 .isPositive().isLessThan(html.indexOf("class=\"session-ex-chips\""));
-        assertThat(Files.readString(CSS, StandardCharsets.UTF_8)).as("alzati accanto alla foto, larga 96 più 8 di passo")
-                .contains("details.session-exercise.is-current[open] > .session-tools {")
-                .contains("  margin: -44px 0 16px 104px;");
+        // Since 29/12 one row of equal tiles, the variant among them (Davide: «troppo alta e dispersiva questa zona»).
+        assertThat(Files.readString(CSS, StandardCharsets.UTF_8)).as("quattro tessere uguali, a tutta larghezza")
+                .contains(".session-exercise > .session-tools.has-how.has-swap { --cols: 4; }")
+                .contains("  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));");
     }
 
     @Test
@@ -64,7 +65,7 @@ class TheWorkoutIsTheMockBTest {
         String css = Files.readString(CSS, StandardCharsets.UTF_8);
         assertThat(css)
                 .contains("> .is-gap { margin-top: 48px; }")
-                .contains("> .session-row-n[data-next]::after {");
+                .contains("> :is(.session-row-n, .session-row-x)[data-next]::after {");
     }
 
     /**

@@ -48,7 +48,8 @@ class AVariantIsSetOnTheCardTest {
 
         String plain = card(page, pushdown.id());
         String at = "/sessions/" + workout.id() + "/exercises/" + pushdown.id() + "/variante";
-        assertThat(plain).contains("Imposta una variante").doesNotContain("session-exercise-variant");
+        assertThat(plain).as("one of the commands of the row").contains("<span>Variante</span>")
+                .doesNotContain("session-exercise-variant").doesNotContain("is-on");
         assertThat(plain).as("the box is bound like the column, and sends the card back alone")
                 .contains("name=\"variant\"").contains("maxlength=\"40\"").contains("action=\"" + at + "\"")
                 .contains("hx-post=\"" + at + "\"").contains("hx-target=\"#session-exercise-" + pushdown.id() + "\"");
@@ -60,7 +61,9 @@ class AVariantIsSetOnTheCardTest {
         String varied = card(page, oneArm.id());
         assertThat(varied).as("under the name of the exercise")
                 .contains("<span class=\"session-exercise-variant\">variante braccio singolo</span>");
-        assertThat(varied).contains("Variante: braccio singolo").contains("Cambia").contains("value=\"braccio singolo\"")
+        // 29/12, Davide: «dopo, variante appare sotto a nome esercizio»: the command does not say it a second time.
+        assertThat(varied).doesNotContain("Variante: braccio singolo").contains("<summary class=\"session-tool is-on\">")
+                .contains("value=\"braccio singolo\"")
                 .contains(">Nessuna variante</button>");
         assertThat(page.substring(page.indexOf("Affondi"))).as("left out for today: nothing to set")
                 .doesNotContain("session-variant-set");

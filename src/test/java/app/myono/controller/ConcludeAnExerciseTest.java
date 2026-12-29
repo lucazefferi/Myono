@@ -111,7 +111,7 @@ class ConcludeAnExerciseTest {
         assertThat(form.split("class=\"plan-tick[ \"]", -1)).hasSize(4);
         // Luca, 24/10: «Se tolgo una spunta si riapre». Le spunte restano accese.
         for (String tick : form.split("class=\"plan-tick[ \"]", -1)) {
-            assertThat(tick.substring(0, Math.min(tick.length(), tick.indexOf('>') + 1))).doesNotContain("disabled");
+            assertThat(tick.substring(0, Math.min(tick.length(), tick.indexOf('>') + 1))).doesNotContain("disabled=\"disabled\"");
         }
     }
 }

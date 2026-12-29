@@ -316,6 +316,13 @@ browser ancora la vista (`overflow-anchor`) a una cosa dentro la carta che se ne
 su un pasto tolto mandava giù la Home di 1010 punti, senza una sola chiamata a `scrollTo`. E una piega aperta arriva chiusa,
 perché il server non sa che lo era. La carta dell'alimentazione apre le sue pieghe nel testo della risposta e spegne l'aggancio
 durante lo scambio (app.js, in coda al modulo di «Pasto»): una carta nuova che si scambia intera sotto agli occhi fa lo stesso.
+La seduta di palestra, che si scambia a ogni spunta, l'ha spento sempre (`#workout-tracker`, 29/12). **E un `<details open>` che
+arriva con uno scambio manda `toggle` come se qualcuno l'avesse aperto**: chi ascolta l'apertura ricorda quale era già aperto (dal
+28/12 al 29/12 ogni spunta portava la pagina in cima all'esercizio).
+
+**Una spunta si accende al tocco, e chi ne ha bisogno ascolta `set-ticked`** (29/12, `ticks.test.mjs`): `half`, `done` o `undone`, detto
+una volta sola, dopo la validazione. Il recupero parte su `done`. Non un ascolto dell'invio: un tocco mentre la carta viaggia aspetta e
+riparte da solo, e un invio rifatto da uno script non dice a htmx quale bottone è (il nome lo mette `htmx:configRequest`).
 
 **Un'ancora che deve vincere sulla posizione di prima porta `data-anchor-wins`** (02/11). Il modulo che rimette la pagina
 dov'era (app.js, «la pagina si ricorda dov'era») lo fa a ogni caricamento dello stesso percorso, ancora o no: e' voluto per i

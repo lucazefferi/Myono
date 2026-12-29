@@ -41,8 +41,8 @@ class TheHowToTravelsWithTheWorkoutTest {
         // a sinistra. Dal 10/12 sono tre, con «Trend», e le scritte sono corte: «Come si fa», «Sostituisci».
         String tools = app.myono.view.TemplatePages.element(squatCard, "class=\"session-tools ");
         assertThat(tools).contains("Come si fa").contains("Sostituisci");
-        assertThat(tools.indexOf("Come si fa")).as("a sinistra di «Sostituisci»")
-                .isLessThan(tools.indexOf("Sostituisci"));
+        assertThat(tools).as("nell'ordine in cui si vedono, «Variante» fra loro dal 29/12: chi li ascolta li trova uguali")
+                .containsSubsequence("Come si fa", "Sostituisci", "Variante", "Trend");
         // Since 23/12 they sit under the name, beside the photo, before the sets (Luca: «I tre comandi in alto sotto nome
         // esercizio»); from 21/12 to then at the foot of the card.
         assertThat(squatCard.indexOf("session-tools")).as("sotto il nome, prima delle serie")

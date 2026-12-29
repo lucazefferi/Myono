@@ -70,12 +70,12 @@ class TheRestStopsWhenTheWorkoutEndsTest {
 
     /**
      * Le sole ragioni per spegnere il recupero: la pagina senza il contatore che corre (J1), un 422
-     * sulla spunta, la spunta tolta, «Salta». Un ascolto che spegne per altro - il tocco di «Termina»,
+     * sulla spunta, la spunta tolta o a metà (29/12), «Salta». Un ascolto che spegne per altro - il tocco di «Termina»,
      * con qualunque selettore - no (V9).
      */
     private static final java.util.List<String> REASONS_TO_STOP = java.util.List.of(
             "'.session-counter[data-session-running]'", "detail.xhr.status === 422",
-            "premuto.getAttribute('aria-pressed') === 'true'", "closest('[data-rest-stop]')");
+            "event.detail.outcome !== 'done'", "closest('[data-rest-stop]')");
 
     /** J1: si spegne quando dopo uno scambio il contatore che corre non c'è più, e non all'invio di «Termina». */
     static boolean stopsWithTheWorkout(String js) {
@@ -94,20 +94,20 @@ class TheRestStopsWhenTheWorkoutEndsTest {
     }
 
     /**
-     * J2: prima di far partire (o spegnere) il recupero, la domanda di casa sulla validazione - la
-     * condizione intera, e il ritorno subito dopo: un {@code if} che non e' mai vero passava (V10).
+     * J2: prima di accendere la spunta e di dire al recupero cosa ha fatto ({@code set-ticked}, 29/12; fino ad allora
+     * il recupero ascoltava l'invio da se'), la domanda di casa sulla validazione - la condizione intera, e il ritorno
+     * subito dopo: un {@code if} che non e' mai vero passava (V10). E il recupero ascolta solo quella notizia.
      */
     static boolean asksTheValidationFirst(String js) {
-        String block = restBlock(js);
-        int listener = block.indexOf("document.addEventListener('submit'");
-        if (listener < 0) {
+        int tick = js.indexOf("tick.matches('button[name=\"toggle\"]')");
+        if (tick < 0 || restBlock(js).contains("addEventListener('submit'")) {
             return false;
         }
-        String submit = block.substring(listener);
-        Matcher asks = Pattern.compile("if \\(window\\.myonoRefuses && premuto\\.form && "
-                + "window\\.myonoRefuses\\(premuto\\.form, premuto\\)\\) \\{\\s*return;\\s*\\}").matcher(submit);
-        int acts = submit.indexOf("premuto.getAttribute('aria-pressed')");
-        return asks.find() && acts > asks.start();
+        String submit = js.substring(tick, js.indexOf("}, true);", tick));
+        Matcher asks = Pattern.compile("if \\(window\\.myonoRefuses && "
+                + "window\\.myonoRefuses\\(tick\\.form, tick\\)\\) return;").matcher(submit);
+        return asks.find() && submit.indexOf("answer(tick)") > asks.start()
+                && restBlock(js).contains("addEventListener('set-ticked'");
     }
 
     /** Il 422 del server su una spunta spegne il recupero partito all'invio. */
@@ -220,7 +220,7 @@ class TheRestStopsWhenTheWorkoutEndsTest {
         assertThat(stopsWithTheWorkout(js.replace(block, block + "\n  document.addEventListener('click', function (event) {"
                 + " if (event.target.closest('form.session-actions-finish')) { spegni(); } });"))).isFalse();
         // J2 tolto.
-        assertThat(asksTheValidationFirst(js.replace("window.myonoRefuses(premuto.form, premuto)", "false"))).isFalse();
+        assertThat(asksTheValidationFirst(js.replace("window.myonoRefuses(tick.form, tick)", "false"))).isFalse();
         assertThat(aRefusedTickStopsTheRest(js.replace("detail.xhr.status === 422 && detail.elt", "false && detail.elt")))
                 .isFalse();
         // J3 sull'evento sbagliato, o con la frase singola che svuota il modulo a ogni chiamata.
@@ -233,8 +233,8 @@ class TheRestStopsWhenTheWorkoutEndsTest {
         assertThat(stopsWithTheWorkout(js.replace(block, block
                 + "\n  document.addEventListener('submit', function (event) { if (event.target.matches('form[action$=\"/finish\"]')) { spegni(); } });")))
                 .as("V9").isFalse();
-        assertThat(asksTheValidationFirst(js.replace("window.myonoRefuses && premuto.form && window.myonoRefuses(",
-                "window.myonoRefuses && !premuto.form && window.myonoRefuses("))).as("V10").isFalse();
+        assertThat(asksTheValidationFirst(js.replace("window.myonoRefuses && window.myonoRefuses(tick.form",
+                "!window.myonoRefuses && window.myonoRefuses(tick.form"))).as("V10").isFalse();
         assertThat(showsEveryHaltedField(js.replace("errors.map(function (error) { return error.elt; })",
                 "errors.map(function (error) { return field; })"))).as("V11").isFalse();
         assertThat(theRefusalIsSaidAndGoes(js.replace("frase.textContent = modulo.dataset.refused;",

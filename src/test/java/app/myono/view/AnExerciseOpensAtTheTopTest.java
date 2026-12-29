@@ -39,6 +39,24 @@ class AnExerciseOpensAtTheTopTest {
                 .contains("behavior: 'instant'").contains("requestAnimationFrame(place)");
     }
 
+    /**
+     * A tick swaps the card, and a new {@code <details open>} has just opened for the browser: from 28/12 every tick sent the page
+     * to the top of the exercise (Davide, 29/12, with a video: <i>«non deve ricaricare con le esecuzioni unilaterali»</i>).
+     */
+    @Test
+    @DisplayName("la carta che torna da una spunta non si è aperta: la pagina resta dov'è, e la carta non sbiadisce")
+    void theCardOfATickStaysWhereItIs() throws IOException {
+        String accordion = between(ScriptSource.code(ScriptSource.APP), "card.matches('details.session-exercise')", "}, true);");
+        int same = accordion.indexOf("if (card.id === openOne) return;");
+        assertThat(same).as("lo stesso esercizio").isPositive().isLessThan(accordion.indexOf("window.myonoExerciseOnTop(card);"));
+        assertThat(accordion).as("chiuso e riaperto a mano, si apre di nuovo in cima")
+                .contains("if (card.id === openOne) openOne = null;");
+
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
+        assertThat(css).as("Chromium ancorava la vista alla carta che se ne va: 1079 punti").contains("#workout-tracker { overflow-anchor: none; }")
+                .contains("form.htmx-request:not(.is-ticking) { opacity: .55; }").doesNotContain("form.htmx-request { opacity");
+    }
+
     @Test
     @DisplayName("la carta ferma e il recupero contano fra i limiti dello schermo")
     void theCardsThatStandStillAreCounted() throws IOException {
