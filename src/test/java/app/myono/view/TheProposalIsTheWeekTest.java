@@ -278,7 +278,13 @@ class TheProposalIsTheWeekTest {
         model.put("startKm", new java.math.BigDecimal("20"));
         assertThat(TemplatePages.element(page(model), "class=\"typical-said\""))
                 .contains("Con 3 allenamenti a settimana resta fuori: Palestra, CrossFit.")
-                .contains("Parto da 20 km di corsa a settimana.").doesNotContain("Ne hai chiesti di più");
+                .contains("Parto da 20 km di corsa a settimana.").doesNotContain("Ne hai chiesti di più")
+                .doesNotContain("Corse dure").doesNotContain("nota della gara");
+        model.put("raceRuns", List.of("run.write.kind.HILLS", "run.write.kind.THRESHOLD"));
+        assertThat(TemplatePages.element(page(model), "class=\"typical-said\"")).contains("Corse dure per questa gara: salite, soglia.");
+        model.put("raceRuns", List.of());
+        model.put("raceNote", true);
+        assertThat(TemplatePages.element(page(model), "class=\"typical-said\"")).contains("I dettagli che hai scritto vanno nella nota della gara.");
         model.put("sessionsAWeek", (short) 1);
         model.put("leftOut", List.of("sport.running"));
         model.put("fewerThanAsked", true);

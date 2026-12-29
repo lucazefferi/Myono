@@ -91,4 +91,39 @@ class ARaceSaysItsSportTest {
                 null, null)).isEqualTo(AthleteEventService.Change.CHANGED);
         assertThat(old.getSport()).isEqualTo(SportType.TRAIL);
     }
+
+    /** 29/12: where a race is and how long, on its sheet and from a new plan. */
+    @Test
+    @DisplayName("il luogo, i chilometri e il dislivello: un numero che non si legge si dice, uno vuoto toglie, e chi non ne parla non tocca niente")
+    void whereItIsAndHowLong() {
+        AthleteEventService events = mock(AthleteEventService.class);
+        RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
+        controller(events).add(DAY, "RACE", "Trail del Conero", null, "TRAIL", null, null, null, "ventuno", "900", "Sirolo", null, refused);
+        assertThat(refused.getFlashAttributes().get("eventError")).isEqualTo("event.error.course");
+        verify(events, never()).add(any(), any(), any(), any(), any(), any(), any(), any(), any());
+        controller(events).add(DAY, "RACE", "Trail del Conero", null, "TRAIL", null, null, null, "21,5", "900", "Sirolo", null,
+                new RedirectAttributesModelMap());
+        RaceCourse conero = new RaceCourse(new java.math.BigDecimal("21.5"), 900, "Sirolo");
+        verify(events).add(ATHLETE, DAY, EventKind.RACE, "Trail del Conero", null, SportType.TRAIL, null, null, conero);
+
+        AthleteEventRepository rows = mock(AthleteEventRepository.class);
+        AthleteClock clock = mock(AthleteClock.class);
+        when(clock.today(ATHLETE)).thenReturn(DAY.minusDays(10));
+        AthleteEventService service = new AthleteEventService(rows, clock, mock(DashboardService.class), mock(AthleteResultService.class),
+                mock(RaceRuns.class));
+        AthleteEvent race = new AthleteEvent(ATHLETE, DAY, EventKind.RACE, "Trail del Conero", "Discesa ripida", SportType.TRAIL);
+        when(rows.findByIdAndUserId(race.getId(), ATHLETE)).thenReturn(Optional.of(race));
+        service.tell(ATHLETE, race.getId(), SportType.TRAIL, conero, null);
+        assertThat(race.course()).isEqualTo(conero);
+        assertThat(race.getNote()).as("senza dettagli la nota di prima resta").isEqualTo("Discesa ripida");
+        service.tell(ATHLETE, race.getId(), null, new RaceCourse(null, 1100, null), "Partenza alle 8");
+        assertThat(race.course()).isEqualTo(new RaceCourse(new java.math.BigDecimal("21.5"), 1100, "Sirolo"));
+        assertThat(race.getNote()).isEqualTo("Partenza alle 8");
+        assertThat(race.getSport()).isEqualTo(SportType.TRAIL);
+
+        service.change(ATHLETE, race.getId(), DAY, EventKind.RACE, "Conero", null, null, null, null);
+        assertThat(race.course().climb()).as("il coach in chat non parla del percorso").isEqualTo(1100);
+        service.change(ATHLETE, race.getId(), DAY, EventKind.RACE, "Conero", null, null, null, null, RaceCourse.NONE);
+        assertThat(race.course().isEmpty()).as("svuotato sul foglio").isTrue();
+    }
 }

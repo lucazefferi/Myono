@@ -22,6 +22,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
+import app.myono.service.PlanReviewer;
+import app.myono.dto.PlanWishes;
+import app.myono.dto.PlanReview;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.PlanCard;
 import app.myono.dto.ProposedWeek;
@@ -113,6 +116,34 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
     private static AthleteEventView date(EventKind kind, String title, int daysAway) {
         return new AthleteEventView(UUID.randomUUID(), NewPlanForTests.TODAY.plusDays(daysAway), kind, title, null, SportType.RUNNING, daysAway,
                 null, null, null, false);
+    }
+
+    /** 29/12: the words on the race are read by the coach, and the proposal says what became of them. */
+    @Test
+    @DisplayName("la proposta dice cosa è stato dei dettagli della gara: le corse dure scelte per lei, o la sua nota")
+    void whatBecameOfTheDetails() {
+        plan.because("RACE");
+        plan.race("RUNNING", null, "HALF", null, null, "Tanti ponti", new RedirectAttributesModelMap());
+        plan.date(null, "Genova", "3", null, new RedirectAttributesModelMap());
+        when(plan.reviewer.reads(any())).thenReturn(true);
+        when(plan.reviewer.review(any(), any(), any(), any())).thenReturn(new PlanReviewer.Prepared(null, new PlanReview(Map.of(),
+                List.of(PlanWishes.HardRun.HILLS, PlanWishes.HardRun.THRESHOLD))));
+        ExtendedModelMap read = proposed();
+        assertThat(read).containsEntry("raceRuns", List.of("run.write.kind.HILLS", "run.write.kind.THRESHOLD")).containsEntry("raceNote", false);
+
+        when(plan.reviewer.review(any(), any(), any(), any())).thenReturn(new PlanReviewer.Prepared(null, PlanReview.NONE));
+        assertThat(proposed()).containsEntry("raceRuns", List.of()).containsEntry("raceNote", true);
+        plan.race("RUNNING", null, "HALF", null, null, null, new RedirectAttributesModelMap());
+        assertThat(proposed()).as("senza parole non c'è niente da dire").containsEntry("raceNote", false);
+    }
+
+    private ExtendedModelMap proposed() {
+        plan.on("MONDAY", "WEDNESDAY", "SUNDAY");
+        plan.page(new ExtendedModelMap());
+        plan.runTheJobs();
+        ExtendedModelMap shown = new ExtendedModelMap();
+        assertThat(plan.page(shown)).isEqualTo("training/plan-proposal");
+        return shown;
     }
 
     /** The race the proposal shows for a plan with these dates. */

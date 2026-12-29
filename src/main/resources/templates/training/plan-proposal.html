@@ -88,6 +88,10 @@
             <p class="typical-said" th:with="many=${proposal.plan() == null ? 0 : proposal.plan().weeks()}">
                 <th:block th:if="${planRace != null}"
                           th:text="#{plan.week.race(${planRace.title()}, ${planRace.dayInWords(#locale)})}">Until Rome Half, Sunday 28 March.</th:block>
+                <th:block th:unless="${#lists.isEmpty(raceRuns)}"
+                          th:text="#{plan.week.raceRuns(${#strings.toLowerCase(#strings.listJoin(#messages.listMsg(raceRuns), ', '))})}">Hard runs
+                    for this race: hills, threshold.</th:block>
+                <th:block th:if="${raceNote}" th:text="#{plan.week.raceNote}">What you wrote goes in the note of the race.</th:block>
                 <th:block th:if="${planRace == null and many > 0}"
                           th:text="#{plan.week.length(${many})}">12 weeks, a little more each time.</th:block>
                 <th:block th:if="${startKm != null}"

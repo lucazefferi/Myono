@@ -2,6 +2,8 @@ package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.myono.dto.PlanWishes.HardRun;
+import app.myono.dto.PlanWishes;
 import app.myono.dto.CycleWeek;
 import app.myono.dto.PlannedDay;
 import app.myono.dto.ProgrammeSetup;
@@ -73,6 +75,27 @@ class ARaceBlockReadsLikeACoachsTest {
             assertThat(seen).as(goal + ": salite, fartlek, soglia e ripetute")
                     .contains(RunSession.HILLS, RunSession.FARTLEK, RunSession.THRESHOLD, RunSession.INTERVALS);
         }
+    }
+
+    /** 29/12: what the coach read in the details of a hilly half reaches the weeks, and only the ones that prepare it. */
+    @Test
+    @DisplayName("il giro scelto per la gara vale in costruzione e nel picco; la base e la rifinitura restano della guida")
+    void theTurnChosenForTheRace() {
+        List<HardRun> turn = List.of(HardRun.HILLS, HardRun.THRESHOLD);
+        LocalDate race = MONDAY.plusWeeks(15).plusDays(6);
+        List<WeekProgramme> guide = block(RaceGoal.HALF_MARATHON, 16, 5, "50");
+        List<WeekProgramme> chosen = ProgrammeWriter.write(RaceGoal.HALF_MARATHON, Periodisation.of(RaceGoal.HALF_MARATHON, MONDAY, race), race,
+                new ProgrammeSetup((short) 5, new BigDecimal("50"), 285, BigDecimal.ONE, Set.of()), PlanWishes.NONE, turn);
+        Set<RunSession> hard = new HashSet<>();
+        for (int i = 0; i < guide.size() - 1; i++) {
+            CyclePhase phase = guide.get(i).week().phase();
+            if (phase == CyclePhase.BUILD || phase == CyclePhase.PEAK) {
+                hard.add(quality(chosen.get(i)).session());
+            } else if (phase == CyclePhase.BASE) {
+                assertThat(quality(chosen.get(i))).as("settimana %d", i + 1).isEqualTo(quality(guide.get(i)));
+            }
+        }
+        assertThat(hard).containsExactlyInAnyOrder(RunSession.HILLS, RunSession.THRESHOLD);
     }
 
     @Test

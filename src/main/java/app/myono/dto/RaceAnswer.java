@@ -56,11 +56,6 @@ public record RaceAnswer(SportType sport, String sportName, RaceDistance distanc
         return ran == null ? null : ran.goal();
     }
 
-    /** The sport of the date in the calendar: a written name that is one of ours, «nuoto», is that one. */
-    public SportType raceSport() {
-        return sport != SportType.OTHER ? sport : SportCardBrief.ours(sportName).map(SportCardBrief.Ours::sport).orElse(sport);
-    }
-
     /** Whether «Che gara è?» has its answer: on the road the distance is the plan, and elsewhere it is said by who knows it. */
     public boolean knowsWhat() {
         return sport != null && (sport != SportType.OTHER || sportName != null && !sportName.isBlank())

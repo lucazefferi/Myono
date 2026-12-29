@@ -120,7 +120,7 @@ class TheNewPlanPagesRenderTest {
         assertThat(all("name=\"sport\" value=\"([A-Z]+)\"", page)).containsExactly("RUNNING", "TRAIL", "HYROX", "OCR", "CROSSFIT", "OTHER");
         assertThat(all("name=\"sport\" value=\"([A-Z]+)\"[^>]*checked", page)).containsExactly("RUNNING");
         assertThat(all("(?s)name=\"distanza\" value=\"[A-Z0-9]+\"[^>]*>\\s*<span>([^<]+)</span>", page))
-                .containsExactly("5 km", "10 km", "Mezza", "Maratona", "Altra distanza");
+                .containsExactly("5 km", "10 km", "Mezza", "Maratona", "Altra");
         assertThat(all("name=\"distanza\" value=\"([A-Z0-9]+)\"[^>]*checked", page)).containsExactly("HALF");
         assertThat(page).containsPattern("name=\"km\" inputmode=\"decimal\"").contains("name=\"salita\"").contains("name=\"altro\"")
                 .containsPattern("(?s)<textarea[^>]*name=\"dettagli\"[^>]*maxlength=\"300\"[^>]*>Tanti ponti</textarea>")

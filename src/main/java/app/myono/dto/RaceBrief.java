@@ -23,7 +23,7 @@ public record RaceBrief(SportType sport, String sportName, RaceCourse course, St
     }
 
     public static RaceBrief of(RaceAnswer race) {
-        return new RaceBrief(race.raceSport(), race.sport() == SportType.OTHER ? race.sportName() : null, race.course(), race.details());
+        return new RaceBrief(race.sport(), race.sport() == SportType.OTHER ? race.sportName() : null, race.course(), race.details());
     }
 
     /** Whether there is something for the coach to weigh: how it climbs, or what they wrote. */

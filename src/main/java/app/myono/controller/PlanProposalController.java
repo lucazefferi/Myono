@@ -7,6 +7,7 @@ import app.myono.dto.PlanAnswers;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanNoteSaid;
 import app.myono.dto.PlanWishes;
+import app.myono.dto.RaceBrief;
 import app.myono.dto.TextLimits;
 import app.myono.exception.NotFoundException;
 import app.myono.model.BesideChoice;
@@ -132,6 +133,12 @@ public class PlanProposalController {
         List<SportType> leftOut = PlanFromAnswers.leftOut(trains.trained(), plan.request());
         model.addAttribute("proposal", proposal);
         model.addAttribute("planRace", raceOf(proposal, answers));
+        // What became of the words on the race: the hard runs the coach chose for it, or its note in the calendar (29/12).
+        RaceBrief race = plan.request().race();
+        List<PlanWishes.HardRun> turn = joined || race.sport() == null || !plan.request().wishes().runs().isEmpty() ? List.of()
+                : plan.request().review().runs();
+        model.addAttribute("raceRuns", turn.stream().map(run -> "run.write.kind." + run.name()).toList());
+        model.addAttribute("raceNote", !joined && turn.isEmpty() && race.details() != null);
         model.addAttribute("gymCardsToWrite", proposal.week().hasGymWithoutCard() ? pendings.toWrite(plan) : 0);
         model.addAttribute("gymMethod", plan.drafted() == null || plan.drafted().failed() ? null : plan.drafted().method());
         model.addAttribute("understood", PlanNoteSaid.of(taken.wishes(), written, proposal.week(), proposal.hardRuns(), locale));

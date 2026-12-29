@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -24,6 +25,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.MessageSource;
 
+import app.myono.dto.RaceCourse;
+import app.myono.dto.RaceBrief;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.AthleteNow;
 import app.myono.model.CycleStatus;
@@ -111,6 +114,26 @@ class APlanMarksItsRaceTest {
 
         verify(events).markOnce(eq(ATHLETE), any(), eq(EventKind.RACE), eq("Maratona"), any(), any(), any(),
                 any());
+    }
+
+    /** Davide, 29/12: <i>«sport, eventuale distanza, data, luogo … per il piano e per la card in app»</i>. */
+    @Test
+    @DisplayName("la gara di un piano porta in calendario il suo sport, dove si corre, quanto è lunga e i dettagli; senza un nome è la sua distanza")
+    void whatWasSaidOfTheRaceIsOnItsDate() {
+        UUID marked = UUID.randomUUID();
+        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(marked));
+        when(messages.getMessage(eq("race.card.name.trail"), any(), any(), any())).thenReturn("Gara trail");
+        RaceCourse ten = new RaceCourse(BigDecimal.TEN, null, "Genova");
+        book.create(ATHLETE, race(null, null, TODAY.plusWeeks(10), null).towards(new RaceBrief(SportType.RUNNING, null, ten, "Veloce")));
+        verify(events).markOnce(any(), any(), any(), eq("10 km"), any(), eq(SportType.RUNNING), any(), any());
+        verify(events).tell(ATHLETE, marked, SportType.RUNNING, ten, "Veloce");
+
+        RaceCourse conero = new RaceCourse(new BigDecimal("21"), 900, "Sirolo");
+        book.create(ATHLETE, race(null, null, TODAY.plusWeeks(10), null).towards(new RaceBrief(SportType.TRAIL, null, conero, null)));
+        verify(events).markOnce(any(), any(), any(), eq("Gara trail"), any(), eq(SportType.TRAIL), any(), any());
+        book.create(ATHLETE, race(null, "Hyrox Milano", TODAY.plusWeeks(16), RaceGoal.HYROX)
+                .towards(new RaceBrief(SportType.HYROX, null, RaceCourse.NONE, null)));
+        verify(events).markOnce(any(), any(), any(), eq("Hyrox Milano"), any(), eq(SportType.HYROX), any(), any());
     }
 
     @Test
