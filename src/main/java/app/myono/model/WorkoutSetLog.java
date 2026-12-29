@@ -328,9 +328,9 @@ public class WorkoutSetLog {
 
     /** Whether what actually happened differs from what the template said it would be. */
     public boolean isDeviated() {
-        return !Objects.equals(reps, plannedReps)
+        return !app.myono.dto.PlannedRange.holds(plannedReps, reps)
                 || !equalWeight(weightKg, plannedWeightKg)
-                || !Objects.equals(restSeconds, plannedRestSeconds);
+                || !app.myono.dto.PlannedRange.holds(plannedRestSeconds, plannedRestUpToSeconds, restSeconds);
     }
 
     /**

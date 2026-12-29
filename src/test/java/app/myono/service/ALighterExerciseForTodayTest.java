@@ -102,8 +102,8 @@ class ALighterExerciseForTodayTest {
         assertThat(onScreen.sets().get(0).plannedWeightKg())
                 .as("il peso previsto era dello squat: sopra al campo del goblet squat non si scrive")
                 .isNull();
-        assertThat(onScreen.hasDeviation()).as("e non è «modificato» rispetto a un piano non suo")
-                .isFalse();
+        assertThat(onScreen.changes(java.util.Locale.ITALIAN)).as("e non è «modificato» rispetto a un piano non suo")
+                .isEmpty();
 
         act(HeavyLegsAction.UNDO_LIGHTEN);
         assertThat(todaySquat.getExerciseName()).isEqualTo("Squat");

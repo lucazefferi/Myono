@@ -101,10 +101,10 @@ class TheHeavyLegsCardRendersTest {
         String card = html.substring(start, html.indexOf("</details>", start));
 
         assertThat(card).contains("Tolto per oggi").doesNotContain("session-exercise-form")
-                .as("un segno solo: due escono dalla carta a 390").doesNotContain("badge-deviated");
+                .as("un segno solo: due escono dalla carta a 390").doesNotContain("session-changed");
         int replaced = html.indexOf("id=\"session-exercise-" + PRESSA + "\"");
-        assertThat(html.substring(replaced, html.indexOf("</summary>", replaced)))
-                .contains("Al posto di Leg press").doesNotContain("badge-deviated");
+        assertThat(html.substring(replaced, html.indexOf("</form>", replaced)))
+                .contains("Al posto di Leg press").doesNotContain("class=\"explain session-changed\"");
         assertThat(html.substring(html.lastIndexOf("<details", start), start))
                 .contains("is-left-out");
     }

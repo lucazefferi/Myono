@@ -1,7 +1,6 @@
 package app.myono.dto;
 
 import java.math.BigDecimal;
-import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -104,16 +103,15 @@ public record WorkoutSetLogView(UUID id,
     /**
      * Le tre differenze, una per colonna.
      *
-     * <p>{@link #isDeviated()} dice che QUALCOSA in questa serie è andato diversamente, e serve al
-     * coach; queste dicono QUALE, e servono alla scatola: il numero del piano si accende solo sopra
-     * il valore che è cambiato davvero. Con la sola isDeviated una ripetizione in meno accendeva
-     * anche il carico e il recupero, che erano quelli previsti.
+     * <p>{@code WorkoutSetLog.isDeviated()} dice che QUALCOSA in questa serie è andato diversamente, e serve al
+     * coach; queste dicono QUALE, e servono alla carta: il fumetto della mano che scrive
+     * ({@link WorkoutExerciseLogView#changes}) e il numero del piano, acceso solo sopra il valore che è cambiato davvero.
      *
      * <p>Falso dove il piano non dice niente: un esercizio aggiunto in palestra non ha un piano da
      * cui discostarsi, e sopra alle sue scatole non c'è nessun numero da accendere.
      */
     public boolean repsDiffer() {
-        return plannedReps != null && !Objects.equals(reps, plannedReps);
+        return plannedReps != null && !PlannedRange.holds(plannedReps, reps);
     }
 
     /** Il carico, confrontato con {@code compareTo}: 60 e 60.00 sono lo stesso carico. */
@@ -122,14 +120,8 @@ public record WorkoutSetLogView(UUID id,
     }
 
     public boolean restDiffers() {
-        return plannedRestSeconds != null && !Objects.equals(restSeconds, plannedRestSeconds);
-    }
-
-    /** Whether this set was actually done differently from what the template said. */
-    public boolean isDeviated() {
-        return !Objects.equals(reps, plannedReps)
-                || !equalWeight(weightKg, plannedWeightKg)
-                || !Objects.equals(restSeconds, plannedRestSeconds);
+        return plannedRestSeconds != null
+                && !PlannedRange.holds(plannedRestSeconds, plannedRestUpToSeconds, restSeconds);
     }
 
     private static boolean equalWeight(BigDecimal a, BigDecimal b) {

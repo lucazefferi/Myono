@@ -49,4 +49,14 @@ class TheStyleSheetsTravelWithoutCommentsIT extends DatabaseIntegrationTestBase 
             }
         }
     }
+
+    @Test
+    @DisplayName("un pezzo chiesto da htmx porta i nomi veri di app.css e app.js, con l'impronta (29/12)")
+    void aPieceSaysItsFiles() throws Exception {
+        var piece = mvc.perform(get("/login").header("HX-Request", "true")).andReturn().getResponse();
+        assertThat(piece.getHeader("X-Page-Files"))
+                .isEqualTo(urls.getForLookupPath("/css/app.css") + " " + urls.getForLookupPath("/js/app.js"))
+                .matches("/css/app-[0-9a-f]{32}\\.css /js/app-[0-9a-f]{32}\\.js");
+        assertThat(mvc.perform(get("/login")).andReturn().getResponse().getHeader("X-Page-Files")).isNull();
+    }
 }

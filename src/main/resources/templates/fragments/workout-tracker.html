@@ -1043,29 +1043,34 @@
                 <span class="badge-added" th:if="${locked and exercise.singleLimb()}"
                       th:with="limb=${exercisePhotos?.limbOf(exercise.catalogId(), exercise.exerciseName())}"
                       th:text="${limb == 'LEGS'} ? #{session.single.leg} : (${limb == 'ARMS'} ? #{session.single.arm} : #{session.single.side})">Gamba singola</span>
-                <!--/*
-                  IL SEGNO C'E' SEMPRE NEL MARKUP, nascosto finche' non serve: "modificato rispetto
-                  al piano deve apparire anche se inserisci un valore differente al piano, non c'e'
-                  bisogno di usare la spunta".
-
-                  Il server lo sapeva gia' - hasDeviation() non ha mai guardato la spunta - ma lo
-                  diceva solo ridisegnando la carta, e da quando i campi si salvano da soli la carta
-                  non viene piu' ridisegnata: il segno arrivava alla prima spunta premuta, cioe'
-                  sembrava che a farlo comparire fosse la spunta. Ora lo scopre app.js appena un
-                  valore si scosta, con lo stesso confronto che accende il numero del piano.
-
-                  La spunta dice un'altra cosa, e una sola: se quella serie l'ho fatta.
-                */-->
-                <!--/* Tolto o sostituito per oggi ha gia' il suo segno, e il piano da cui scostarsi non
-                     e' il suo: come "aggiunto", lo sostituisce invece di affiancarlo - due segni
-                     sulla stessa riga escono dalla carta a 390. */-->
-                <span class="badge-deviated"
-                      th:unless="${exercise.addedDuringSession() or exercise.leftOut() or exercise.replacedFrom() != null
-                                   or exercise.painEased() == true}"
-                      th:hidden="${!exercise.hasDeviation()}"
-                      th:text="#{session.exercise.deviated}">Changed from plan</span>
             </span>
         </summary>
+
+        <!--/* Changed from the plan (29/12, Davide, on the pill «Modificato rispetto al piano» that made the head taller: «toglilo e
+             metti una icona in alto a dx con mano con penna [...] toccandola fa vedere cosa c'era prima e cosa è stato messo dopo
+             con freccia», «in un fumetto che si apre e si chiude toccandolo o toccando fuori»). Always in the markup, hidden
+             while nothing changed: a field that saves itself does not redraw the card, it brings back this alone
+             (hx-select-oob). Outside the summary, or the tap would fold the card. An exercise added, left out, swapped or eased
+             today has its own sign, and the plan it would differ from is not its own. */-->
+        <details class="explain session-changed"
+                 th:unless="${exercise.addedDuringSession() or exercise.leftOut() or exercise.replacedFrom() != null
+                              or exercise.painEased() == true}"
+                 th:with="changes=${exercise.changes(#locale)}"
+                 th:id="'session-changed-' + ${exercise.id()}" th:hidden="${#lists.isEmpty(changes)}">
+            <summary>
+                <th:block th:replace="~{fragments/icons :: icon('writing-hand')}"></th:block>
+                <span class="sr-only" th:text="#{session.exercise.deviated}">Changed from plan</span>
+            </summary>
+            <div class="explain-body" data-explain-list>
+                <span class="session-changes-title" th:text="#{session.exercise.deviated}">Changed from plan</span>
+                <span class="session-change" th:each="change : ${changes}">
+                    <span class="session-change-what" th:text="#{${change.label()}}">Kg</span>
+                    <span class="session-change-how" th:text="${change.from() + ' → ' + change.to()}">60 → 62,5</span>
+                    <span class="session-change-sets" th:text="${change.sets() == null} ? #{session.change.all}
+                          : #{session.change.sets(${change.sets()})}">serie 1, 3</span>
+                </span>
+            </div>
+        </details>
 
         <!--/* The commands of the exercise, one row of equal tiles under its head (29/12, Davide, circling the head: «Veramente
              troppo alta e dispersiva questa zona, sistema un po' meglio le varie voci»). «Variante» is one of them: from 23/12 it
@@ -1561,6 +1566,7 @@
                                th:attr="aria-label=#{plan.field.reps}" data-autosave-field
                                th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
                                hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
+                               th:hx-select-oob="'#session-changed-' + ${exercise.id()}"
                                hx-include="closest form" hx-validate="true">
                     </span>
 
@@ -1598,6 +1604,7 @@
                                th:attr="aria-label=#{plan.field.weight}" data-autosave-field
                                th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
                                hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
+                               th:hx-select-oob="'#session-changed-' + ${exercise.id()}"
                                hx-include="closest form" hx-validate="true">
                     </span>
 
@@ -1628,6 +1635,7 @@
                                th:attr="aria-label=#{plan.field.rest}" data-autosave-field
                                th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
                                hx-trigger="blur changed" hx-swap="none" hx-disabled-elt="unset"
+                               th:hx-select-oob="'#session-changed-' + ${exercise.id()}"
                                hx-include="closest form" hx-validate="true">
                     </span>
 

@@ -87,7 +87,11 @@ class TheBarPagesArriveWithoutReloadingTest {
                 .contains("if (releaseOf(doc) !== releaseOf(document)) {").contains("interaPagina(url);");
         String release = js.substring(js.indexOf("function releaseOf(root) {"));
         release = release.substring(0, release.indexOf("\n  }") + 4);
-        assertThat(release).contains("link[rel=\"stylesheet\"][href*=\"/css/app\"]").contains("script[src*=\"/js/app\"]");
+        assertThat(release).as("gli stessi due file della seduta aperta durante un rilascio (29/12)")
+                .contains("window.myonoPageFiles(root)");
+        String files = js.substring(js.indexOf("window.myonoPageFiles = function (root) {"));
+        assertThat(files.substring(0, files.indexOf("\n  };")))
+                .contains("link[rel=\"stylesheet\"][href*=\"/css/app\"]").contains("script[src*=\"/js/app\"]");
         assertThat(release).as("e lo stile: un'app aperta in Bento mentre l'account passa a Vetro (V299, 23/12) mostrava la Home di"
                 + " uno vestita dall'altro").contains("root.documentElement.getAttribute('data-style')");
         String layout = withoutMarkupComments(read(LAYOUT));

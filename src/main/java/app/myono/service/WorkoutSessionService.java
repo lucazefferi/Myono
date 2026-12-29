@@ -3134,7 +3134,7 @@ public class WorkoutSessionService {
      *
      * @param replaced l'esercizio è stato sostituito per oggi: il peso previsto era dell'esercizio
      *                 della scheda, e sopra al campo dell'alternativa si leggeva «100» di squat - con
-     *                 il segno «modificato rispetto al piano» acceso per un piano che non è suo.
+     *                 la mano di «modificato rispetto al piano» accesa per un piano che non è suo.
      *                 Ripetizioni e recuperi restano, sono il ritmo della seduta.
      */
     private static WorkoutSetLogView toView(WorkoutSetLog set, boolean replaced) {

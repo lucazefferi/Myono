@@ -136,7 +136,7 @@ class TheExerciseCardHeadTest {
                 "name=\"rest-", "name=\"weight-", "name=\"reps-", "data-session-running", "data-session-clock",
                 "data-session-started", "data-autosave", "data-autosave-field", "data-autosave-fallback",
                 "data-autosave-flag", "class=\"session-cell", "class=\"session-plan", "class=\"session-box\"",
-                "class=\"badge-deviated\"", "class=\"card session-exercise", "class=\"note-saved\"",
+                "class=\"explain session-changed\"", "class=\"card session-exercise", "class=\"note-saved\"",
                 "data-add-exercise-cards=\"#workout-tracker .session-exercise\"", "data-invalid-below",
                 "data-refused=", "id=\"workout-tracker\"")) {
             assertThat(page).as(hook).contains(hook);
