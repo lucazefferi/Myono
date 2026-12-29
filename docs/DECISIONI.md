@@ -754,6 +754,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
 - 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
+- 2026-12-29 (12) — «Ieri hai allenato il gomito con abductor machine»: la frase nomina solo quello che ha caricato quella zona
 - 2026-12-29 (11) — In seduta la spunta risponde al dito, il recupero aspetta il secondo lato, e la testata dell'esercizio è bassa
 - 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
 - 2026-12-28 (14) — Le barre ondulate escono: ogni barra di avanzamento è a tacche, come le calorie
@@ -66927,3 +66928,14 @@ Trovato per strada: una serie aggiunta quando le altre erano tutte fatte aveva u
 
 Prove: `ticks.test.mjs`, `AnExerciseOpensAtTheTopTest`, `OneTickCutInTwoTest`, `TheRestStopsWhenTheWorkoutEndsTest`,
 `AnAddedSetByMistakeCanBeRemovedTest`, `AVariantIsSetOnTheCardTest`, `TheWorkoutIsTheMockBTest`.
+
+## 2026-12-29 (12) — «Ieri hai allenato il gomito con abductor machine»: la frase nomina solo quello che ha caricato quella zona
+
+Sotto un curl, in seduta: «Ieri hai allenato bicipite e gomito con abductor machine e adductor machine». Davide: *«il gomito non c'entra un
+cazzo con abductor e adductor machine»*. Le zone erano giuste, perché ieri c'era anche una tirata; i nomi no: la frase prendeva i primi
+due esercizi della giornata, qualunque cosa avessero caricato. Lo stesso con una gara o una corsa di ieri, che passavano davanti a tutto.
+
+Ora ogni cosa fatta si porta le sue zone, e la frase nomina solo quello che ha caricato le zone di cui parla
+(`RecentlyTrained.Done.on`). Se il consiglio c'è o no, e quanto abbassa, non cambia.
+
+Prova: `GymPainTest.onlyWhatLoadedTheZoneIsNamed`.

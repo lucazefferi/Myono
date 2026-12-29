@@ -54,15 +54,47 @@ public class RecentlyTrained {
         this.clock = clock;
     }
 
+    /** One thing done, with the zones it loaded: an activity, an exercise of the gym, or a race with its title. */
+    private record Loaded(SportType sport, String exercise, String race, Set<BodyArea> zones) {
+    }
+
     /**
-     * Quello che è stato allenato in un giorno: le discipline e gli esercizi, per le parole del carico, e i titoli delle
-     * gare.
+     * What was done on a day, in words: the disciplines, the exercises, the titles of the races. Each keeps the zones it loaded:
+     * a sentence that names a zone takes its words from {@link #on}. Until 29/12 it took the first two exercises of the day, and
+     * under a curl Davide read <i>«ieri hai allenato bicipite e gomito con abductor machine e adductor machine»</i>.
      */
-    record Done(List<SportType> sports, List<String> exercises, List<String> races) {
+    record Done(List<Loaded> all) {
+
+        Done {
+            all = List.copyOf(all);
+        }
+
+        List<SportType> sports() {
+            return all.stream().map(Loaded::sport).filter(java.util.Objects::nonNull).distinct().toList();
+        }
+
+        List<String> exercises() {
+            return all.stream().map(Loaded::exercise).filter(java.util.Objects::nonNull).distinct().toList();
+        }
+
+        List<String> races() {
+            return all.stream().map(Loaded::race).filter(java.util.Objects::nonNull).distinct().toList();
+        }
+
+        /** Only what loaded one of these zones. */
+        Done on(Set<BodyArea> zones) {
+            return new Done(all.stream().filter(one -> one.zones().stream().anyMatch(zones::contains)).toList());
+        }
 
         /** Qualcosa da dire a parole: le gare hanno già la loro disciplina fra le discipline, quando l'atleta l'ha detta. */
         boolean any() {
-            return !sports.isEmpty() || !exercises.isEmpty();
+            return !sports().isEmpty() || !exercises().isEmpty();
+        }
+
+        private Set<BodyArea> zones() {
+            Set<BodyArea> zones = EnumSet.noneOf(BodyArea.class);
+            all.forEach(one -> zones.addAll(one.zones()));
+            return zones;
         }
     }
 
@@ -80,10 +112,8 @@ public class RecentlyTrained {
     Recent of(UUID userId, LocalDate today, ZoneId zone) {
         LocalDate yesterday = today.minusDays(1);
         LocalDate dayBefore = today.minusDays(2);
-        Set<BodyArea> workedYesterday = EnumSet.noneOf(BodyArea.class);
-        Set<BodyArea> workedBefore = EnumSet.noneOf(BodyArea.class);
-        List<SportType> sportsYesterday = new ArrayList<>();
-        List<SportType> sportsBefore = new ArrayList<>();
+        List<Loaded> doneYesterday = new ArrayList<>();
+        List<Loaded> doneBefore = new ArrayList<>();
         List<RecentTrainingRepository.Done> workouts = recent.workouts(userId, dayBefore, yesterday, zone);
         // Uno sport «Altro» col suo nome (il titolo dell'allenamento) carica quello che la lettura del nome dice (14/11).
         List<String> names = workouts.stream().filter(done -> NamedSports.namedByTheAthlete(done.sport(), done.source()))
@@ -91,46 +121,25 @@ public class RecentlyTrained {
         java.util.Map<String, SportLoad> named = names.isEmpty() ? java.util.Map.of() : namedSports.of(userId, names);
         for (RecentTrainingRepository.Done done : workouts) {
             SportType sport = SportType.normalize(done.sport());
-            boolean wasYesterday = done.day().equals(yesterday);
             SportLoad read = NamedSports.namedByTheAthlete(done.sport(), done.source())
                     ? NamedSports.readFor(named, done.title()) : null;
-            (wasYesterday ? workedYesterday : workedBefore).addAll(read != null ? PainAdaptation.loadedBy(read)
-                    : PainAdaptation.loadedBy(sport));
-            addOnce(wasYesterday ? sportsYesterday : sportsBefore, sport);
+            (done.day().equals(yesterday) ? doneYesterday : doneBefore).add(new Loaded(sport, null, null,
+                    read != null ? PainAdaptation.loadedBy(read) : PainAdaptation.loadedBy(sport)));
         }
-        List<String> gymYesterday = new ArrayList<>();
-        List<String> gymBefore = new ArrayList<>();
         for (RecentTrainingRepository.Exercise exercise : recent.gymExercises(userId, dayBefore, yesterday, zone)) {
-            boolean wasYesterday = exercise.day().equals(yesterday);
-            catalog.find(exercise.catalogId()).or(() -> catalog.named(exercise.name()))
-                    .flatMap(PainAdaptation::loadedBy)
-                    .ifPresent(zones -> (wasYesterday ? workedYesterday : workedBefore).addAll(zones));
-            if (exercise.name() != null) {
-                addOnce(wasYesterday ? gymYesterday : gymBefore, exercise.name());
-            }
+            (exercise.day().equals(yesterday) ? doneYesterday : doneBefore).add(new Loaded(null, exercise.name(), null,
+                    catalog.find(exercise.catalogId()).or(() -> catalog.named(exercise.name()))
+                            .flatMap(PainAdaptation::loadedBy).orElse(Set.of())));
         }
-        List<String> racesYesterday = new ArrayList<>();
-        List<String> racesBefore = new ArrayList<>();
         for (RecentTrainingRepository.Race race : recent.races(userId, dayBefore, yesterday)) {
-            boolean wasYesterday = race.day().equals(yesterday);
-            if (race.sport() != null && !race.sport().isBlank()) {
-                SportType sport = SportType.normalize(race.sport());
-                (wasYesterday ? workedYesterday : workedBefore).addAll(PainAdaptation.loadedBy(sport));
-                addOnce(wasYesterday ? sportsYesterday : sportsBefore, sport);
-            }
-            if (race.title() != null && !race.title().isBlank()) {
-                addOnce(wasYesterday ? racesYesterday : racesBefore, race.title().strip());
-            }
+            SportType sport = race.sport() == null || race.sport().isBlank() ? null : SportType.normalize(race.sport());
+            (race.day().equals(yesterday) ? doneYesterday : doneBefore).add(new Loaded(sport, null,
+                    race.title() == null || race.title().isBlank() ? null : race.title().strip(),
+                    sport == null ? Set.of() : PainAdaptation.loadedBy(sport)));
         }
-        return new Recent(new Worked(workedYesterday, workedBefore),
-                new Done(sportsYesterday, gymYesterday, racesYesterday),
-                new Done(sportsBefore, gymBefore, racesBefore));
-    }
-
-    private static <T> void addOnce(List<T> into, T value) {
-        if (!into.contains(value)) {
-            into.add(value);
-        }
+        Done dayOne = new Done(doneYesterday);
+        Done dayTwo = new Done(doneBefore);
+        return new Recent(new Worked(dayOne.zones(), dayTwo.zones()), dayOne, dayTwo);
     }
 
     // ---------- le parole ----------

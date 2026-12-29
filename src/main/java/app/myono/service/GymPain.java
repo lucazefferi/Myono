@@ -800,11 +800,12 @@ public class GymPain {
      * zone prima che abbiano recuperato»: quando, quali zone, con cosa - la gara per titolo, gli esercizi della palestra, o le
      * discipline - e perché conta. In prosa e senza parentesi (02/12, DA-FARE §118, Luca: «va sempre spiegato in modo chiaro e
      * che faccia capire l'adattività intelligente all'utente il motivo per cui abbassare o sostituire»): era «le zone che hai
-     * allenato ieri (colloe polso: palestra (curl ...)) sono ancora stanche».
+     * allenato ieri (colloe polso: palestra (curl ...)) sono ancora stanche». It names only what
+     * loaded those zones (29/12, {@link RecentlyTrained.Done#on}).
      */
     private String tiredCause(Set<BodyArea> zones, RecentlyTrained.Recent recent, Locale locale) {
         boolean yesterday = zones.stream().anyMatch(recent.worked().yesterday()::contains);
-        RecentlyTrained.Done day = yesterday ? recent.yesterday() : recent.dayBefore();
+        RecentlyTrained.Done day = (yesterday ? recent.yesterday() : recent.dayBefore()).on(zones);
         return text(yesterday ? "pain.gym.cause.tiredYesterday" : "pain.gym.cause.tiredDayBefore", locale,
                 RecentlyTrained.zonesInWords(zones, messages, locale), withWhat(day, locale));
     }
