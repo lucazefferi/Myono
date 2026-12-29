@@ -59,7 +59,7 @@ class WhatIsAheadIsRecappedTest {
 
     private AthleteEventView race(String title, long daysAway) {
         return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), EventKind.RACE,
-                title, null, SportType.RUNNING, daysAway, null, null, null, false);
+                title, null, SportType.RUNNING, daysAway, null, false);
     }
 
     private Model open() {
@@ -128,15 +128,16 @@ class WhatIsAheadIsRecappedTest {
 
     /**
      * <b>La gara di oggi gia' finita la riga la tratta come passata</b>: chiede il risultato, e
-     * mostra il tempo quando c'e'. A dirlo e' la fine della gara al momento della richiesta (alle 9
-     * del mattino una 5 km delle 8 da mezz'ora e' finita, una delle 10 no), non la data.
+     * mostra il tempo quando c'e'. A dirlo e' {@code AthleteEventService.overToday} (la sua corsa e'
+     * arrivata, o il risultato e' scritto), non la data.
      */
     @Test
     @DisplayName("le gare di oggi gia' finite sono dette alla pagina; quelle che devono ancora finire no")
     void theRacesOverTodayAreNamed() {
-        AthleteEventView over = timed("5k delle 8", 8, 30);
-        AthleteEventView later = timed("10k delle 10", 10, 60);
-        when(events.forTheDashboard(ATHLETE)).thenReturn(List.of(over, later, race("Senza ora", 0)));
+        AthleteEventView over = race("5k", 0);
+        AthleteEventView later = race("10k", 0);
+        when(events.forTheDashboard(ATHLETE)).thenReturn(List.of(over, later));
+        when(events.overToday(ATHLETE, List.of(over, later))).thenReturn(java.util.Set.of(over.id()));
 
         @SuppressWarnings("unchecked")
         java.util.Set<UUID> ended = (java.util.Set<UUID>) open().getAttribute("endedToday");
@@ -144,10 +145,6 @@ class WhatIsAheadIsRecappedTest {
         assertThat(ended).containsExactly(over.id());
     }
 
-    private AthleteEventView timed(String title, int hour, int minutes) {
-        return new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.RACE, title, null,
-                SportType.RUNNING, 0, LocalTime.of(hour, 0), (short) minutes, null, false);
-    }
 
     /**
      * <b>La data da correggere c'è sempre</b> (04/11, Luca: <i>«verifica che ogni cosa sia effettivamente

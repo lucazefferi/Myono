@@ -69,9 +69,8 @@ public interface AthleteResultRepository extends JpaRepository<AthleteResult, UU
      * tre giorni. Quello che non viene registrato entro allora resta nello storico come una gara
      * senza tempo, che è la verità.
      *
-     * <p>L'ora della fine non è in questa query ma in {@link AthleteEvent#endsAt()}: il giorno lo
-     * filtra il database, perché è quello che l'indice sa fare, e l'orario lo decide Java, perché
-     * è un conto fra una data, un'ora e dei minuti. Al massimo tornano quattro righe da scartare.
+     * <p>Today's are in the answer too: whether they are over is not in this query but in
+     * {@code RacesWaitingForAResult}, which looks for their workout.
      */
     @Query("""
             SELECT e FROM AthleteEvent e

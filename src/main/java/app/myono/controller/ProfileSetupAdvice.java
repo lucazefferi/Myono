@@ -45,9 +45,8 @@ public class ProfileSetupAdvice {
     /**
      * The athlete themselves, for the two things the layout decides rather than a page.
      *
-     * <p>Today that is one: whether to offer the way back into the guided setup. It rides on the same
-     * per-request read the banners below already do, so the menu costs nothing to draw. Null on the
-     * anonymous pages, which have no menu either.
+     * <p>It rides on the same per-request read the banners below already do, so it costs nothing to draw. Null on the
+     * anonymous pages.
      */
     @ModelAttribute("athlete")
     public AthleteProfile athlete() {
@@ -57,13 +56,9 @@ public class ProfileSetupAdvice {
     /**
      * What is still missing, most consequential first.
      *
-     * <p>Order is the message: an unfinished setup comes first, then a missing maximum heart rate, which means
-     * nothing can be calculated at all, then an incomplete profile, which means the coach is guessing. Fixing them
-     * in that order is fixing them in the order that helps.
-     *
-     * <p>All of them are shown at once rather than one at a time. A queue that reveals the next
-     * task only after the previous one is done makes finishing feel like whack-a-mole, and hides
-     * how much is left.
+     * <p>A missing maximum heart rate first, which means nothing can be calculated at all, then an incomplete profile, which
+     * means the coach is guessing. An open setup is not one of them since 28/12: until it is finished no other page opens
+     * ({@code OnboardingGate}).
      */
     @ModelAttribute("setupBanners")
     public List<SetupBanner> setupBanners(HttpServletRequest request) {
@@ -80,20 +75,6 @@ public class ProfileSetupAdvice {
             return List.of();
         }
         List<SetupBanner> banners = new ArrayList<>(2);
-
-        // First, and above everything else: the guided setup is still open.
-        //
-        // Reported by Davide, from the step that sends the athlete to the schedule builder - "dopo
-        // salva scheda rimane bloccato, manca bottone avanti". He was right: the setup deliberately
-        // hands them over to real pages (the builder, the importer) and the only
-        // way back was the menu entry, which is behind the hamburger. This is the way back, on every
-        // page, for as long as the setup is unfinished.
-        // /welcome and not the step where they stopped: the door of the setup shows every step with its state, and
-        // knowing the open one here would cost the setup's queries on every page of whoever has not finished it.
-        if (profile.onboardingPending()) {
-            banners.add(new SetupBanner("setup.banner.onboarding.title",
-                    "setup.banner.onboarding", "setup.banner.action.onboarding", "/welcome"));
-        }
 
         // Not on the profile page itself: an invitation to go where you already are is noise, and
         // worse, it reads as though the form you are looking at did not save. getRequestURI()
@@ -121,32 +102,25 @@ public class ProfileSetupAdvice {
 
     /**
      * Il foglio del primo che manca fra quelli che la frase nomina, nel suo ordine ({@link #missing}): il peso e l'altezza
-     * sono «Corpo», il sesso «Età e sesso», quanto ti muovi «Attività». Chiamato solo con il profilo incompleto e la
-     * frequenza massima calcolabile, quindi uno dei quattro manca.
+     * sono «Corpo», il sesso «Età e sesso». Chiamato solo con il profilo incompleto e la frequenza massima calcolabile,
+     * quindi uno dei tre manca.
      */
     private static ProfileSheet firstMissing(AthleteProfile profile) {
-        if (profile.weightKg() == null || profile.heightCm() == null) {
-            return ProfileSheet.CORPO;
-        }
-        if (profile.sex() == null) {
-            return ProfileSheet.ETA;
-        }
-        return ProfileSheet.ATTIVITA;
+        return profile.weightKg() == null || profile.heightCm() == null ? ProfileSheet.CORPO : ProfileSheet.ETA;
     }
 
     /**
-     * What the profile still lacks for the estimates, in the athlete's words: «quanto ti muovi», «il peso,
-     * l'altezza e quanto ti muovi».
+     * What the profile still lacks for the estimates, in the athlete's words: «il sesso», «il peso, l'altezza e il sesso».
      *
      * <p>The banner said «Aggiungi peso, altezza e obiettivi» to everybody with an incomplete profile: to an athlete
      * who had weight and height and lacked only how active she is, on every page, the error pages included - and
      * goals are not even part of what makes a profile incomplete, they have their own reminder on the home
-     * (verifiche del taglio 9, 27/09). The four fields of {@link AthleteProfile#isIncomplete} other than the heart
+     * (verifiche del taglio 9, 27/09). The three fields of {@link AthleteProfile#isIncomplete} other than the heart
      * rate, which has its own banner.
      */
     private String missing(AthleteProfile profile) {
         Locale locale = LocaleContextHolder.getLocale();
-        List<String> words = new ArrayList<>(4);
+        List<String> words = new ArrayList<>(3);
         if (profile.weightKg() == null) {
             words.add(messages.getMessage("setup.missing.weight", null, locale));
         }
@@ -155,9 +129,6 @@ public class ProfileSetupAdvice {
         }
         if (profile.sex() == null) {
             words.add(messages.getMessage("setup.missing.sex", null, locale));
-        }
-        if (profile.lifestyle() == null) {
-            words.add(messages.getMessage("setup.missing.lifestyle", null, locale));
         }
         if (words.size() <= 1) {
             return words.isEmpty() ? "" : words.get(0);

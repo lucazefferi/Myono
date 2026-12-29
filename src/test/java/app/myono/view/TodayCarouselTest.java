@@ -219,7 +219,7 @@ class TodayCarouselTest {
     @DisplayName("una gara segnata oggi è la prima carta di «Oggi», al posto del riposo, e conta nel «+N»")
     void aRaceTodayIsNotRest() {
         app.myono.dto.AthleteEventView race = new app.myono.dto.AthleteEventView(UUID.randomUUID(), TODAY,
-                app.myono.model.EventKind.RACE, "Mezza Maratona di Roma", null, SportType.RUNNING, 0, null, null, null, false);
+                app.myono.model.EventKind.RACE, "Mezza Maratona di Roma", null, SportType.RUNNING, 0, null, false);
         PlannedSessionView monday = session(SportType.RUNNING, TODAY.plusDays(1), null, PlannedStatus.PLANNED);
         List<DayPlan.Slide> slides = DayPlan.slides(List.of(new DayPlan(TODAY, List.of()),
                 new DayPlan(TODAY.plusDays(1), List.of(monday))), TODAY, List.of(race));

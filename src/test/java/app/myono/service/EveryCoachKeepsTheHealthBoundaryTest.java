@@ -37,7 +37,6 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "ChatService.java", "il prompt e' SecureCoachPrompt.systemPrompt, provato qui sotto dal vivo",
             "SelfReportNotes.java", "estrae una nota da cio' che l'atleta ha scritto, non consiglia",
             "ExerciseReader.java", "classifica il carico di un esercizio, risponde in JSON",
-            "GoalTextReader.java", "legge l'obiettivo scritto dall'atleta, risponde in JSON",
             "ScheduleVisionService.java", "trascrive una scheda fotografata, di palestra o a blocchi, in JSON",
             "PlanNoteReader.java", "traduce il riquadro di «Nuovo piano» in giorni della settimana e discipline del piano,"
                     + " in JSON",
@@ -88,7 +87,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
 
     /**
      * Un'esenzione vale per il nome di un file, e copre la chiamata che c'era quando è stata scritta:
-     * una seconda chiamata al modello in {@code ChatService} o in {@code GoalTextReader} non la
+     * una seconda chiamata al modello in {@code ChatService} o in {@code PlanNoteReader} non la
      * guardava nessuno (S-184). Ogni file esente ne ha una sola; chi ne aggiunge un'altra decide per
      * quella, qui.
      */
@@ -127,7 +126,6 @@ class EveryCoachKeepsTheHealthBoundaryTest {
     private static final Map<String, String> UNCHECKED = Map.of(
             "SelfReportNotes.java", "trascrive parole dell'atleta: «prendo l'Oki per il ginocchio»"
                     + " e' un fatto suo, e va ricordato",
-            "GoalTextReader.java", "risponde con un'etichetta da un elenco chiuso, in JSON",
             "PlanNoteReader.java", "risponde con giorni della settimana e discipline del piano, in JSON: il resto si"
                     + " butta, e l'atleta legge solo la riga che ne scrive Java sotto «Piano creato»",
             "SportNameReader.java", "risponde con valori di un elenco chiuso e due caselle, in JSON: un valore fuori"

@@ -1380,7 +1380,8 @@
       reveal('[data-health-quick-grant]', typeof native.requestWorkoutAccess === 'function');
       reveal('[data-health-quick-open]', canOpenSettings);
       message('ready');
-      if ((askedFromTop() || pendingTop) && !nothingToSync) {
+      // «Collega» on the first Home (28/12): the phone's own sheet comes up now, not some seconds later over the guide.
+      if ((askedFromTop() || pendingTop || card.dataset.readNow === '1') && !nothingToSync) {
         pendingTop = false;
         run(false, true);
       } else maybeAuto();

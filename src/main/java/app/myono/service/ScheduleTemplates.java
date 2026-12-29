@@ -40,7 +40,7 @@ import app.myono.repository.UserDisciplineRepository;
 @Service
 public class ScheduleTemplates {
 
-    /** Il chilometro secco di chi non l'ha detto né si ricava ({@link #flatPaceOf}): lo stesso ripiego di {@code PlanCalendar.specOf}. */
+    /** The flat kilometre when neither it nor the years of running are known: the middle of the distribution. */
     static final int PACE_IF_UNSAID = 300;
 
     private final UserDisciplineRepository disciplines;
@@ -128,8 +128,7 @@ public class ScheduleTemplates {
                     accounts.findById(userId).map(UserAccount::getSex).orElse(null), locale));
             return form;
         }
-        Integer declared = flatPaceOf(disciplines.findFor(userId));
-        int flat = declared != null ? declared : PACE_IF_UNSAID;
+        int flat = paceFor(disciplines.findFor(userId));
         List<PlanBlocksForm.BlockRow> rows = new ArrayList<>();
         switch (template) {
             case RUN_EASY, TRAIL_EASY -> {
@@ -320,6 +319,25 @@ public class ScheduleTemplates {
         return race == null ? null : race - PlanWriter.HYROX_RUN_OVER_FLAT;
     }
 
+    /**
+     * The flat kilometre every session is written on: the athlete's, or the one of their years of running (28/12). The setup
+     * and the plan no longer ask it, and 5:00 for everybody sent who has just started to run easy at 6:35. The running test
+     * corrects it.
+     */
+    public static int paceFor(List<AthleteDiscipline> mine) {
+        Integer known = flatPaceOf(mine);
+        return known != null ? known : paceIfUnsaid(PlanFromAnswers.yearsOf(SportType.RUNNING, mine));
+    }
+
+    static int paceIfUnsaid(app.myono.model.Experience years) {
+        return years == null ? PACE_IF_UNSAID : switch (years) {
+            case JUST_STARTED -> 390;
+            case UNDER_A_YEAR -> 360;
+            case ONE_TO_TWO -> 330;
+            case TWO_TO_FOUR, OVER_FIVE -> PACE_IF_UNSAID;
+        };
+    }
+
     private static AthleteDiscipline.Level declared(List<AthleteDiscipline> mine, SportType sport) {
         return mine.stream().filter(row -> row.sport() == sport && row.level() != null)
                 .map(AthleteDiscipline::level).findFirst().orElse(AthleteDiscipline.Level.NOTHING_DECLARED);
@@ -332,14 +350,13 @@ public class ScheduleTemplates {
      * <p><b>La corsa di gara</b> è quella dell'Hyrox: dal tempo dichiarato, o il chilometro secco più
      * {@link PlanWriter#HYROX_RUN_OVER_FLAT}. Un allenamento di CrossFit non la usa ({@link WorkoutCatalog}).
      *
-     * <p>Il chilometro secco è quello di {@link #flatPaceOf}, lo stesso del piano.
+     * <p>Il chilometro secco è quello di {@link #paceFor}, lo stesso del piano.
      */
     private List<PlanBlocksForm.BlockRow> fromTheCatalog(List<AthleteDiscipline> mine, SportType sport,
             CatalogWorkout workout, Sex sex, java.util.Locale locale) {
         AthleteDiscipline.Level hyrox = declared(mine, SportType.HYROX);
         Integer race = PlanWriter.hyroxRunPace(hyrox.hyroxFull(), hyrox.hyroxHalf());
-        Integer declared = flatPaceOf(mine);
-        int flat = declared != null ? declared : PACE_IF_UNSAID;
+        int flat = paceFor(mine);
         return blocks.rows(workout.versions().get(levelOf(mine, sport)),
                 new WorkoutBlocks.Paces(flat + PlanWriter.EASY_OFFSET,
                         race != null ? race : flat + PlanWriter.HYROX_RUN_OVER_FLAT,

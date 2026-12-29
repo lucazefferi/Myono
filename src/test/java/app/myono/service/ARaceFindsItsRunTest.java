@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
@@ -32,8 +31,8 @@ import app.myono.repository.AthleteEventRepository;
  * Una gara trova la sua corsa (Luca, 04/10: <i>«la gara e la corsa dello stesso giorno: bisogna che siano
  * collegate»</i>, automatico e modificabile).
  *
- * <p>La regola: lo stesso giorno, uno sport che può essere la gara, la partenza più vicina entro tre ore, o
- * senza un'ora la più lunga. E quello che l'atleta sceglie vince: una corsa, o «nessuna».
+ * <p>La regola: lo stesso giorno, uno sport che può essere la gara, la più lunga (dal 29/12 l'ora della gara non si chiede
+ * più: prima vinceva la partenza più vicina). E quello che l'atleta sceglie vince: una corsa, o «nessuna».
  */
 class ARaceFindsItsRunTest {
 
@@ -41,9 +40,8 @@ class ARaceFindsItsRunTest {
     private static final LocalDate SUNDAY = LocalDate.of(2026, 9, 27);
     private static final UUID ATHLETE = UUID.randomUUID();
 
-    private static AthleteEventView race(SportType sport, LocalTime startsAt, UUID chosen, boolean isChosen) {
-        return new AthleteEventView(UUID.randomUUID(), SUNDAY, EventKind.RACE, "Mezza di Verona", null, sport, -7,
-                startsAt, (short) 120, chosen, isChosen);
+    private static AthleteEventView race(SportType sport, UUID chosen, boolean isChosen) {
+        return new AthleteEventView(UUID.randomUUID(), SUNDAY, EventKind.RACE, "Mezza di Verona", null, sport, -7, chosen, isChosen);
     }
 
     private static ActivitySummary run(String sport, String localStart, int seconds) {
@@ -53,34 +51,40 @@ class ARaceFindsItsRunTest {
     }
 
     @Test
-    @DisplayName("la corsa che parte più vicino all'ora della gara, dello sport giusto")
-    void theClosestRunOfTheRightSport() {
+    @DisplayName("la più lunga del giorno dello sport giusto: non il riscaldamento, non la bici")
+    void theLongestRunOfTheRightSport() {
         ActivitySummary warmUp = run("RUNNING", "2026-09-27T08:40", 900);
         ActivitySummary race = run("RUNNING", "2026-09-27T09:31", 6127);
-        ActivitySummary ride = run("CYCLING", "2026-09-27T09:30", 3600);
+        ActivitySummary ride = run("CYCLING", "2026-09-27T15:30", 9000);
 
-        assertThat(RaceRuns.pick(race(SportType.RUNNING, LocalTime.of(9, 30), null, false),
+        assertThat(RaceRuns.pick(race(SportType.RUNNING, null, false),
                 List.of(warmUp, race, ride), ROME)).isEqualTo(race);
     }
 
     @Test
-    @DisplayName("una corsa a più di tre ore dalla partenza non è la gara, e nemmeno quella di un altro giorno")
-    void tooFarIsNotTheRace() {
-        ActivitySummary evening = run("RUNNING", "2026-09-27T18:00", 1800);
+    @DisplayName("una corsa di un altro giorno non è la gara, e una gara di trail può essere registrata come corsa")
+    void onlyOfItsDay() {
         ActivitySummary saturday = run("RUNNING", "2026-09-26T09:30", 6000);
+        ActivitySummary sunday = run("RUNNING", "2026-09-27T10:00", 5000);
 
-        assertThat(RaceRuns.pick(race(SportType.RUNNING, LocalTime.of(9, 30), null, false),
-                List.of(evening, saturday), ROME)).isNull();
+        assertThat(RaceRuns.pick(race(SportType.RUNNING, null, false), List.of(saturday), ROME)).isNull();
+        assertThat(RaceRuns.pick(race(SportType.TRAIL, null, false), List.of(saturday, sunday), ROME)).isEqualTo(sunday);
     }
 
+    /** The day of the race: over once its run has arrived, and a run under half of its kilometres is the warm-up (29/12). */
     @Test
-    @DisplayName("senza un'ora della gara, la più lunga del giorno")
-    void withoutAnHourTheLongest() {
-        ActivitySummary short1 = run("TRAIL", "2026-09-27T07:00", 1800);
-        ActivitySummary long1 = run("RUNNING", "2026-09-27T10:00", 9000);
+    @DisplayName("oggi una gara è già corsa quando arriva la sua corsa: due chilometri di riscaldamento per una mezza no")
+    void theWarmUpIsNotTheRace() {
+        AthleteEventView half = new AthleteEventView(UUID.randomUUID(), SUNDAY, EventKind.RACE, "Mezza di Verona", null,
+                SportType.RUNNING, 0, null, false, app.myono.dto.RaceCourse.typed("21,1", "", ""));
+        ActivitySummary warmUp = new ActivitySummary(UUID.randomUUID(), LocalDateTime.parse("2026-09-27T08:40").atZone(ROME)
+                .toInstant(), "RUNNING", null, 700, 2_000.0, 350.0, 130, null, null, 84, null, null, "WATCH", null, null, null, null);
 
-        assertThat(RaceRuns.pick(race(SportType.TRAIL, null, null, false), List.of(short1, long1), ROME))
-                .as("una gara di trail può essere registrata come corsa").isEqualTo(long1);
+        assertThat(RaceRuns.hasBeenRun(half, List.of(warmUp), ROME)).isFalse();
+        assertThat(RaceRuns.hasBeenRun(half, List.of(warmUp, run("RUNNING", "2026-09-27T09:31", 6127)), ROME)).isTrue();
+        assertThat(RaceRuns.hasBeenRun(race(SportType.RUNNING, null, false), List.of(warmUp), ROME))
+                .as("una gara che non dice i chilometri").isTrue();
+        assertThat(RaceRuns.hasBeenRun(half, List.of(), ROME)).isFalse();
     }
 
     @Test
@@ -97,18 +101,18 @@ class ARaceFindsItsRunTest {
         assertThat(RaceRuns.canBe(SportType.CROSSFIT, "RUNNING")).isFalse();
     }
 
-    /** Quello che l'atleta ha scelto vince sulla regola: una corsa, anche lontana dall'ora, o nessuna. */
+    /** Quello che l'atleta ha scelto vince sulla regola: una corsa, anche più corta, o nessuna. */
     @Test
     @DisplayName("la scelta dell'atleta vince: una corsa, o nessuna")
     void theAthletesChoiceWins() {
         ActivitySummary evening = run("RUNNING", "2026-09-27T18:00", 1800);
         ActivitySummary race = run("RUNNING", "2026-09-27T09:31", 6127);
 
-        assertThat(RaceRuns.linkedFrom(race(SportType.RUNNING, LocalTime.of(9, 30), evening.id(), true),
+        assertThat(RaceRuns.linkedFrom(race(SportType.RUNNING, evening.id(), true),
                 List.of(evening, race), ROME)).isEqualTo(evening);
-        assertThat(RaceRuns.linkedFrom(race(SportType.RUNNING, LocalTime.of(9, 30), null, true),
+        assertThat(RaceRuns.linkedFrom(race(SportType.RUNNING, null, true),
                 List.of(evening, race), ROME)).as("«nessuna»").isNull();
-        assertThat(RaceRuns.linkedFrom(race(SportType.RUNNING, LocalTime.of(9, 30), null, false),
+        assertThat(RaceRuns.linkedFrom(race(SportType.RUNNING, null, false),
                 List.of(evening, race), ROME)).as("senza scelta, la regola").isEqualTo(race);
     }
 

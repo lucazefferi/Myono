@@ -21,8 +21,11 @@ public record DisciplineMix(List<Part> parts) implements java.io.Serializable {
     public record Part(SportType sport, int times) implements java.io.Serializable {
     }
 
-    /** Le discipline che un piano di più discipline sa scrivere: quelle che hanno le loro sedute in {@code PlanWriter}. */
-    public static final Set<SportType> MIXABLE = EnumSet.of(SportType.RUNNING, SportType.STRENGTH, SportType.SWIMMING,
+    /**
+     * The sports a plan of several sports can write: the ones with their sessions in {@code PlanWriter}. Trail is one of them
+     * since 29/12 (Davide: «posso volere un piano solo per corsa e trail, o solo palestra e trail»): until then it became road.
+     */
+    public static final Set<SportType> MIXABLE = EnumSet.of(SportType.RUNNING, SportType.TRAIL, SportType.STRENGTH, SportType.SWIMMING,
             SportType.WALKING, SportType.HIKING, SportType.HYROX, SportType.CROSSFIT);
 
     /** Al più una seduta al giorno: sette in tutto, e una disciplina da una a cinque volte. */

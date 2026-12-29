@@ -108,7 +108,7 @@ class TheBodyAndFoodColoursReadInTheLightTest {
     @DisplayName("le sagome delle discipline e degli obiettivi nell'accento da leggere, qui e nell'iscrizione")
     void theDisciplineShapesRead() throws IOException {
         Cascade css = Cascade.app();
-        for (String pick : List.of("label.discipline-pick", "label.goal-pick")) {
+        for (String pick : List.of("label.goal-pick")) {
             for (String icon : List.of("svg.ico", "svg.ico.ico-training", "svg.ico.ico-intake")) {
                 // La catena corta, e quella vera di /goals: una regola scritta dopo con un antenato in più
                 // (la piega «Cosa alleni?») vincerebbe solo lì.

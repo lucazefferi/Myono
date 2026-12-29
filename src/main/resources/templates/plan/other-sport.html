@@ -20,7 +20,7 @@
     </header>
 
     <section class="card plan-create">
-        <form class="plan-create-wizard" method="get" th:action="@{/plans/new}">
+        <form class="plan-create-wizard" method="get" th:action="@{/plans/new}" data-steps-keep>
             <input type="hidden" name="sport" value="OTHER">
             <p class="dash-progress-count" th:with="stepName=#{sportCard.nameTitle}"
                th:text="#{plan.createWizard.stepCount(1, 6, ${stepName})}">Step 1 of 6</p>

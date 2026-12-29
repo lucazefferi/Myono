@@ -125,15 +125,13 @@ class TheHomeBannersAreLitTest {
         assertThat(banners.get(0).href()).as("il foglio della pesata, aperto").isEqualTo("/weight?pesa=true#pesa");
     }
 
+    /** Until 28/12 the first Home asked at once for a goal, which the setup no longer asks: a plan is made for its reason. */
     @Test
-    @DisplayName("senza un obiettivo scelto, la home dice perche' il coach risponde in modo generico")
-    void noGoalsYet() {
+    @DisplayName("senza un obiettivo scelto la home non chiede niente")
+    void noGoalIsNotAskedFor() {
         when(users.getGoals(ATHLETE)).thenReturn(List.of());
 
-        List<SetupBanner> banners = bannersOnTheHome();
-        assertThat(banners).extracting(SetupBanner::messageKey).containsExactly("dashboard.noGoals");
-        // Dritto agli obiettivi (02/11): «Cosa alleni?», dove stanno, aperta dal server (TheGoalsPageTest).
-        assertThat(banners.get(0).href()).isEqualTo("/goals#disciplines");
+        assertThat(bannersOnTheHome()).isEmpty();
     }
 
     @Test

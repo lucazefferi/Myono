@@ -112,7 +112,8 @@ public class SportCardController {
         redirect.addFlashAttribute("sportCardWritten", true);
         redirect.addFlashAttribute("sportCardWhy", draft.why());
         redirect.addFlashAttribute("sportWishes", brief.wishes());
-        return HtmxRedirect.answer("redirect:" + pageOf(brief.sportName()) + "#blocchi", redirect, request, response);
+        // At an address of its own, as in RunCardController: «Indietro» goes back to the last question.
+        return HtmxRedirect.answer("redirect:" + pageOf(brief.sportName()) + "&scritta=1#blocchi", redirect, request, response);
     }
 
     private static void keepTheBrief(SportCardBrief brief, RedirectAttributes redirect) {

@@ -24,28 +24,26 @@ import java.util.Optional;
  */
 public enum ProfileSheet {
 
-    NOME("nome", List.of("displayName"), List.of("displayName"), true),
-    CORPO("corpo", List.of("weightKg", "heightCm"), List.of("weightKg", "heightCm"), true),
-    ETA("eta", List.of("birthDate", "sex"), List.of("birthDate", "sex"), true),
-    FC("fc", List.of("maxHr"), List.of("maxHr"), false),
+    NOME("nome", List.of("displayName"), List.of("displayName")),
+    CORPO("corpo", List.of("weightKg", "heightCm"), List.of("weightKg", "heightCm")),
+    ETA("eta", List.of("birthDate", "sex"), List.of("birthDate", "sex")),
+    FC("fc", List.of("maxHr"), List.of("maxHr")),
     CIRCONFERENZE("circonferenze", List.of("waistCm", "neckCm", "hipCm"),
-            List.of("waistCm", "neckCm", "hipCm"), false),
-    TIPO("tipo", List.of("athleteType"), List.of(), false),
-    LUOGO("luogo", List.of("trainingPlace"), List.of(), false),
-    ATTIVITA("attivita", List.of("lifestyle"), List.of(), false),
-    LINGUA("lingua", List.of("preferredLanguage"), List.of(), false);
+            List.of("waistCm", "neckCm", "hipCm")),
+    TIPO("tipo", List.of("athleteType"), List.of()),
+    LUOGO("luogo", List.of("trainingPlace"), List.of()),
+    ATTIVITA("attivita", List.of("lifestyle"), List.of()),
+    LINGUA("lingua", List.of("preferredLanguage"), List.of());
 
     private final String id;
     private final List<String> fields;
     private final List<String> validated;
-    private final boolean required;
 
-    ProfileSheet(String id, List<String> fields, List<String> validated, boolean required) {
+    ProfileSheet(String id, List<String> fields, List<String> validated) {
         this.id = id;
         // Copies that do not change (13/11, SpotBugs EI_EXPOSE_REP): the page and the form read them, nobody writes them.
         this.fields = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(fields));
         this.validated = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(validated));
-        this.required = required;
     }
 
     /** The parameter that opens it and the last part of the route that saves it. */
@@ -61,11 +59,6 @@ public enum ProfileSheet {
     /** The {@code ProfileForm} properties whose constraints this sheet answers to. */
     public List<String> validated() {
         return validated;
-    }
-
-    /** Whether it holds a field the guided setup requires (name, body, birth date and sex). */
-    public boolean required() {
-        return required;
     }
 
     /** The sheet with this id; empty for anything else, which is a 404. */

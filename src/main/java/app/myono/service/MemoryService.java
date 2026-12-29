@@ -690,8 +690,8 @@ public class MemoryService {
             budget.refuseIfStartedOver(callId);
             // Only a note that lasts as long counts as saying it. A note the athlete asked to keep is
             // never pruned; an observation the application wrote goes past three hundred; and the
-            // sentence about the goals is replaced at the next «Analizza», so it never says anything
-            // for another note. Judged a duplicate of one that goes, a sentence was not written and
+            // sentence about the goals (the setup wrote it until 28/12) may be out of date, so it never says
+            // anything for another note. Judged a duplicate of one that goes, a sentence was not written and
             // went with it (giri 6, 7 e 8).
             List<MemoryEntry> alreadySaid = memories
                     .findSimilar(userId, embedding, DUPLICATE_DISTANCE, DUPLICATES_LOOKED_AT).stream()
@@ -707,36 +707,6 @@ public class MemoryService {
             return Remembered.STORED;
         } catch (RuntimeException e) {
             log.warn("Could not store memory for user {}: {}", userId, e.toString());
-            return Remembered.WRITE_FAILED;
-        }
-    }
-
-    /**
-     * The sentence the athlete wrote about their goals, as a note: one, the latest.
-     *
-     * <p>It replaces the one before rather than joining it. Each «Analizza» with a different sentence
-     * used to add one more {@link MemorySource#PROFILE} note, outside every count; and through
-     * {@link #rememberIfNew} a sentence that a coach's observation already resembled was not kept at
-     * all, then lost when the observation was pruned (scan, giro 5). Goals written today supersede the
-     * ones written last month, so the old sentence goes.
-     *
-     * <p>Recorded, never refused, like {@link #rememberIfNew}: the completion that read the goals has
-     * just been paid, and this is its embedding. No transaction here: the embedding is a call to the
-     * provider, and the replacement is one transaction in the repository, after it (giro 6).
-     */
-    public Remembered rememberGoals(UUID userId, String content) {
-        EmbeddingModel model = embeddingModel.getIfAvailable();
-        String cleaned = content == null ? "" : content.strip();
-        Remembered unwritable = whyNot(userId, model, cleaned);
-        if (unwritable != null) {
-            return unwritable;
-        }
-        try {
-            float[] embedding = embedded(userId, model, cleaned);
-            memories.replaceTheOne(idGenerator.newId(), userId, cleaned, embedding, MemorySource.PROFILE);
-            return Remembered.STORED;
-        } catch (RuntimeException e) {
-            log.warn("Could not store the goals note for user {}: {}", userId, e.toString());
             return Remembered.WRITE_FAILED;
         }
     }

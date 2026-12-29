@@ -534,8 +534,14 @@ public final class PlanWriter {
             return hard;
         }
 
-        /** La disciplina della seduta: la sua, o quella del piano. */
+        /**
+         * The sport of the session: its own, or the plan's. The runs of a trail plan are trail (29/12: they were written as road,
+         * and the plan said «Corsa»); its test stays on the road, where a time over a distance says something.
+         */
         SportType sportIn(SportType planDiscipline) {
+            if (sport == SportType.RUNNING && planDiscipline == SportType.TRAIL && this != RUN_TEST) {
+                return SportType.TRAIL;
+            }
             if (sport != null) {
                 return sport;
             }
@@ -942,7 +948,7 @@ public final class PlanWriter {
 
     /** Running and trail: the disciplines whose plans climb like a coach's (20/12). */
     private static boolean runs(SportType sport) {
-        return sport == SportType.RUNNING || sport == SportType.TRAIL;
+        return sport != null && sport.isRun();
     }
 
     /**
@@ -1406,6 +1412,12 @@ public final class PlanWriter {
     /** The runs the box asked for, as the plan writes them. */
     public static List<Workout> hardRunsOf(List<PlanWishes.HardRun> asked) {
         return asked == null ? List.of() : asked.stream().map(one -> HARD_RUNS.get(one.ordinal())).toList();
+    }
+
+    /** The hard run an athlete would call this one by, or null for any other session: {@link #hardRunsOf} back. */
+    static PlanWishes.HardRun hardRunOf(Workout workout) {
+        int at = HARD_RUNS.indexOf(workout);
+        return at < 0 ? null : PlanWishes.HardRun.values()[at];
     }
 
     /**

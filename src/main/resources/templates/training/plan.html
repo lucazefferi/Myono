@@ -2,9 +2,9 @@
 <!--
   Un piano di allenamento: per cosa, quanto dura, quali date prepara, e cosa si fa da qui.
 
-  Il mock e' «Myono, eventi e piani», 2c: dopo «Crea il piano» si arriva qui con il foglio «Vuoi collegarlo a un evento
-  o a un altro piano?» aperto, se c'e' qualcosa da collegare. Le date si spuntano (piu' d'una), i piani anche - e due
-  piani collegati diventano uno. «No, tienilo da solo» chiude il foglio e non scrive niente.
+  Il mock e' «Myono, eventi e piani», 2c. Il foglio «Vuoi collegarlo a un evento o a un altro piano?» si apre da «Collega»:
+  fino al 28/12 si apriva da solo appena creato il piano, ora dopo il si' si torna sulla Home. Le date si spuntano (piu'
+  d'una), i piani anche - e due piani collegati diventano uno. «No, tienilo da solo» chiude il foglio e non scrive niente.
 
   LE SETTIMANE: dal 03/10 ogni piano le ha tutte nel calendario appena nasce (PlanCalendar: «quando approvo un piano
   non mi deve chiedere di proporre una settimana [...] deve gia' creare tutte le settimane», Luca). Qui si sfogliano
@@ -79,58 +79,9 @@
     <!--/* E quante sedute scritte a mano dall'atleta il piano ha contato fra le sue (02/11, DA-FARE §65). */-->
     <div class="alert alert-success" role="status" th:if="${countedCount != null and countedCount > 0}"
          th:text="#{trainingPlan.created.counted(${countedCount})}">2 sessions you wrote count in the plan.</div>
-    <!--/* Cosa il piano ha preso dal riquadro di «Nuovo piano» (05/11), o che non l'ha potuto leggere: chi ha scritto
-         «domenica sempre corsa» vede che è stato letto, e come. */-->
-    <div class="alert alert-success plan-note-said" role="status" th:if="${planNoteSaid != null and !planNoteSaid.isEmpty()}">
-        <span th:text="#{trainingPlan.note.kept}">From what you wrote, the plan keeps:</span>
-        <th:block th:each="rule, it : ${planNoteSaid}"
-                  th:with="sportName=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())},
-                           kinds=${rule.kinds().isEmpty() ? '' : #strings.listJoin(#messages.listMsg(rule.kinds()), ', ')}">
-            <span th:text="${#messages.msg(rule.key(), rule.day(), sportName, kinds)} + (${it.last} ? '.' : ' ·')">Sunday: Running.</span>
-        </th:block>
-    </div>
-    <div class="alert alert-notice" role="status" th:if="${planNoteKey != null}" th:text="#{${planNoteKey}}">
-        What you wrote could not be read.</div>
     <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
         That plan is gone.
     </div>
-
-    <!--/* LA CARTA GRANDE DEL PIANO APPENA NATO (04/11, Luca: «Quando creo un nuovo piano deve essere scritto bello grande che si
-         riadatterà ogni volta alle mie disponibilità, sia scritte in chat che tramite organizzazione», e: «la prima settimana se
-         decido di [inserirla] [...] deve sempre aprirmi anche il form di selezione della disponibilità [...] e spiegare che il
-         piano smista le attività preventivamente ma ogni volta si riadatterà»; mock B, tutto in una carta). Solo dopo «Crea il
-         piano» (un flash): i giorni di questa settimana solo se il piano parte da questa settimana, come li dicono i giorni
-         «no» del piano. Un giorno passato e' spento. Dal 13/11 i giorni si guardano e basta, senza le ore, e «Sistema da oggi»
-         porta a «Riorganizza la settimana», dove si toccano: fino ad allora aprivano gli orari su quel giorno. */-->
-    <section class="card plan-adapts" th:if="${planAdapts == true}" aria-labelledby="plan-adapts-h">
-        <p class="eyebrow" th:text="#{trainingPlan.adapts.eyebrow}">Your plan adapts to you</p>
-        <h2 class="plan-adapts-h" id="plan-adapts-h" th:text="#{trainingPlan.adapts.title}">It rearranges itself on your days, every week</h2>
-        <p class="plan-adapts-p" th:text="#{trainingPlan.adapts.body}">The sessions are a first arrangement.</p>
-        <div class="plan-adapts-ways">
-            <a class="btn btn-secondary" th:href="@{/chat}" th:text="#{trainingPlan.adapts.chat}">Write to the coach</a>
-            <a class="btn btn-secondary" th:href="@{/planned(ripianifica='')} + '#settimana'"
-               th:text="#{trainingPlan.adapts.replan}">Rearrange</a>
-        </div>
-        <div class="plan-adapts-now availability" th:if="${adaptsWeek != null}">
-            <p class="eyebrow" th:text="#{trainingPlan.adapts.now.eyebrow}">This week</p>
-            <p class="plan-adapts-sub" th:text="#{trainingPlan.adapts.now.title}">When can you, from today?</p>
-            <p class="plan-adapts-p" th:text="#{trainingPlan.adapts.now.body}">You started it this week.</p>
-            <div class="avail-week">
-                <span th:each="d : ${adaptsWeek.days()}"
-                      th:with="date=${adaptsMonday.plusDays(d.day().value - 1)}"
-                      th:class="${'avail-day' + (d.trains() ? ' is-set' : '') + (date.isBefore(adaptsToday) ? ' is-past' : '')}"
-                      th:attr="aria-label=${when.formatDate(date, 'EEEE d')}">
-                    <span class="avail-l" th:text="${#strings.toUpperCase(when.formatDate(date, 'EEEEE'))}">L</span>
-                    <span class="avail-n" th:text="${date.dayOfMonth}">2</span>
-                    <span class="avail-box" aria-hidden="true" th:text="${d.trains()} ? '✓' : ''">&#10003;</span>
-                </span>
-            </div>
-            <div class="plan-adapts-ways">
-                <a class="btn btn-primary" th:href="@{/planned(ripianifica='')} + '#settimana'"
-                   th:text="#{trainingPlan.adapts.now.go}">Sort it from today</a>
-            </div>
-        </div>
-    </section>
 
     <section class="card plan-summary">
         <!--/* Lo scheletro, detto (31/10, Luca: «Spiega esplicitamente che queste sono le attività previste nel programma e

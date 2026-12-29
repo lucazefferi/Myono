@@ -28,6 +28,8 @@ test('when the box goes back: left, or no keyboard came', () => {
   assert.equal(goesBack(9000, 0, null, true), false, 'as long as somebody writes');
   assert.equal(goesBack(9100, 0, 9000, false), false, 'its own arrow must still be there under the finger');
   assert.equal(goesBack(9250, 0, 9000, false), true);
+  assert.equal(goesBack(9250, 0, 9000, true), false, 'left with the keys still up: it waits for them to go');
+  assert.equal(goesBack(10200, 0, 9000, true), true, 'and not for ever');
 });
 
 /** A page with the box in its slot: 844 high, the slot from 700 to 760. */

@@ -21,11 +21,10 @@ import app.myono.model.Role;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AthleteEventService;
-import app.myono.service.GymBuilder;
 import app.myono.service.PlanBookService;
+import app.myono.service.PlanOutcomes;
 import app.myono.service.PlannedSessionService;
 import app.myono.service.ProgrammeService;
-import app.myono.util.RateLimiter;
 
 /**
  * Eliminando un piano si scelgono gli eventi da eliminare con lui (Luca, 05/11, con il «Test di forza» rimasto nel foglio
@@ -47,9 +46,7 @@ class DeletingAPlanAsksAboutItsEventsTest {
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         controller = new PlanBookController(mock(PlanBookService.class), programme, events, mock(PlannedSessionService.class),
-                currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
-                mock(app.myono.service.WeekAvailabilityService.class));
+                mock(PlanOutcomes.class), currentUser);
         when(programme.deletePlan(ATHLETE, PLAN)).thenReturn(4);
     }
 

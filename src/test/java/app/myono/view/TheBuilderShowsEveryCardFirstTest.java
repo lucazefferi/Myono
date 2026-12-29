@@ -217,8 +217,8 @@ class TheBuilderShowsEveryCardFirstTest {
         MockHttpSession session = proposedFor(server, 2);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
         assertThat(server.controller.createProposed(calendar, session, redirect))
-                .as("nessun piano con la palestra: «Nuovo piano», con le schede e le volte dei passi")
-                .isEqualTo("redirect:/piani/nuovo?sedute=2&scheda=" + push + "&scheda=" + pull);
+                .as("nessun piano con la palestra: «Nuovo piano», con le schede")
+                .isEqualTo("redirect:/piani/nuovo?scheda=" + push + "&scheda=" + pull);
         verify(server.builder).createAll(eq(GymPages.ATHLETE), eq(List.of(card("Spinta"), card("Trazione"))));
         verify(server.book).takeTheGymDays(GymPages.ATHLETE, List.of(push, pull));
         assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("saved.plans.toAPlan");
@@ -270,7 +270,7 @@ class TheBuilderShowsEveryCardFirstTest {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
         assertThat(server.controller.createProposed(new GymBriefForm(), new MockHttpSession(), redirect))
-                .isEqualTo("redirect:/plans/new?strada=coach");
+                .isEqualTo("redirect:/plans/new?sport=STRENGTH&strada=coach");
 
         verify(server.builder, never()).createAll(any(), any());
         assertThat(redirect.getFlashAttributes().get("draftError")).isEqualTo("plan.brief.error.expired");
@@ -287,7 +287,7 @@ class TheBuilderShowsEveryCardFirstTest {
                 .thenReturn(Optional.of(new app.myono.service.PlanBookService.GymDaysTaken(plan, "Forza e corsa", 6)));
 
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(server.controller.createStarted(new PlanSaveForm(), askingFor("one", 2), null, redirect, new org.springframework.mock.web.MockHttpSession()))
+        assertThat(server.controller.createStarted(new PlanSaveForm(), askingFor("one", 2), redirect, new org.springframework.mock.web.MockHttpSession()))
                 .isEqualTo("redirect:/plans/" + created);
         verify(server.book, never()).takeTheGymDays(any(), any());
         assertThat(redirect.getFlashAttributes().get("savedKey")).isEqualTo("saved.plan");
@@ -295,7 +295,7 @@ class TheBuilderShowsEveryCardFirstTest {
         GymBriefForm ticked = askingFor("one", 2);
         ticked.setGymCalendar(true);
         redirect = new RedirectAttributesModelMap();
-        assertThat(server.controller.createStarted(new PlanSaveForm(), ticked, null, redirect, new org.springframework.mock.web.MockHttpSession()))
+        assertThat(server.controller.createStarted(new PlanSaveForm(), ticked, redirect, new org.springframework.mock.web.MockHttpSession()))
                 .isEqualTo("redirect:/piani/" + plan);
         assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("saved.plan.inThePlan");
     }
@@ -456,6 +456,6 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(server.controller.editProposed(0, "true", new ExtendedModelMap(), new MockHttpSession(),
                 new RedirectAttributesModelMap(), htmx, response)).isNull();
         assertThat(response.getHeader("HX-Redirect")).as("a HTMX mai un redirect: seguito dentro ai passi")
-                .isEqualTo("/plans/new?strada=coach");
+                .isEqualTo("/plans/new?sport=STRENGTH&strada=coach");
     }
 }

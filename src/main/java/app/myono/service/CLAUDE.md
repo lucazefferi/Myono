@@ -304,7 +304,7 @@ reason, and that the value is derived from those texts rather than written down.
 **Le regole di un piano di corsa seguono la guida** (20/12): `docs/prodotto/allenamento/GUIDA-CORSA.md` dice progressioni,
 scale delle sedute, scarico e rientri. Chi cambia `PlanWriter`, `RaceSessions`, `ProgrammeWriter` o `Periodisation` la legge
 prima; dove il codice se ne discosta, il perché va in `docs/DECISIONI.md`, e le regole le decide Davide. **E il nucleo e il modulo
-della corsa sono nel prompt del riquadro di «Nuovo piano»** (`TrainingGuide`, solo per corsa e trail): una superficie nuova che
+della corsa sono nel prompt di «Cambia qualcosa», sotto la proposta di un piano** (`TrainingGuide`, solo per corsa e trail): una superficie nuova che
 li vuole li prende da lì, mai da una copia nel codice, e mette in conto i circa 8.000 token in `LIMITI.md`. **E il nucleo e il modulo
 della palestra sono le regole delle schede** (21/12, `TrainingGuide.gym` nel prompt di `GymDesigner`, circa 10.000 token in
 `LIMITI.md`): una regola o una dose di Davide si scrive in `MODULO-PALESTRA.md`, mai in una copia nel codice; dove la guida
@@ -531,7 +531,8 @@ sistemare le singole istanze, devono esserci delle regole»*. **E il coach rileg
 `PlanCardDrafts`): risponde con tre elenchi chiusi - giorni, giro delle corse dure, esercizi - e Java tiene quello che regge
 (`MixedWeeks.COACH_MAY_COST`, `GymCardCheck.swapped`). I suoi giorni stanno sul piano (`PlanReview`, `coach_review`, V307): chi scrive le
 settimane da una strada nuova li passa in `MixedWeeks.Extras`, o la prima riscrittura torna all'ordine di prima. Una regola nuova dei
-piani va anche nel suo elenco di controlli (`PlanReviewer.CONTRACT`), o correggerebbe quello che Java ha appena fatto. Un piano nuovo non scrive sui giorni che hanno già una
+piani va anche nel suo elenco di controlli (`PlanReviewer.CONTRACT`), o correggerebbe quello che Java ha appena fatto. **Di un blocco
+verso una mezza o una maratona sceglie solo il giro delle corse dure** (29/12, `RACE_CONTRACT`), e solo se della gara si è detto qualcosa. Un piano nuovo non scrive sui giorni che hanno già una
 seduta da fare che non è sua - di un altro piano, scritta a mano o una scheda messa in calendario dalla creazione guidata
 (30/10: contavano solo quelle di un altro piano, e la corsa finiva sopra la palestra delle schede). **Tranne se l'atleta sceglie
 «Mettile lo stesso»** sotto la proposta (30/11, V264, `macro_cycles.beside_others`): allora le sedute d'altri non chiudono il
@@ -550,15 +551,17 @@ mano della sua disciplina le conta fra le sue** (02/11): le passa a `MixedWeeks`
 di meno, e non le adotta né le cancella mai - nessuna riga con `macro_cycle_id` vuoto si tocca da un piano. **E le schede di
 palestra dell'atleta** spuntate nel modulo (V193, `macro_cycle_cards`) prendono il posto delle sue palestre in
 `MixedWeeks.withCards`, lette da `SessionLoads.ofCards`: una scheda non si divide e non si riscrive mai. **E quello che l'atleta ha
-scritto nel riquadro di «Nuovo piano»** (05/11) lo tiene il piano come `PlanWishes` (V205) e lo paga `MixedWeeks.wishCost`: una
+scritto per cambiare il piano** (05/11, dal 28/12 sotto la proposta) lo tiene il piano come `PlanWishes` (V205) e lo paga `MixedWeeks.wishCost`: una
 regola nuova che viene dalle parole è un costo lì (nei blocchi verso una gara uno scambio di giorni in `ProgrammeWriter.wished`), e le
-parole le legge solo `PlanNoteReader`, una volta. **E un test vale come la seduta del suo giorno** (05/11): un piano non scrive sul giorno
+parole le legge solo `PlanNoteReader`, una volta. Una chiave nuova delle parole passa da `PlanFromAnswers.takenBy`, che dice quali piani
+la tengono, e da `PlanNoteSaid.of`, che guarda se la settimana mostrata la tiene davvero (`held`): senza, la pagina scrive una spunta su
+qualcosa che non è cambiato (28/12). **E un test vale come la seduta del suo giorno** (05/11): un piano non scrive sul giorno
 di un test o di una gara che non sono suoi (`PlanTests.ofOthers`), un test della sua disciplina è una seduta fissata, e il
 riorganizzatore sul giorno di un test lascia solo la sua seduta (`WeekRearranger.Ask#tests`). **E il test di forza apre la sua
 scheda** (06/11): una per atleta, `StrengthTestCard`, riconosciuta dal segno di V211 e mai dal nome, scritta da
 `createBuilderPlans` la prima volta e riusata dopo; `PlanCalendar.giveTheTestItsCard` la mette sulla palestra del giorno del
 test prima di salvare le righe, e `StrengthTestLoads` non le propone i carichi del test. Non è una palestra del piano: il modulo non la offre, il server
-la rifiuta e `cardsOf` la ignora (06/11). **E un piano nuovo dal modulo si propone prima di scriversi** (06/11, `PlanProposals`): la
+la rifiuta e `cardsOf` la ignora (06/11). **E un piano nuovo si propone prima di scriversi** (06/11, `PlanProposals`): la
 stessa `create`, in una transazione che si annulla, con le settimane lette da `PlanCalendar.week`; una regola nuova della creazione
 vale da sola anche per la proposta, e niente di quello che `create` fa deve uscire dal database prima del commit. **E il no
 dell'atleta su due palestre uguali di fila** pesa `MixedWeeks.ALIKE_SAID_NO`, più di ogni regola di carico (06/11). **E nel calendario il test segue la sua seduta** (06/11): spostata
@@ -577,7 +580,8 @@ fatti per un piano nuovo non li filtra sul piano. Una regola nuova di allenament
 perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
 numero di sedute; la progressione della corsa e del trail (scale delle sedute dure, scarico, lungo, recupero, medio,
 cammina-corri: `PlanWriter.coached`, 20/12) ha le sue in `AGeneralPlanReadsLikeACoachsTest`, come i blocchi gara in
-`ARaceBlockReadsLikeACoachsTest`; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
+`ARaceBlockReadsLikeACoachsTest`; **corsa e trail nello stesso piano sono una settimana di corsa sola** (`MixedWeeks.runsTogether`,
+29/12), e una regola sulle corse chiede `SportType.isRun()`, mai `== RUNNING`; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
 (la prova rifiuta una voce che nessun piano scrive). **Un piano fatto di schede** (V150; dal 02/11 non se ne crea uno nuovo, una strada sola: restano quelli che ci sono) non ha generatore: le sue righe le scrive
 `PlanCalendar.writeSchedules` dalla settimana tipo, i giorni con una seduta da fare d'altro - scritta a mano compresa - si
 saltano e si contano (`ScheduleWeeks`), e la gara scarica con `LoadGrowth`. Un piano di schede non passa mai da `PlanWriter`
@@ -639,10 +643,10 @@ allenamento nuovo di `PlanWriter.Workout` che si esegue a blocchi ha il suo caso
 **Una scheda di palestra la progetta il coach, e Java controlla i fatti** (28/11; fino ad allora la impostava Java -
 `GymSkeleton`, quattro candidati per spazio - e il modello sceglieva: il goblet squat come fondamentale di un intermedio, i
 piegamenti al posto della panca per chi corre. Luca: *«è il modello che deve progettare la scheda»*). Una strada sola,
-`GymDesigner`, per la creazione guidata, la chat, le schede dentro un piano e la configurazione iniziale: chi apre un
+`GymDesigner`, per la creazione guidata, la chat e le schede dentro un piano: chi apre un
 ingresso nuovo costruisce un `GymBrief` e chiama `GymBuilder.propose`, non un secondo scrittore. **Le schede dentro un piano hanno
-il loro `GymBrief` dal 30/11**: con «Nuove» «Nuovo piano» chiede le domande del builder (`GymBriefForm.from` sulla mappa del
-modulo, `readForAPlan`), il brief viaggia nella richiesta (`PlanBookService.Gym.asked`) e `GymBuilder.writeForAPlan` lo
+il loro `GymBrief` dal 30/11**: dal 28/12 lo scrive `PlanFromAnswers.gymOf` dalla ragione del piano, dal livello, dal luogo del profilo
+e dalle parole dette sotto la proposta, il brief viaggia nella richiesta (`PlanBookService.Gym.asked`) e `GymBuilder.writeForAPlan` lo
 adatta con `GymBrief.forThePlan(count)` - le volte e i giorni sono quelli del piano, e «Una sola» non c'è; senza risposte
 resta `GymBrief.forAPlan`. **Le regole di
 allenamento stanno in `MODULO-PALESTRA.md`** (dal 21/12; fino ad allora in `GymRules.TEXT`), date al coach come contesto con il

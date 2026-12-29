@@ -279,7 +279,7 @@ class ANewPlanHasThreeWaysTest {
         when(server.plans.scannedDraft(GymPages.ATHLETE, read)).thenReturn(Optional.of(draft));
 
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(server.controller.importPlan(photos, null, null, redirect, new MockHttpServletRequest(),
+        assertThat(server.controller.importPlan(photos, redirect, new MockHttpServletRequest(),
                 new MockHttpServletResponse())).isEqualTo("redirect:/plans/new?sport=STRENGTH#plan-create-steps");
         assertThat(flash(redirect)).containsEntry("scannedDraft", draft);
 
@@ -314,14 +314,14 @@ class ANewPlanHasThreeWaysTest {
         GymPages.Server tooMany = new GymPages.Server();
         when(tooMany.photoLimit.blocks(GymPages.ATHLETE, photos)).thenReturn(true);
         RedirectAttributesModelMap first = new RedirectAttributesModelMap();
-        assertThat(tooMany.controller.importPlan(photos, null, null, first, plain, new MockHttpServletResponse()))
+        assertThat(tooMany.controller.importPlan(photos, first, plain, new MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/new?strada=foto#foto");
         assertThat(flash(first)).containsEntry("scanError", "photo.error.tooMany");
 
         GymPages.Server refused = new GymPages.Server();
         when(refused.intake.from(org.mockito.ArgumentMatchers.eq(photos), org.mockito.ArgumentMatchers.any())).thenReturn(new PhotoIntake.Taken(List.of(), "photo.error.type"));
         RedirectAttributesModelMap second = new RedirectAttributesModelMap();
-        assertThat(refused.controller.importPlan(photos, null, null, second, plain, new MockHttpServletResponse()))
+        assertThat(refused.controller.importPlan(photos, second, plain, new MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/new?strada=foto#foto");
         assertThat(flash(second)).containsEntry("scanError", "photo.error.type");
 
@@ -332,7 +332,7 @@ class ANewPlanHasThreeWaysTest {
                 new ScannedSchedule.ScannedExercise("Squat", List.of(), null))));
         when(notCreated.plans.scannedDraft(eq(GymPages.ATHLETE), any())).thenReturn(Optional.empty());
         RedirectAttributesModelMap third = new RedirectAttributesModelMap();
-        assertThat(notCreated.controller.importPlan(photos, null, null, third, plain, new MockHttpServletResponse()))
+        assertThat(notCreated.controller.importPlan(photos, third, plain, new MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/new?strada=foto#foto");
         assertThat(flash(third)).containsEntry("scanError", "plan.scan.error.noExercises");
 
@@ -340,7 +340,7 @@ class ANewPlanHasThreeWaysTest {
         GymPages.Server full = new GymPages.Server();
         when(full.plans.isFull(GymPages.ATHLETE)).thenReturn(true);
         RedirectAttributesModelMap fourth = new RedirectAttributesModelMap();
-        assertThat(full.controller.importPlan(photos, null, null, fourth, plain, new MockHttpServletResponse()))
+        assertThat(full.controller.importPlan(photos, fourth, plain, new MockHttpServletResponse()))
                 .isEqualTo("redirect:/plans/new?strada=foto#foto");
         assertThat(flash(fourth)).containsEntry("scanError", "plan.scan.error.full");
         verify(full.vision, never()).read(any(), any());
@@ -471,7 +471,10 @@ class ANewPlanHasThreeWaysTest {
         when(server.plans.createBlocks(GymPages.ATHLETE, typed, null))
                 .thenReturn(new app.myono.service.TrainingPlanService.BlocksCreated(null, "plan.blocks.error.distance"));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(server.controller.createBlocks(typed, null, redirect)).isEqualTo("redirect:/plans/new?sport=WALKING#blocchi");
+        assertThat(server.controller.createBlocks(typed, null, null, redirect)).isEqualTo("redirect:/plans/new?sport=WALKING#blocchi");
+        assertThat(server.controller.createBlocks(typed, null, "1", new RedirectAttributesModelMap()))
+                .as("a card Myono wrote goes back to its own page, not to the questions")
+                .isEqualTo("redirect:/plans/new?sport=WALKING&scritta=1#blocchi");
         assertThat(flash(redirect)).containsEntry("blocksTyped", typed)
                 .containsEntry("builderError", "plan.blocks.error.distance");
 

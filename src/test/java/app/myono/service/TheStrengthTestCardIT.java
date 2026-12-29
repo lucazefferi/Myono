@@ -100,9 +100,9 @@ class TheStrengthTestCardIT extends DatabaseIntegrationTestBase {
                 VALUES (?, ?, 1, '5', 100, true)""", UUID.randomUUID(), deadlift);
 
         AthleteEventView test = new AthleteEventView(UUID.randomUUID(), testDay, EventKind.TEST, "Test di forza", null,
-                SportType.STRENGTH, -1, null, null, null, false);
+                SportType.STRENGTH, -1, null, false);
         AthleteEventView dayAfter = new AthleteEventView(UUID.randomUUID(), testDay.plusDays(1), EventKind.TEST,
-                "Test di forza", null, SportType.STRENGTH, 0, null, null, null, false);
+                "Test di forza", null, SportType.STRENGTH, 0, null, false);
 
         Map<UUID, ResultView.Test> lifts = testCard.liftsFor(athlete, List.of(test, dayAfter));
 

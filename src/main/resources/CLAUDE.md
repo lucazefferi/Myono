@@ -723,15 +723,13 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   27/09): il peso target dentro l'area chiusa della configurazione, e sedute, anni e km in una riga che il foglio di
   stile nasconde - un campo numerico ha sempre uno step, e «2,5» anni in una riga nascosta fermavano «Avanti» senza
   una parola. Di testo con `inputmode`, solo `maxlength`; il server rifiuta con la frase, e solo le righe che
-  salva (una disciplina non spuntata non rifiuta niente). **E la configurazione guidata** prende la virgola dal
-  taglio 10 (D6): peso, altezza e circonferenze con la lettura del profilo (`ProfileController.readFields`), peso
-  target e km con la forma di `/goals`.
+  salva (una disciplina non spuntata non rifiuta niente). **E «Chi sei?» dell'ingresso** prende la virgola: peso e
+  altezza con la lettura del profilo (`ProfileController.readFields`).
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Oggi e' «Nuova seduta» (`training/planned.html`, due
 `fieldset.event-step`, `data-event-steps-all`); «Fissa una gara o un evento» (`fragments/athlete-events :: eventSheet`)
 lo e' stato dal 25/09 al 03/10, con i passi del programma e un secondo indirizzo, e dal 03/10 e' un passo solo verso
-`/events` - le domande del programma stanno in «Nuovo piano» (`training/plan-new.html`), una pagina e non un foglio,
-perche' cambiano con gli scopi scelti.
+`/events` - le domande del programma stanno in «Nuovo piano», pagine e non un foglio (sotto).
 
 - **Senza script funziona**: i passi si vedono tutti, una piega con dentro campi limitati nasce
   aperta, e il foglio che il server manda aperto (`open`, con `data-sheet-autoopen`) e' un pannello
@@ -755,42 +753,24 @@ perche' cambiano con gli scopi scelti.
   decide il server**: con la proposta è il 2, perché la proposta arriva da una lettura del server («Vedi proposta», «Nuova
   proposta»). Il passo 1 resta nel markup con `is-away`, nascosto solo sotto `@media (scripting: enabled)`: la freccia lo
   riporta senza una richiesta (`data-replan-back`, `app.js`), e senza script si vedono tutti e due.
-- **«Nuovo piano» è a passi dal 30/11, e dal 12/12 una domanda per passo** (`training/plan-new.html`, `static/js/plan-new.js`;
-  Luca: *«OGNI STEP DEVE AVERE UN SOLO BLOCCO»*): ventiquattro `fieldset.plan-step` (dal 16/12, con i km della settimana più carica in un passo loro) numerati in un modulo solo, e ci sono solo quelli
-  che le scelte chiedono (`stepsOf`: niente passo dentro una parte `[hidden]`). **Un passo con una scelta sola va avanti al
-  tocco** (`data-plan-step-auto`, anche toccando la scelta già accesa); **ogni passo è una voce della storia del browser**:
-  la freccia, «Indietro», il gesto del telefono (che tocca `a.back-link`, `indietro.js`) e quello del browser tornano al
-  passo prima, mai all'inizio, e dal passo 1 si esce; **le risposte stanno in sessionStorage** e tornano su una pagina
-  ricaricata o tornata indietro, mai quando il server ha già rimesso il modulo (un rifiuto, il ritorno dalla proposta, che
-  apre l'ultimo passo, con la freccia e con «No, cambio qualcosa»). **Dal 16/12 la proposta torna lì anche con la pila**: i suoi due collegamenti portano `data-back-exact` (sotto, `static/CLAUDE.md`), o la pila tornava a `/piani/nuovo` nudo, sul passo 1. **E «Visiona proposta del piano» accende l'attesa delle schede** (`proposal-wait :: screen` con `planWait`, `is-on` da `plan-new.js`): l'invio è una pagina intera, e senza l'attesa lo schermo restava fermo per tutto il calcolo. La corsa è un passo suo, aperto, non una piega. **Una tessera spuntata dice «Quante volte a settimana?» al posto del nome**, e il selettore delle volte entra con un battito (12/12): il nome resta, nascosto alla vista, per il lettore di schermo. Un passo
-  nuovo prende un numero, e se un rifiuto lo riapre entra nella tabella (`TheNewPlanStepsTest` legge i numeri dalla pagina).
-  Un modulo solo, e **il passo lontano lo nasconde una classe** (`is-away`, con `inert`), **mai `[hidden]`**: le parti nascoste da
-  una scelta spengono i loro campi, e un passo che si spegnesse uguale non manderebbe le sue risposte. Il riepilogo
-  dell'ultimo passo è la terza eccezione a «il contenuto lo scrive il server»: lo compone lo script dalle parole delle scelte
-  che la pagina ha già, con le frasi lasciate dal server (`data-weeks`, `data-until`, `data-gym-*`). Il passo su cui torna un
-  rifiuto lo dice il server (`data-plan-step-open`, da `PlanBookController.stepOf`, una tabella: una chiave nuova di rifiuto ci
-  entra, `TheNewPlanStepsTest`). E il primo bottone d'invio è «Visiona proposta del piano», prima di «Indietro» e «Avanti»
-  nel markup: l'ordine a schermo lo fa il foglio di stile (`order`).
-  **La frase di una scelta che manca sta fuori dal gruppo** (Luca, 30/11, sulle catture del telefono: *«deve comparire sotto ai
-  nomi»*, *«deve stare in alto»*): sopra un elenco lungo, sotto la domanda (gli scopi, le tessere: `data-invalid-above`), sotto
-  una fila sola (i giorni: `data-invalid-below`). Senza il segno `app.js` la scrive dopo la casella, che è nascosta dentro alla
-  riga: fra due righe degli scopi, sopra la foto della prima tessera, in colonna in una cella dei giorni. Un gruppo nuovo con
-  `data-plan-need` porta uno dei due (`ThePlansPagesRenderTest`).
-- **La proposta di un piano dice ogni giorno** (12/12, Luca: *«Elenco sotto e Toccando icone appare fumetto [...] Leggenda
-  sopra»*; `training/plan-proposal.html`): la legenda sopra il mese la calcola `PlanProposals.Proposal.legend` dalle caselle
-  dei giorni del piano, quindi una sagoma o un segno nuovo nel mese ci entra da sé; il fumetto di un giorno è una carta scritta
-  dal server, nascosta, una per giorno con le sue sedute (`rowsOn`), e `static/js/plan-proposal.js` la mostra e la nasconde,
-  una a schermo; sotto, le settimane con le classi di «Le prossime settimane» (`coming-*`). **Nelle caselle
-  del mese uno sport scritto a mano è la sua iniziale** (`MonthCell.glyphOf`), bianca come le altre sagome
-  (`TheProposalSaysWhatEachDayIsTest`). **Dal 16/12 le schede del piano sono nella proposta** (Luca: *«Le schede devono essere
-  mostrate così! Anche quelle di altri sport come la corsa e Hyrox»*): le righe della scheda salvata, `plan-create :: gymCardRows`
-  per la palestra e `plan-blocks :: blockSummary` per i blocchi, mai un disegno loro. **Dal 23/12 sono la prima cosa della pagina**
-  (*«Troppo carica e disordinata [...] le cose principali sono le schede»*): una riga ognuna, la prima aperta; una cosa nuova nella
-  proposta va sotto le schede, chiusa o in una riga, mai una spiegazione. **Dal 12/12 sera mesi e settimane sono un carosello ciascuno** (Luca: *«un solo blocco
-  per ognuno, scorribile come carosello»*): `.plan-carousel` con `data-carousel`, una pagina per mese o settimana, il nome fra le
-  frecce e i pallini; le parole della testata le porta ogni pagina (`data-title`, `data-count`), lo script le copia. Ogni seduta di
-  una settimana è una riga che si apre (`.plan-week-fold`; fino al 23/12 una tessera con tutte le sue parole).
-- **Una pagina che nasconde parti secondo una scelta** («Nuovo piano», `[data-plan-for]`) **spegne** i campi
+- **«Nuovo piano» sono tre domande** (28/12, *«dobbiamo snellire al massimo»*; `docs/lavoro/SNELLIRE.md`): «Perché ti alleni?»,
+  «Cosa vuoi allenare?» (29/12: il profilo dice che sport fai, il piano per quali è) e «Che giorni puoi?» (`training/plan-why.html`,
+  `plan-sports.html`, `plan-days.html`). **Chi prepara una gara ne ha due in più** (29/12, `docs/DECISIONI.md` (2)): «Che gara è?»
+  (`plan-race-kind.html`) e «Quando e dove?» (`plan-race-date.html`), con l'elenco `plan-race.html` prima, solo se in calendario ce n'è una. La gara che si sta scrivendo si vede con la **sua carta**, il
+  frammento della Home (`week-strip :: raceCard`, `racePreview`), mai con un disegno rifatto per la pagina. Ognuna è una pagina del server nel guscio dell'ingresso (`fragments/onboarding-shell`), non un passo dentro un
+  modulo lungo: le risposte stanno nella sessione (`PlanAnswers`), quindi «Indietro» è la pagina prima, già risposta. **Una domanda
+  nuova non si aggiunge: si decide in Java** (`PlanFromAnswers`, `WeekShare`) e si lascia cambiare a parole sotto la proposta. Una
+  sigla o un segno di una risposta (`.day-key`, `.why-tile`, `.race-pick`) ha le sue regole dopo «fine dell'ingresso» in `app.css`.
+- **La proposta di un piano è la sua settimana** (28/12, `training/plan-proposal.html`, `ProposedWeek`): una riga al giorno, riposi
+  compresi, e un tocco apre la scheda o i blocchi con i disegni di sempre (`plan-create :: gymCardRows`, `plan-blocks ::
+  blockSummary`), mai uno loro. La settimana mostrata è quella che il piano ripete (`PlanProposals.typicalWeek`): intera, senza
+  test né scarico, e la più piena. Le altre stanno in una piega in fondo. Sopra la settimana solo quello che l'atleta deve sapere
+  prima del sì (le sedute che non ci stanno, cosa ha capito Myono), sotto «Cambia qualcosa: scrivilo o dillo». **Quello che le
+  parole chiedono e il piano non sa fare si dice** (`changeLeft`): in silenzio non si perde niente.
+- **La frase di una scelta che manca sta fuori dal gruppo** (Luca, 30/11): sopra un elenco lungo (`data-invalid-above`), sotto una
+  fila sola (`data-invalid-below`); senza il segno `app.js` la scrive dopo la casella, che è nascosta dentro alla riga. I passi e
+  «Indietro» di chi chiede una cosa alla volta li tiene `steps.js` (`static/CLAUDE.md`).
+- **Una pagina che nasconde parti secondo una scelta** **spegne** i campi
   delle parti che nasconde (`disabled`): un campo spento non ferma l'invio e non parte. Cosi' le date possono
   essere il calendario del telefono (`type="date"`, chiesto da Luca il 03/10), che scritto a meta' in una parte
   nascosta fermerebbe l'invio senza una parola. I numeri restano di testo con `inputmode` e un limite di

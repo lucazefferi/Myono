@@ -275,8 +275,7 @@ public class CoachGestures {
     /** La data come la proposta l'ha vista: tutto tranne i giorni che mancano, che cambiano da soli a mezzanotte. */
     private static String seen(AthleteEventView event) {
         return String.join("|", String.valueOf(event.eventOn()), String.valueOf(event.kind()), event.title(),
-                String.valueOf(event.note()), String.valueOf(event.sport()), String.valueOf(event.startsAt()),
-                String.valueOf(event.expectedMinutes()));
+                String.valueOf(event.note()), String.valueOf(event.sport()));
     }
 
     /** La data da cambiare o togliere, come resta mentre l'atleta decide. */
@@ -298,8 +297,7 @@ public class CoachGestures {
             return notApplied("invalid_stored_proposal");
         }
         // Con l'id: la chat mette sotto «Fatto» il bottone che apre il foglio di questa data, per correggerla (04/11).
-        return events.change(userId, event.id(), day, event.kind(), payload.title(), event.note(), event.sport(),
-                event.startsAt(), event.expectedMinutes()) == AthleteEventService.Change.CHANGED
+        return events.change(userId, event.id(), day, event.kind(), payload.title(), event.note(), event.sport()) == AthleteEventService.Change.CHANGED
                         ? Map.of("status", "applied", "action", "event_changed", "eventId", event.id())
                         : notApplied("date_changed");
     }

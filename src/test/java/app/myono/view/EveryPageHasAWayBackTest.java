@@ -43,7 +43,8 @@ import org.thymeleaf.web.servlet.JakartaServletWebApplication;
  * l'ingresso, le pagine di errore (che hanno già la loro via d'uscita) e i passi
  * dell'iscrizione, che hanno un indietro loro: quello torna al <i>passo</i> precedente, non al
  * padre, ed è una cosa diversa che si chiama uguale. Tutto il resto lo porta, e questa prova è il
- * pavimento: una schermata nuova che se ne dimentica diventa rossa qui invece che due mesi dopo.
+ * pavimento: una schermata nuova che se ne dimentica diventa rossa qui invece che due mesi dopo. Una pagina nella cornice di
+ * chi chiede una cosa alla volta (28/12, {@code fragments/onboarding-shell}) ha il suo in cima alla cornice.
  *
  * <p>Il secondo controllo è l'unico che conta davvero, ed è di rendering: <b>il frammento prende un
  * parametro</b>, e un'espressione di collegamento passata come argomento è la cosa che o funziona o
@@ -87,7 +88,8 @@ class EveryPageHasAWayBackTest {
                 continue;
             }
             String page = stripComments(Files.readString(file));
-            if (!page.contains("fragments/back-link :: back(") && !page.contains("fragments/back-link :: backExact(")) {
+            if (!page.contains("fragments/back-link :: back(") && !page.contains("fragments/back-link :: backExact(")
+                    && !page.contains("fragments/onboarding-shell :: shell(")) {
                 without.add(name);
             }
         }

@@ -108,8 +108,8 @@ public interface MacroCycleRepository extends JpaRepository<MacroCycle, UUID> {
     /**
      * Prende il lucchetto dei piani di questo atleta fino alla fine della transazione: due «Metti in calendario»
      * nello stesso istante leggerebbero tutti e due «nessun piano di schede aperto», e il secondo urterebbe l'indice
-     * unico con un 500. Con il lucchetto il secondo aspetta, legge il primo e riceve la frase. Come
-     * {@code AiMemoryRepository.replaceTheOne}; l'indice {@code uq_macro_cycles_one_schedule_plan} resta la garanzia.
+     * unico con un 500. Con il lucchetto il secondo aspetta, legge il primo e riceve la frase; l'indice
+     * {@code uq_macro_cycles_one_schedule_plan} resta la garanzia.
      */
     @Query(value = "SELECT CAST(pg_advisory_xact_lock(hashtextextended(:key, 0)) AS text)", nativeQuery = true)
     String lockThePlansOf(@Param("key") String key);

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!--
+  «Che giorni puoi? Al resto pensa Myono»: the last question of «Nuovo piano» (28/12, NewPlanController). No day is ticked for the
+  athlete: a day somebody else ticked is a workout they did not ask for (Luca, 25/11). Who has gym cards can use theirs.
+
+  The sheet of the cards and the question about another race plan stay inside the form: their answers leave with the days. The
+  words of the count are all here, and plan-days.js shows the right ones.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.days.heading}">Which days can you?</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" th:text="#{plan.days.heading}">Which days can you?</h1>
+            <p class="page-top-meta" th:text="#{plan.days.line}">Myono takes care of the rest.</p>
+        </th:block>
+
+        <div class="step-body">
+            <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
+            <form id="plan-days" th:action="@{/piani/nuovo/giorni}" method="post" autocomplete="off" data-send-once data-steps-keep data-steps-ends=""
+                  data-waiting="plan-days-wait" th:attr="data-steps-version=${version}">
+                <fieldset class="day-keys">
+                    <legend class="sr-only" th:text="#{plan.days.heading}">Which days can you?</legend>
+                    <label class="day-key" th:each="day : ${weekdays}">
+                        <input type="checkbox" name="giorni" th:value="${day.id()}" th:checked="${chosenDays.contains(day.id())}">
+                        <span aria-hidden="true" th:text="${day.letter()}">M</span>
+                        <span class="sr-only" th:text="${day.name()}">Monday</span>
+                    </label>
+                </fieldset>
+                <p class="day-said" aria-live="polite" data-days-said><span th:each="n : ${#numbers.sequence(0, 7)}"
+                        th:attr="data-days=${n}, hidden=${n != chosenDays.size()} ? 'hidden' : null"
+                        th:text="#{plan.days.said(${n})}">Four days a week</span></p>
+
+                <!--/* What the plan trains, as it was chosen on the page before, or as the race has it. */-->
+                <p class="day-with" th:text="${trained.written() ?: #strings.listJoin(#messages.listMsg(trainedKeys), #messages.msg('plan.days.and'))}">Running · Gym</p>
+                <p class="day-with" data-cards-line th:unless="${gymCards.isEmpty()}" th:with="chosen=${answers.cards().size()}">
+                    <button class="day-change" type="button" data-sheet-open="mie-schede"
+                            th:text="#{plan.days.cards}">Use my own gym cards</button>
+                    <span data-cards-said th:attr="data-one=#{plan.days.cards.one}, data-many=#{plan.days.cards.many}"
+                          th:text="${chosen == 0 ? '' : chosen == 1 ? #messages.msg('plan.days.cards.one')
+                                   : #strings.replace(#messages.msg('plan.days.cards.many'), '%N%', chosen)}">3 chosen</span>
+                </p>
+
+                <dialog class="checkin-dialog" id="mie-schede" th:unless="${gymCards.isEmpty()}" th:attr="aria-label=#{plan.days.cards}">
+                    <div class="checkin-form">
+                        <header class="checkin-dialog-head">
+                            <h2 th:text="#{plan.days.cards}">Use my own gym cards</h2>
+                            <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}"><span
+                                    th:replace="~{fragments/icons :: icon('remove')}"></span></button>
+                        </header>
+                        <p class="muted" th:text="#{trainingPlan.form.gym.help}">Tick the ones to use.</p>
+                        <th:block th:replace="~{training/plan-days :: myCards}"></th:block>
+                        <button class="btn btn-primary btn-block" type="button" data-sheet-close th:text="#{plan.days.done}">Done</button>
+                    </div>
+                </dialog>
+
+                <!--/* There is already a block towards a race: the two buttons send the days again with the answer. */-->
+                <dialog class="checkin-dialog" id="conflitto" th:if="${conflict}"
+                        th:attr="open='open', data-sheet-autoopen='1', aria-label=#{trainingPlan.conflict.title}">
+                    <div class="checkin-form">
+                        <header class="checkin-dialog-head">
+                            <h2 th:text="#{trainingPlan.conflict.title}">You already have a plan towards a race</h2>
+                            <a class="orb-x" data-sheet-close th:href="@{/piani/nuovo/giorni}" th:attr="aria-label=#{records.edit.close}"><span
+                                    th:replace="~{fragments/icons :: icon('remove')}"></span></a>
+                        </header>
+                        <div class="record-sheet-body">
+                            <p th:text="#{trainingPlan.conflict.body(${conflict.title()}, ${conflict.endLabel()})}">Its weeks run to 22 Mar.</p>
+                            <button class="btn btn-primary plan-choice" type="submit" name="conflitto" value="unisci"><span
+                                    th:text="#{trainingPlan.conflict.merge}">Link them into one plan</span></button>
+                            <p class="programme-help" th:text="#{trainingPlan.conflict.merge.help}">The new race joins the plan.</p>
+                            <button class="btn btn-secondary plan-choice" type="submit" name="conflitto" value="sostituisci"><span
+                                    th:text="#{trainingPlan.conflict.replace}">Replace the plan</span></button>
+                            <p class="programme-help" th:text="#{trainingPlan.conflict.replace.help}">The old one closes.</p>
+                        </div>
+                    </div>
+                </dialog>
+
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"><span class="ai-mark" aria-hidden="true"><span
+                        th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
+                        th:text="#{plan.days.go}">Write my plan</span></button>
+            </form>
+            <!--/* The page of the wait, at once: the same one the proposal shows until the plan is ready. */-->
+            <div id="plan-days-wait" hidden th:with="planWait=true"><th:block
+                    th:replace="~{fragments/proposal-wait :: screen(null)}"></th:block></div>
+            <script th:src="@{/js/plan-days.js}" defer></script>
+        </div>
+    </div>
+</main>
+
+<!--/*
+  The athlete's gym cards, by who wrote them, and they open (28/12, Davide: «è un casino capire cosa c'è dentro [...] Devo poterle
+  aprire e vedere cosa c'è dentro, devo vedere data di creazione e chi le ha create»). The top of a card is the tick; the line
+  under it says who and when, and opens the exercises. The groups are those of «Scegli la scheda», only when there is more than
+  one.
+*/-->
+<th:block th:fragment="myCards">
+    <ul class="record-list plan-gym-list" th:with="first=${gymCards[0].origin()}, last=${gymCards[gymCards.size() - 1].origin()}">
+        <th:block th:each="card, row : ${gymCards}">
+        <li class="eyebrow plan-gym-group"
+            th:if="${first != last and (row.first or gymCards[row.index - 1].origin() != card.origin())}"
+            th:text="#{'trainingPlan.form.gym.group.' + ${card.origin().key()}}">Written by you</li>
+        <li class="record-tile plan-gym-row">
+            <label class="record-open plan-gym-pick">
+                <input type="checkbox" name="scheda" th:value="${card.id()}" th:checked="${answers.cards().contains(card.id())}">
+                <span class="plan-card-preview-ico is-muscles" aria-hidden="true" th:if="${card.muscles() != null}"
+                      th:with="map=${card.muscles()}"><th:block
+                        th:insert="~{fragments/muscle-map :: mini(${map}, false)}"></th:block></span>
+                <span class="record-head">
+                    <span class="record-what" th:text="${card.name()}">Legs</span>
+                    <span class="record-sub plan-gym-kind" th:unless="${#strings.isEmpty(card.kind())}" th:text="${card.kind()}">Legs · Strength</span>
+                </span>
+                <span class="plan-gym-tick" aria-hidden="true"></span>
+            </label>
+            <details class="plan-gym-look" th:with="who=#{'trainingPlan.form.gym.by.' + ${card.origin().key()}}">
+                <summary>
+                    <span class="plan-gym-born" th:text="${card.born() == null ? who : who + ' · ' + card.born()}">Made by Myono · 12 Dec 2026</span>
+                    <span class="plan-gym-n" th:text="${card.exercises()}">6 exercises</span>
+                </summary>
+                <ol class="plan-gym-lines">
+                    <li th:each="line : ${card.lines()}">
+                        <span th:text="${line.name()}">Squat</span>
+                        <span class="plan-gym-sets" th:if="${line.sets() > 0}"
+                              th:text="${#strings.isEmpty(line.reps())} ? #{plan.brief.setsOnly(${line.sets()})}
+                                       : #{plan.brief.sets(${line.sets()}, ${line.reps()})}">4 × 8</span>
+                    </li>
+                </ol>
+            </details>
+        </li>
+        </th:block>
+    </ul>
+    <th:block th:each="card : ${gymCards}">
+        <p class="plan-help plan-gym-unread" th:if="${card.unread() > 0}"
+           th:text="#{trainingPlan.form.gym.unread(${card.name()}, ${card.unread()})}">Legs · 3 exercises not read yet.</p>
+    </th:block>
+</th:block>
+</body>
+</html>

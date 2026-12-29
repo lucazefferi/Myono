@@ -79,7 +79,7 @@ class OutsideWeekTest {
         PlannedSessionView race = session(LocalDate.of(2026, 12, 20), SportType.RUNNING, "10", 50, LocalTime.of(9, 30));
         PlannedSessionView asked = session(LocalDate.of(2026, 12, 29), SportType.STRENGTH, null, 60, null);
         AthleteEventView genova = new AthleteEventView(UUID.randomUUID(), race.plannedOn(), EventKind.RACE, "10 km di Genova",
-                null, SportType.RUNNING, 9, null, null, null, false);
+                null, SportType.RUNNING, 9, null, false);
 
         List<OutsideWeek> weeks = OutsideWeek.group(List.of(race, asked), TODAY, REACHES, List.of(genova), asked.id());
 

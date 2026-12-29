@@ -194,6 +194,14 @@ public enum SportType {
     }
 
     /**
+     * A run, on the road or on the trail: the same legs. A plan has one long run and one round of hard ones between the two, and
+     * the rules on fresh legs, on the kilometres of a week and on a run skipped are about both (29/12).
+     */
+    public boolean isRun() {
+        return this == RUNNING || this == TRAIL;
+    }
+
+    /**
      * Whether a device stores this sport's cadence per leg: 88 for a runner at 176 steps a minute.
      *
      * <p>A Garmin FIT file does, for anything on foot; a bike's cadence is the crank's

@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import app.myono.dto.EventDuration;
 import app.myono.dto.Pages;
+import app.myono.dto.RaceCourse;
 import app.myono.dto.RaceResultForm;
 import app.myono.model.EventKind;
 import app.myono.model.SportType;
@@ -63,7 +63,7 @@ public class AthleteEventController {
     /**
      * Ne registra una.
      *
-     * <p>Se manca la data o il titolo, o la durata non si legge, la pagina torna con il foglio aperto e
+     * <p>Se manca la data o il titolo, o la distanza non si legge, la pagina torna con il foglio aperto e
      * la frase dentro, che dice cosa manca, invece di una pagina d'errore (più il limite di frequenza).
      *
      * <p><b>Si torna da dove si è partiti</b> (taglio 8, D2). Dallo storico delle gare ({@code from=storico})
@@ -85,10 +85,9 @@ public class AthleteEventController {
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String note,
             @RequestParam(required = false) String sport,
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
-            @RequestParam(required = false) String expectedMinutes,
-            @RequestParam(required = false) String expectedHours,
+            @RequestParam(required = false) String raceKm,
+            @RequestParam(required = false) String raceClimb,
+            @RequestParam(required = false) String place,
             @RequestParam(required = false) String from,
             RedirectAttributes redirect) {
 
@@ -103,9 +102,9 @@ public class AthleteEventController {
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, java.time.Duration.ofHours(1))) {
             return addRefused("event.error.tooFast", fromHistory, plan, redirect);
         }
-        EventDuration duration = new EventDuration(expectedHours, expectedMinutes);
-        if (!duration.readable()) {
-            return addRefused("event.error.duration", fromHistory, plan, redirect);
+        RaceCourse course = RaceCourse.typed(raceKm, raceClimb, place);
+        if (course == null) {
+            return addRefused("event.error.course", fromHistory, plan, redirect);
         }
         EventKind what = EventKind.from(kind);
         // Una gara dice il suo sport (M6, 01/11): senza, valeva come una corsa per tutti - la vigilia, il giorno dopo, la
@@ -114,7 +113,7 @@ public class AthleteEventController {
             return addRefused("event.error.sport", fromHistory, plan, redirect);
         }
         var saved = events.add(userId, eventOn, what, title, note,
-                discipline(sport), startsAt, duration.inMinutes());
+                discipline(sport), course);
 
         if (saved.isEmpty()) {
             return addRefused("event.error.incomplete", fromHistory, plan, redirect);
@@ -200,10 +199,9 @@ public class AthleteEventController {
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String note,
             @RequestParam(required = false) String sport,
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) java.time.LocalTime startsAt,
-            @RequestParam(required = false) String expectedMinutes,
-            @RequestParam(required = false) String expectedHours,
+            @RequestParam(required = false) String raceKm,
+            @RequestParam(required = false) String raceClimb,
+            @RequestParam(required = false) String place,
             @RequestParam(required = false) String from,
             @RequestParam(required = false) String p,
             @RequestParam(required = false) String withResult,
@@ -226,10 +224,12 @@ public class AthleteEventController {
             RedirectAttributes redirect) {
 
         int page = Pages.read(p);
-        EventDuration duration = new EventDuration(expectedHours, expectedMinutes);
-        if (!duration.readable()) {
-            return editRefused(eventId, "event.error.duration", from, page, redirect);
+        RaceCourse course = RaceCourse.typed(raceKm, raceClimb, place);
+        if (course == null) {
+            return editRefused(eventId, "event.error.course", from, page, redirect);
         }
+        // The sheet of a race already run sends its result and not these: what it does not say stays.
+        boolean said = raceKm != null || raceClimb != null || place != null;
         RaceResultForm result = "1".equals(withResult)
                 ? new RaceResultForm(hours, minutes, seconds, distanceKm, heartRate, elevation, resultNote)
                 : null;
@@ -247,7 +247,7 @@ public class AthleteEventController {
         }
         UUID userId = currentUser.get().id();
         var changed = events.change(userId, eventId, eventOn,
-                EventKind.from(kind), title, note, discipline(sport), startsAt, duration.inMinutes());
+                EventKind.from(kind), title, note, discipline(sport), said ? course : null);
         // Il risultato dopo la data, con il tipo appena salvato: una gara diventata «Intervento» non ne chiede uno, e il
         // servizio lo lascia (NOT_FOUND). La corsa dell'orologio scelta, come in recordResult, solo con il risultato scritto.
         // Una data passata non si corregge (04/11), ma com'è andata sì: il foglio di una gara corsa manda solo il risultato,
@@ -490,10 +490,8 @@ public class AthleteEventController {
      * <p>Vuota, assente o non riconosciuta significano "nessuna", non un errore: il menu ha una voce
      * vuota - ci sono tipi che una disciplina non ce l'hanno - e un nome inventato da chi scrive
      * l'indirizzo a mano non deve rifiutare il modulo, deve semplicemente non attaccare niente.
-     *
-     * <p>Lo usa anche {@code PlanBookController.save}: la disciplina si legge in un modo solo.
      */
-    static SportType discipline(String raw) {
+    private static SportType discipline(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;
         }

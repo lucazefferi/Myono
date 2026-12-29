@@ -8,7 +8,7 @@ import app.myono.model.GymSplit;
 
 /**
  * Quello che l'atleta chiede a una scheda di palestra, da qualunque parte lo chieda: il modulo della creazione guidata,
- * la chat, un piano che ha bisogno delle sue palestre, la configurazione iniziale (04/10, Luca: <i>«Myono prima di creare
+ * la chat, un piano che ha bisogno delle sue palestre (04/10, Luca: <i>«Myono prima di creare
  * la scheda deve raccogliere più dati»</i>; 28/11: <i>«che siano nel form, che siano dalla chat, non cambia nulla»</i>).
  *
  * @param times         quante volte a settimana in palestra, da 1 a {@link #MOST_DAYS}
@@ -90,11 +90,6 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
     /** The same, knowing the other sessions of every week of the plan ({@link #beside}). */
     public GymBrief withBeside(List<DisciplineMix.Part> others) {
         return new GymBrief(times, oneCard, split, minutes, focus, place, words, daysByThePlan, picked, onlyPicked, others);
-    }
-
-    /** La configurazione iniziale: le volte, la divisione e lo scopo scelti lì. */
-    public static GymBrief forOnboarding(int times, GymSplit split, GymFocus focus) {
-        return new GymBrief(times, false, split, DEFAULT_MINUTES, focus, null, null, false);
     }
 
     /**

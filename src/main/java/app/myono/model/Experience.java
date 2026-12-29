@@ -13,7 +13,22 @@ public enum Experience {
     TWO_TO_FOUR(3),
     OVER_FIVE(5);
 
+    /**
+     * The three answers of the setup's one question, for every discipline ticked (28/12): «Sto iniziando», «Mi alleno già», «Da
+     * anni» ({@code onboarding.level.*}). The five bands, one discipline at a time, are in «Obiettivi».
+     */
+    public static final java.util.List<Experience> AT_THE_DOOR = java.util.List.of(JUST_STARTED, ONE_TO_TWO, TWO_TO_FOUR);
+
     private final int years;
+
+    /** The answer at the door nearest to this band: it is the one the page shows ticked. */
+    public Experience atTheDoor() {
+        return switch (this) {
+            case JUST_STARTED, UNDER_A_YEAR -> JUST_STARTED;
+            case ONE_TO_TWO -> ONE_TO_TWO;
+            case TWO_TO_FOUR, OVER_FIVE -> TWO_TO_FOUR;
+        };
+    }
 
     Experience(int years) {
         this.years = years;

@@ -1,224 +1,244 @@
 package app.myono.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.mock.web.MockHttpSession;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
-import app.myono.model.Role;
-import app.myono.security.CurrentUser;
-import app.myono.security.CurrentUserProvider;
+import app.myono.service.PlanReviewer;
+import app.myono.dto.PlanWishes;
+import app.myono.dto.PlanReview;
+import app.myono.dto.AthleteEventView;
+import app.myono.dto.PlanCard;
+import app.myono.dto.ProposedWeek;
+import app.myono.exception.NotFoundException;
+import app.myono.model.BesideChoice;
+import app.myono.model.EventKind;
+import app.myono.model.SportType;
 import app.myono.service.AthleteEventService;
-import app.myono.service.GymBuilder;
 import app.myono.service.PlanBookService;
+import app.myono.service.PlanCalendar;
+import app.myono.service.PlanOutcomes;
 import app.myono.service.PlanProposals;
 import app.myono.service.PlannedSessionService;
-import app.myono.service.ProgrammeService;
-import app.myono.util.RateLimiter;
 
 /**
  * Il piano si propone prima di scriversi (06/11, Davide: <i>«in questa fase lui ha già creato e inserito il piano, no, nella
  * schermata prima crea il piano diventa "visiona proposta del piano" e in questa diventa effettivamente "conferma e metti a
- * calendario"»</i>): il modulo porta alla proposta e non crea niente; la conferma crea, una volta, con la richiesta della
+ * calendario"»</i>): le due domande portano alla proposta e non creano niente; il sì crea, una volta, con la richiesta della
  * proposta; la proposta di un altro atleta non vale.
  */
 class ThePlanIsProposedBeforeItIsWrittenTest {
 
-    private static final UUID ATHLETE = UUID.randomUUID();
-    private static final UUID PLAN = UUID.randomUUID();
+    private final NewPlanForTests plan = new NewPlanForTests();
 
-    private final PlanBookService book = mock(PlanBookService.class);
-    private final PlanProposals proposals = mock(PlanProposals.class);
-    private final ProgrammeService programme = mock(ProgrammeService.class);
-    private final MockHttpSession session = new MockHttpSession();
-    private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
-    private final PlanBookController controller;
-
-    ThePlanIsProposedBeforeItIsWrittenTest() {
-        when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
-        CurrentAthlete athlete = mock(CurrentAthlete.class);
-        when(athlete.now()).thenReturn(new app.myono.dto.AthleteNow(java.time.ZoneId.of("Europe/Rome"),
-                java.time.LocalDate.of(2026, 12, 1), java.time.LocalTime.NOON));
-        controller = new PlanBookController(book, programme, mock(AthleteEventService.class),
-                mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS), currentUser, athlete,
-                new RateLimiter(), 30,
-                mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
-                mock(app.myono.service.WeekAvailabilityService.class), null, proposals);
-        PlanBookService.Outcome created = new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0);
-        when(proposals.propose(any(), any(), any(), any())).thenReturn(new PlanProposals.Proposal(created, null, List.of()));
-        when(proposals.outcomeOf(any(), any())).thenReturn(created);
-        when(book.create(any(), any())).thenReturn(created);
-        MockHttpServletRequest request = new MockHttpServletRequest();
-        request.setSession(session);
-        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
-    }
-
-    @AfterEach
-    void forget() {
-        RequestContextHolder.resetRequestAttributes();
-    }
-
-    private String send() {
-        return controller.save("IMPROVE_SPORT", "Forza", "STRENGTH", null, "settimane", "8", null, null, null, null, null,
-                null, (short) 3, null, null, null, null, null, null, "nuove", null, null, null, null, Map.of(),
-                Locale.ITALIAN, new RedirectAttributesModelMap());
+    private PendingPlans.Pending waiting() {
+        return (PendingPlans.Pending) plan.session.getAttribute(PendingPlans.PENDING);
     }
 
     @Test
-    @DisplayName("«Visiona proposta del piano»: alla proposta, e niente di creato")
-    void theFormLeadsToTheProposal() {
-        assertThat(send()).isEqualTo("redirect:/piani/proposta");
-        verify(book, never()).create(any(), any());
-        assertThat(session.getAttribute(PlanBookController.PENDING)).isNotNull();
+    @DisplayName("«Scrivi il mio piano»: alla proposta, e niente di creato")
+    void theQuestionsLeadToTheProposal() {
+        plan.because("FIT");
+        assertThat(plan.on("MONDAY", "WEDNESDAY", "FRIDAY")).isEqualTo("redirect:/piani/proposta");
+        verify(plan.book, never()).create(any(), any());
+        assertThat(waiting()).isNotNull();
     }
 
     @Test
-    @DisplayName("«Conferma e metti a calendario»: il piano si crea, una volta, e la proposta se ne va")
+    @DisplayName("«Va bene, si parte»: il piano si crea, una volta, e si torna a Oggi; le risposte e la proposta se ne vanno")
     void theConfirmationWritesIt() {
-        send();
-        assertThat(controller.confirm(session, Locale.ITALIAN, new RedirectAttributesModelMap()))
-                .startsWith("redirect:/piani/" + PLAN);
-        verify(book).create(any(), any());
-        assertThat(session.getAttribute(PlanBookController.PENDING)).isNull();
-        assertThat(controller.confirm(session, Locale.ITALIAN, new RedirectAttributesModelMap()))
-                .as("una seconda conferma non crea un altro piano").isEqualTo("redirect:/piani/nuovo");
+        plan.asked();
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        assertThat(plan.proposal.confirm(plan.session, redirect)).isEqualTo("redirect:/dashboard");
+        assertThat(NewPlanForTests.flash(redirect)).containsEntry("successKey", "plan.started");
+        verify(plan.book).create(any(), any());
+        verify(plan.welcome).done(NewPlanForTests.ATHLETE);
+        assertThat(waiting()).isNull();
+        assertThat(plan.session.getAttribute(NewPlanController.ANSWERS)).as("il prossimo piano comincia da capo").isNull();
+        assertThat(plan.yes()).as("una seconda conferma non crea un altro piano").isEqualTo("redirect:/piani/nuovo");
     }
 
     /**
-     * «No, cambio qualcosa» riporta al modulo (01/12, Luca, con la proposta sul telefono: *«"no cambia qualcosa" deve
-     * riportarmi indietro non aprire la input sotto»*): il modulo com'era scritto, sull'ultimo passo, e niente si scrive. Dal
-     * 12/12 anche la freccia in cima (Luca: *«se torno indietro devo sempre essere mandato allo step precedente non
-     * all'inizio»*): fino ad allora riapriva il primo passo.
+     * «Indietro» from the proposal is the page of the days, with the days (01/12, Luca: *«"no cambia qualcosa" deve riportarmi
+     * indietro»*; 12/12: *«se torno indietro devo sempre essere mandato allo step precedente non all'inizio»*).
      */
     @Test
-    @DisplayName("Indietro dalla proposta, con il bottone o con la freccia: il modulo com'era scritto, sull'ultimo passo")
-    void noTakesYouBackToTheForm() {
-        send();
-        var model = new org.springframework.ui.ExtendedModelMap();
+    @DisplayName("Indietro dalla proposta: la pagina dei giorni, con i giorni di prima, e niente si scrive")
+    void backIsThePageOfTheDays() {
+        plan.asked();
+        plan.runTheJobs();
+        ExtendedModelMap shown = new ExtendedModelMap();
+        assertThat(plan.page(shown)).isEqualTo("training/plan-proposal");
+        assertThat(shown).containsEntry("backTo", "/piani/nuovo/giorni").containsEntry("backExact", true);
 
-        assertThat(controller.resume(session, Locale.ITALIAN, model)).isEqualTo("training/plan-new");
-        assertThat(model.getAttribute("draft")).as("le risposte di prima")
-                .isEqualTo(((PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING)).draft());
-        assertThat(model.getAttribute("planStep")).as("sull'ultimo passo, il riepilogo")
-                .isEqualTo(PlanBookController.LAST_STEP);
-        verify(book, never()).create(any(), any());
+        ExtendedModelMap days = new ExtendedModelMap();
+        assertThat(plan.questions.days(Locale.ITALIAN, plan.session, days, new RedirectAttributesModelMap()))
+                .isEqualTo("training/plan-days");
+        assertThat(days.get("chosenDays")).isEqualTo(List.of("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY"));
+        verify(plan.book, never()).create(any(), any());
     }
 
-    /**
-     * La scelta sui giorni con altri allenamenti sopravvive al ritorno al modulo (revisione dell'01/12): «Mettile lo stesso»,
-     * poi «No, cambio qualcosa» e il modulo rimandato - la proposta rifatta la teneva quando le parole si scrivevano sotto la
-     * proposta, e senza il campo nascosto tornava a saltare quei giorni senza dirlo.
-     */
     @Test
-    @DisplayName("«Mettile lo stesso», poi «No, cambio qualcosa»: il modulo la riporta, e la proposta rifatta la tiene")
-    void theBesideChoiceSurvivesGoingBack() {
-        send();
-        controller.beside("true", session, new RedirectAttributesModelMap());
-        var model = new org.springframework.ui.ExtendedModelMap();
-        controller.resume(session, Locale.ITALIAN, model);
-        assertThat(model.getAttribute("besideKept")).isEqualTo("true");
+    @DisplayName("la proposta nomina la gara del suo piano: quella del calendario toccata, o quella nuova che si segna; un piano senza gara nessuna")
+    void theRaceIsOnItsPlan() {
+        AthleteEventView test = date(EventKind.TEST, "Test 5 km", 100);
+        AthleteEventView half = date(EventKind.RACE, "Mezza di Firenze", 90);
+        AthleteEventView later = date(EventKind.RACE, "Maratona di Roma", 95);
+        when(plan.events.view(any(), eq(half.id()), any())).thenReturn(Optional.of(half));
+        plan.because("RACE");
+        plan.tapped(half.id().toString(), new RedirectAttributesModelMap());
+        assertThat(raceShown(List.of(later, half, test))).as("la sua, non l'ultima").isEqualTo(half);
+        plan.tapped(NewPlanController.ANOTHER, new RedirectAttributesModelMap());
+        plan.runs("MARATHON", null, "3", null);
+        assertThat(raceShown(List.of(half, test))).as("una gara, non il test").isEqualTo(half);
+        plan.because("FIT");
+        assertThat(raceShown(List.of(half))).isNull();
+    }
 
-        controller.save("IMPROVE_SPORT", "Forza", "STRENGTH", null, "settimane", "8", null, null, null, null, null,
-                null, (short) 3, null, null, null, null, null, null, "nuove", null, null, null, null,
-                Map.of("accanto", "true"), Locale.ITALIAN, new RedirectAttributesModelMap());
-        PlanBookController.PendingPlan remade = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
-        assertThat(remade.request().besideOthers()).isTrue();
-        assertThat(remade.request().hardBesideOk()).isTrue();
+    private static AthleteEventView date(EventKind kind, String title, int daysAway) {
+        return new AthleteEventView(UUID.randomUUID(), NewPlanForTests.TODAY.plusDays(daysAway), kind, title, null, SportType.RUNNING, daysAway, null, false);
+    }
 
-        controller.save("IMPROVE_SPORT", "Forza", "STRENGTH", null, "settimane", "8", null, null, null, null, null,
-                null, (short) 3, null, null, null, null, null, null, "nuove", null, null, null, null,
-                Map.of("accanto", "qualunque"), Locale.ITALIAN, new RedirectAttributesModelMap());
-        assertThat(((PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING)).request().besideOthers())
-                .as("un valore che non è una scelta vale come nessuno").isFalse();
+    /** 29/12: the words on the race are read by the coach, and the proposal says what became of them. */
+    @Test
+    @DisplayName("la proposta dice cosa è stato dei dettagli della gara: le corse dure scelte per lei, o la sua nota")
+    void whatBecameOfTheDetails() {
+        plan.because("RACE");
+        plan.race("RUNNING", null, "HALF", null, null, "Tanti ponti", new RedirectAttributesModelMap());
+        plan.date(null, "Genova", "3", null, new RedirectAttributesModelMap());
+        when(plan.reviewer.reads(any())).thenReturn(true);
+        when(plan.reviewer.review(any(), any(), any(), any())).thenReturn(new PlanReviewer.Prepared(null, new PlanReview(Map.of(),
+                List.of(PlanWishes.HardRun.HILLS, PlanWishes.HardRun.THRESHOLD))));
+        ExtendedModelMap read = proposed();
+        assertThat(read).containsEntry("raceRuns", List.of("run.write.kind.HILLS", "run.write.kind.THRESHOLD")).containsEntry("raceNote", false);
+
+        when(plan.reviewer.review(any(), any(), any(), any())).thenReturn(new PlanReviewer.Prepared(null, PlanReview.NONE));
+        assertThat(proposed()).containsEntry("raceRuns", List.of()).containsEntry("raceNote", true);
+        plan.race("RUNNING", null, "HALF", null, null, null, new RedirectAttributesModelMap());
+        assertThat(proposed()).as("senza parole non c'è niente da dire").containsEntry("raceNote", false);
+    }
+
+    private ExtendedModelMap proposed() {
+        plan.on("MONDAY", "WEDNESDAY", "SUNDAY");
+        plan.page(new ExtendedModelMap());
+        plan.runTheJobs();
+        ExtendedModelMap shown = new ExtendedModelMap();
+        assertThat(plan.page(shown)).isEqualTo("training/plan-proposal");
+        return shown;
+    }
+
+    /** The race the proposal shows for a plan with these dates. */
+    private Object raceShown(List<AthleteEventView> dates) {
+        PlanCard card = new PlanCard(NewPlanForTests.PLAN, "Piano", List.of("race"), null, null, "28 dic", "28 mar",
+                true, true, false, false, 1, 12, dates);
+        when(plan.proposals.propose(any(), any(), any(), any())).thenReturn(new PlanProposals.Proposal(
+                new PlanBookService.Outcome(NewPlanForTests.PLAN, null, null, 16, 0, 0), card, ProposedWeek.NONE, List.of(), null, null));
+        plan.on("MONDAY", "WEDNESDAY", "SUNDAY");
+        plan.runTheJobs();
+        ExtendedModelMap shown = new ExtendedModelMap();
+        assertThat(plan.page(shown)).isEqualTo("training/plan-proposal");
+        return shown.get("planRace");
     }
 
     /**
-     * «Mettile lo stesso» e «Saltale» (30/11): la stessa richiesta con le sedute anche nei giorni occupati, o no, e la proposta
-     * si rifà; niente si scrive. Con il sì, due dure insieme dove non c'è un altro modo la proposta le chiede; «Non metterle»
-     * le salta. Una parola che non è una delle tre scelte è un 404, e senza proposta in attesa si torna al modulo.
+     * «Mettile lo stesso», «Saltale» e «Non metterle» (30/11): la stessa richiesta con le sedute anche nei giorni occupati, o
+     * no, e la proposta si rifà; niente si scrive. Una parola che non è una delle tre scelte è un 404, e senza proposta in
+     * attesa si torna alla prima domanda.
      */
     @Test
     @DisplayName("«Mettile lo stesso» rifà la proposta con le sedute accanto, «Saltale» senza; niente si scrive")
     void besideIsAChoiceOnTheProposal() {
-        assertThat(controller.beside("true", session, new RedirectAttributesModelMap())).as("senza proposta, al modulo")
-                .isEqualTo("redirect:/piani/nuovo");
-        send();
-        assertThat(controller.beside("true", session, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
-        var pending = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
-        assertThat(pending.request().besideOthers()).isTrue();
-        assertThat(pending.request().hardBesideOk()).as("con il sì, le dure insieme si chiedono").isTrue();
-        assertThat(controller.beside("senza-dure", session, new RedirectAttributesModelMap()))
-                .isEqualTo("redirect:/piani/proposta");
-        pending = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
-        assertThat(pending.request().besideOthers()).as("«Non metterle»: accanto lo stesso").isTrue();
-        assertThat(pending.request().hardBesideOk()).as("ma senza due dure insieme").isFalse();
-        assertThat(controller.beside("false", session, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
-        pending = (PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING);
-        assertThat(pending.request().besideOthers()).isFalse();
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> controller.beside("forse", session,
-                new RedirectAttributesModelMap())).isInstanceOf(app.myono.exception.NotFoundException.class);
-        verify(book, never()).create(any(), any());
+        assertThat(beside("true")).as("senza proposta, alla prima domanda").isEqualTo("redirect:/piani/nuovo");
+        plan.asked();
+        assertThat(beside("true")).isEqualTo("redirect:/piani/proposta");
+        assertThat(waiting().request().besideOthers()).isTrue();
+        assertThat(waiting().request().hardBesideOk()).as("con il sì, le dure insieme si chiedono").isTrue();
+        assertThat(beside("senza-dure")).isEqualTo("redirect:/piani/proposta");
+        assertThat(waiting().request().besideOthers()).as("«Non metterle»: accanto lo stesso").isTrue();
+        assertThat(waiting().request().hardBesideOk()).as("ma senza due dure insieme").isFalse();
+        assertThat(beside("false")).isEqualTo("redirect:/piani/proposta");
+        assertThat(waiting().request().besideOthers()).isFalse();
+        assertThatThrownBy(() -> beside("forse")).isInstanceOf(NotFoundException.class);
+        verify(plan.book, never()).create(any(), any());
+    }
+
+    private String beside(String yes) {
+        return plan.proposal.beside(yes, plan.session, new RedirectAttributesModelMap());
     }
 
     /**
      * L'interruttore della pagina del piano (30/11, Luca: cambiare idea dopo, senza rifare il piano): la scelta va al servizio,
-     * che la mette sul piano e lo riscrive, e la pagina dice com'è andata con le righe di dopo il sì; un piano che non è uno
-     * di quelli dice che non c'è più, e una parola che non è una scelta è un 404.
+     * che la mette sul piano e lo riscrive, e la pagina dice com'è andata; un piano che non è uno di quelli dice che non c'è
+     * più, e una parola che non è una scelta è un 404.
      */
     @Test
     @DisplayName("l'interruttore della pagina del piano: la scelta, le settimane riscritte, e le righe di com'è andata")
     void theSwitchOnThePlanRewritesIt() {
-        var alongside = new app.myono.service.PlanCalendar.Alongside(5, List.of(),
-                List.of(java.time.LocalDate.of(2026, 11, 30)));
-        when(book.beside(ATHLETE, PLAN, app.myono.model.BesideChoice.WITHOUT_HARD))
-                .thenReturn(java.util.Optional.of(new app.myono.service.PlanCalendar.Written(14, 1, 0, alongside)));
+        UUID athlete = NewPlanForTests.ATHLETE;
+        UUID open = NewPlanForTests.PLAN;
+        PlanBookController page = new PlanBookController(plan.book, plan.programme, mock(AthleteEventService.class),
+                mock(PlannedSessionService.class), mock(PlanOutcomes.class), plan.currentUser);
+        var alongside = new PlanCalendar.Alongside(5, List.of(), List.of(LocalDate.of(2026, 11, 30)));
+        when(plan.book.beside(athlete, open, BesideChoice.WITHOUT_HARD))
+                .thenReturn(Optional.of(new PlanCalendar.Written(14, 1, 0, alongside)));
         var flash = new RedirectAttributesModelMap();
-        assertThat(controller.besideOnThePlan(PLAN, "senza-dure", Locale.ITALIAN, flash)).isEqualTo("redirect:/piani/" + PLAN);
-        Map<String, Object> said = new java.util.HashMap<>(flash.getFlashAttributes());
+        assertThat(page.besideOnThePlan(open, "senza-dure", Locale.ITALIAN, flash)).isEqualTo("redirect:/piani/" + open);
+        Map<String, Object> said = new HashMap<>(flash.getFlashAttributes());
         assertThat(said).containsEntry("writtenCount", 14).containsEntry("droppedCount", 1).containsEntry("besideSaved", true);
         var beside = (PlanProposals.Beside) flash.getFlashAttributes().get("beside");
         assertThat(beside.sessions()).isEqualTo(5);
         assertThat(beside.hardSkipped()).containsExactly("lun 30 nov");
 
-        when(book.beside(ATHLETE, PLAN, app.myono.model.BesideChoice.OFF)).thenReturn(java.util.Optional.empty());
+        when(plan.book.beside(athlete, open, BesideChoice.OFF)).thenReturn(Optional.empty());
         var gone = new RedirectAttributesModelMap();
-        controller.besideOnThePlan(PLAN, "false", Locale.ITALIAN, gone);
-        Map<String, Object> goneSaid = new java.util.HashMap<>(gone.getFlashAttributes());
-        assertThat(goneSaid).containsEntry("planError", "trainingPlan.error.gone").doesNotContainKey("writtenCount");
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> controller.besideOnThePlan(PLAN, "forse", Locale.ITALIAN,
-                new RedirectAttributesModelMap())).isInstanceOf(app.myono.exception.NotFoundException.class);
-    }
-
-    private PlanBookController withReader(app.myono.service.PlanNoteReader reader) {
-        return new PlanBookController(book, programme, mock(AthleteEventService.class),
-                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
-                mock(app.myono.service.WeekAvailabilityService.class), reader, proposals);
+        page.besideOnThePlan(open, "false", Locale.ITALIAN, gone);
+        assertThat(NewPlanForTests.flash(gone)).containsEntry("planError", "trainingPlan.error.gone").doesNotContainKey("writtenCount");
+        assertThatThrownBy(() -> page.besideOnThePlan(open, "forse", Locale.ITALIAN, new RedirectAttributesModelMap()))
+                .isInstanceOf(NotFoundException.class);
     }
 
     @Test
     @DisplayName("la proposta di un altro atleta, nella stessa sessione, non si conferma")
     void anotherAthletesProposalIsNotConfirmed() {
-        send();
-        when(currentUser.get()).thenReturn(new CurrentUser(UUID.randomUUID(), "l@example.com", "Luca", Role.USER));
-        assertThat(controller.confirm(session, Locale.ITALIAN, new RedirectAttributesModelMap()))
-                .isEqualTo("redirect:/piani/nuovo");
-        verify(book, never()).create(any(), any());
+        plan.asked();
+        plan.signedIn(UUID.randomUUID());
+        assertThat(plan.yes()).isEqualTo("redirect:/piani/nuovo");
+        assertThat(plan.page(new ExtendedModelMap())).isEqualTo("redirect:/piani/nuovo");
+        verify(plan.book, never()).create(any(), any());
+    }
+
+    /** Between the proposal and the yes the calendar can change: the refusal goes back to its own question. */
+    @Test
+    @DisplayName("un piano che non si può più creare torna alla domanda del suo rifiuto, e non resta in attesa")
+    void aPlanThatCanNoLongerBeCreatedGoesBack() {
+        plan.asked();
+        plan.runTheJobs();
+        plan.answers(new PlanBookService.Outcome(null, "trainingPlan.error.tooMany", null));
+        assertThat(plan.yes()).isEqualTo("redirect:/piani/nuovo/giorni");
+        assertThat(waiting()).isNull();
+
+        plan.answers(new PlanBookService.Outcome(NewPlanForTests.PLAN, null, null, 16, 0, 0));
+        plan.asked();
+        plan.answers(new PlanBookService.Outcome(null, "trainingPlan.error.tooMany", null));
+        assertThat(plan.page(new ExtendedModelMap())).isEqualTo("redirect:/piani/nuovo/giorni");
+        assertThat(waiting()).isNull();
     }
 }

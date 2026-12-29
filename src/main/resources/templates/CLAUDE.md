@@ -27,7 +27,7 @@ qui sopra resta per chi non ha lo script, e per i moduli che il browser valida d
 **E un `type="date"` è un vincolo anche senza vincoli**: scritto a metà è `badInput`, e dentro una piega chiusa
 ferma «Avanti» come un `required` (la nascita nella piega del nome della configurazione, visto in Chromium il 03/10,
 con lo script e senza). Una data in una piega è di testo, «14/05/1994», e la legge il server
-(`ProfileController.readDate`); in una parte che lo script nasconde *e spegne* (`disabled`, «Nuovo piano») può
+(`ProfileController.readDate`); in una parte che lo script nasconde *e spegne* (`disabled`) può
 essere `type="date"`, perché un campo spento non ferma l'invio.
 
 **Invio preme il primo bottone d'invio del modulo, e il primo può essere quello sbagliato.** L'invio implicito - il

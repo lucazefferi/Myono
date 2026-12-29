@@ -69,7 +69,7 @@ class HowHardDidYouPushTest {
         when(her.athlete.profile()).thenReturn(Optional.of(new app.myono.dto.AthleteProfile("Atleta", "a@b.c",
                 java.time.LocalDate.of(1990, 5, 1), new java.math.BigDecimal("60"), new java.math.BigDecimal("168"), null,
                 app.myono.model.SupportedLanguage.ITALIAN, app.myono.model.Theme.DARK, app.myono.model.Accent.ATOMIC,
-                app.myono.model.Sex.FEMALE, app.myono.model.Lifestyle.ACTIVE, null, null, null, null, null, false,
+                app.myono.model.Sex.FEMALE, app.myono.model.Lifestyle.ACTIVE, null, null, null, null, null,
                 app.myono.model.LookStyle.BENTO, false)));
         her.render(Map.of());
         org.mockito.Mockito.verify(her.efforts).waiting(any(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(true));

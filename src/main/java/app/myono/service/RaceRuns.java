@@ -1,8 +1,6 @@
 package app.myono.service;
 
-import java.time.Duration;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -36,13 +34,6 @@ import app.myono.repository.AthleteEventRepository;
  */
 @Service
 public class RaceRuns {
-
-    /**
-     * Quanto lontano dall'ora della partenza può cominciare la corsa: tre ore. Abbastanza per un
-     * riscaldamento registrato a parte o un orologio avviato in ritardo; non abbastanza per scambiare per la
-     * gara la corsetta del pomeriggio.
-     */
-    static final Duration MOST_APART = Duration.ofHours(3);
 
     /** Quante attività si leggono al più per i giorni di una pagina: un tetto, non la finestra. */
     static final int MOST_ROWS = 200;
@@ -80,35 +71,20 @@ public class RaceRuns {
     }
 
     /**
-     * La regola automatica: fra le attività del giorno della gara e di uno sport che può essere la gara,
-     * quella che comincia più vicino all'ora della partenza, entro {@link #MOST_APART}; senza un'ora, la più
-     * lunga. Null quando nessuna lo è.
+     * The automatic rule: among the workouts of the race's day whose sport can be the race, the longest (a warm-up recorded
+     * apart is shorter). Until 29/12 the one that began nearest the start time; the start time is no longer asked.
      */
     public static ActivitySummary pick(AthleteEventView race, List<ActivitySummary> sameDay, ZoneId zone) {
         if (race == null || sameDay == null || sameDay.isEmpty()) {
             return null;
         }
-        List<ActivitySummary> candidates = sameDay.stream()
+        return sameDay.stream()
                 .filter(run -> run.startTime() != null
                         && race.eventOn().equals(run.startTime().atZone(zone).toLocalDate()))
                 .filter(run -> canBe(race.sport(), run.sportType()))
-                .toList();
-        if (race.startsAt() == null) {
-            return candidates.stream()
-                    .max(Comparator.comparingInt((ActivitySummary run) -> run.durationSeconds() == null ? 0 : run.durationSeconds())
-                            .thenComparing(ActivitySummary::startTime, Comparator.reverseOrder()))
-                    .orElse(null);
-        }
-        LocalTime start = race.startsAt();
-        return candidates.stream()
-                .filter(run -> apart(run, start, zone).compareTo(MOST_APART) <= 0)
-                .min(Comparator.comparing((ActivitySummary run) -> apart(run, start, zone))
-                        .thenComparing(ActivitySummary::startTime))
+                .max(Comparator.comparingInt((ActivitySummary run) -> run.durationSeconds() == null ? 0 : run.durationSeconds())
+                        .thenComparing(ActivitySummary::startTime, Comparator.reverseOrder()))
                 .orElse(null);
-    }
-
-    private static Duration apart(ActivitySummary run, LocalTime start, ZoneId zone) {
-        return Duration.between(start, run.startTime().atZone(zone).toLocalTime()).abs();
     }
 
     /**
@@ -162,22 +138,35 @@ public class RaceRuns {
     }
 
     /**
-     * I test di oggi non ancora finiti per la loro ora, con l'allenamento della loro disciplina già arrivato (03/11, Luca:
-     * «dopo l'orario previsto o quando entra un allenamento della stessa disciplina deve apparire un form»): chiedono il
-     * risultato da subito. Una query, e solo quando c'è un test aperto.
+     * Today's races and tests whose workout has already arrived (03/11, Luca: «quando entra un allenamento della stessa
+     * disciplina deve apparire un form»; for races too since 29/12, when the start time went): they are over before their day
+     * is, and ask how it went. One query, and only with one of them today.
      */
     @Transactional(readOnly = true)
-    public java.util.Set<UUID> testsAlreadyRun(UUID userId, List<AthleteEventView> events,
-            java.time.LocalDateTime moment) {
+    public java.util.Set<UUID> runToday(UUID userId, List<AthleteEventView> events) {
         List<AthleteEventView> open = events == null ? List.of() : events.stream()
-                .filter(event -> event.kind() == app.myono.model.EventKind.TEST && event.isToday()
-                        && !event.hasEndedBy(moment))
-                .toList();
+                .filter(event -> event.isToday() && event.kind() != null && event.kind().canHaveAResult()).toList();
         if (open.isEmpty()) {
             return java.util.Set.of();
         }
-        return forRaces(userId, open).entrySet().stream().filter(run -> run.getValue().linked() != null)
-                .map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet());
+        Map<UUID, RaceRun> runs = forRaces(userId, open);
+        return open.stream().filter(race -> isTheRaceItself(race, runs.get(race.id()).linked())).map(AthleteEventView::id)
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
+    /** If one of these workouts of the race's day is the race already run. */
+    static boolean hasBeenRun(AthleteEventView race, List<ActivitySummary> sameDay, ZoneId zone) {
+        return isTheRaceItself(race, linkedFrom(race, sameDay, zone));
+    }
+
+    /** The workout the athlete linked, or one long enough: a run under half of the race's kilometres is its warm-up. */
+    private static boolean isTheRaceItself(AthleteEventView race, ActivitySummary run) {
+        if (run == null) {
+            return false;
+        }
+        java.math.BigDecimal km = race.course().km();
+        return race.activityChosen() || km == null || run.distanceMeters() == null
+                || run.distanceMeters().doubleValue() >= km.doubleValue() * 500;
     }
 
     /**

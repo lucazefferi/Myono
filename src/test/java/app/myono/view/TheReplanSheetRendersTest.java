@@ -124,9 +124,9 @@ class TheReplanSheetRendersTest {
             LocalDate day = MONDAY.plusDays(col);
             List<app.myono.dto.AthleteEventView> marked = col == 4 ? List.of(new app.myono.dto.AthleteEventView(
                     java.util.UUID.randomUUID(), day, app.myono.model.EventKind.TEST, "Test di forza", null,
-                    app.myono.model.SportType.STRENGTH, 4, null, null, null, false))
+                    app.myono.model.SportType.STRENGTH, 4, null, false))
                     : col == 6 ? List.of(new app.myono.dto.AthleteEventView(java.util.UUID.randomUUID(), day,
-                    app.myono.model.EventKind.RACE, "10 km di Genova", null, app.myono.model.SportType.RUNNING, 6, null, null,
+                    app.myono.model.EventKind.RACE, "10 km di Genova", null, app.myono.model.SportType.RUNNING, 6,
                     null, false)) : List.of();
             week.add(new app.myono.service.PlannedSessionService.MonthCell(day, true, false, false,
                     col == 4 ? List.of("strength") : List.of(), marked));
@@ -708,7 +708,7 @@ class TheReplanSheetRendersTest {
                 .doesNotContain("type=\"submit\"");
 
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
-        int rule = css.indexOf(".replan-field .replan-mic {");
+        int rule = css.indexOf("\n.replan-field .replan-mic {");
         assertThat(rule).as("il microfono si tiene premuto: niente scorrimento sotto al dito").isPositive();
         assertThat(css.substring(rule, css.indexOf('}', rule))).contains("touch-action: none");
 

@@ -268,7 +268,7 @@ public class HeavyLegs {
         }
         // La più vicina: stesso giorno prima di domani, perché è quella che arriva per prima.
         Optional<PlannedSession> hard = days.stream()
-                .filter(s -> s.getSport() == SportType.RUNNING && s.getStatus() == PlannedStatus.PLANNED)
+                .filter(s -> s.getSport() != null && s.getSport().isRun() && s.getStatus() == PlannedStatus.PLANNED)
                 .filter(s -> hardKind(s) != null)
                 .min(Comparator.comparing(PlannedSession::getPlannedOn));
         if (hard.isEmpty()) {

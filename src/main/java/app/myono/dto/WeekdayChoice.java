@@ -19,14 +19,20 @@ import java.util.Locale;
  * {@code Intl} - un secondo elenco dei valori di {@code DayOfWeek}, contro la regola del foglio a
  * passi (src/main/resources/CLAUDE.md).
  */
-public record WeekdayChoice(String id, String label, String name) {
+public record WeekdayChoice(String id, String label, String name, String letter) {
+
+    /** Without the letter of the seven big keys of «Che giorni puoi?». */
+    public WeekdayChoice(String id, String label, String name) {
+        this(id, label, name, null);
+    }
 
     /** I sette, da lunedì, nella lingua di chi guarda. */
     public static List<WeekdayChoice> week(Locale locale) {
         return java.util.Arrays.stream(DayOfWeek.values())
                 .map(day -> new WeekdayChoice(day.name(),
                         day.getDisplayName(TextStyle.SHORT, locale),
-                        day.getDisplayName(TextStyle.FULL, locale)))
+                        day.getDisplayName(TextStyle.FULL, locale),
+                        day.getDisplayName(TextStyle.NARROW, locale)))
                 .toList();
     }
 }

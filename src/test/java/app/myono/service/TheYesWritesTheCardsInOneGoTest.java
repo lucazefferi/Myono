@@ -38,13 +38,12 @@ class TheYesWritesTheCardsInOneGoTest {
     private final PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
     private final GymDraft drafted = mock(GymDraft.class);
     private final PlanProposals proposals = new PlanProposals(book, mock(PlanCalendar.class), transactions,
-            mock(EntityManager.class), mock(PlannedSessionRepository.class), mock(PlannedSessionService.class),
-            mock(AthleteEventService.class));
+            mock(EntityManager.class), mock(PlannedSessionRepository.class));
 
     @BeforeEach
     void wire() {
         when(transactions.getTransaction(any())).thenReturn(new SimpleTransactionStatus());
-        proposals.showGymCardsWith(gym, null);
+        proposals.saveGymCardsWith(gym);
     }
 
     @Test

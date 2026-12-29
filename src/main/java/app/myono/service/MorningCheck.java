@@ -265,7 +265,7 @@ public class MorningCheck {
         List<WeekRearranger.Session> after = week.sessions().stream().filter(s -> !s.id().equals(key.id())).toList();
         java.math.BigDecimal asks = PlanReconciliation.runKm(week.sessions().stream()
                 .filter(s -> week.ofAPlan(s.id()) && !s.day().isBefore(monday)).toList());
-        java.math.BigDecimal without = asks.subtract(key.sport() == SportType.RUNNING && key.km() != null ? key.km()
+        java.math.BigDecimal without = asks.subtract(key.isRun() && key.km() != null ? key.km()
                 : java.math.BigDecimal.ZERO);
         // «Due attività uguali di fila» (05/11, Luca: «La domanda, sì, di fila deve arrivare anche dal controllo del mattino»):
         // con «Mai» la seduta chiave non va accanto a un'attività uguale, con «Quando approvo io» quel giorno è una scelta a

@@ -85,7 +85,7 @@ class AModelReplyIsNeverQuotedInTheLogTest {
 
         assertThat(seen).as("la guardia vede i punti dello scan, o guarda il posto sbagliato")
                 .contains("ScheduleVisionService.java", "GymCardCheck.java", "GymDesigner.java",
-                        "MealEstimateService.java", "DietPlanJson.java", "GoalTextReader.java",
+                        "MealEstimateService.java", "DietPlanJson.java",
                         "DietPlanStore.java");
         assertThat(quoting).as("la classe dell'eccezione, getClass().getSimpleName(), non il suo testo").isEmpty();
     }

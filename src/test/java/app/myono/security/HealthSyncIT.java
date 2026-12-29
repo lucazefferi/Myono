@@ -55,7 +55,7 @@ class HealthSyncIT extends DatabaseIntegrationTestBase {
         var account = new UserAccount(id, email, "unused-test-hash", "Test athlete", Instant.now());
         account.setBirthDate(LocalDate.of(1990, 1, 1));
         account.setAccountStatus(AccountStatus.ACTIVE);
-        account.markOnboardingDone();
+        org.springframework.test.util.ReflectionTestUtils.setField(account, "onboardingDoneAt", java.time.Instant.now());
         account.setTimeZone("Europe/Rome");
         users.saveAndFlush(account);
         return new CurrentUserPrincipal(new CurrentUser(id, email, "Test athlete", Role.USER), "unused-test-hash", app.myono.model.AccountStatus.ACTIVE);

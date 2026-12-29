@@ -2,6 +2,7 @@ package app.myono.service;
 
 import app.myono.dto.CycleWeek;
 import app.myono.dto.PlanWishes;
+import app.myono.dto.PlanWishes.HardRun;
 import app.myono.dto.PlannedDay;
 import app.myono.dto.ProgrammeSetup;
 import app.myono.dto.WeekProgramme;
@@ -108,11 +109,16 @@ public final class ProgrammeWriter {
     /** What one week leaves to the next: the rungs, the last loading week and the last long runs (20/12). */
     private static final class Carry {
         private final RaceSessions.Climb climb = new RaceSessions.Climb();
+        private final List<HardRun> turn;
         private double lastLoad = -1;
         private boolean afterDeload;
         private final ArrayDeque<BigDecimal> longs = new ArrayDeque<>(4);
         private CyclePhase phase;
         private int loads;
+
+        private Carry(List<HardRun> turn) {
+            this.turn = turn;
+        }
     }
 
     // ---------------------------------------------------------------- i passi
@@ -188,19 +194,25 @@ public final class ProgrammeWriter {
     }
 
     /**
-     * Le settimane, con quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11, Luca: «Il nuovo piano deve
+     * Le settimane, con quello che l'atleta ha scritto sotto la proposta del piano (05/11, Luca: «Il nuovo piano deve
      * tenere conto dei giorni no per qualsiasi disciplina»): i giorni «no» sono già fra quelli in cui non può, la disciplina
      * chiesta in un giorno e i giorni senza sedute dure li sistema {@link #wished}. La stessa per il calendario e per la
      * pagina del programma.
      */
     public static List<WeekProgramme> write(RaceGoal goal, List<CycleWeek> block,
             LocalDate raceOn, ProgrammeSetup setup, PlanWishes wishes) {
+        return write(goal, block, raceOn, setup, wishes, List.of());
+    }
+
+    /** @param turn the hard runs the coach chose for this race ({@link RaceSessions#quality}), or none */
+    public static List<WeekProgramme> write(RaceGoal goal, List<CycleWeek> block,
+            LocalDate raceOn, ProgrammeSetup setup, PlanWishes wishes, List<HardRun> turn) {
         if (goal == null || block == null || block.isEmpty() || setup == null) {
             return List.of();
         }
         PlanWishes asked = wishes == null ? PlanWishes.NONE : wishes;
         List<WeekProgramme> programme = new ArrayList<>(block.size());
-        Carry carry = new Carry();
+        Carry carry = new Carry(turn == null ? List.of() : List.copyOf(turn));
         for (CycleWeek week : block) {
             WeekProgramme written = wished(writeOne(goal, week, positionInPhase(block, week), raceOn, setup, carry),
                     asked, setup.unavailable());
@@ -272,7 +284,7 @@ public final class ProgrammeWriter {
     }
 
     /**
-     * La settimana con quello che l'atleta ha chiesto nel riquadro di «Nuovo piano» ({@link PlanWishes}): prima la disciplina
+     * La settimana con quello che l'atleta ha chiesto sotto la proposta del piano ({@link PlanWishes}): prima la disciplina
      * chiesta in un giorno - la sua ultima seduta della settimana, il lungo per la corsa, si scambia con quel giorno - poi i
      * giorni senza sedute dure, dove una dura si scambia con una facile, o con un riposo in un giorno in cui può, che stia
      * lontana dalle altre dure. La settimana della gara resta com'è, e un giorno in cui non può non riceve niente. Quando uno
@@ -479,7 +491,7 @@ public final class ProgrammeWriter {
                 .max(BigDecimal.valueOf(6));
 
         RaceSessions.Quality quality = capped(
-                RaceSessions.quality(week.phase(), week.deload(), carry.loads, carry.climb, flat, easyPace),
+                RaceSessions.quality(week.phase(), week.deload(), carry.loads, carry.climb, flat, easyPace, carry.turn),
                 planned, longRun);
         BigDecimal qualityKm = BigDecimal.valueOf(quality.km()).setScale(1, RoundingMode.HALF_UP);
 

@@ -30,17 +30,13 @@ class AthleteProfileTest {
             Short maxHr, String goals, Sex sex, Lifestyle lifestyle) {
         return new AthleteProfile("Athlete", "a@b.c", birthDate, weight, height, maxHr,
                 SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC, sex, lifestyle, null,
-                null, null, null, null, false, app.myono.model.LookStyle.BENTO, false);
+                null, null, null, null, app.myono.model.LookStyle.BENTO, false);
     }
 
-    /**
-     * Complete now means five fields, not three: sex and the weekly activity level joined the list
-     * when the estimates started reading them. An account missing either still works - the formulas
-     * fall back to the midpoint - which is why they are part of "incomplete" and not of a hard gate.
-     */
+    /** Complete means four fields: how active the athlete is left the list on 28/12, with the question in the setup. */
     private static AthleteProfile complete() {
         return profile(LocalDate.of(1990, 5, 1), new BigDecimal("72.0"), new BigDecimal("178.0"),
-                null, "Sub-40 10k", Sex.MALE, Lifestyle.ACTIVE);
+                null, "Sub-40 10k", Sex.MALE, null);
     }
 
     @Test
@@ -74,23 +70,13 @@ class AthleteProfileTest {
      * would show the alarming message to someone whose dashboard is fine.
      */
     @Test
-    @DisplayName("missing goals leaves the maths working and the coaching guessing")
-    void missingGoalsIsIncompleteButNotBroken() {
-        AthleteProfile noGoals = profile(LocalDate.of(1990, 5, 1), new BigDecimal("72.0"),
+    @DisplayName("a missing sex leaves the maths working and the coaching guessing")
+    void missingSexIsIncompleteButNotBroken() {
+        AthleteProfile noSex = profile(LocalDate.of(1990, 5, 1), new BigDecimal("72.0"),
                 new BigDecimal("178.0"), null, null);
 
-        assertThat(noGoals.isIncomplete()).isTrue();
-        assertThat(noGoals.cannotComputeTrainingLoad()).isFalse();
-    }
-
-    /** Whitespace is not a goal, and a form that trims to nothing must not count as filled in. */
-    @Test
-    @DisplayName("blank goals count as missing")
-    void blankGoalsAreMissing() {
-        AthleteProfile blank = profile(LocalDate.of(1990, 5, 1), new BigDecimal("72.0"),
-                new BigDecimal("178.0"), null, "   ");
-
-        assertThat(blank.isIncomplete()).isTrue();
+        assertThat(noSex.isIncomplete()).isTrue();
+        assertThat(noSex.cannotComputeTrainingLoad()).isFalse();
     }
 
     @Test

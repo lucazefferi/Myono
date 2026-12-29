@@ -1,11 +1,13 @@
 package app.myono.model;
 
+import app.myono.dto.RaceCourse;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -54,25 +56,16 @@ public class AthleteEvent {
     @Column(name = "sport", length = 20)
     private SportType sport;
 
-    /**
-     * L'ora di partenza dichiarata, nel fuso dell'atleta. Nulla quando non la sa ancora.
-     *
-     * <p>Serve a una cosa sola: sapere quando la gara e' <b>finita</b>, per chiedere il risultato
-     * dopo e non prima. Chiederlo alle nove del mattino a chi ha davanti quattro ore di maratona
-     * e' la cosa piu' fuori luogo che l'applicazione possa fare.
-     */
-    @Column(name = "starts_at")
-    private java.time.LocalTime startsAt;
+    /** Where it is, in the athlete's words (29/12, V309); null for a date that has no race to run. */
+    @Column(name = "place", length = 120)
+    private String place;
 
-    /**
-     * Quanto l'atleta prevede che duri, in minuti.
-     *
-     * <p>Una durata e non un'ora di arrivo: un'ora di arrivo scritta il giorno dell'iscrizione e'
-     * una previsione travestita da fatto, e andrebbe corretta ogni volta che la partenza slitta.
-     * "Tre ore e mezza" no.
-     */
-    @Column(name = "expected_minutes")
-    private Short expectedMinutes;
+    @Column(name = "distance_km", precision = 7, scale = 3)
+    private BigDecimal distanceKm;
+
+    /** The metres uphill. */
+    @Column(name = "climb_m")
+    private Integer climbMetres;
 
     /**
      * La corsa che l'atleta ha scelto per questa gara nel foglio del risultato, o null (04/10, V133).
@@ -110,55 +103,16 @@ public class AthleteEvent {
         this.createdAt = Instant.now();
     }
 
-    /**
-     * L'ora e la durata, che si aggiungono e si correggono senza toccare il resto.
-     *
-     * <p>Solo su un tipo che finisce con un risultato ({@link EventKind#canHaveAResult()}): su un
-     * intervento o un rientro non si tengono, come la disciplina sui tipi che non la prevedono. Va
-     * chiamato dopo {@link #correct}, che può aver cambiato il tipo.
-     */
-    public void planTiming(java.time.LocalTime start, Short minutes) {
-        boolean timed = kind.canHaveAResult();
-        this.startsAt = timed ? start : null;
-        this.expectedMinutes = timed ? minutes : null;
+    /** Where it is and how long: only for a race or a test, and after {@link #correct}, which may have changed the kind. */
+    public void describeCourse(RaceCourse course) {
+        RaceCourse said = course == null || !kind.canHaveAResult() ? RaceCourse.NONE : course;
+        this.place = said.place();
+        this.distanceKm = said.km();
+        this.climbMetres = said.climb();
     }
 
-    /**
-     * Il momento in cui questa data e' finita, nel fuso dell'atleta, o null se non e' una cosa che
-     * finisce.
-     *
-     * <p>In Java e non in SQL ne' nel prompt, che e' la regola di questo progetto: una somma fra
-     * una data, un'ora e dei minuti e' esattamente il genere di conto che al modello non si fa
-     * fare, e che in una query si riscriverebbe a ogni chiamante.
-     *
-     * <p><b>Senza l'ora si parte da mezzanotte</b>, quindi la fine cade il giorno dopo: l'avviso
-     * arriva in ritardo invece che sbagliato, ed e' la scelta giusta fra le due. Senza la durata,
-     * la giornata finisce a mezzanotte, che e' quello che direbbe chiunque guardando solo la data.
-     */
-    public java.time.LocalDateTime endsAt() {
-        return endOf(kind, eventOn, startsAt, expectedMinutes);
-    }
-
-    /**
-     * Il conto di {@link #endsAt()}, dai quattro campi che lo decidono.
-     *
-     * <p>Statico perche' lo fa anche {@code AthleteEventView}, che porta gli stessi campi e non
-     * l'entita': la home e {@code /programma} chiedono se la gara di oggi e' gia' finita (dal 26/09 la
-     * riga di una gara finita chiede il risultato invece di dirsi "prossima"), e un secondo conto
-     * scritto nella vista sarebbe una fine che un giorno cade in un altro momento.
-     */
-    public static java.time.LocalDateTime endOf(EventKind kind, LocalDate eventOn,
-            java.time.LocalTime startsAt, Short expectedMinutes) {
-        if (kind == null || !kind.canHaveAResult()) {
-            return null;
-        }
-        java.time.LocalDateTime start = eventOn.atTime(
-                startsAt == null ? java.time.LocalTime.MIDNIGHT : startsAt);
-        // Un test senza ora finisce con il giorno (03/11): a mezzanotte più la durata chiedeva il risultato al mattino, prima
-        // di farlo. Prima lo chiede l'allenamento della sua disciplina, se arriva (RaceRuns.testsAlreadyRun).
-        return expectedMinutes == null || (kind == EventKind.TEST && startsAt == null)
-                ? eventOn.plusDays(1).atStartOfDay()
-                : start.plusMinutes(expectedMinutes);
+    public RaceCourse course() {
+        return new RaceCourse(distanceKm, climbMetres, place);
     }
 
     /**
@@ -166,8 +120,7 @@ public class AthleteEvent {
      *
      * <p>Tutto tranne di chi e' e quando e' stata scritta. Un metodo solo e non cinque setter: una
      * data segnata si corregge come una cosa sola - chi apre il modulo ha davanti tutti i campi - e
-     * cinque setter sarebbero cinque modi di lasciarla a meta'. L'ora e la durata hanno il loro,
-     * {@link #planTiming}.
+     * cinque setter sarebbero cinque modi di lasciarla a meta'.
      */
     public void correct(LocalDate when, EventKind what, String name, String extra,
             SportType discipline) {
@@ -204,21 +157,11 @@ public class AthleteEvent {
         return sport;
     }
 
-    /** L'ora di partenza, per il modulo che la corregge: senza, correggere la data la cancellava. */
-    public java.time.LocalTime getStartsAt() {
-        return startsAt;
-    }
-
-    /** La durata prevista in minuti, per lo stesso modulo e la stessa ragione (scan S-147). */
     public UUID getActivityId() {
         return activityId;
     }
 
     public boolean isActivityChosen() {
         return activityChosen;
-    }
-
-    public Short getExpectedMinutes() {
-        return expectedMinutes;
     }
 }

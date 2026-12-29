@@ -128,13 +128,6 @@ public class TrainingPlanController {
     private static final String PHOTO_REFUSED = "redirect:/plans/new?strada=foto#foto";
 
     /**
-     * I giorni della scheda chiesti dalla configurazione, quando le foto arrivano da lì (31/10, la sezione «Il tuo
-     * allenamento», la scheda divisa per giorni): nel flash fino all'editor, e da lì nel modulo che crea la scheda, così che «Crea
-     * scheda» riporti a quella sezione e non alla pagina della scheda.
-     */
-    static final String WELCOME_RETURN = "welcomeReturn";
-
-    /**
      * La proposta di più schede del builder, fra «Proponimi le schede» e «Crea le N schede» (04/10).
      *
      * <p>In sessione e non nel modulo: le schede da creare sono quelle che Myono ha scritto e la pagina ha
@@ -144,6 +137,9 @@ public class TrainingPlanController {
      * suo posto.
      */
     static final String BUILDER_PROPOSAL = "gymBuilderProposal";
+
+    /** «Me la scrive Myono» of the gym, at the address where its answers are kept ({@code steps.js}). */
+    private static final String GYM_WITH_MYONO = "redirect:/plans/new?sport=" + SportType.STRENGTH.id() + "&strada=coach";
 
     /** Quello che sta in sessione: le schede proposte e il brief da cui sono nate. */
     record BuilderProposal(List<GymCard> cards, GymBrief brief) implements java.io.Serializable {
@@ -890,6 +886,24 @@ public class TrainingPlanController {
         return answer(userId, htmx, model);
     }
 
+    /**
+     * The proposal the session still has, for a page reopened where it was left (28/12, {@code steps.js}): as it came out the
+     * first time. With none left the page stays on its last question (204).
+     */
+    @GetMapping("/plans/new/proposal")
+    public String proposalAgain(@RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            HttpSession session, HttpServletResponse response) {
+        if (htmx == null) {
+            return GYM_WITH_MYONO;
+        }
+        if (!(session.getAttribute(BUILDER_PROPOSAL) instanceof BuilderProposal proposal)) {
+            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+            return null;
+        }
+        shown(currentUser.get().id(), proposal, model);
+        return PLAN_CREATE_STEPS;
+    }
+
     /** Torna alle linguette senza cambiare niente. */
     @PostMapping("/plans/new/proposal")
     public String backToProposal(@RequestParam(name = "proposalTab", required = false) Integer tab,
@@ -929,7 +943,7 @@ public class TrainingPlanController {
     private static String expired(RedirectAttributes redirect, jakarta.servlet.http.HttpServletRequest request,
             HttpServletResponse response) {
         redirect.addFlashAttribute("draftError", "plan.brief.error.expired");
-        return HtmxRedirect.answer("redirect:/plans/new?strada=coach", redirect, request, response);
+        return HtmxRedirect.answer(GYM_WITH_MYONO, redirect, request, response);
     }
 
     /** La prima scheda proposta, che e' l'unica chiesta. */
@@ -952,17 +966,17 @@ public class TrainingPlanController {
         Object stored = session.getAttribute(BUILDER_PROPOSAL);
         if (!(stored instanceof BuilderProposal proposal)) {
             redirect.addFlashAttribute("draftError", "plan.brief.error.expired");
-            return "redirect:/plans/new?strada=coach";
+            return GYM_WITH_MYONO;
         }
         GymBuilder.Created created = builder.createAll(userId, proposal.cards());
         if (created.failed()) {
             redirect.addFlashAttribute("draftError", created.errorKey());
-            return "redirect:/plans/new?strada=coach";
+            return GYM_WITH_MYONO;
         }
         session.removeAttribute(BUILDER_PROPOSAL);
         ManualActivityController.forgetTheSheet(session);
         if (gym.isGymCalendar()) {
-            return toThePlan(userId, created.ids(), proposal.brief().times(), true, redirect);
+            return toThePlan(userId, created.ids(), true, redirect);
         }
         redirect.addFlashAttribute("savedKey", "saved.plans");
         return "redirect:/allenamento";
@@ -980,20 +994,14 @@ public class TrainingPlanController {
     public String createStarted(
             @ModelAttribute PlanSaveForm form,
             @ModelAttribute("gymForm") GymBriefForm gym,
-            @RequestParam(name = "ritornoGiorni", required = false) Integer ritornoGiorni,
             RedirectAttributes redirect, HttpSession session) {
         UUID userId = currentUser.get().id();
-        Integer welcome = welcomeDays(ritornoGiorni);
         return plans.createStarted(userId, form)
                 .map(id -> {
-                    if (welcome != null) {
-                        ManualActivityController.forgetTheSheet(session);
-                        return "redirect:/welcome/plan?giorni=" + welcome + "#giorni-scheda";
-                    }
                     GymBrief brief = gym.isGymCalendar() ? gym.read().brief() : null;
                     if (brief != null) {
                         ManualActivityController.forgetTheSheet(session);
-                        return toThePlan(userId, List.of(id), brief.times(), false, redirect);
+                        return toThePlan(userId, List.of(id), false, redirect);
                     }
                     // Caricata da «Registra un allenamento» (08/12): si torna al foglio, con questa scheda scelta.
                     Optional<String> sheet = ManualActivityController.backAfterACard(session, id, redirect);
@@ -1010,19 +1018,18 @@ public class TrainingPlanController {
      * «Mettila anche in calendario» della creazione guidata, dal 03/11 (Luca: <i>«Mettila anche in calendario anche in
      * guidata»</i>; DA-FARE §65, una strada sola): le schede appena create prendono le palestre del piano dell'atleta che ha
      * la palestra ({@code PlanBookService.takeTheGymDays}), e si arriva alla pagina del piano con la frase che lo dice; senza
-     * un piano così si arriva a «Nuovo piano» con la palestra e queste schede gia' scelte sotto «Uso le mie», e la frase che
-     * dice perche'. Un piano di schede nuovo non nasce piu': era l'ultima porta che lo creava.
-     *
-     * @param days le volte a settimana dei passi prima, per le sedute del piano nuovo
+     * un piano così si arriva ai giorni di «Nuovo piano» con la palestra e queste schede ({@link
+     * NewPlanController#withTheCards}), e la frase che dice perche'. Un piano di schede nuovo non nasce piu': era l'ultima
+     * porta che lo creava.
      */
-    private String toThePlan(UUID userId, List<UUID> cards, int days, boolean many, RedirectAttributes redirect) {
+    private String toThePlan(UUID userId, List<UUID> cards, boolean many, RedirectAttributes redirect) {
         var taken = book.takeTheGymDays(userId, cards);
         if (taken.isPresent()) {
             redirect.addFlashAttribute("successKey", many ? "saved.plans.inThePlan" : "saved.plan.inThePlan");
             return "redirect:/piani/" + taken.get().planId();
         }
         redirect.addFlashAttribute("successKey", many ? "saved.plans.toAPlan" : "saved.plan.toAPlan");
-        return "redirect:" + PlanBookController.newPlanWith(cards, days);
+        return "redirect:" + NewPlanController.withTheCards(cards);
     }
 
     @PostMapping("/plans")
@@ -1153,16 +1160,22 @@ public class TrainingPlanController {
      * «Crea scheda» di uno sport a blocchi: la scheda nasce con i blocchi scritti. Un rifiuto torna al passo «Scheda»
      * com'era scritto, con la frase, e niente e' creato. Il comando ({@code command}) lo mandava la pagina dei blocchi
      * di una scheda nuova, fino al 09/10: una pagina aperta allora lo manda ancora, e si applica dopo.
+     *
+     * @param scritta the card was written by Myono: the refusal goes back to that page, not to the one with the questions
      */
     @PostMapping("/plans/new/blocks")
     public String createBlocks(@ModelAttribute app.myono.dto.PlanBlocksForm form,
-            @RequestParam(name = "command", required = false) String command, RedirectAttributes redirect) {
+            @RequestParam(name = "command", required = false) String command,
+            @RequestParam(name = "scritta", required = false) String scritta, RedirectAttributes redirect) {
         TrainingPlanService.BlocksCreated created = plans.createBlocks(currentUser.get().id(), form, command);
         if (created.refusal() != null) {
             redirect.addFlashAttribute("blocksTyped", form);
             redirect.addFlashAttribute(BUILDER_ERROR, created.refusal());
             redirect.addFlashAttribute(BUILDER_ERROR_WHERE, form.getRefusedAt());
-            return "redirect:/plans/new?sport=" + scheduleSport(form.getSport()).id() + "#blocchi";
+            String name = app.myono.dto.SportCardBrief.nameOf(form.getSportName());
+            return "redirect:" + (SportType.OTHER.id().equals(form.getSport()) && name != null ? SportCardController.pageOf(name)
+                    : "/plans/new?sport=" + scheduleSport(form.getSport()).id())
+                    + (scritta != null ? "&scritta=1" : "") + "#blocchi";
         }
         if (created.planId() == null) {
             return "redirect:/allenamento";
@@ -1414,19 +1427,9 @@ public class TrainingPlanController {
     @PostMapping("/plans/import")
     public String importPlan(
             @RequestParam(value = "photo", required = false) List<MultipartFile> photos,
-            @RequestParam(required = false) String ritorno, @RequestParam(required = false) Integer giorni,
             RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
         // Con lo script il modulo parte con HTMX, perché l'invio si veda (DA-FARE §35): a lui HX-Redirect.
-        Integer welcome = "welcome".equals(ritorno) ? welcomeDays(giorni) : null;
-        return HtmxRedirect.answer(imported(photos, welcome, redirect), redirect, request, response);
-    }
-
-    /**
-     * I giorni della scheda della configurazione, se sono fra quelli che il passo chiede; altrimenti nessun ritorno. Un
-     * numero, e l'indirizzo lo scrive il server: un percorso preso dalla richiesta sarebbe un rimando aperto.
-     */
-    static Integer welcomeDays(Integer giorni) {
-        return giorni != null && giorni >= 1 && giorni <= OnboardingController.GYM_MOST_CARDS ? giorni : null;
+        return HtmxRedirect.answer(imported(photos, redirect), redirect, request, response);
     }
 
     /**
@@ -1476,27 +1479,23 @@ public class TrainingPlanController {
         return "redirect:/plans/new?sport=" + sport.id() + "#blocchi";
     }
 
-    /**
-     * Le foto lette, o il rifiuto. Dalla configurazione ({@code welcome}, i giorni della scheda) un rifiuto torna al passo
-     * della scheda, con la frase sopra ai giorni, e una lettura riuscita porta il ritorno fino all'editor.
-     */
-    private String imported(List<MultipartFile> photos, Integer welcome, RedirectAttributes redirect) {
-        String refusedTo = welcome == null ? PHOTO_REFUSED : "redirect:/welcome/plan?giorni=" + welcome + "#giorni-scheda";
+    /** The photos read, or the refusal, back to the photo's card. */
+    private String imported(List<MultipartFile> photos, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         // Più foto di quelle che una lettura prende: fermata prima del tetto e senza aprirne una (25/11).
         String tooMany = PhotoIntake.overTheMost(photos, PhotoIntake.SCHEDULE);
         if (tooMany != null) {
             redirect.addFlashAttribute("scanError", tooMany);
-            return refusedTo;
+            return PHOTO_REFUSED;
         }
         if (photoLimit.blocks(userId, photos)) {
             redirect.addFlashAttribute("scanError", "photo.error.tooMany");
-            return refusedTo;
+            return PHOTO_REFUSED;
         }
         // Una scheda che non potrebbe nascere non si legge: la lettura e' una chiamata al modello.
         if (plans.isFull(userId)) {
             redirect.addFlashAttribute("scanError", "plan.scan.error.full");
-            return refusedTo;
+            return PHOTO_REFUSED;
         }
 
         ScannedSchedule scanned = read(userId, photos);
@@ -1504,7 +1503,7 @@ public class TrainingPlanController {
             if (scanned.messageKey() != null) {
                 redirect.addFlashAttribute("scanError", scanned.messageKey());
             }
-            return refusedTo;
+            return PHOTO_REFUSED;
         }
 
         // Non si crea niente (19/10): la foto riempie il passo «Nome ed esercizi» di «La scrivo io», con il nome da
@@ -1512,14 +1511,11 @@ public class TrainingPlanController {
         return plans.scannedDraft(userId, scanned.exercises())
                 .map(draft -> {
                     redirect.addFlashAttribute(SCANNED_DRAFT, draft);
-                    if (welcome != null) {
-                        redirect.addFlashAttribute(WELCOME_RETURN, welcome);
-                    }
                     return "redirect:/plans/new?sport=" + SportType.STRENGTH.id() + "#plan-create-steps";
                 })
                 .orElseGet(() -> {
                     redirect.addFlashAttribute("scanError", "plan.scan.error.noExercises");
-                    return refusedTo;
+                    return PHOTO_REFUSED;
                 });
     }
 

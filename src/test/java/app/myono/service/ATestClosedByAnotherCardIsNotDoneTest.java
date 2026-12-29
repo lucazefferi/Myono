@@ -125,7 +125,7 @@ class ATestClosedByAnotherCardIsNotDoneTest {
     @DisplayName("la palestra di «Parte alta B» non è la corsa del test di forza; quella della scheda del test sì")
     void theGymOfAnotherCardIsNotTheTestsRun() {
         AthleteEventView test = new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.TEST, "Test di forza", "Test",
-                SportType.STRENGTH, 0, null, (short) 60, null, false);
+                SportType.STRENGTH, 0, null, false);
         ActivitySummary gym = new ActivitySummary(UUID.randomUUID(),
                 LocalDateTime.of(TODAY, LocalTime.of(17, 17)).atZone(ROME).toInstant(), "STRENGTH", null, 3780, null,
                 null, 120, null, null, 340, null, null, "IN_APP", null, null, null, null);

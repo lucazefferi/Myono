@@ -63,6 +63,11 @@ public class PlanNudge {
                 .orElse(false);
     }
 
+    /** Whether the athlete has a plan open, or sessions written by hand still ahead: the first Home's guide stops there (28/12). */
+    public boolean hasAPlan(UUID userId, AthleteNow now) {
+        return nudges.of(userId, now.today()).map(PlanNudgeRepository.Seen::hasPlan).orElse(false);
+    }
+
     /** Il tocco sulla carta: la spegne per {@link #COMES_BACK_AFTER}, che il piano venga creato o no. */
     public void tapped(UUID userId, AthleteNow now) {
         if (userId == null) {

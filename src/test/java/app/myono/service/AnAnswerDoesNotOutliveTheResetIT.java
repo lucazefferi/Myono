@@ -79,7 +79,6 @@ class AnAnswerDoesNotOutliveTheResetIT extends DatabaseIntegrationTestBase {
 
         assertThat(memory.rememberIfNew(athlete, NOTE, MemorySource.SELF_REPORT))
                 .isEqualTo(MemoryService.Remembered.WRITE_FAILED);
-        assertThat(memory.rememberGoals(athlete, NOTE)).isEqualTo(MemoryService.Remembered.WRITE_FAILED);
         assertThat(memory.remember(athlete, NOTE, MemorySource.CHAT_SUMMARY)).isFalse();
         assertThat(notes()).isZero();
 

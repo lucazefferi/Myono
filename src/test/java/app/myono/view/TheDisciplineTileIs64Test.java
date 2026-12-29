@@ -9,45 +9,47 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * La tessera di una disciplina nella configurazione, e la carta sotto la tessera scelta, chieste alla cascata
- * ({@link Cascade}) con la catena vera del template (verifiche del taglio 10, 27/09).
+ * Quello che si tocca nell'ingresso e nelle domande di «Nuovo piano», alto quanto un dito e chiesto alla cascata
+ * ({@link Cascade}) con la catena vera della pagina (verifiche del taglio 10, 27/09; le tessere con la foto e le domande dal
+ * 28/12).
  *
- * <p><b>Prima</b> {@code TheDisciplinesAreTilesTest} leggeva {@code min-height: 64px} dalla regola della tessera: una
- * regola scritta dopo la portava a 40, e la prova restava verde (C4, la forma che {@code src/test/CLAUDE.md} vieta).
- * E la carta sotto la tessera era una scatola sua con il solo filo, una superficie che il resto dell'applicazione non
- * ha (regole 2.4, la regola di Luca del 27/09 sulle scatole che non si premono): ora è una {@code .card}.
+ * <p><b>Prima</b> {@code TheDisciplinesAreTilesTest} leggeva la misura dalla regola della tessera: una regola scritta dopo la
+ * portava a 40, e la prova restava verde (C4, la forma che {@code src/test/CLAUDE.md} vieta).
  */
 class TheDisciplineTileIs64Test {
 
-    private static final List<Cascade.El> DISCIPLINE = Cascade.chain("html", "body", "main.app-shell",
-            "div.onboarding", "div.step-body", "form", "ul.discipline-list.onboarding-disciplines", "li.discipline");
+    private static final List<Cascade.Context> PHONES =
+            List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT);
 
     @Test
-    @DisplayName("la tessera di una disciplina, nella configurazione: 64 per la cascata, con lo script e senza")
+    @DisplayName("la tessera di una disciplina, nell'ingresso: almeno 64 per la cascata, con lo script e senza")
     void theTileIs64() throws IOException {
         Cascade css = Cascade.app();
-        List<Cascade.El> pick = with(DISCIPLINE, "label.discipline-pick");
-        for (Cascade.Context context : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
-            assertThat(Cascade.px(css.winner(pick, "min-height", context))).isGreaterThanOrEqualTo(64);
+        List<Cascade.El> tile = Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body",
+                "form#goals-form", "section.goals-parts", "div.plan-tiles", "div.plan-tile-cell", "label.plan-tile");
+        for (Cascade.Context context : PHONES) {
+            assertThat(Cascade.px(css.winner(tile, "height", context))).isGreaterThanOrEqualTo(64);
         }
     }
 
     @Test
-    @DisplayName("la carta della disciplina scelta è una carta: metallo piatto, il fianco dei riquadri, il filo")
-    void theCardIsACard() throws IOException {
+    @DisplayName("le risposte di «Nuovo piano»: una foto 104, una gara 56, un giorno 56, una pastiglia 52")
+    void theAnswersTakeAThumb() throws IOException {
         Cascade css = Cascade.app();
-        List<Cascade.El> card = with(DISCIPLINE, "div.discipline-body.card");
-        Cascade.Context phone = Cascade.Context.PHONE;
-        assertThat(css.winner(card, "background", phone).value()).contains("var(--metal-face)");
-        assertThat(css.winner(card, "box-shadow", phone).value()).contains("var(--lift-edge)")
-                .contains("var(--edge-lit)");
-        assertThat(css.winner(card, "border", phone).selector()).as("il filo è quello della carta").isEqualTo(".card");
-        assertThat(css.winner(card, "border-radius", phone).selector()).isEqualTo(".card");
+        List<String> page = List.of("html", "body", "main.app-shell", "div.onboarding", "div.step-body");
+        for (Cascade.Context context : PHONES) {
+            assertThat(tall(css, context, page, "form.why-tiles", "button.why-tile")).isGreaterThanOrEqualTo(104);
+            assertThat(tall(css, context, page, "form.race-marked", "button.race-pick")).isGreaterThanOrEqualTo(56);
+            assertThat(tall(css, context, page, "form#plan-days", "fieldset.day-keys", "label.day-key"))
+                    .isGreaterThanOrEqualTo(56);
+            assertThat(tall(css, context, page, "form", "fieldset.programme-kinds", "label.programme-pill"))
+                    .isGreaterThanOrEqualTo(52);
+        }
     }
 
-    private static List<Cascade.El> with(List<Cascade.El> chain, String spec) {
-        List<Cascade.El> out = new java.util.ArrayList<>(chain);
-        out.add(Cascade.El.of(spec));
-        return out;
+    private static Integer tall(Cascade css, Cascade.Context context, List<String> page, String... rest) {
+        List<String> chain = new java.util.ArrayList<>(page);
+        chain.addAll(List.of(rest));
+        return Cascade.px(css.winner(Cascade.chain(chain.toArray(String[]::new)), "min-height", context));
     }
 }

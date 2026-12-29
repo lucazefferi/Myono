@@ -157,7 +157,7 @@
                th:text="#{${proposalError}}">Nothing was saved.</p>
             <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
             <div class="plan-create-nav">
-                <button class="btn btn-secondary" type="submit" formnovalidate name="proposalTab"
+                <button class="btn btn-secondary" type="submit" formnovalidate name="proposalTab" data-plan-create-to-cards
                         th:value="${editingCard}"
                         th:formaction="@{/plans/new/proposal}"
                         th:hx-post="@{/plans/new/proposal}" hx-target="#plan-create-steps" hx-swap="outerHTML"

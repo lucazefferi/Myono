@@ -69,64 +69,25 @@ class TheEntranceTakesAFingerTest {
     }
 
     @Test
-    @DisplayName("la configurazione: Avanti 56, la penna 44 per 44, la riga 66, «Dal profilo» e «dagli obiettivi» 44")
+    @DisplayName("la configurazione: «Avanti» 56, la freccia indietro 44, le pastiglie 52, le tessere 112")
     void theSetupTakes44() throws IOException {
         Cascade css = Cascade.app();
-        List<El> shell = Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body");
-        List<El> who = with(with(with(shell, "form.onboarding-form"), "details.onboarding-who"),
-                "summary.record-tile.body-row");
-        List<El> note = with(with(with(with(shell, "form.onboarding-close"), "p.setup-note"), "span"),
-                "button.onboarding-note-link");
+        List<El> onboarding = Cascade.chain("html", "body", "main.app-shell", "div.onboarding");
+        List<El> shell = with(onboarding, "div.step-body");
+        List<El> back = with(with(onboarding, "div.onboarding-head"), "a.onboarding-top-back");
         for (Context context : CONTEXTS) {
-            assertThat(height(css, with(shell, "a.btn.btn-primary.btn-block.onboarding-go"), context))
+            assertThat(height(css, with(with(shell, "form"), "button.btn.btn-primary.btn-block.onboarding-go"), context))
                     .isGreaterThanOrEqualTo(56);
-            assertThat(height(css, with(with(shell, "div.onboarding-nav"), "a.btn.btn-quiet.onboarding-back"), context))
-                    .isGreaterThanOrEqualTo(56);
-            assertThat(height(css, with(who, "span.record-open"), context)).isGreaterThanOrEqualTo(66);
-            List<El> pen = with(with(who, "span.record-open"), "span.onboarding-who-pen");
-            assertThat(height(css, pen, context)).isGreaterThanOrEqualTo(44);
-            assertThat(size(css, pen, "width", context)).isGreaterThanOrEqualTo(44);
-            assertThat(Cascade.px(css.winner(note, "height", context, "::after"))).isGreaterThanOrEqualTo(44);
-            assertThat(css.winner(note, "box-shadow", context).value()).isEqualTo("none");
+            assertThat(height(css, back, context)).isGreaterThanOrEqualTo(44);
+            assertThat(size(css, back, "width", context)).isGreaterThanOrEqualTo(44);
             List<El> sex = with(with(with(shell, "form.onboarding-form"), "fieldset.programme-kinds.profile-sex"),
                     "label.programme-pill");
-            assertThat(height(css, sex, context)).isGreaterThanOrEqualTo(44);
-
-            // Le righe degli obiettivi (D-5): l'etichetta è la riga, alta 44 almeno, e la riga non ha aria sua che
-            // non risponde; la casella da 20, come quelle dei consensi, non la 13 del browser.
-            List<El> goal = with(with(with(with(with(with(shell, "form#goals-form"), "div.goal-group"),
-                    "div.goal-group-body"), "ul.goal-list"), "li.goal"), "label.goal-pick");
-            assertThat(height(css, goal, context)).isGreaterThanOrEqualTo(44);
-            assertThat(size(css, goal.subList(0, goal.size() - 1), "padding-top", context)).isZero();
-            assertThat(size(css, goal.subList(0, goal.size() - 1), "padding-bottom", context)).isZero();
-            List<El> tick = with(goal, "input");
-            assertThat(size(css, tick, "width", context)).isEqualTo(20);
-            assertThat(size(css, tick, "height", context)).isEqualTo(20);
-        }
-    }
-
-    /**
-     * Le tessere delle discipline non escono dalla configurazione: {@code /goals} monta lo stesso elenco con le stesse
-     * classi, e una regola scritta per il mock 42 senza {@code .onboarding} davanti la ridisegnerebbe (mutazione 18
-     * del piano). La riga di {@code /goals} resta la riga di prima: nessuna altezza da 64, nessun bordo.
-     */
-    @Test
-    @DisplayName("le tessere del mock 42 non toccano /goals, che usa le stesse classi")
-    void theTilesStayInTheSetup() throws IOException {
-        Cascade css = Cascade.app();
-        List<El> goals = Cascade.chain("html", "body", "main.app-shell", "form#goals-form",
-                "details#disciplines.card.card-fold.discipline-card", "ul.discipline-list", "li.discipline",
-                "label.discipline-pick");
-        // E le righe degli obiettivi di /goals restano quelle di prima (D-5 è solo della configurazione).
-        List<El> goalRow = Cascade.chain("html", "body", "main.app-shell", "form#goals-form", "div#goals-weight.card",
-                "ul.goal-list", "li.goal", "label.goal-pick");
-        for (Context context : CONTEXTS) {
-            assertThat(size(css, goals, "min-height", context)).isNotEqualTo(64);
-            assertThat(css.winner(goals, "border", context)).isNull();
-            assertThat(css.winner(goals, "border-radius", context)).isNull();
-            assertThat(css.winner(goalRow, "min-height", context)).isNull();
-            assertThat(size(css, goalRow.subList(0, goalRow.size() - 1), "padding-top", context)).isEqualTo(8);
-            assertThat(css.winner(with(goalRow, "input"), "height", context)).isNull();
+            assertThat(height(css, sex, context)).isGreaterThanOrEqualTo(52);
+            List<El> step = with(with(with(shell, "div.onboarding-figure"), "div.onboarding-big"), "button.onboarding-dial-step");
+            assertThat(height(css, step, context)).as("− e +").isGreaterThanOrEqualTo(44);
+            List<El> tile = with(with(with(with(shell, "form#goals-form"), "div.plan-tiles"), "div.plan-tile-cell"),
+                    "label.plan-tile");
+            assertThat(height(css, tile, context)).as("la tessera di una disciplina, anche su uno schermo basso").isGreaterThanOrEqualTo(88);
         }
     }
 
@@ -149,9 +110,8 @@ class TheEntranceTakesAFingerTest {
         String section = raw.substring(raw.lastIndexOf("/*", start), raw.lastIndexOf("/*", end))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
         List<String> inside = selectors(section);
-        // Un pavimento, non un conto: erano piu' di 90, e il 04/10 la barra a trattini e' uscita dalla sezione perche' e'
-        // diventata di tutta l'app (.dash-progress), con le sue sei regole.
-        assertThat(inside).as("le regole della sezione").hasSizeGreaterThan(84);
+        // Un pavimento, non un conto: erano piu' di 90, e dal 28/12 le schermate della configurazione sono quattro.
+        assertThat(inside).as("le regole della sezione").hasSizeGreaterThan(45);
         for (String selector : inside) {
             assertThat(selector).as("una regola dell'ingresso fuori dal suo contenitore").matches(SCOPED);
         }
@@ -193,24 +153,6 @@ class TheEntranceTakesAFingerTest {
             }
         }
         return out;
-    }
-
-    /**
-     * Il livello di una disciplina, nell'ingresso: un campo per riga, niente accanto agli anni (Davide, 28/11: «il passo sui
-     * 5k deve stare sotto agli anni non affianco»). Fino ad allora i campi andavano in fila e il passo sul chilometro secco
-     * stava accanto a «Da quanti anni».
-     */
-    @Test
-    @DisplayName("il livello della corsa nell'ingresso: ogni campo sulla sua riga, sotto agli anni")
-    void theLevelFieldsAreOneUnderTheOther() throws IOException {
-        Cascade css = Cascade.app();
-        List<El> level = Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body",
-                "form", "ul.discipline-list.onboarding-disciplines", "li.discipline",
-                "div.discipline-body.card", "div.discipline-level");
-        for (Context context : CONTEXTS) {
-            assertThat(value(css.winner(with(level, "span.discipline-target"), "flex", context)))
-                    .as("ogni campo prende la riga intera").isEqualTo("0 0 100%");
-        }
     }
 
     /** Il valore che vince, o null se nessuna regola lo dichiara. */

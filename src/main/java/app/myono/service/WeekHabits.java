@@ -88,7 +88,7 @@ public final class WeekHabits {
                 continue;
             }
             if (session.getStatus() == PlannedStatus.DONE && !day.isBefore(splitFrom)) {
-                if (session.getSport() == SportType.RUNNING) {
+                if (session.getSport() != null && session.getSport().isRun()) {
                     runDays.add(day);
                 } else if (session.getSport() == SportType.STRENGTH
                         || session.getSport() == SportType.TRAINING) {
