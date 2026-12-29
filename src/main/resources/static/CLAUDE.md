@@ -475,11 +475,20 @@ posizione in `--keyboard-done-top` a ogni suo passo; **in un foglio aperto
 lo script lo sposta nel foglio** (`placeFor`): nel guscio restava sotto al `<dialog>`. Il clic che segue il suo tocco si mangia, o cadeva sulla barra in basso; e rimette la
 vista dov'era al tocco della casella. Nella seduta la casella toccata si ferma sotto la testata ferma.
 
-**Una casella in fondo allo schermo sale lei sopra i tasti, la pagina resta ferma** (29/12, `meal-box.js`, il pasto sulla Home; Davide:
-*«Deve sempre aprire con box testo sopra tastiera»*): il posto resta vuoto e alto uguale, la casella è `fixed` a 60 punti dai tasti (44 di
-«Fatto» più gli 8 sopra e sotto), e si misura dal fondo della pagina, che vale per la tastiera che la copre (il browser) e per quella che la
-accorcia (le app). Quello che è alto quanto lo schermo prende l'altezza da una variabile che lo script tiene ferma (`--screen`), non da `svh`: nelle
-app si rimpicciolirebbe mentre si scrive. **Un campo si mette a fuoco solo quando è `visible`**: le sezioni della Home che arriva senza ricaricare
+**Mentre si scrive in fondo a una carta, è la carta che prende l'altezza che i tasti lasciano** (29/12, `meal-box.js`, il pasto sulla Home):
+`<html data-writing-meal>` ferma la pagina in cima, `--writing` è l'altezza, e quello che non ci sta se ne va un passo alla volta (0-3).
+La prima stesura alzava la casella con `position: fixed`: un antenato con `clip-path` (il fascicolo) la taglia, la pagina le scorreva sotto e
+restava il buco al suo posto (*«Sei incompetente»*, con due video). Lo spazio si misura dal fondo della pagina, che vale per la tastiera che la
+copre (il browser) e per quella che la accorcia (le app).
+
+**Un `<svg>` posizionato con `inset` ha anche `width` e `height` scritte** (29/12): con `auto` Chromium lo stende nella scatola, Safari prende
+la misura dal disegno, e gli anelli dei macro stavano 10 punti fuori dalla loro scala su ogni iPhone. Qui si vede solo con WebKit
+(skill `controllo-ui`).
+
+**Un'attesa che si chiede da sola passa da `.plan-create-poll`** (29/12, `keep-asking.js`): la risposta porta la domanda dopo, e una sola persa
+(rete, app dietro un'altra) fermava la pagina per sempre. Dopo 10 secondi, o al ritorno nell'app, la domanda si rifà.
+
+**Un campo si mette a fuoco solo quando è `visible`**: le sezioni della Home che arriva senza ricaricare
 sono nascoste per un istante, e il fuoco dato lì si perde. **Un testo che cresce porta `data-grows`** (`"send"`: Invio manda), con il tetto in
 `max-height`; l'aria sopra e sotto è bordo trasparente, non imbottitura, o la riga scorsa via si vede ancora a metà.
 

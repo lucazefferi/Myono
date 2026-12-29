@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -92,6 +93,7 @@ class NewPlanForTests {
         trains(SportType.RUNNING, SportType.STRENGTH);
         answers(new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0));
         pending = new PendingPlans(new PlanCardDrafts(queued::add), reviewer, gymBuilder, programme, users, events, runs);
+        doCallRealMethod().when(proposals).tried(any(), any());
         questions = new NewPlanController(book, proposals, pending, features, events, users, mock(FeatureUses.class),
                 currentUser, athlete, limiter, eventsPerHour);
         proposal = new PlanProposalController(book, proposals, pending, reader, gymBuilder, welcome, currentUser, athlete);

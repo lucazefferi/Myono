@@ -254,7 +254,9 @@ public class PlanProposalController {
         if (read.nothing()) {
             return notChanged("plan.change.notHere", words, redirect);
         }
-        PlanBookService.Outcome outcome = proposals.outcomeOf(userId, request);
+        PlanProposals.Tried tried = proposals.tried(userId, request);
+        request = tried.request();
+        PlanBookService.Outcome outcome = tried.outcome();
         if (!outcome.created()) {
             redirect.addFlashAttribute("changeErrorArg", NewPlanController.argumentOf(outcome.error(), request));
             return notChanged(outcome.asks() ? "trainingPlan.error.notOpened" : outcome.error(), words, redirect);

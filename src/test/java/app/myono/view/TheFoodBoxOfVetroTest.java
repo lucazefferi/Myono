@@ -78,6 +78,10 @@ class TheFoodBoxOfVetroTest {
         assertThat(value(css.winner(with(dial, "svg.macro-ring-scale"), "display", PHONE))).as("Vetro la disegna").isEqualTo("block");
         assertThat(value(css.winner(with(dial, "svg"), "inset", PHONE))).as("l'anello sta dentro la scala, a ogni misura")
                 .isEqualTo("calc(var(--ring-side) / 9.5)");
+        for (String side : List.of("width", "height")) {
+            assertThat(value(css.winner(with(dial, "svg"), side, PHONE))).as("con la sua misura scritta: con `auto` Safari la prende dal "
+                    + "disegno, e il 29/12 sugli iPhone l'anello stava 10 punti fuori dalla scala").isEqualTo("calc(var(--ring-side) * 7.5 / 9.5)");
+        }
         assertThat(value(css.winner(with(with(dial, "svg.macro-ring-scale"), "circle.macro-ring-notches"), "stroke-dasharray", PHONE)))
                 .as("una tacca è un quarto del suo passo").isEqualTo(".25 .75");
         assertThat(css.winner(with(with(dial, "svg.macro-ring-scale"), "circle.macro-ring-notches.is-lit"), "stroke-dasharray", PHONE))

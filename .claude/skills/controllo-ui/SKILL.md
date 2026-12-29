@@ -26,7 +26,10 @@ trappole che sopravvivono più a lungo sono quelle che si rendono senza errori
    necessario**, poi si ritaglia (sotto, «--window-size»).
 5. **Un gesto si prova con un dito vero**, `Input.dispatchTouchEvent` via CDP, e il banco si prova
    prima sulla versione rotta (sotto, «a bench»).
-6. **Si guarda lo scatto**, aprendo l'immagine: un test che legge il sorgente non ha visto niente.
+6. **Anche sul motore di Safari**, per misure, posizioni e disegni (29/12: gli anelli dei macro storti su ogni iPhone, dritti in
+   Chromium): `apt-get install webkit2gtk-driver xvfb`, poi `WebKitWebDriver` con
+   `/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser --automation`; non ha rotte, quindi foglio e script del ramo passano da un proxy.
+7. **Si guarda lo scatto**, aprendo l'immagine: un test che legge il sorgente non ha visto niente.
 7. **Un mock, prima di mandarlo, passa anche la skill `anti-slop`**: qui si dice come si guarda, lì cosa si cerca.
 
 **"Does it fit" is answered inside a box of the right width, not on a page of the right width.**

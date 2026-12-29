@@ -462,8 +462,10 @@ public class NewPlanController {
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
             return refused("event.error.tooFast", answers, redirect);
         }
-        PlanBookService.Request request = pending.requestOf(answers, athlete.now(), PlanBookService.Choice.from(conflitto), null);
-        PlanBookService.Outcome outcome = proposals.outcomeOf(userId, request);
+        PlanProposals.Tried tried = proposals.tried(userId,
+                pending.requestOf(answers, athlete.now(), PlanBookService.Choice.from(conflitto), null));
+        PlanBookService.Request request = tried.request();
+        PlanBookService.Outcome outcome = tried.outcome();
         if (outcome.asks()) {
             redirect.addFlashAttribute("conflict", outcome.conflict());
             return "redirect:" + DAYS;

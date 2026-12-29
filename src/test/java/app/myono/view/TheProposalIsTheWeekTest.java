@@ -211,10 +211,12 @@ class TheProposalIsTheWeekTest {
                 .doesNotContain("class=\"muted\"");
         assertThat(skipped.indexOf("plan-proposal-dropped")).as("prima del sì").isLessThan(skipped.indexOf("/piani/conferma"));
 
-        String beside = beside(20, 0, new PlanProposals.Beside(true, true, 20));
-        assertThat(beside).contains("20 sedute cadono in giorni in cui hai già altri allenamenti: le metto accanto")
+        String beside = beside(20, 0, new PlanProposals.Beside(true, true, 12));
+        assertThat(beside).contains("12 sedute cadono in giorni in cui hai già altri allenamenti: le metto accanto")
                 .containsPattern("(?s)action=\"/piani/proposta/accanto\".*?name=\"si\" value=\"false\".*?>Saltale<")
                 .doesNotContain(">Mettile lo stesso<").doesNotContain("Non posso mettere");
+        assertThat(beside(20, 0, new PlanProposals.Beside(true, true, 20))).as("saltandole tutte non resterebbe un piano (29/12)")
+                .contains("20 sedute cadono in giorni").doesNotContain(">Saltale<");
 
         assertThat(beside(16, 2, new PlanProposals.Beside(true, true, 16)))
                 .as("accanto, quelle che restano fuori cadono nei giorni di un test o di una gara, e la riga lo dice")

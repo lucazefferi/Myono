@@ -9,6 +9,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.DayOfWeek;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Stream;
+import java.util.regex.Matcher;
+import java.util.ArrayList;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.List;
@@ -229,4 +234,29 @@ class AProposalSurvivesTheBackgroundTest {
         full.start(GymPages.ATHLETE, brief, () -> GymDraft.problem("x"));
         assertThat(full.take(GymPages.ATHLETE).orElseThrow().draft().errorKey()).isEqualTo("plan.write.error.busy");
     }
+
+    /** 29/12: one answer lost and the page asked no more, at 71% with the plan ready: the last question is asked again. */
+    @Test
+    @DisplayName("un'attesa che perde una risposta la richiede: ogni domanda che si rifà da sé ha la classe che lo script guarda")
+    void aLostAnswerIsAskedAgain() throws Exception {
+        String layout = Files.readString(TEMPLATES.resolve("layout.html"));
+        assertThat(layout.indexOf("@{/js/keep-asking.js}")).as("fuori da <main>: l'attesa arriva anche senza ricaricare")
+                .isGreaterThan(layout.indexOf("</main>"));
+        // In seconds: a wait. The pieces of a page that load once, after it, are in milliseconds.
+        List<String> polls = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(TEMPLATES)) {
+            for (Path file : files.filter(one -> one.toString().endsWith(".html")).toList()) {
+                Matcher tag = Pattern.compile("<[a-z]+\\b[^<]*hx-trigger=[^<]*load delay:\\ds[^<]*>").matcher(Files.readString(file));
+                while (tag.find()) {
+                    if (tag.group().contains("outerHTML")) {
+                        polls.add(file.getFileName().toString());
+                        assertThat(tag.group()).as("%s", file).contains("plan-create-poll");
+                    }
+                }
+            }
+        }
+        assertThat(polls).contains("plan-proposal-wait.html", "plan-create.html", "run-write.html", "sport-card-write.html");
+    }
+
+    private static final Path TEMPLATES = Path.of("src/main/resources/templates");
 }

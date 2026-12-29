@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -178,6 +180,39 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
         assertThat(waiting().request().besideOthers()).isFalse();
         assertThatThrownBy(() -> beside("forse")).isInstanceOf(NotFoundException.class);
         verify(plan.book, never()).create(any(), any());
+    }
+
+    /**
+     * 29/12, from a tester's phone: «Non posso mettere nessuna delle 8 sedute: in quei giorni hai già altri allenamenti», and under it
+     * an empty page.
+     */
+    @Test
+    @DisplayName("se tutti i giorni hanno già altri allenamenti la proposta non è vuota: le sedute vanno accanto")
+    void aPlanWithNoFreeDayIsPlacedBeside() {
+        doAnswer(call -> call.<PlanBookService.Request>getArgument(1).besideOthers()
+                ? new PlanBookService.Outcome(NewPlanForTests.PLAN, null, null, 8, 0, 0)
+                : new PlanBookService.Outcome(NewPlanForTests.PLAN, null, null, 0, 8, 0)).when(plan.proposals).outcomeOf(any(), any());
+        plan.because("FIT");
+        assertThat(plan.on("MONDAY", "WEDNESDAY")).isEqualTo("redirect:/piani/proposta");
+        assertThat(waiting().request().besideOthers()).isTrue();
+
+        doReturn(new PlanBookService.Outcome(NewPlanForTests.PLAN, null, null, 5, 3, 0)).when(plan.proposals).outcomeOf(any(), any());
+        plan.on("MONDAY", "WEDNESDAY");
+        assertThat(waiting().request().besideOthers()).as("con qualche giorno libero si saltano gli altri, come sempre").isFalse();
+    }
+
+    @Test
+    @DisplayName("«Saltale» solo se saltandole resta un piano")
+    void skippingLeavesAPlan() {
+        var all = new PlanProposals.Beside(true, true, 8);
+        assertThat(proposal(8, all).offersSkip()).isFalse();
+        assertThat(proposal(12, all).offersSkip()).isTrue();
+        assertThat(proposal(12, new PlanProposals.Beside(true, false, 8)).offersSkip()).as("dove non si sceglie").isFalse();
+    }
+
+    private static PlanProposals.Proposal proposal(int written, PlanProposals.Beside beside) {
+        return new PlanProposals.Proposal(new PlanBookService.Outcome(NewPlanForTests.PLAN, null, null, written, 0, 0), null,
+                ProposedWeek.NONE, List.of(), beside, null);
     }
 
     private String beside(String yes) {

@@ -50,19 +50,27 @@ class TheMealBoxIsAlwaysInViewTest {
         }
     }
 
+    /** Davide, 29/12, with two videos: the box over the rings, a hole in its place, and gone past the foot of the folder. */
     @Test
-    @DisplayName("mentre si scrive la casella è ferma sopra i tasti e le barre in basso si nascondono")
-    void aboveTheKeys() throws Exception {
-        List<Cascade.El> box = chain("galassia", "div.meal-slot", "div#pasto.meal-log.is-raised");
+    @DisplayName("mentre si scrive il riquadro è alto quanto lasciano i tasti: niente sospeso, niente sotto, niente da scorrere")
+    void writingAMeal() throws Exception {
         Cascade css = Cascade.app();
-        assertThat(css.winner(box, "position", PHONE).value()).isEqualTo("fixed");
-        assertThat(css.winner(box, "bottom", PHONE).value()).isEqualTo("var(--raised-foot)");
-        assertThat(css.winner(box, "width", PHONE).value()).isEqualTo("var(--raised-width)");
-        assertThat(css()).contains("html:has(.meal-log.is-raised) :is(.bottom-bar, .bar-glass, .actions-bar) { visibility: hidden; }");
+        for (String style : List.of("bento", "galassia")) {
+            List<Cascade.El> frame = Cascade.chain("html[data-style=" + style + "][data-writing-meal=0]", "body", "main.app-shell",
+                    "div#nutrition.nutrition-page[data-on-home]", "section.nutrition-today", "div.nutrition-frame");
+            assertThat(css.winner(frame, "min-height", PHONE).value()).isEqualTo("var(--writing, 0px)");
+            for (String gone : List.of("details.nutrition-next", "dl.nutrition-spent", "div.nutrition-actions", "div.meal-past")) {
+                List<Cascade.El> piece = Cascade.chain("html[data-style=" + style + "][data-writing-meal=0]", "body", "main.app-shell",
+                        "div#nutrition.nutrition-page[data-on-home]", "section.nutrition-today", "div.nutrition-frame", gone);
+                assertThat(css.winner(piece, "display", PHONE).value()).as("%s: %s", style, gone).isEqualTo("none");
+            }
+        }
+        assertThat(css()).contains("html[data-writing-meal], html[data-writing-meal] body { overflow: hidden; }")
+                .contains("html[data-writing-meal] :is(.bottom-bar, .bar-glass, .actions-bar) { visibility: hidden; }")
+                .as("sospesa sopra la pagina la tagliava il fascicolo").doesNotContain("is-raised");
 
         String script = ScriptSource.code(Path.of("src/main/resources/static/js/meal-box.js"));
-        assertThat(script).contains("'is-raised'").contains("'--raised-foot'").contains("'--raised-left'").contains("'--raised-width'")
-                .as("l'altezza dello schermo intero: nell'app la tastiera accorcia la pagina").contains("setProperty('--screen'");
+        assertThat(script).contains("var WRITING = 'data-writing-meal';").contains("setProperty('--writing'");
         String layout = Files.readString(Path.of("src/main/resources/templates/layout.html"), StandardCharsets.UTF_8);
         assertThat(layout.indexOf("@{/js/meal-box.js}")).as("fuori dalla pagina: la home arriva anche senza ricaricare")
                 .isGreaterThan(layout.indexOf("</main>"));
