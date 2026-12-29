@@ -1859,8 +1859,8 @@ informativo senza vendor lock-in.
 > **[v4.918] (2026-12-28)** **«Nuovo piano» sono due domande**, «Perché ti alleni?» e «Che giorni puoi?», con «Quale gara?» in mezzo per
 > chi ne prepara una. Sedute, chilometri, minuti, settimane e divisione li decide l'app. **La proposta è «Ecco la tua settimana»**: una
 > riga al giorno, che si apre sulla scheda o sui blocchi, le altre settimane in una piega, e «Cambia qualcosa: scrivilo o dillo» al posto
-> di «No, cambio qualcosa». Sopra la settimana le righe di quello che ha capito, con i numeri veri; sotto, gli sport che non ci stanno e i
-> chilometri da cui parte. «Va bene, si parte» scrive il piano e apre la Home (`docs/DECISIONI.md`, 2026-12-28 (17)). Sostituisce i passi
+> di «No, cambio qualcosa». Sopra la settimana le righe di quello che ha capito, con la spunta e i numeri veri, o «non ci sta in questo
+> piano»; sotto, gli sport che non ci stanno e i chilometri da cui parte. «Va bene, si parte» scrive il piano e apre la Home (`docs/DECISIONI.md`, 2026-12-28 (17)). Sostituisce i passi
 > e la proposta descritti nelle note qui sotto e in [v4.457].
 > **[v4.660] (2026-12-01)** **«No, cambio qualcosa» sotto la proposta del piano riporta al modulo**, com'era scritto e
 > sull'ultimo passo, dove il riquadro delle parole dice cosa cambiare; non apre più una casella sotto la proposta

@@ -71,16 +71,33 @@ class TheDaysAreSharedAmongTheSportsTest {
         assertThat(asked(RUN_AND_GYM, 3, Map.of(SportType.RUNNING, 5))).isEqualTo("RUNNING 3");
     }
 
+    /** The review of 28/12: a sport asked by name was left out when the days were too few, under a tick with its name. */
+    @Test
+    @DisplayName("uno sport nominato ha il suo posto prima degli altri, anche con pochi giorni; e un giorno dato è il meno che ha, non il più")
+    void aSportNamedIsNeverLeftOut() {
+        List<SportType> three = List.of(SportType.RUNNING, SportType.STRENGTH, SportType.WALKING);
+        assertThat(asked(three, 2, Map.of(SportType.WALKING, 1))).isEqualTo("RUNNING 1, WALKING 1");
+        assertThat(asked(RUN_AND_GYM, 1, Map.of(SportType.RUNNING, 1))).isEqualTo("RUNNING 1");
+        assertThat(placed(three, 2, Map.of(SportType.WALKING, 1))).isEqualTo("RUNNING 1, WALKING 1");
+        assertThat(placed(RUN_AND_GYM, 1, Map.of(SportType.RUNNING, 1))).isEqualTo("RUNNING 1");
+        assertThat(placed(RUN_AND_GYM, 4, Map.of(SportType.RUNNING, 1))).as("la domenica, e quelle che ci stanno").isEqualTo("RUNNING 2, STRENGTH 2");
+        assertThat(placed(RUN_AND_GYM, 4, Map.of(SportType.STRENGTH, 3))).isEqualTo("RUNNING 1, STRENGTH 3");
+    }
+
+    private static String placed(List<SportType> sports, int days, Map<SportType, Integer> given) {
+        return said(WeekShare.of(sports, days, Lean.EVEN, all(Experience.TWO_TO_FOUR), Map.of(), given));
+    }
+
     private static String week(List<SportType> sports, int days, Lean lean, Experience years) {
-        return said(WeekShare.of(sports, days, lean, all(years), Map.of()));
+        return said(WeekShare.of(sports, days, lean, all(years), Map.of(), Map.of()));
     }
 
     private static String asked(List<SportType> sports, int days, Map<SportType, Integer> times) {
-        return said(WeekShare.of(sports, days, Lean.EVEN, all(Experience.TWO_TO_FOUR), times));
+        return said(WeekShare.of(sports, days, Lean.EVEN, all(Experience.TWO_TO_FOUR), times, Map.of()));
     }
 
     private static int total(List<SportType> sports, int days, Experience years) {
-        return WeekShare.of(sports, days, Lean.EVEN, all(years), Map.of()).stream().mapToInt(DisciplineMix.Part::times).sum();
+        return WeekShare.of(sports, days, Lean.EVEN, all(years), Map.of(), Map.of()).stream().mapToInt(DisciplineMix.Part::times).sum();
     }
 
     private static Function<SportType, Experience> all(Experience years) {

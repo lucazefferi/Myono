@@ -1705,7 +1705,8 @@ public class PlanCalendar {
         int pace = plan.getBaselinePaceSecPerKm() != null ? plan.getBaselinePaceSecPerKm() : ScheduleTemplates.paceFor(mine);
         boolean novice = row != null && row.level() != null && Integer.valueOf(0).equals(row.level().yearsTraining());
         PlanPurpose purpose = leading(plan.getPurposes());
-        int sessions = Math.max(2, Math.min(7, perWeek));
+        // A written sport is there once a week too: the gym and the run beside it fill the other days.
+        int sessions = Math.max(plan.getSportName() == null ? 2 : 1, Math.min(7, perWeek));
         return new PlanWriter.Spec(purpose, discipline, family, plan.periodisedFrom(),
                 plan.getStartedOn().isAfter(today) ? plan.getStartedOn() : today, plan.getRaceOn(),
                 purpose == PlanPurpose.RACE ? plan.getRaceOn() : null, sessions,

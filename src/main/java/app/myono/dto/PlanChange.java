@@ -78,6 +78,17 @@ public record PlanChange(Set<DayOfWeek> on, Integer total, Map<SportType, Intege
         return new PlanChange(on, inAll, each, minutes, weeks, place, gym, km);
     }
 
+    /** Whether these words ask for more sessions than the ones written, in all or of a sport. */
+    public boolean asksMoreThan(PlanChange written) {
+        return total != null && written.total != null && total > written.total
+                || times.entrySet().stream().anyMatch(one -> one.getValue() > written.times.getOrDefault(one.getKey(), 0));
+    }
+
+    /** The same without what is asked of the gym sessions: with the athlete's own cards there is nobody to ask. */
+    public PlanChange withoutTheGym() {
+        return new PlanChange(on, total, times, null, weeks, null, false, km);
+    }
+
     /** The same without the days added: their page has them among the ticked ones now. */
     public PlanChange withoutOn() {
         return new PlanChange(null, total, times, minutes, weeks, place, gym, km);

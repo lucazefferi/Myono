@@ -1408,6 +1408,12 @@ public final class PlanWriter {
         return asked == null ? List.of() : asked.stream().map(one -> HARD_RUNS.get(one.ordinal())).toList();
     }
 
+    /** The hard run an athlete would call this one by, or null for any other session: {@link #hardRunsOf} back. */
+    static PlanWishes.HardRun hardRunOf(Workout workout) {
+        int at = HARD_RUNS.indexOf(workout);
+        return at < 0 ? null : PlanWishes.HardRun.values()[at];
+    }
+
     /**
      * The first hard run of the hard week {@code turn} (counted from 0, {@link #coached}): the athlete's turn when they
      * named one in the box (20/12, Luca on 16/12: «alterna una settimana soglia e una settimana ripetute», and the plan

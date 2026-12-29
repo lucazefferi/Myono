@@ -80,6 +80,13 @@ public class PlanProposals {
         public boolean created() {
             return outcome.created();
         }
+
+        /** The hard runs its weeks have, whatever their turn. */
+        public java.util.Set<app.myono.dto.PlanWishes.HardRun> hardRuns() {
+            return outcome.weeks().stream().flatMap(one -> one.sessions().stream())
+                    .map(one -> PlanWriter.hardRunOf(one.session().workout())).filter(java.util.Objects::nonNull)
+                    .collect(java.util.stream.Collectors.toSet());
+        }
     }
 
     /**
@@ -220,16 +227,17 @@ public class PlanProposals {
     private ProposedWeek.Session sessionOf(UUID userId, PlanWeekView.Row row, app.myono.model.PlannedSession planned,
             Map<UUID, app.myono.dto.GymCard> written, Integer minutes, Locale locale) {
         app.myono.model.SportType sport = planned == null ? null : planned.getSport();
+        boolean hard = planned != null && Boolean.TRUE.equals(planned.getHard());
         Optional<app.myono.dto.TrainingPlanView> card = row.card() == null || plans == null ? Optional.empty()
                 : plans.find(userId, row.card());
         if (sport == app.myono.model.SportType.STRENGTH) {
             app.myono.dto.GymCard exercises = written.getOrDefault(row.card(),
                     card.filter(one -> !one.usesBlocks()).map(app.myono.dto.GymCard::of).orElse(null));
             return new ProposedWeek.Session(sport, row.icon(), null, exercises == null ? null : exercises.name(), row.amount(),
-                    written.containsKey(row.card()) ? minutes : null, exercises, List.of(), row.how());
+                    written.containsKey(row.card()) ? minutes : null, exercises, List.of(), row.how(), hard);
         }
         return new ProposedWeek.Session(sport, row.icon(), row.name(), null, row.amount(), null, null,
-                planned == null ? List.of() : blocksOf(planned, card, locale), row.how());
+                planned == null ? List.of() : blocksOf(planned, card, locale), row.how(), hard);
     }
 
     /** The blocks of a session: those of the card the plan gave it (Hyrox and CrossFit), or of its own words. */

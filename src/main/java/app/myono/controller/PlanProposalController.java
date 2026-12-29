@@ -6,6 +6,7 @@ import app.myono.dto.DisciplineMix;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanNoteSaid;
+import app.myono.dto.PlanWishes;
 import app.myono.dto.TextLimits;
 import app.myono.exception.NotFoundException;
 import app.myono.model.BesideChoice;
@@ -123,27 +124,30 @@ public class PlanProposalController {
         }
         PlanAnswers answers = plan.answers();
         PendingPlans.Trains trains = pendings.trains(answers, athlete.now().today());
-        PlanNoteReader.Read taken = PlanFromAnswers.takenBy(answers, trains.trained(), trains.goal());
-        PlanChange written = PlanFromAnswers.asWritten(taken.change(), plan.request());
+        // Two races joined into the plan already open: that plan has its days and its sessions, and nothing said here is of it.
+        boolean joined = plan.request().choice() == PlanBookService.Choice.MERGE;
+        PlanNoteReader.Read taken = joined ? new PlanNoteReader.Read(PlanWishes.NONE, PlanChange.NONE, false, null)
+                : PlanFromAnswers.withoutTheGym(PlanFromAnswers.takenBy(answers, trains.trained(), trains.goal()), plan.request());
+        PlanChange written = PlanFromAnswers.asWritten(taken.change(), proposal.week());
         List<SportType> leftOut = PlanFromAnswers.leftOut(trains.trained(), plan.request());
         model.addAttribute("proposal", proposal);
         model.addAttribute("planRace", raceOf(proposal, answers));
         model.addAttribute("gymCardsToWrite", proposal.week().hasGymWithoutCard() ? pendings.toWrite(plan) : 0);
         model.addAttribute("gymMethod", plan.drafted() == null || plan.drafted().failed() ? null : plan.drafted().method());
-        model.addAttribute("understood", PlanNoteSaid.of(taken.wishes(), written, locale));
+        model.addAttribute("understood", PlanNoteSaid.of(taken.wishes(), written, proposal.week(), proposal.hardRuns(), locale));
         model.addAttribute("changeLeft", plan.left());
-        // Two races joined into the plan already open: that plan has its days and its sessions, and these words change none.
-        model.addAttribute("canChange", plan.request().choice() != PlanBookService.Choice.MERGE);
+        model.addAttribute("canChange", !joined);
         model.addAttribute("sessionsAWeek", plan.request().daysPerWeek());
         model.addAttribute("leftOut", leftOut.stream().map(sport -> "sport." + sport.name().toLowerCase(Locale.ROOT)).toList());
-        model.addAttribute("fewerThanAsked", leftOut.isEmpty() && !written.equals(taken.change()));
+        model.addAttribute("fewerThanAsked", leftOut.isEmpty() && proposal.dropped() == 0
+                && taken.change().asksMoreThan(written));
         // Said when it was not asked: a race block grows from here, and the athlete can correct it.
-        model.addAttribute("startKm", trains.goal() == null || taken.change().km() != null ? null : plan.request().baselineKm());
+        model.addAttribute("startKm", joined || trains.goal() == null || taken.change().km() != null ? null : plan.request().baselineKm());
         // The guide keeps days of rest, two for who is starting: said when the plan uses fewer days than it was given, and not
         // when what empties a day is another workout, which the page says by itself.
-        model.addAttribute("daysUsed", proposal.dropped() > 0 ? 0
+        model.addAttribute("daysUsed", joined || proposal.dropped() > 0 ? 0
                 : proposal.week().days().stream().filter(day -> !day.sessions().isEmpty()).count());
-        model.addAttribute("daysGiven", answers.trainable().size());
+        model.addAttribute("daysGiven", PlanFromAnswers.daysOf(answers, taken.wishes()).size());
         return shell("training/plan-proposal", model);
     }
 
@@ -239,6 +243,10 @@ public class PlanProposalController {
             return notChanged("trainingPlan.error.noDays", words, redirect);
         }
         PlanBookService.Request request = pendings.requestOf(answers, athlete.now(), null, plan.request());
+        read = PlanFromAnswers.withoutTheGym(read, request);
+        if (read.nothing()) {
+            return notChanged("plan.change.notHere", words, redirect);
+        }
         PlanBookService.Outcome outcome = proposals.outcomeOf(userId, request);
         if (!outcome.created()) {
             redirect.addFlashAttribute("changeErrorArg", NewPlanController.argumentOf(outcome.error(), request));

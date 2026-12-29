@@ -144,6 +144,20 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
         return new PlanWishes(Set.of(), sports, easy, apart, nextWeek, never, runs);
     }
 
+    /** The same rules for these days only, all of them days of training. */
+    public PlanWishes within(java.util.Collection<DayOfWeek> days) {
+        Map<DayOfWeek, SportType> wanted = new EnumMap<>(DayOfWeek.class);
+        wanted.putAll(sports);
+        wanted.keySet().retainAll(days);
+        Map<DayOfWeek, Set<SportType>> not = new EnumMap<>(DayOfWeek.class);
+        not.putAll(never);
+        not.keySet().retainAll(days);
+        Set<DayOfWeek> light = EnumSet.noneOf(DayOfWeek.class);
+        light.addAll(easy);
+        light.retainAll(days);
+        return new PlanWishes(Set.of(), wanted, light, apart, nextWeek, not, runs);
+    }
+
     /** La forma della colonna: «SUNDAY=RUNNING;THURSDAY=EASY», nell'ordine dei giorni; null quando non c'è niente. */
     public String column() {
         StringBuilder text = new StringBuilder();

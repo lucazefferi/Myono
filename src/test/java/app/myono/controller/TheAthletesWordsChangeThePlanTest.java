@@ -278,7 +278,11 @@ class TheAthletesWordsChangeThePlanTest {
         when(plan.events.view(any(), eq(race.id()), any())).thenReturn(java.util.Optional.of(race));
         plan.questions.on(List.of("MONDAY"), null, null, null, "unisci", plan.session, new RedirectAttributesModelMap());
         plan.runTheJobs();
-        assertThat(page().get("canChange")).isEqualTo(false);
+        ExtendedModelMap joined = page();
+        assertThat(joined.get("canChange")).isEqualTo(false);
+        assertThat(joined.get("startKm")).as("i chilometri, i giorni e le regole sono del piano già aperto, non di queste risposte").isNull();
+        assertThat(joined.get("daysUsed").toString()).isEqualTo("0");
+        assertThat(joined.get("understood")).isEqualTo(List.of());
         assertThat(say("mercoledì no")).containsEntry("changeError", "plan.change.notHere");
         verify(plan.reader, never()).read(any(), any(), any());
     }

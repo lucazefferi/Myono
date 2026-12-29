@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -109,12 +110,40 @@ class NewPlanForTests {
     /** What the creation answers, on the proposal and at the yes. */
     final void answers(PlanBookService.Outcome outcome) {
         when(proposals.outcomeOf(any(), any())).thenReturn(outcome);
-        when(proposals.propose(any(), any(), any(), any())).thenReturn(shown(outcome));
+        when(proposals.propose(any(), any(), any(), any())).thenAnswer(call -> shown(outcome, weekOf(call.getArgument(1))));
         when(book.create(any(), any())).thenReturn(outcome);
     }
 
-    static PlanProposals.Proposal shown(PlanBookService.Outcome outcome) {
-        return new PlanProposals.Proposal(outcome, null, ProposedWeek.NONE, List.of(), null, null);
+    static PlanProposals.Proposal shown(PlanBookService.Outcome outcome, ProposedWeek week) {
+        return new PlanProposals.Proposal(outcome, null, week, List.of(), null, null);
+    }
+
+    /** The week of a request, as the generator would write it at best: a sport where it was asked, the others on the days left. */
+    static ProposedWeek weekOf(PlanBookService.Request request) {
+        if (request == null) {
+            return ProposedWeek.NONE;
+        }
+        List<SportType> sessions = new ArrayList<>();
+        if (request.mix().isMixed()) {
+            request.mix().parts().forEach(part -> sessions.addAll(java.util.Collections.nCopies(part.times(), part.sport())));
+        } else {
+            SportType alone = request.goal() != null ? SportType.RUNNING : request.sportName() != null ? SportType.OTHER : request.discipline();
+            sessions.addAll(java.util.Collections.nCopies(request.daysPerWeek(), alone));
+        }
+        Map<DayOfWeek, SportType> placed = new java.util.EnumMap<>(DayOfWeek.class);
+        request.wishes().sports().forEach((day, sport) -> {
+            if (!request.daysOff().contains(day) && sessions.remove(sport)) {
+                placed.put(day, sport);
+            }
+        });
+        for (DayOfWeek day : DayOfWeek.values()) {
+            if (!request.daysOff().contains(day) && !placed.containsKey(day) && !sessions.isEmpty()) {
+                placed.put(day, sessions.remove(0));
+            }
+        }
+        return new ProposedWeek(java.util.Arrays.stream(DayOfWeek.values()).map(day -> new ProposedWeek.Day(TODAY.with(day),
+                !placed.containsKey(day) ? List.of() : List.of(new ProposedWeek.Session(placed.get(day), "x", null, null, null, null,
+                        null, null, null, false)))).toList());
     }
 
     /** «Perché ti alleni?». */

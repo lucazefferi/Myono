@@ -5,7 +5,7 @@ import app.myono.model.Experience;
 import app.myono.model.SportType;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -37,15 +37,20 @@ public final class WeekShare {
      * @param days   the days the athlete can train
      * @param years  how long they have practised a sport, or null for a sport they have not said
      * @param asked  the sessions the athlete asked for by name («corri tre volte»): theirs come first, within the days
+     * @param placed the days they gave a sport («domenica corsa»): at least those sessions, and more if there is room
      */
     public static List<DisciplineMix.Part> of(List<SportType> sports, int days, Lean lean,
-            Function<SportType, Experience> years, Map<SportType, Integer> asked) {
+            Function<SportType, Experience> years, Map<SportType, Integer> asked, Map<SportType, Integer> placed) {
         List<SportType> order = inOrder(sports, days, lean);
-        int left = Math.max(most(order, days, years), Math.min(days, order.stream().mapToInt(one -> asked.getOrDefault(one, 0)).sum()));
-        Map<SportType, Integer> times = new LinkedHashMap<>();
-        for (SportType sport : order) {
+        Map<SportType, Integer> named = new EnumMap<>(SportType.class);
+        named.putAll(placed);
+        named.putAll(asked);
+        int left = Math.max(most(order, days, years), Math.min(days, order.stream().mapToInt(one -> named.getOrDefault(one, 0)).sum()));
+        Map<SportType, Integer> times = new EnumMap<>(SportType.class);
+        // The ones named come first: «una camminata il venerdì», in two days, had left the walk out.
+        for (SportType sport : order.stream().sorted(Comparator.comparing(one -> !named.containsKey(one))).toList()) {
             if (left > 0) {
-                int first = Math.max(1, Math.min(left, Math.min(asked.getOrDefault(sport, 1), DisciplineMix.MOST_PER_DISCIPLINE)));
+                int first = Math.max(1, Math.min(left, Math.min(named.getOrDefault(sport, 1), DisciplineMix.MOST_PER_DISCIPLINE)));
                 times.put(sport, first);
                 left -= first;
             }
@@ -63,7 +68,7 @@ public final class WeekShare {
             times.merge(least, 1, Integer::sum);
             left--;
         }
-        return times.entrySet().stream().map(one -> new DisciplineMix.Part(one.getKey(), one.getValue())).toList();
+        return order.stream().filter(times::containsKey).map(sport -> new DisciplineMix.Part(sport, times.get(sport))).toList();
     }
 
     /** The sessions a week of these sports carries on that many days. */

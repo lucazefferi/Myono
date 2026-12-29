@@ -47,18 +47,18 @@ class TheProposalIsTheWeekTest {
 
     private static ProposedWeek.Session gym(String card, Integer minutes) {
         return new ProposedWeek.Session(SportType.STRENGTH, "sport-strength", null, card, null, minutes,
-                card == null ? null : new GymCard(card, null, null, List.of(exercise("Squat con bilanciere"))), List.of(), null);
+                card == null ? null : new GymCard(card, null, null, List.of(exercise("Squat con bilanciere"))), List.of(), null, false);
     }
 
     private static ProposedWeek.Session run() {
         var warm = PlanBlocksForm.BlockRow.uniform(TrainingPlanBlock.Kind.WARMUP, 1, null, 900, null, null, null);
         var work = PlanBlocksForm.BlockRow.uniform(TrainingPlanBlock.Kind.WORK, 3, null, 480, "4:38/km", 60, null);
         return new ProposedWeek.Session(SportType.RUNNING, "running", "Soglia 3 × 8′", null, "9 km", null, null, List.of(warm, work),
-                null);
+                null, true);
     }
 
     private static ProposedWeek.Session football() {
-        return new ProposedWeek.Session(SportType.OTHER, "letter-C", "Calcio", null, null, null, null, List.of(), "90′ · la tua seduta");
+        return new ProposedWeek.Session(SportType.OTHER, "letter-C", "Calcio", null, null, null, null, List.of(), "90′ · la tua seduta", false);
     }
 
     /** Monday to Sunday, with these sessions by the day's number; the others are of rest. */
@@ -140,7 +140,7 @@ class TheProposalIsTheWeekTest {
     @Test
     @DisplayName("una seduta senza niente da aprire non si apre")
     void nothingToOpenNothingToTap() {
-        var bare = new ProposedWeek.Session(SportType.STRENGTH, "sport-strength", null, null, null, null, null, List.of(), null);
+        var bare = new ProposedWeek.Session(SportType.STRENGTH, "sport-strength", null, null, null, null, null, List.of(), null, false);
         Map<String, Object> model = model(new PlanProposals.Proposal(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 3, 0, 0),
                 card(12), week(Map.of(1, List.of(bare))), List.of(), null, null));
         String week = TemplatePages.element(page(model), "<ul class=\"card typical-week\"");
@@ -251,14 +251,17 @@ class TheProposalIsTheWeekTest {
     @DisplayName("cosa ha capito delle parole, una riga per cosa, sopra la settimana che hanno cambiato")
     void whatItUnderstoodIsAboveTheWeek() {
         Map<String, Object> model = model(proposal(36, 0, PlanProposals.Beside.NONE, List.of()));
-        model.put("understood", List.of(new PlanNoteSaid("trainingPlan.note.rule.never", "Domenica", "sport.strength"),
+        model.put("understood", List.of(new PlanNoteSaid("trainingPlan.note.rule.never", "Domenica", "sport.strength", List.of(), null),
                 new PlanNoteSaid("trainingPlan.note.rule.runs", null, null, List.of("run.write.kind.THRESHOLD", "run.write.kind.INTERVALS"), null),
                 new PlanNoteSaid("trainingPlan.note.rule.times", null, "sport.running", List.of(), 1),
-                new PlanNoteSaid("trainingPlan.note.rule.total", null, null, List.of(), 3)));
+                new PlanNoteSaid("trainingPlan.note.rule.total", null, null, List.of(), 3),
+                new PlanNoteSaid("trainingPlan.note.rule.on", "Sabato", null, List.of(), null, false)));
         String page = page(model);
         String list = TemplatePages.element(page, "<ul class=\"plan-understood-list\"");
         assertThat(list).contains(">Domenica: mai Palestra<").contains(">Corsa, le sedute dure a turno: Soglia, Ripetute<")
                 .contains(">Corsa: una volta a settimana<").contains(">3 allenamenti a settimana<").doesNotContain("null");
+        assertThat(list.split("non ci sta in questo piano", -1)).as("solo quello che la settimana non tiene").hasSize(2);
+        assertThat(list).containsPattern("(?s)<li class=\"is-out\">(?:(?!</li>).)*Sabato: ti alleni</span>\\s*<small>non ci sta in questo piano</small>");
         assertThat(page.indexOf("plan-understood-list")).isLessThan(page.indexOf("typical-week"));
         assertThat(page()).as("senza parole niente").doesNotContain("plan-understood-list");
     }

@@ -66509,8 +66509,14 @@ dove, e **quello che non sa fare lo dice** invece di lasciarlo cadere.
 
 **Una spunta sopra la settimana è sempre vera** (la revisione del 28/12 ne ha trovate di false: «4 allenamenti a settimana» sopra un
 piano verso una maratona che ne aveva tre). `PlanFromAnswers.takenBy` tiene delle parole solo quello che quel piano può tenere - un
-blocco verso maratona, mezza o Hyrox conta da sé le sue sedute e le sue settimane - e i numeri delle spunte sono quelli della settimana
-scritta. Quello che resta fuori si dice, e se resta fuori tutto la risposta è «Questo non si cambia da qui». L'ultima parola vince:
+blocco verso maratona, mezza o Hyrox conta da sé le sue sedute e le sue settimane. **E la spunta la decide la settimana che si vede**
+(`PlanNoteSaid.of`, dalla seconda revisione): il giorno in più ha una seduta, lo sport chiesto è in quel giorno, «mai» non c'è, e i numeri
+sono quelli delle righe sotto. «Sabato: ti alleni» aveva la spunta sopra un sabato di riposo. Una regola capita che la settimana non
+tiene resta nell'elenco con un trattino e «non ci sta in questo piano»: né una spunta falsa, né un silenzio. Uno sport chiesto per nome,
+o in un giorno, ha il suo posto prima degli altri anche quando i giorni sono pochi; un giorno senza nessuno degli sport del piano è un
+giorno libero; «una volta a settimana» è una, dove il piano di uno sport solo ne scriveva due; e con le sole schede dell'atleta le parole
+sulla palestra non cambiano niente, e si dice. Rifatti i giorni, una regola su un giorno che non c'è più se ne va con lui.
+Quello che non si può cambiare da qui si dice, e se resta fuori tutto la risposta è «Questo non si cambia da qui». L'ultima parola vince:
 nominare uno sport uscito dalla settimana lo riporta. Con pochi giorni e molti sport la proposta nomina quelli che non ci stanno, e
 «ne hai chiesti di più» quando i giorni non bastano. Dove le parole non cambiano niente (un piano unito a quello aperto, una gara tolta
 dal calendario) la casella non c'è, e una lettura non si paga.
@@ -66546,6 +66552,7 @@ peso.
 
 Prove: `TheNewPlanPagesRenderTest`, `TheProposalIsTheWeekTest`, `TheProposalShowsTheWeekItRepeatsTest`,
 `TheFirstHomeLeadsToThePlanTest`, `TheAthletesCardsInAPlanIT`, `ThePlanOfTwoAnswersTest`, `TheAthletesWordsChangeThePlanTest`,
+`TheProposalTicksWhatItWritesIT` (il generatore vero),
 `TheSetupIsTwoScreensTest`.
 
 ## 2026-12-28 (18) — «Indietro» torna al passo di prima, con le risposte già scritte

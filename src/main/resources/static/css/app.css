@@ -23915,6 +23915,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .plan-understood-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 15px; line-height: 20px; }
 .plan-understood-tick { display: grid; place-items: center; height: 20px; color: var(--accent-text); }
 .plan-understood-tick .ico { width: 16px; height: 16px; }
+.plan-understood-list .is-out, .plan-understood-list .is-out .plan-understood-tick { color: var(--ink-2); }
+.plan-understood-list small { display: block; font-size: 13px; }
 .plan-proposal-alike > summary::-webkit-details-marker { display: none; }
 .plan-proposal-alike > summary::after { content: ""; flex: none; justify-self: center; width: 8px; height: 8px; border-right: 2px solid var(--ink-2);
   border-bottom: 2px solid var(--ink-2); transform: rotate(45deg) translate(-2px, -2px); transition: transform .16s ease; }

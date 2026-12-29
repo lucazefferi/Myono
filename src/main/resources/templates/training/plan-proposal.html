@@ -38,15 +38,17 @@
                         ${proposal.beside().possible()})}"></th:block>
             </th:block>
 
-            <!--/* What the plan took from the athlete's words, a tick each, above the week they changed (16/12). */-->
+            <!--/* What the plan took from the athlete's words, a tick each, above the week they changed (16/12). What the week does
+                 not keep has a dash, and says it: a tick is true of the rows below (28/12). */-->
             <ul class="plan-understood-list" role="status" th:unless="${understood.isEmpty()}"
                 th:attr="aria-label=#{trainingPlan.proposal.understood}">
-                <li th:each="rule : ${understood}"
+                <li th:each="rule : ${understood}" th:classappend="${rule.held()} ? '' : 'is-out'"
                     th:with="named=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())},
                              kinds=${rule.kinds().isEmpty() ? '' : #strings.listJoin(#messages.listMsg(rule.kinds()), ', ')}">
                     <span class="plan-understood-tick" aria-hidden="true"><th:block
-                            th:replace="~{fragments/icons :: icon('check')}"></th:block></span>
-                    <span th:text="#{${rule.key()}(${rule.day()}, ${named}, ${kinds}, ${rule.number()})}">Sunday: never Gym</span>
+                            th:replace="~{fragments/icons :: icon(${rule.held() ? 'check' : 'minus'})}"></th:block></span>
+                    <span><span th:text="#{${rule.key()}(${rule.day()}, ${named}, ${kinds}, ${rule.number()})}">Sunday: never Gym</span>
+                        <small th:unless="${rule.held()}" th:text="#{plan.week.out}">there is no room for it in this plan</small></span>
                 </li>
             </ul>
 

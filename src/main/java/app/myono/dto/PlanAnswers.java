@@ -73,21 +73,22 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
                 on == null ? inMonths : null, on, null, days, sports, sportName, cards, gymWords, wishes, change);
     }
 
-    /** A date of the calendar: the race the plan ends on, or the return it starts from. */
+    /** A date of the calendar: the race the plan ends on, or the return it starts from. The words follow as in {@link #because}. */
     public PlanAnswers forTheDate(PlanReason why, UUID event) {
-        return new PlanAnswers(userId, why, null, null, null, null, event, days, sports, sportName, cards, gymWords, wishes,
-                change);
+        PlanAnswers one = because(why);
+        return new PlanAnswers(userId, why, null, null, null, null, event, one.days, sports, sportName, cards, one.gymWords,
+                one.wishes, one.change);
     }
 
     /**
-     * The second answer, with what can be changed on its page: the days ticked there are all the days there are. How many
-     * sessions were asked for stays only when the page is sent as it was found.
+     * The second answer, with what can be changed on its page: the days ticked there are all the days there are, and a rule
+     * about another day goes with it. How many sessions were asked for stays only when the page is sent as it was found.
      */
     public PlanAnswers on(List<DayOfWeek> chosen, List<SportType> trained, String written, List<UUID> mine) {
         boolean asFound = Set.copyOf(chosen).equals(trainable()) && Set.copyOf(trained).equals(Set.copyOf(sports))
                 && Objects.equals(written, sportName);
         return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, chosen, trained, written, mine,
-                gymWords, wishes.withoutOff(), asFound ? change.withoutOn() : change.withoutDays());
+                gymWords, wishes.within(chosen), asFound ? change.withoutOn() : change.withoutDays());
     }
 
     /** What the athlete asked under the proposal, after what they had asked before: the last word wins. */

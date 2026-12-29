@@ -270,6 +270,11 @@ class ANewPlanAsksWhyAndWhenTest {
         assertThat(kept().sports()).containsExactly(SportType.STRENGTH);
         plan.on(List.of("MONDAY", "THURSDAY"), List.of("STRENGTH"), null, List.of(mine.toString()), new RedirectAttributesModelMap());
         assertThat(plan.request().gym().cards()).containsExactly(mine);
+        plan.session.setAttribute(NewPlanController.ANSWERS, kept().then("giovedì no, sabato sì",
+                new app.myono.dto.PlanWishes(java.util.Set.of(DayOfWeek.THURSDAY), java.util.Map.of(), java.util.Set.of()),
+                new app.myono.dto.PlanChange(java.util.Set.of(DayOfWeek.SATURDAY), null, null, null, null, null, false, null)));
+        opened(null, List.of(mine.toString()));
+        assertThat(kept().days()).as("i giorni sono quelli del piano che si vedeva").containsExactly(DayOfWeek.MONDAY, DayOfWeek.SATURDAY);
     }
 
     @Test

@@ -7,6 +7,7 @@ import app.myono.dto.GymBrief;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanWishes;
+import app.myono.dto.ProposedWeek;
 import app.myono.dto.SportCardBrief;
 import app.myono.model.Experience;
 import app.myono.model.GymPlace;
@@ -67,12 +68,17 @@ public final class PlanFromAnswers {
         PlanNoteReader.Read words = takenBy(answers, trained, goal);
         PlanWishes wishes = words.wishes();
         PlanChange change = words.change();
-        Set<DayOfWeek> days = change.total() != null && change.total() == 1 ? theOneDay(answers.trainable(), wishes) : answers.trainable();
+        Set<DayOfWeek> days = daysOf(answers, wishes);
+        // Alone in its plan, a sport asked once a week is the one workout there is: a plan of a sport has two at least.
+        if (Integer.valueOf(1).equals(change.total()) || trained.sports().size() == 1
+                && Integer.valueOf(1).equals(change.times().get(trained.sports().get(0)))) {
+            days = theOneDay(days, wishes);
+        }
         int most = change.total() == null ? days.size() : Math.min(days.size(), change.total());
         Set<DayOfWeek> off = EnumSet.allOf(DayOfWeek.class);
         off.removeAll(days);
         List<DisciplineMix.Part> share = trained.written() != null || goal != null ? List.of()
-                : shareOf(answers, trained, change, most, leanOf(answers, date), sport -> yearsOf(sport, mine));
+                : shareOf(answers, trained, words, days, most, leanOf(answers, date), sport -> yearsOf(sport, mine));
         boolean mixed = share.size() > 1;
         int perWeek = trained.written() != null
                 ? Math.min(change.times().getOrDefault(SportType.OTHER, OF_THEIR_SPORT), most)
@@ -92,12 +98,14 @@ public final class PlanFromAnswers {
 
     /**
      * What of the athlete's words this plan can take; {@code left} says that something stayed out. One rule for the plan and
-     * for the ticks of the proposal, which said «2 volte a settimana» over a week that had not changed:
+     * for the ticks of the proposal, which said «2 volte a settimana» over a week that had not changed. What it takes and the
+     * week then has no room for is said beside its tick ({@link app.myono.dto.PlanNoteSaid}):
      *
      * <ul>
      * <li>a race block counts its own sessions, phase by phase: it takes the days, how many in all and the kilometres;
      * <li>a sport the app does not have, its days, its times and its weeks: the run and the gym beside it are the plan's;
-     * <li>a race ends on its day, so no plan towards one takes how many weeks; and the gym's words need the gym.
+     * <li>a race ends on its day, so no plan towards one takes how many weeks; and the gym's words need the gym;
+     * <li>a day with never any of its sports is a day off.
      * </ul>
      */
     public static PlanNoteReader.Read takenBy(PlanNoteReader.Read read, Trained trained, RaceGoal goal, boolean race) {
@@ -123,14 +131,56 @@ public final class PlanFromAnswers {
         times.keySet().removeIf(sport -> block || !(written ? sport == SportType.OTHER : trained.sports().contains(sport)));
         PlanChange change = new PlanChange(asked.on(), written ? null : asked.total(), times, gym ? asked.minutes() : null,
                 race ? null : asked.weeks(), gym ? asked.place() : null, gym && asked.gym(), runs ? asked.km() : null);
-        return new PlanNoteReader.Read(wishes, change, read.left() || !wishes.equals(rules) || !change.equals(asked),
-                read.errorKey());
+        boolean left = read.left() || !wishes.equals(rules) || !change.equals(asked);
+        return new PlanNoteReader.Read(withDaysOff(wishes, trained.sports()), change, left, read.errorKey());
     }
 
-    /** The words of these answers that their plan takes: another race, or other sports, can have left some behind. */
+    private static PlanWishes withDaysOff(PlanWishes rules, List<SportType> sports) {
+        Set<DayOfWeek> none = EnumSet.noneOf(DayOfWeek.class);
+        rules.never().forEach((day, no) -> {
+            if (!sports.isEmpty() && no.containsAll(sports)) {
+                none.add(day);
+            }
+        });
+        if (none.isEmpty()) {
+            return rules;
+        }
+        PlanWishes others = rules.within(EnumSet.complementOf(EnumSet.copyOf(none)));
+        none.addAll(rules.off());
+        return new PlanWishes(none, others.sports(), others.easy(), others.apart(), others.nextWeek(), others.never(), others.runs());
+    }
+
+    /**
+     * The words of these answers that their plan takes: another race, or other sports, can have left some behind. Where a rule
+     * would leave no day at all, the days ticked on their page win.
+     */
     public static PlanNoteReader.Read takenBy(PlanAnswers answers, Trained trained, RaceGoal goal) {
-        return takenBy(new PlanNoteReader.Read(answers.wishes(), answers.change(), false, null), trained, goal,
-                answers.reason() == PlanReason.RACE);
+        PlanWishes rules = answers.wishes();
+        boolean race = answers.reason() == PlanReason.RACE;
+        PlanNoteReader.Read read = takenBy(new PlanNoteReader.Read(rules, answers.change(), false, null), trained, goal, race);
+        return !daysOf(answers, read.wishes()).isEmpty() ? read
+                : takenBy(new PlanNoteReader.Read(new PlanWishes(rules.off(), rules.sports(), rules.easy(), rules.apart(),
+                        rules.nextWeek(), Map.of(), rules.runs()), answers.change(), false, null), trained, goal, race);
+    }
+
+    /**
+     * The same, without what is asked of the gym sessions when they are the athlete's own cards: Myono writes none, and «sedute
+     * da 45 minuti» was ticked over cards of an hour.
+     *
+     * @param plan the plan of these words
+     */
+    public static PlanNoteReader.Read withoutTheGym(PlanNoteReader.Read read, PlanBookService.Request plan) {
+        PlanChange change = read.change().withoutTheGym();
+        return change.equals(read.change()) || PlanBookService.myonoCardsOf(plan, plan.gym().cards()) > 0 ? read
+                : new PlanNoteReader.Read(read.wishes(), change, true, read.errorKey());
+    }
+
+    /** The days a plan can use: the athlete's, without the ones its sports are all out of. */
+    public static Set<DayOfWeek> daysOf(PlanAnswers answers, PlanWishes taken) {
+        Set<DayOfWeek> days = EnumSet.noneOf(DayOfWeek.class);
+        days.addAll(answers.trainable());
+        days.removeAll(taken.off());
+        return days;
     }
 
     /** One workout a week, with more days to choose from: the day they named, then the end of the week, where there is time. */
@@ -143,9 +193,16 @@ public final class PlanFromAnswers {
      * The sessions of each sport. The athlete's own cards need their gym sessions: three cards alternate on two of them, and
      * with one the creation refused the plan on a page that cannot change it.
      */
-    private static List<DisciplineMix.Part> shareOf(PlanAnswers answers, Trained trained, PlanChange change, int most,
-            WeekShare.Lean lean, Function<SportType, Experience> years) {
-        List<DisciplineMix.Part> share = WeekShare.of(trained.sports(), most, lean, years, change.times());
+    private static List<DisciplineMix.Part> shareOf(PlanAnswers answers, Trained trained, PlanNoteReader.Read words,
+            Set<DayOfWeek> days, int most, WeekShare.Lean lean, Function<SportType, Experience> years) {
+        PlanChange change = words.change();
+        Map<SportType, Integer> placed = new EnumMap<>(SportType.class);
+        words.wishes().sports().forEach((day, sport) -> {
+            if (days.contains(day)) {
+                placed.merge(sport, 1, Integer::sum);
+            }
+        });
+        List<DisciplineMix.Part> share = WeekShare.of(trained.sports(), most, lean, years, change.times(), placed);
         int perSession = PlanBookService.MOST_CARDS_PER_GYM_DAY;
         if (change.times().containsKey(SportType.STRENGTH) || answers.cards().size() <= perSession * gymTimes(share)
                 || gymTimes(share) == 0) {
@@ -154,7 +211,7 @@ public final class PlanFromAnswers {
         Map<SportType, Integer> asked = new EnumMap<>(SportType.class);
         asked.putAll(change.times());
         asked.put(SportType.STRENGTH, (answers.cards().size() + perSession - 1) / perSession);
-        return WeekShare.of(trained.sports(), most, lean, years, asked);
+        return WeekShare.of(trained.sports(), most, lean, years, asked, placed);
     }
 
     private static int gymTimes(List<DisciplineMix.Part> share) {
@@ -162,18 +219,14 @@ public final class PlanFromAnswers {
     }
 
     /**
-     * The words the plan took, with the numbers the plan has: five runs in three days are three, and the proposal said «5
-     * volte a settimana» over them. A sport that has no session left has no number to say.
+     * The words the plan took, with the numbers of the week it shows: five runs in three days are three, and the proposal said
+     * «5 volte a settimana» over them. A sport that has no session left has no number to say.
      */
-    public static PlanChange asWritten(PlanChange asked, PlanBookService.Request plan) {
+    public static PlanChange asWritten(PlanChange asked, ProposedWeek week) {
         Map<SportType, Integer> each = new EnumMap<>(SportType.class);
-        asked.times().keySet().forEach(sport -> {
-            int times = timesOf(sport, plan);
-            if (times > 0) {
-                each.put(sport, times);
-            }
-        });
-        return asked.withSessions(asked.total() == null ? null : Integer.valueOf(plan.daysPerWeek()), each);
+        asked.times().keySet().stream().filter(sport -> week.times(sport) > 0).forEach(sport -> each.put(sport, week.times(sport)));
+        return asked.withSessions(asked.total() == null || week.sessions().isEmpty() ? null
+                : Integer.valueOf(week.sessions().size()), each);
     }
 
     /** The sports of the plan with no session in its week: the days are too few for them, and the proposal says so. */

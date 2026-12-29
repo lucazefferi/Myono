@@ -331,7 +331,7 @@ public class NewPlanController {
         Set<UUID> theirs = book.gymCards(answers.userId(), locale).stream().map(card -> card.id()).collect(Collectors.toSet());
         List<UUID> chosen = uuids(cards).stream().filter(theirs::contains).toList();
         return chosen.isEmpty() ? Optional.empty()
-                : Optional.of(answers.because(PlanReason.FIT).on(answers.days(), List.of(SportType.STRENGTH), null, chosen));
+                : Optional.of(answers.because(PlanReason.FIT).on(List.copyOf(answers.trainable()), List.of(SportType.STRENGTH), null, chosen));
     }
 
     /**

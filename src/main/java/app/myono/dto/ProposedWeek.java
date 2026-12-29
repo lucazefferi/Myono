@@ -4,8 +4,10 @@ import app.myono.model.SportType;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * «Ecco la tua settimana» (28/12): the week a plan repeats, a row a day and the days of rest with them. It took the place of the
@@ -26,6 +28,27 @@ public record ProposedWeek(List<Day> days) {
     /** The sessions of the week, in its order. */
     public List<Session> sessions() {
         return days.stream().flatMap(day -> day.sessions().stream()).toList();
+    }
+
+    /** What a weekday has. */
+    public List<Session> on(DayOfWeek day) {
+        return days.stream().filter(one -> one.on().getDayOfWeek() == day).flatMap(one -> one.sessions().stream()).toList();
+    }
+
+    /** Whether a weekday has a session of this sport. */
+    public boolean has(DayOfWeek day, SportType sport) {
+        return on(day).stream().anyMatch(one -> one.is(sport));
+    }
+
+    /** The sessions of a sport; {@link SportType#OTHER} is the one written by hand. */
+    public int times(SportType sport) {
+        return (int) sessions().stream().filter(one -> one.is(sport)).count();
+    }
+
+    /** Whether a sport is there two days in a row, from Sunday to Monday too: the week repeats. */
+    public boolean repeatsASport() {
+        return Arrays.stream(DayOfWeek.values()).anyMatch(day -> on(day).stream()
+                .anyMatch(one -> on(day.plus(1)).stream().anyMatch(next -> Objects.equals(one.sport(), next.sport()))));
     }
 
     /** Whether some of its gym cards are missing: Myono writes them at the yes, and the page says so. */
@@ -68,12 +91,17 @@ public record ProposedWeek(List<Day> days) {
      * @param card   the gym card, opened by a tap; null for the other sports, or while it is not written
      * @param blocks the blocks of a run, or of a Hyrox, opened by a tap
      * @param how    what to do, in words, for a session with neither
+     * @param hard   whether the plan counts it as a hard one
      */
     public record Session(SportType sport, String icon, String title, String detail, String amount, Integer minutes,
-            GymCard card, List<PlanBlocksForm.BlockRow> blocks, String how) {
+            GymCard card, List<PlanBlocksForm.BlockRow> blocks, String how, boolean hard) {
 
         public Session {
             blocks = blocks == null ? List.of() : List.copyOf(blocks);
+        }
+
+        boolean is(SportType one) {
+            return sport == one || sport == null && one == SportType.OTHER;
         }
 
         /** The colour of its icon, {@code data-sport}. */

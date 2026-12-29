@@ -154,7 +154,8 @@ giorni in più (`on`), quante sedute in tutto (`total`) o di una disciplina (`ti
 (`gym`), che va a chi scrive le schede. Un giorno, una disciplina o un numero fuori elenco si buttano. **`left` dice che ha chiesto anche
 altro**, che nessuna di quelle chiavi sa dire, e la pagina lo scrive: una parola non si perde in silenzio. **Lo accende anche il server**,
 quando un valore c'è ma è fuori elenco, e quando il piano che c'è non può tenerlo (`PlanFromAnswers.takenBy`: un blocco verso una
-maratona conta da sé le sue sedute): il modello legge le parole, Java decide cosa ne resta. Dove quel piano non può cambiare niente la
+maratona conta da sé le sue sedute): il modello legge le parole, Java decide cosa ne resta. **E la spunta accanto a una regola la mette
+Java guardando la settimana scritta** (`PlanNoteSaid`), mai le parole: quello che la settimana non tiene dice «non ci sta in questo piano». Dove quel piano non può cambiare niente la
 chiamata non parte. Le settimane le dispone Java (`MixedWeeks`, e per maratona, mezza e Hyrox
 `ProgrammeWriter.wished`), e l'atleta legge solo le righe che ne scrive Java (`docs/DECISIONI.md`, 2026-11-05 (8) e (13),
 2026-12-28 (17)). **Dal 20/12, per un
