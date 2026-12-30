@@ -59,19 +59,18 @@ def notte(c,t,vel=1):
     for i in range(26):
         y=r.uniform(480,1900); l=r.uniform(120,420); x=(r.uniform(0,1600)-t*r.uniform(900,2200)*vel)%1700-300; cv2.line(f,(int(x*K),int(y*K)),(int((x+l)*K),int(y*K)),tuple(float(v) for v in f[min(HH-1,int(y*K)),WW//2]*1.9+14),max(1,int(3*K)),cv2.LINE_AA)
     return f
-from burattino import corri,gamba,posa,strada
+from gemini import corri,gamba,strada
 from quadri import quadro,luce,scintille,neve
 TERRA=1560; FOM=cv2.blur(FO,(61,1)); ANG=np.arctan2(yy-1050,xx-540); RAG=np.sqrt((xx-540)**2+(yy-1050)**2)
 MAG=(170,30,255); VIO=(255,45,120); ARA=(20,140,255); GIA=(30,225,255); CIA=(255,215,30); BLU=(255,90,20); TEA=(170,215,20); VES=(60,190,20)
-NEU=(np.array([226,226,228],np.float32)-34*np.clip(np.sqrt((xx-540)**2+((yy-900)*.62)**2)/1000,0,1)[...,None]**1.7).astype(np.float32)
+NEU=(np.array([238,238,239],np.float32)-26*np.clip(np.sqrt((xx-540)**2+((yy-900)*.62)**2)/1000,0,1)[...,None]**1.7).astype(np.float32)
 def raggi(t,*a,**k): return NEU.copy()
 def porto(sx,*a,**k):   # studio neutro: a terra solo righe chiare che scorrono, per il senso della corsa
     f=NEU.copy(); y=np.clip((yy-(TERRA-40))/400,0,1); p=1+y*1.6; u=((xx-540)/p+sx/1.6)%300; m=np.clip(1-np.abs(u-4)*p*.3,0,1)*np.clip((yy-TERRA+40)/60,0,1)*.20; met(f,np.array([120,120,122]),m); return f
-def omb(f,x,y,l=230):
+def omb(f,x,y,l=230,forza=False):
+    if not forza: return      # la clip ha gia' la sua ombra
     q=fin_(x-3*l,y-60,x+3*l,y+72); met(f[q],np.zeros(3),np.exp(-(((xx[q]-x)/l)**2+((yy[q]-y-6)/20)**2))*.55)
-def polvere(f,u,m,x,terra,sc,c=(160,160,164)):   # sbuffo a ogni appoggio
-    e=(u*2)%1; dx=gamba(0,m)['tac'][0]*sc-e*330*sc; r=np.random.default_rng(int(u*2))
-    for i in range(7): an=r.uniform(.2,2.9); v=r.uniform(40,150)*sc; X=x+dx+math.cos(an)*v*e**.5; Y=terra-math.sin(an)*v*e**.5*.7; q=fin_(X-30,Y-30,X+30,Y+30); met(f[q],np.array(c),np.clip((13*(1+e)-np.sqrt((xx[q]-X)**2+(yy[q]-Y)**2))*K+.5,0,1)*.75*(1-e))
+def polvere(*a): pass
 def scia(f,t,y0=560,y1=1500):
     r=np.random.default_rng(8)
     for i in range(16):
@@ -82,20 +81,20 @@ def dolore(f,X,Y,b,s=1):
 def confronto(t,a2,a3,b1):
     v1=w('a2',3); v2=w('a2',8); v3=w('a2',9); g3=a3+.12; v4=w('a3',6); q=t-a2; fin=v4+.75
     def fu(t):
-        if t<v1: r_=v1-t; return 1-1.35*r_*r_/(r_+.16)
-        if t<g3: return 1+.055*(t-v1)/(g3-v1)
-        if t<g3+.95: return 1.055+.945*mo((t-g3)/.95)
-        if t<fin: return 2+.05*(t-g3-.95)/(fin-g3-.95)
-        return 2.05+1.35*(t-fin)
+        if t<v1: r_=v1-t; return 1-1.25*r_*r_/(r_+.12)
+        if t<g3: return 1+.022*(t-v1)/(g3-v1)
+        if t<g3+.95: return 1.022+1.033*mo((t-g3)/.95)
+        if t<fin: return 2.055+.03*(t-g3-.95)/(fin-g3-.95)
+        return 2.085+30/26*(t-fin)
     u=fu(t); du=max(0,fu(t+1/60)-fu(t-1/60))
-    fase=0 if t<g3 else 1; L=.98; TE=1330; s0=strada(u,1)*L; s1=strada(u,0)*L; f=porto(s0*1.0,False); sh=int((TERRA-TE)*K); f=np.vstack([f[sh:],np.repeat(f[-1:],sh,0)]); f2=porto(s1,False); f2=np.vstack([f2[sh:],np.repeat(f2[-1:],sh,0)]); me=WW//2
+    fase=0 if t<g3 else 1; L=.92; TE=1330; s0=strada(u,1)*L; s1=strada(u,0)*L; f=porto(s0*1.0,False); sh=int((TERRA-TE)*K); f=np.vstack([f[sh:],np.repeat(f[-1:],sh,0)]); f2=porto(s1,False); f2=np.vstack([f2[sh:],np.repeat(f2[-1:],sh,0)]); me=WW//2
     punti=[]
-    for h,x,m in ((f,255,1),(f2,800,0)): omb(h,x+(gamba(u%1,m)['ca'][0] if (u%1)<.35 else 0)*L,TE,150); punti.append(corri(h,u,m,x,TE,L,K,du=du))
+    for h,x,m in ((f,272,1),(f2,808,0)): punti.append(corri(h,u,m,x,TE,L,K,du=du))
     f[:,me:]=f2[:,me:]; f=f.copy(); e=mo((t-g3)/.4); scuro_=lambda a,b,k:f[:,a:b].__setitem__(slice(None),f[:,a:b]*(1-k)+NEU[:,a:b]*k)
     if t<fin: scuro_(me,WW,.62*(1-e)*ez(q/.5)); scuro_(0,me,.62*e)
     f[:,me-max(1,int(5*K)):me+max(1,int(5*K))]=150
     for x,lab,c,ok in ((270,'SBAGLIATA',RO,False),(810,'CORRETTA',(60,205,40),True)): s=el(q-.05-.12*ok); s>0 and (pill(f,x,572,430*s,92*s,c,1,BI),testo(f,[(lab,BI)],x,569,58,sc=max(.1,s),bordo=0))
-    for n,(x,c,ta,tb) in enumerate(((255,RO,v1,v2),(800,V,v4-.75,v4-.1))):
+    for n,(x,c,ta,tb) in enumerate(((272,RO,v1,v2),(808,V,v4-.75,v4-.1))):
         if t<ta-.25 or (n==0 and g3+.05<t<g3+.95) or t>fin+.05: 
             if not(n==0 and t>fin): pass
         attivo=(ta-.25<=t<g3) if n==0 else (g3+.95<=t<fin)
@@ -128,13 +127,13 @@ def scena(t):
             for h in range(2): e=(1-b) if h==0 else ((t*1.3)%1); d>.1 and linea(f,[((X+math.cos(o*math.pi/24)*(34+150*e)*k)/K,(Y+math.sin(o*math.pi/24)*(34+150*e)*k)/K) for o in range(49)],(70,70,255),7,(1-e)*d)
         f*=(1-(.35+.25*d)*np.clip((np.sqrt((xx-540)**2+((yy-960)*.62)**2)-420)/520,0,1)**1.4)[...,None]; ur>.05 and f.__iadd__(np.array([20,20,150])*ur*.5); return f
     if t<a1:       # tre errori
-        q=t-s1; u=.2+1.3*q; f=porto(strada(u,1)*1.42); scia(f,t); omb(f,540,TERRA-10); polvere(f,u,1,540,TERRA-10,1.42); corri(f,u,1,540,TERRA-10,1.42,K,du=.044)
+        q=t-s1; u=.2+q*30/26; f=porto(strada(u,1)*1.42); scia(f,t); omb(f,540,TERRA-10); polvere(f,u,1,540,TERRA-10,1.42); corri(f,u,1,540,TERRA-10,1.42,K,du=.044)
         for i in range(3):
             e=t-w('s1',3+i)
             if e>0: x=250+290*i; s=el(e); alone(f,x,1700,110,RO,.5); pill(f,x,1700,176*s,176*s,RO,1,BI); testo(f,[(str(i+1),BI)],x,1694,118,sc=max(.1,s),bordo=0)
         return f
     if t<a2:       # passo lungo, al rallentatore verso la fine
-        q=t-a1; u=.55+1.15*q-.16*q*q; f=porto(strada(u,1)*1.5,True,(RO,.16)); scia(f,t); omb(f,520,TERRA); polvere(f,u,1,520,TERRA,1.5); corri(f,u,1,520,TERRA,1.5,K,du=.044); return f
+        q=t-a1; u=.55+q*30/26; f=porto(strada(u,1)*1.5,True,(RO,.16)); scia(f,t); omb(f,520,TERRA); polvere(f,u,1,520,TERRA,1.5); corri(f,u,1,520,TERRA,1.5,K,du=.044); return f
     if t<b1: return confronto(t,a2,a3,b1)
     if t<b2:       # la scarpa da gara pesta tutti i giorni
         q=t-b1; f=raggi(t,MAG,VIO,ARA,.8); v=w('b1',5); n=(t-v)/.13; h=0; im=9
@@ -148,16 +147,16 @@ def scena(t):
     if t<m1:       # confronto: gara e lenti
         q=t-b2; e=ez(q/.35); f=raggi(t,TEA,VES,(120,255,235),.5); spr(f,'gara',840,650,540+60*e,1130-440*e,.76-.32*e,rot=-7*(1-e)+2*math.sin(q*4)); testo(f,[('GARA',BI)],150,690,60,a=e); segno(f,935,690,58,False,q-.25)
         k=t-w('b2',2); bb=abs(math.sin(max(0,k-.3)*5.2))*math.exp(-max(0,k-.3)*.55)*130; u=ez(k/.35); sch=1-.11*(1-min(1,bb/40)) if k>.3 else 1
-        if u>0: met(f,np.array([188,188,190]),np.clip((yy-1500)*K,0,1)*.75); omb(f,560,1500,330-bb); spr(f,'scarpa',900,1165,560+(1-u)*1100,1500-bb,.53,sy=sch); testo(f,[('LENTI',BI)],540,1600,80,a=u); segno(f,935,1010,74,True,t-w('b2',6)+.05)
+        if u>0: met(f,np.array([188,188,190]),np.clip((yy-1500)*K,0,1)*.75); omb(f,560,1500,330-bb,True); spr(f,'scarpa',900,1165,560+(1-u)*1100,1500-bb,.53,sy=sch); testo(f,[('LENTI',BI)],540,1600,80,a=u); segno(f,935,1010,74,True,t-w('b2',6)+.05)
         return f
     if t<c1:       # mandalo
-        q=t-m1; u=.1+1.25*q; f=porto(strada(u,0)*1.35); scia(f,t); omb(f,430,TERRA); polvere(f,u,0,430,TERRA,1.35); corri(f,u,0,430,TERRA,1.35,K,du=.044); s=el(q-.05); v=mo((q-1.0)/.8); X,Y=760+v*520,900-v*420+24*math.sin(q*5); h=190*max(.05,s)
-        alone(f,X,Y,150,V,.5); [linea(f,[(X-h-60-150*i,Y+50+34*i),(X-h-130-150*i,Y+66+36*i)],INK,8,.8-.2*i) for i in range(3)]; pp=np.array([(-1,.05),(1,-.9),(.25,1),(-.12,.28),(-1,.05)])*h+(X,Y); mm=np.zeros((HH,WW),np.uint8); cv2.fillPoly(mm,[np.round(pp*K).astype(np.int32)],255,cv2.LINE_AA); met(f,np.array([60,190,35],np.float32),mm/255.); linea(f,pp,BI,13); linea(f,[pp[3],pp[1]],BI,11); return f
+        q=t-m1; u=.1+q*30/26; f=porto(strada(u,0)*1.35); scia(f,t); omb(f,430,TERRA); polvere(f,u,0,430,TERRA,1.35); corri(f,u,0,430,TERRA,1.35,K,du=.044); s=el(q-.05); v=mo((q-1.0)/.8); X,Y=760+v*520,900-v*420+24*math.sin(q*5); h=190*max(.05,s)
+        alone(f,X,Y,150,V,.5); [linea(f,[(X-h-60-150*i,Y+50+34*i),(X-h-130-150*i,Y+66+36*i)],INK,8,.8-.2*i) for i in range(3) if X-h-130-150*i>620]; pp=np.array([(-1,.05),(1,-.9),(.25,1),(-.12,.28),(-1,.05)])*h+(X,Y); mm=np.zeros((HH,WW),np.uint8); cv2.fillPoly(mm,[np.round(pp*K).astype(np.int32)],255,cv2.LINE_AA); met(f,np.array([60,190,35],np.float32),mm/255.); linea(f,pp,BI,13); linea(f,[pp[3],pp[1]],BI,11); return f
     if t<c2:       # i chilometri salgono di colpo
-        q=t-c1; u=.3+1.3*q-.18*q*q; z=mo((t-w('c1',1))/1.1); m=z; f=porto(strada(u,m)*1.42,True,((110,20,40),.45),.12); scia(f,t); omb(f,520,TERRA); polvere(f,u,m,520,TERRA,1.42); P=corri(f,u,m,520,TERRA,1.42,K,du=.044); z>.5 and dolore(f,*P['gin' if (u%1)<.45 else 'gin2'],math.exp(-((u*2)%1)*3),.55)
-        km=10+z*11; b=1+.12*z*abs(math.sin(q*12)); testo(f,[(f'{km:.0f}',BI if z<.4 else RO),(' KM',BI)],770,560,120,sc=b); return f
+        q=t-c1; u=.3+q*30/26; z=mo((t-w('c1',1))/1.1); m=z; f=porto(strada(u,m)*1.34,True,((110,20,40),.45),.12); scia(f,t); omb(f,520,TERRA); polvere(f,u,m,520,TERRA,1.34); P=corri(f,u,m,520,TERRA,1.34,K,du=.044); z>.5 and dolore(f,*P['gin' if (u%1)<.45 else 'gin2'],math.exp(-((u*2)%1)*3),.55)
+        km=10+z*11; b=1+.12*z*abs(math.sin(q*12)); testo(f,[(f'{km:.0f}',BI if z<.4 else RO),(' KM',BI)],770,535,112,sc=b); return f
     if t<f1:       # dieci per cento
-        q=t-c2; u_=.1+1.2*q; f=porto(strada(u_,0)*1.35,True,((120,30,30),.55),.35); base=1500; h1=520*ez(q/.4); e=ez((t-w('c2',3))/.4); X1,X2=330,750
+        q=t-c2; u_=.1+q*30/26; f=porto(strada(u_,0)*1.35,True,((120,30,30),.55),.35); base=1500; h1=520*ez(q/.4); e=ez((t-w('c2',3))/.4); X1,X2=330,750
         for X,h,c in ((X1,h1,(150,146,146)),(X2,h1*1.0*e,(150,146,146))): h>4 and met(f,np.array(c),((np.abs(xx-X)<130)&(yy<base)&(yy>base-h))*.92)
         if e>0: met(f,np.array(V),((np.abs(xx-X2)<130)&(yy<base-h1*e)&(yy>base-h1*e-90*e))*1.); alone(f,X2,base-565,130,V,.5*e); s=el(t-w('c2',3)); testo(f,[('+10%',V)],X2,base-740,150,sc=max(.1,s))
         linea(f,[(130,base),(950,base)],INK,6,1,False); testo(f,[('10 KM',(255,255,255))],X1,base-h1/2,74,bordo=0,a=cl(q*3)); e>.5 and testo(f,[('11 KM',(255,255,255))],X2,base-h1/2,74,bordo=0)

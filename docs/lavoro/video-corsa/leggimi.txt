@@ -6,3 +6,6 @@ Anteprima 2: il runner non e' piu' una serie di pose, e' un burattino. burattino
 braccia, busto) e lo fa correre con angoli continui; m = 1 passo lungo, m = 0 corretto. Il confronto affiancato e' in film.py.
 Anteprima 3: sfondo neutro, busto dritto (DRITTO in burattino.py), gomiti, spalle e punta della scarpa che si muovono, scia sul movimento.
 Apertura (runner-2) e chiusura (runner-3) in quadri.py: l'illustrazione si muove in profondita', con battito, scintille e neve.
+Anteprima 4: il burattino e' sostituito dalla clip di Gemini mandata da Davide (reference/corsa-gemini.mp4). gemini.py la mette nelle scene:
+giro dei fotogrammi 73-99, un disegno per fotogramma; la versione corretta nasce dalla stessa clip, riportando il piede davanti verso il corpo (RI).
+La seconda clip, chiesta col passo corto, aveva lo stesso passo della prima (194 pixel contro 195) e non e' usata.
