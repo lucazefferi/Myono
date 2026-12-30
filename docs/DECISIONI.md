@@ -1288,6 +1288,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (1) — Home: il check-up da fare è un avviso, niente invito sotto le tessere, condizione e «Bruciate oggi» senza scatola; il magenta torna pieno; il battito a medie
 - 2026-12-30 (1) — Le calorie non contano due volte il movimento, e «Energia istantanea» in Home dice se ci si può allenare
 - 2026-12-30 (2) — L'energia pesa sulla condizione, il suo quadrante sale, e «Cosa ho considerato» mostra solo quello che pesa ancora
+- 2026-12-30 (3) — Il consiglio di ieri non resta in Home dopo il check-up: l'attesa dei cinque minuti vale solo per quello di oggi
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
 - 2026-12-20 (7) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
@@ -67135,3 +67136,16 @@ allenamenti: il posto che avanza se lo dividono le tessere, che ora sono cinque 
 
 Prove: `TheConditionSeesWhatTheLoadCannotTest.theEnergyWeighs`, `EnergyNowTest`, `TheConditionTilesTest`, `ReadinessFatigueTest`,
 `TheConditionSaysWhatItTakesTest.theSheetKeepsItsSize`, `TheMorningCheckTest.theEnergyIsLooked`, `mobile/tests/dial.test.mjs`.
+
+## 2026-12-30 (3) — Il consiglio di ieri non resta in Home dopo il check-up: l'attesa dei cinque minuti vale solo per quello di oggi
+
+**Cosa non andava.** Davide, con la Home un minuto dopo il check-up: *«Perché rimane consiglio di ieri?»*. Il check-up chiude i
+tocchi, ma subito dopo la Home chiede «Come va?» del dolore, e quella risposta è un tocco nuovo: per altri cinque minuti restava
+il consiglio della sera prima, non attenuato, con «Oggi la palestra è fatta». La regola del 04/11 diceva già che si aspetta solo
+con un consiglio di oggi da mostrare; il codice guardava se c'era un consiglio, non di che giorno era.
+
+**Cosa si fa.** L'attesa vale solo se il consiglio che c'è è di oggi (`DashboardCommentController`). Quello di un altro giorno si
+riscrive subito, una volta: da lì è di oggi, e i tocchi dopo aspettano come prima. Nessuna chiamata in più al modello: è quella
+che partiva cinque minuti dopo.
+
+Prova: `TheAdviceWaitsForTheAthleteTest.yesterdaysAdviceDoesNotWait`.
