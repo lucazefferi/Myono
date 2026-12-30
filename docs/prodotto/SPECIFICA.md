@@ -1866,6 +1866,8 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.935] (2026-12-30)** **«Energia istantanea» dice il livello di energia, non se allenarsi**: ottimale, medio (mangia per
+> ricaricarti), basso (fai un pasto per ricaricarti). Sostituisce «basta per allenarsi» della [v4.933] (`docs/DECISIONI.md`, 2026-12-30 (4)).
 > **[v4.934] (2026-12-30)** **L'energia pesa sulla condizione**: gialla toglie 5 punti, rossa 10, verde e grigia niente; ha la sua tessera in «Cosa
 > ho considerato», che mostra solo gli allenamenti che pesano ancora e resta alto uguale. Il quadrante di «Energia istantanea» sale dal rosso al
 > suo valore (`docs/DECISIONI.md`, 2026-12-30 (2)). Sostituisce «senza i pasti» del 07/11.

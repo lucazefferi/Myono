@@ -3,7 +3,7 @@
 <body>
 
 <!--/*
-  «Energia istantanea» (30/12, Davide): under steps, sleep and heart, whether what was eaten is enough to train now. The
+  «Energia istantanea» (30/12, Davide): under steps, sleep and heart, how much energy there is now, from what was eaten. The
   ring, the needle and the light behind it are those of the old dial of the balance; the bolt is in the middle. The name and
   the state on the left, the dial in the middle, what it means on the right, the «?» in the corner. InstantEnergy does the sums.
 
@@ -16,10 +16,10 @@
             <span class="explain-mark" aria-hidden="true">?</span>
         </summary>
         <div class="explain-body" data-explain-list>
-            <p th:text="#{explain.energy.now}">Whether what you ate is enough to train now.</p>
-            <p th:text="#{explain.energy.now.ready}">Green: you have the energy for it.</p>
-            <p th:text="#{explain.energy.now.low}">Yellow: a light session, or eat something first.</p>
-            <p th:text="#{explain.energy.now.empty}">Red: eat before training.</p>
+            <p th:text="#{explain.energy.now}">How much energy you have now.</p>
+            <p th:text="#{explain.energy.now.ready}">Green: optimal level.</p>
+            <p th:text="#{explain.energy.now.low}">Yellow: eat something to recharge.</p>
+            <p th:text="#{explain.energy.now.empty}">Red: have a meal to recharge.</p>
             <p th:text="#{explain.energy.now.meals}">It counts only the meals you log.</p>
         </div>
     </details>

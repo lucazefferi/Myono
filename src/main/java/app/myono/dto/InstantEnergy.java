@@ -10,7 +10,7 @@ import app.myono.service.AthleteClock;
 import app.myono.service.RestingMetabolism;
 
 /**
- * «Energia istantanea» on the Home (30/12, Davide): whether what was eaten is enough to train now. Yesterday and today
+ * «Energia istantanea» on the Home (30/12, Davide): how much energy there is now, from what was eaten. Yesterday and today
  * together, eaten against burned, as a share of a day's burning.
  *
  * <p><b>Missing meals never read as yellow or red</b>: Davide logs them hours later. A day with no meals is left out of the
