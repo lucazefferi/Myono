@@ -124,37 +124,37 @@ def confronto(t):                # le due figure ferme all'appoggio, stesso ista
         testo(f,[('PIEDE LONTANO' if m else 'PIEDE SOTTO',c)],X,TE+130,50); s=el(q-.05); pill(f,X,572,440*s,94*s,RO if m else (60,205,40),1,BI); testo(f,[(lab,BI)],X,569,58,sc=max(.1,s),bordo=0); testo(f,[('FRENATA',INK)],X,TE+212,42); barra(f,X-190,TE+262,380,(.92 if m else .32)*e,c,40); segno(f,X,TE+350,40,not m,q-.25); F_.append(f)
     f=F_[0]; f[:,me:]=F_[1][:,me:]; f=f.copy(); f[:,me-max(1,int(4*K)):me+max(1,int(4*K))]=160; return f
 def cad2(t):                     # fase della corsa nel punto 2: lenta e lunga, poi fitta e corta
-    b1=g('b1')-.12; k=w('b3',3); return .12+(t-b1)*24/26 if t<k else .12+(k-b1)*24/26+(t-k)*31/26
+    b1=g('b1')-.12; k=w('b3',3); return .12+(t-b1)*28/26 if t<k else .12+(k-b1)*28/26+(t-k)*30.8/26   # +10% vero, come il contatore
 def errore2(t):                  # stessa velocita': impronte a terra, e tre misuratori che cambiano sulle parole
-    b1,b2,b3=[g(k)-.12 for k in ('b1','b2','b3')]; k1=w('b3',3); k2=w('b3',6); k3=w('b3',9); k4=w('b3',12); m=1-mo((t-k1)/.7); u=cad2(t); sc=.82; te=1010; X=400
+    b1,b2,b3=[g(k)-.12 for k in ('b1','b2','b3')]; k1=w('b3',3); k2=w('b3',6); k3=w('b3',9); k4=w('b3',12); ra=lambda a:mo((t-a)/.18); m=1-mo((t-k1)/.3); u=cad2(t); sc=.82; te=1010; X=400
     f=porto(0); vel=560; pos=(t-b1)*vel    # la velocita' e' la stessa prima e dopo
     scorre(f,pos,te,1,K,False)
     met(f,np.array([176,176,178]),np.clip(1-np.abs(yy-te-9)/3,0,1)*.9)
     n0=0                          # un'impronta ogni appoggio: mezzo giro
     for h in range(0,80):
-        uh=h*.5; tk=b1+(uh-.12)*26/24; kf=cad2(k1)
-        if uh>kf: tk=k1+(uh-kf)*26/31
+        uh=h*.5; tk=b1+(uh-.12)*26/28; kf=cad2(k1)
+        if uh>kf: tk=k1+(uh-kf)*26/30.8
         d=X+70*(.75+.25*m)-(t-tk)*vel
         if -60<d<1140 and tk<t+.02: c=RO if tk<k1 else V; pill(f,d,te+34,78,20,c); pill(f,d-26,te+34,30,26,c)
         if -60<d<1500 and tk>=t+.02 and tk<t+1.6: pill(f,d,te+34,78,20,GR); pill(f,d-26,te+34,30,26,GR)
     corri(f,u,m,X,te,sc,K)
-    batt=(u*2)%1; b=math.exp(-batt*5); c=RO if m>.5 else V; b4=g('b4')-.12; k5=w('b4',7); num=160+16*mo((t-k1)/.32)+4*mo((t-k5+.35)/.4); s=1+.05*b
+    batt=(u*2)%1; b=math.exp(-batt*5); c=RO if m>.5 else V; b4=g('b4')-.12; k5=w('b4',7); num=160+16*ra(k1)+4*ra(k5-.05); s=1+.05*b
     pill(f,835,640,340*s,250*s,BI,1,c); testo(f,[(f'{num:.0f}',INK)],835,610,130,sc=s,bordo=0); testo(f,[('PASSI AL MINUTO',INK)],835,708,28,bordo=0)
-    cc=mo((t-k1)/.35); cc>0 and t<b4 and testo(f,[('+10%',VT)],835,815,80,sc=max(.1,el(t-k1)))
+    cc=ra(k1); cc>0 and t<b4 and testo(f,[('+10%',VT)],835,815,80,sc=max(.1,cc))
     if t>=b4:                    # contagiri: si sale fino ai 180
-        q=(t-b4)*1.8; e=ez(q/.4); cx,cy,R=540,1560,340; an=lambda v:math.pi*(1-(v-140)/60); pt=lambda v,r:(cx+r*math.cos(an(v)),cy-r*math.sin(an(v)))
+        e=ra(b4); cx,cy,R=540,1560,340; an=lambda v:math.pi*(1-(v-140)/60); pt=lambda v,r:(cx+r*math.cos(an(v)),cy-r*math.sin(an(v)))
         linea(f,[pt(v,R) for v in np.linspace(140,140+60*e,60)],GR,62,1,False)
         if e>.95: linea(f,[pt(v,R) for v in np.linspace(180,200,24)],V,62,1,False)
         for v in (140,160,180,200): gr=v==180; testo(f,[(str(v),VT if gr else INK)],*pt(v,R+(92 if gr else 74)),66 if gr else 40,a=e,sc=1+.3*math.exp(-max(0,t-k5)*5)*(gr and t>k5))
-        v=140+20*mo(q/.45)+16*mo((q-.35)/.5)+4*mo((t-k5+.35)/.4)+1.2*math.sin(t*9)*(.3+.7*math.exp(-max(0,t-k5)*3)); c=V if t>k5-.05 else RO
+        v=140+36*ra(b4+.12)+4*ra(k5-.05)+1.2*math.sin(t*9)*(.3+.7*math.exp(-max(0,t-k5)*3)); c=V if t>k5-.05 else RO
         linea(f,[(cx,cy),pt(v,R-52)],INK,20,1,False); pill(f,cx,cy,76,76,INK); pill(f,cx,cy,34,34,c); return f
     righe=((b1+.12,k1,.78,.858,'FREQUENZA','BASSA','PIÙ ALTA'),(w('b2',2),k3,.92,.80,'TEMPO A TERRA','LUNGO','PIÙ BREVE'),(w('b2',8),k4,.92,.791,'CARICO SUL GINOCCHIO','ALTO','-14%'))
     for i,(ta,tb,v0,v1,lab,p0,p1) in enumerate(righe):
-        y=1165+165*i; e=ez((t-ta)/.15); z=mo((t-tb)/.18)
+        y=1165+165*i; e=ra(ta); z=ra(tb)
         if e<=0: continue
         v=(v0+(v1-v0)*z)*e; c=V if z>.5 else RO; fo=font(44); lw=fo.getlength(lab)/K; testo(f,[(lab,INK)],90+lw/2,y,44,a=e); r=p1 if z>.5 else p0; rw=font(50).getlength(r)/K; pu=1+.22*math.exp(-max(0,t-tb)*6)*(t>tb); testo(f,[(r,c)],975-rw/2,y,50,a=e,sc=pu); barra(f,85,y+62,890,v0*e,(185,180,250),44) if z>0 and v1<v0 else None; l_=890*v; (z>0 and v1<v0) or barra(f,85,y+62,890,v,c,44); z>0 and v1<v0 and pill(f,85+l_/2,y+62,l_,44,c)
-    e=mo((t-b3)/.4); e>0 and t<b4 and testo(f,[('STESSA VELOCITÀ',INK)],835,895,38,a=e)
-    testo(f,[('Lenhart 2014, 30 runner: carico di picco sulla rotula',INK)],540,1655,27,bordo=4,a=mo((t-k4)/.3)); return f
+    e=ra(b3); e>0 and t<b4 and testo(f,[('STESSA VELOCITÀ',INK)],835,895,38,a=e)
+    testo(f,[('Lenhart 2014, 30 runner: carico di picco sulla rotula',INK)],540,1655,27,bordo=4,a=ra(k4)); return f
 def arrivo(t,tc):                # fase della corsa che arriva all'appoggio nell'istante tc e li' quasi si ferma
     r=tc-t; return -(r-.13)*CAD if r>.26 else -CAD*r*r/.52 if r>0 else .02*min(-r,2)
 def ginoc(): z=fotogramma(0,1,.001); return (z[2]-HX)*SG,(z[3]-SUO)*SG

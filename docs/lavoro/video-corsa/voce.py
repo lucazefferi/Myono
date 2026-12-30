@@ -10,7 +10,7 @@ L=[('h1',"Ti spiego perché ti fanno male le ginocchia dopo la corsa."),('s1',"S
 N=lambda s:re.sub(r'[^a-z0-9]','',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()); SR=24000; D=json.load(open('voci/durate.json')); W=json.load(open('voci/parole.json'))   # rifa' solo le frasi cambiate
 for k,s in L:
     if D.get(k,{}).get('testo')==s: continue
-    f=K.tokenizer.phonemize(s,'it').replace('mjˈɔno','miˈɔno').replace('overstrˈidiŋɡ','overstrˈaɪdinɡ'); x,_=K.create(f,voice=st,speed=1.28 if k in('b2','b3','b4') else 1.15,is_phonemes=True); e=np.sqrt(np.convolve(x**2,np.ones(240)/240,'same')); q=np.flatnonzero(e>e.max()*.02); x=x[max(0,q[0]-200):min(len(x),q[-1]+900)]; x=x/np.sqrt(np.mean(x[np.abs(x)>.02]**2))*.12
+    f=K.tokenizer.phonemize(s,'it').replace('mjˈɔno','miˈɔno').replace('overstrˈidiŋɡ','overstrˈaɪdinɡ'); x,_=K.create(f,voice=st,speed=1.15,is_phonemes=True); e=np.sqrt(np.convolve(x**2,np.ones(240)/240,'same')); q=np.flatnonzero(e>e.max()*.02); x=x[max(0,q[0]-200):min(len(x),q[-1]+900)]; x=x/np.sqrt(np.mean(x[np.abs(x)>.02]**2))*.12
     w=wave.open(f'voci/{k}.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x,-1,1)*32767).astype(np.int16).tobytes()); w.close(); dur=len(x)/SR
     y=np.r_[np.zeros(6400),sg.resample_poly(x,2,3),np.zeros(6400)].astype(np.float32); z=R.create_stream(); z.accept_waveform(16000,y); R.decode_stream(z); r=z.result; WR=[]
     for tk,t in zip(r.tokens,r.timestamps):

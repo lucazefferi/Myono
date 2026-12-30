@@ -17,7 +17,7 @@ P=lambda a,b,p,l:[met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48
 P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); P(g('c1')-.1,g('c2')-.2,.42,-15); met(E,sof(.7,600,5000),w('x1',0)+.35,-17); male(w('a2',3)); male(w('a2',8)); bene(w('a3',6))
 kb=w('b3',3); b_=g('b1')-.12   # il metronomo: lento, poi fitto
 for h in range(1,80):
-    uh=h*.5; kf=.12+(kb-b_)*24/26; tk=b_+(uh-.12)*26/24 if uh<=kf else kb+(uh-kf)*26/31
+    uh=h*.5; kf=.12+(kb-b_)*28/26; tk=b_+(uh-.12)*26/28 if uh<=kf else kb+(uh-kf)*26/30.8
     if b_<tk<g('c1')-.2: met(E,tac(1050 if uh<=kf else 1500),tk,-19); met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),tk,-19)
 male(w('b2',3)); male(w('b2',9)); met(E,sof(.6,500,4500),kb+.1,-17); [bene(w('b3',q)) for q in (4,9,12)]; met(E,sof(.8,400,5200),w('b4',7)-.6,-16); bene(w('b4',7)); met(E,sub(80,150,.35),w('b4',7),-13)
 
