@@ -1,3 +1,4 @@
-Reel educativo sulla corsa (overstriding e ginocchia): immagini di partenza, mandate da Davide il 30/12.
-reference/: il runner in quattro scene, la sequenza con il passo troppo lungo e la stessa con il passo corto.
-passo.py: come si e' ottenuta la seconda dalla prima, muovendo anca, ginocchio e caviglia (legge orig.png = la sequenza di partenza).
+Reel educativo sulla corsa («Ti fanno male le ginocchia dopo aver corso? Ecco perche'»): 33 secondi, tre errori.
+reference/: le immagini mandate da Davide il 30/12 (runner, sequenza, ginocchio, scarpa da gara, scarpa ammortizzata) e la sequenza col passo corto.
+Ordine: passo.py (accorcia il passo della sequenza) > pezzi.py (ritagli) > voce.py (voce gratuita e tempi delle parole) > tempi.py > suono.py > monta.sh uscita passo scala crf.
+Il ginocchio ricevuto e' nudo: pezzi.py gli mette i leggings neri del runner. Il numero del 10% e' di Frandsen et al., 2025 (BJSM).
