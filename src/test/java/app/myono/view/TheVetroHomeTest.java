@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -66,7 +65,7 @@ import app.myono.service.MuscleRecovery;
 
 /**
  * The home in Vetro (22/12, the approved «Misto»: «Va bene implementa»), drawn by the real controller: today, the dial, the
- * check-up and the silhouette in one card, and the last three observations. Bento keeps its own top and never pays the reads.
+ * check-up and the silhouette in one card, and the last three observations. Bento keeps its own top, and has the silhouette in the condition sheet.
  */
 class TheVetroHomeTest {
 
@@ -440,12 +439,12 @@ class TheVetroHomeTest {
     }
 
     @Test
-    @DisplayName("Bento resta com'è: la sua testata, una nota sola, e nessuna lettura per la sagoma")
+    @DisplayName("Bento resta com'è: la sua testata, una nota sola, e la sagoma solo nel foglio della condizione")
     void bentoIsAsItWas() throws Exception {
         String home = pages.render(Map.of("style", "bento"));
 
         assertThat(home).contains("class=\"readiness\"").doesNotContain("vetro-hero").doesNotContain("recovery-figures");
         assertThat(TemplatePages.element(home, "id=\"memory\"")).doesNotContain("memory-rows");
-        verify(recovery, never()).of(any(), anyBoolean(), any(), any(), any(), any());
+        verify(recovery).of(any(), anyBoolean(), any(), any(), any(), any());
     }
 }

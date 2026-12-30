@@ -1866,6 +1866,10 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.938] (2026-12-30)** *(cambia le tessere e le barre delle v4.843, v4.893 e v4.936)* **«Cosa ho considerato» ha il corpo al centro**: la sagoma
+> anatomica con i muscoli ancora carichi e i dolori, attorno sonno, energia, check-up e dolori come strumenti con una linea verso il punto del corpo, e
+> sotto gli allenamenti che pesano ancora, una riga ciascuno. In Bento e in Vetro, sempre alto uguale. `docs/DECISIONI.md`, 2026-12-30 (7).
+
 > **[v4.937] (2026-12-30)** **Il contatore di «Energia istantanea» è pieno quando si è mangiato quello che si è bruciato**: prima lì segnava metà del
 > verde, e il fondo voleva un quinto di giornata in più. I colori non cambiano (`docs/DECISIONI.md`, 2026-12-30 (6)).
 > **[v4.936] (2026-12-30)** **In «Cosa ho considerato» l'energia sta al posto dei passi, e un check-up di oggi dice «Fatto»**, non «In ordine».

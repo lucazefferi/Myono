@@ -118,7 +118,8 @@ i suoi due colori in `--bar-from` e `--bar-to`, mai in `background`. Gli anelli 
 che si possono mangiare, e sotto «Ne restano» o «Oltre di»; «deficit» e «surplus» stanno nel grafico dello storico. Il quadrante è di
 **«Energia istantanea»** in Home (`InstantEnergy`): quattro stati con le stesse misure, titolo e stato su una riga, guida di tre; una frase nuova
 si prova a 360 (DECISIONI 2026-12-30 (1)) e **dice il livello, mai se allenarsi**: non sa se l'allenamento è già fatto (2026-12-30 (4)). Il quadrante sale con i tempi scritti da `paintDials`: una tacca nuova porta `data-at`. **«Cosa ho
-considerato» ha un'altezza sola**, qualunque cosa contenga, e mostra solo gli allenamenti che pesano ancora (2026-12-30 (2)).
+considerato» ha un'altezza sola** (`fragments/condition-sheet.html`) e mostra solo gli allenamenti che pesano ancora; uno strumento nuovo sta in una riga di
+parole, accende più tacche quanto più è in ordine, e ha il suo punto del corpo in `RecoveryFigure.aim` (2026-12-30 (7)).
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche

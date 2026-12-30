@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--/*
+  «What I counted»: what the ring of the condition took off today, with no points (Luca, 02/11). A tap on the ring opens it, in
+  both styles.
+
+  Since 30/12 a cockpit around the body (Davide: «Non devono per forza essere così grosse le schede [...] più moderno, più da
+  cockpit, biologico, tecnologico», variant B of the mock): the anatomical silhouette in the middle with what each muscle still
+  carries, an instrument for each thing of today at its sides, a line from each to the place of the body it speaks of; under it
+  the workouts that still weigh. The lines are drawn by app.js, which alone knows how wide the phone is.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/* An instrument: thirty-six ticks, lit as far as RingTicks says, around an icon. */-->
+<span th:fragment="instrument(lit, sign)" class="condition-dial" aria-hidden="true">
+    <svg class="condition-dial-ring" viewBox="0 0 64 64">
+        <circle class="condition-dial-track" cx="32" cy="32" r="27.5" stroke-dasharray="1.8 3"/>
+        <circle class="condition-dial-lit" cx="32" cy="32" r="27.5" th:attr="stroke-dasharray=${lit}"/>
+        <circle class="condition-dial-hub" cx="32" cy="32" r="20"/>
+    </svg>
+    <th:block th:replace="~{fragments/icons :: icon(${sign})}"></th:block>
+</span>
+
+<ul th:fragment="readouts(tiles, side)" class="condition-tiles" th:classappend="'is-' + ${side}">
+    <li class="condition-tile" th:each="tile : ${tiles}"
+        th:with="aim=${recovery == null} ? null : ${recovery.aim(tile.part())}"
+        th:classappend="'is-' + ${#strings.toLowerCase(tile.state().name())}"
+        th:attr="data-aim-x=${aim?.x()}, data-aim-y=${aim?.y()}">
+        <span th:replace="~{fragments/condition-sheet :: instrument(${tile.lit()}, ${tile.icon()})}"></span>
+        <span class="condition-tile-name" th:text="#{'condition.tile.' + ${tile.part()}}">Sleep</span>
+        <span class="condition-tile-word" th:text="#{'condition.tile.word.' + ${tile.word()}}">All good</span>
+    </li>
+</ul>
+
+<dialog th:fragment="sheet" class="checkin-dialog" id="condizione" th:attr="aria-label=#{condition.sheet.title}">
+    <div class="checkin-form condition-sheet">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow" th:text="#{dashboard.readiness.label}">Physical condition</p>
+                <!--/* The title takes the focus when the sheet opens, and not the X, which lit up by itself. */-->
+                <h2 tabindex="-1" autofocus th:text="#{condition.sheet.title}">What I counted</h2>
+            </div>
+            <button type="button" class="orb-x" data-sheet-close th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </button>
+        </header>
+        <div class="record-sheet-body" th:with="counted=${summary.countedWorkouts()}, condition=${summary.condition()}">
+            <div class="condition-stage" data-condition-stage>
+                <svg class="condition-links" aria-hidden="true"></svg>
+                <ul th:replace="~{fragments/condition-sheet :: readouts(${condition.leftTiles()}, 'left')}"></ul>
+                <div class="condition-body" th:if="${recovery != null}">
+                    <!--/* In Vetro the stripes and the dots are already in the page, on its own silhouette. */-->
+                    <th:block th:unless="${'galassia' == style}"><svg th:replace="~{fragments/vetro-hero :: hatches}"></svg></th:block>
+                    <svg th:replace="~{fragments/vetro-hero :: drawing(${recovery}, ${recovery.tellingView()}, true, false, 'condition')}"></svg>
+                </div>
+                <ul th:replace="~{fragments/condition-sheet :: readouts(${condition.rightTiles()}, 'right')}"></ul>
+            </div>
+            <h3 class="condition-sheet-part" th:text="#{condition.sheet.workouts}">Workouts that still weigh</h3>
+            <p class="empty-note" th:if="${counted.isEmpty()}" th:text="#{condition.sheet.noWorkouts}">No workouts.</p>
+            <ul class="condition-workouts" th:unless="${counted.isEmpty()}">
+                <li class="condition-workout" th:each="done : ${counted}">
+                    <span th:replace="~{fragments/condition-sheet :: instrument(${done.lit()}, ${done.iconName()})}"></span>
+                    <span class="condition-workout-words">
+                        <span class="condition-workout-line">
+                            <span class="condition-workout-name"
+                                  th:text="${done.title()} ?: (${done.sportKey() != null} ? #{'sport.' + ${done.sportKey()}} : #{condition.sheet.aWorkout})">Run</span>
+                            <span class="sr-only" th:text="#{condition.sheet.weight} + ': ' + #{'condition.weight.' + ${done.weight().name()}}">Weight: a lot</span>
+                            <span class="condition-workout-dots" aria-hidden="true"><i th:each="dot : ${#numbers.sequence(1, T(app.myono.dto.DashboardSummary.CountedWorkout).DOTS)}"
+                                  th:classappend="${dot <= done.dots()} ? 'is-on'"></i></span>
+                        </span>
+                        <span class="condition-workout-line">
+                            <span class="condition-workout-when"><th:block
+                                  th:replace="~{fragments/last-session :: dayWord(${done.end()})}"></th:block><th:block
+                                  th:text="' · ' + ${when.format(done.end(), 'HH:mm')}"> · 18:30</th:block></span>
+                            <span class="condition-workout-word" th:classappend="'is-' + ${#strings.toLowerCase(done.left().name())}"
+                                  th:text="#{'condition.left.' + ${done.left().name()}}">Still weighs</span>
+                        </span>
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</dialog>
+
+</body>
+</html>

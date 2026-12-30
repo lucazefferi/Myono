@@ -7909,84 +7909,87 @@ body button.gauge-open {
   cursor: pointer;
 }
 body button.gauge-open:active { box-shadow: none; }
-/* The condition sheet: a part title, then one row per workout (name, day and time, the words), then the rest as text. */
-.condition-sheet-part { margin: 16px 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
-.condition-sheet-part:first-child { margin-top: 0; }
-/* One height whatever it holds (30/12, Davide: «deve rimanere grande uguale»): the ceiling every sheet has, reached with four
-   workouts. With fewer the tiles share what is left, so nothing is empty at the foot; with more the body scrolls. */
-#condizione:modal, #condizione .condition-sheet { height: min(92dvh, 860px); }
+/* The condition sheet, a cockpit around the body (30/12, variant B of the mock; Davide: «non devono per forza essere così grosse
+   le schede [...] più moderno, più da cockpit, biologico, tecnologico»). One height whatever it holds («deve rimanere grande
+   uguale»): the stage with the body takes what the workouts leave, and with many workouts the sheet scrolls. */
+#condizione:modal, #condizione .condition-sheet { height: min(92dvh, 752px); }
+#condizione .condition-sheet {
+  background:
+    radial-gradient(90% 46% at 100% 8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 72%),
+    radial-gradient(90% 46% at 0% 58%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 72%),
+    linear-gradient(180deg, #12152c, #090d1b);
+}
+#condizione .checkin-dialog-head { border-bottom-color: rgb(255 255 255 / .09); background: none; }
+#condizione .checkin-dialog-head h2:focus { outline: none; }
 .condition-sheet .record-sheet-body { flex: 1 1 auto; display: flex; flex-direction: column; }
 .condition-sheet .record-sheet-body > * { flex: none; }
-.condition-sheet .condition-tiles { flex: 1 0 auto; grid-auto-rows: minmax(max-content, 1fr); }
-.condition-sheet .condition-tile-ico { margin-bottom: auto; }
-/* The condition sheet as the confirmed mock (21/12): a row per workout with its silhouette, five dots for its weight and a bar
-   of ticks for its recovery; then four tiles for the rest of today. Recovery and tiles say how things stand in the three
-   semantic tokens: --over still weighs, --warn nearly there, --ok fine. */
-.condition-workouts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.condition-sheet .record-sheet-body > .condition-stage { flex: 1 0 auto; }
+#condizione .condition-sheet-part { margin: 16px 0 8px; font-size: 12px; font-weight: 400; line-height: 16px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
+.condition-stage,
 .condition-workout {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 8px 16px;
-  padding: 16px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / .11);
+  background: linear-gradient(180deg, rgb(8 10 22 / .5), rgb(8 10 22 / .3));
 }
-.condition-workout-ico,
-.condition-tile-ico {
+.condition-stage {
+  position: relative;
   display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent-text);
-}
-.condition-workout-ico { width: 40px; height: 40px; }
-.condition-workout-ico .ico { display: block; width: 20px; height: 20px; }
-.condition-workout-head { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
-.condition-workout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 20px; }
-.condition-workout-when { color: var(--mut); font-size: 12px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-.condition-workout-row {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 112px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 8px;
+  padding: 16px;
+  border-radius: 24px;
 }
-.condition-workout-label { color: var(--mut); font-size: 13px; }
-.condition-workout-dots { display: flex; gap: 8px; }
-.condition-workout-dots i { width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); }
-.condition-workout-dots i.is-on { background: var(--accent); }
-.condition-workout-word { font-size: 13px; text-align: right; }
-.condition-workout-word.is-still { color: var(--over); }
-.condition-workout-word.is-mostly_back { color: var(--warn); }
+.condition-body { grid-column: 2; }
+.condition-body > svg:not(.recovery-defs) { display: block; width: auto; height: 404px; }
+/* The lines from an instrument to the body: written by app.js, which measures them. */
+.condition-links { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.condition-links path { fill: none; stroke: rgb(255 255 255 / .34); stroke-width: 1; }
+.condition-links circle { fill: #0b1020; stroke-width: 1.5; }
 .condition-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  position: relative;
+  z-index: 2;
+  grid-column: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.condition-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
+.condition-tiles.is-right { grid-column: 3; align-items: flex-end; text-align: right; }
+.condition-tile { display: flex; flex-direction: column; align-items: inherit; }
+.condition-tile-name { margin-top: 4px; font-size: 12px; line-height: 16px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: var(--mut); }
+.condition-tile-word { font-size: 15px; line-height: 20px; white-space: nowrap; color: var(--said, var(--mut)); }
+.condition-tile.is-fine { --said: var(--ok); }
+.condition-tile.is-halfway { --said: var(--warn); }
+.condition-tile.is-weighs { --said: var(--over); }
+.condition-dial { position: relative; display: grid; place-items: center; width: 52px; height: 52px; color: var(--said, var(--ink)); }
+.condition-dial-ring { position: absolute; inset: 0; width: 52px; height: 52px; }
+.condition-dial-track,
+.condition-dial-lit { fill: none; stroke: rgb(255 255 255 / .16); stroke-width: 5; transform: rotate(-90deg); transform-origin: 32px 32px; }
+.condition-dial-lit { stroke: var(--said, var(--accent-2)); }
+.condition-dial-hub { fill: rgb(8 10 22 / .55); stroke: rgb(255 255 255 / .12); }
+.condition-dial .ico { position: relative; display: block; width: 20px; height: 20px; }
+.condition-workouts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.condition-workout { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 16px; padding: 8px 16px 8px 8px; border-radius: 20px; }
+.condition-workout-words { min-width: 0; }
+.condition-workout-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.condition-workout-line + .condition-workout-line { margin-top: 4px; }
+.condition-workout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 20px; }
+.condition-workout-when { color: var(--mut); font-size: 12px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+/* How much it weighed: five bars. */
+.condition-workout-dots { flex: none; display: flex; gap: 4px; }
+.condition-workout-dots i { width: 4px; height: 12px; border-radius: 2px; background: rgb(255 255 255 / .16); transform: skewX(-14deg); }
+.condition-workout-dots i.is-on { background: var(--accent); }
+.condition-workout-word { font-size: 13px; line-height: 16px; white-space: nowrap; }
+.condition-workout-word.is-still { color: var(--over); }
+.condition-workout-word.is-mostly_back { color: var(--warn); }
+@media (max-width: 400px) {
+  .condition-stage { padding: 8px; }
+  .condition-body > svg:not(.recovery-defs) { height: 328px; }
 }
-/* An odd tile at the end takes the whole row. */
-.condition-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.condition-tile-ico { width: 32px; height: 32px; margin-bottom: 4px; }
-.condition-tile-ico .ico { display: block; width: 16px; height: 16px; }
-.condition-tile-name { font-size: 15px; }
-.condition-tile-word { font-size: 13px; }
-.condition-tile.is-fine .condition-tile-ico { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
-.condition-tile.is-fine .condition-tile-word { color: var(--ok); }
-.condition-tile.is-weighs .condition-tile-ico { background: color-mix(in srgb, var(--over) 16%, transparent); color: var(--over); }
-.condition-tile.is-weighs .condition-tile-word { color: var(--over); }
-.condition-tile.is-missing { border-style: dashed; }
-.condition-tile.is-missing .condition-tile-ico { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--mut); }
-.condition-tile.is-missing .condition-tile-word { color: var(--mut); }
 .gauge-score {
   font-size: 46px;
   font-weight: 400;
@@ -19850,6 +19853,10 @@ html[data-writing-meal="3"] .macro-rings { display: none; }
 .delete-x,
 .record-erase .orb-x,
 .orb-x[data-sheet-close] { clip-path: inset(3px); }
+/* The ring of the focus inside that cut: outside it, only its four corners were left, red dots around the X (30/12). */
+.delete-x:focus-visible,
+.record-erase .orb-x:focus-visible,
+.orb-x[data-sheet-close]:focus-visible { outline-offset: -5px; }
 /* TRANNE LA X ACCANTO ALLA GARA, IN HOME: li' la tessera e' grande quanto il bottone (72 x 36, la pastiglia sotto la penna),
    e il ritaglio si mangiava la pastiglia stessa - tre punti per lato, il fianco e l'ombra - e la X sembrava piatta e piu'
    piccola della penna sopra (Luca, 29/09: «omologa questi due bottoni»). Il bersaglio e' gia' la pastiglia che si vede,
