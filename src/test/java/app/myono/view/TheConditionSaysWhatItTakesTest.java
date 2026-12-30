@@ -63,8 +63,9 @@ class TheConditionSaysWhatItTakesTest {
     @Test
     @DisplayName("il foglio della condizione è il mock: sagoma, pallini, onda e quattro tessere, senza numeri (21/12)")
     void theSheetIsTheMock() {
+        // The last minute of yesterday: at noon it was recovered, and gone from the sheet, every afternoon the suite ran (30/12).
         app.myono.dto.WorkoutCost yesterday = new app.myono.dto.WorkoutCost(java.util.UUID.randomUUID(),
-                java.time.LocalDate.now(ROME).minusDays(1).atTime(12, 0).atZone(ROME).toInstant(), 45,
+                java.time.LocalDate.now(ROME).minusDays(1).atTime(23, 59).atZone(ROME).toInstant(), 49,
                 app.myono.dto.WorkoutCost.Basis.EFFORT)
                 .named("Ripetute", "running");
 

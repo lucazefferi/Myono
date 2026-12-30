@@ -31,7 +31,7 @@ class TheConditionSheetRendersTest {
     @DisplayName("con un allenamento di ieri il foglio si rende e dice «Ieri»")
     void aWorkoutOfYesterdayRenders() {
         WorkoutCost yesterday = new WorkoutCost(UUID.randomUUID(),
-                LocalDate.now(ROME).minusDays(1).atTime(12, 0).atZone(ROME).toInstant(), 60, WorkoutCost.Basis.EFFORT)
+                LocalDate.now(ROME).minusDays(1).atTime(23, 59).atZone(ROME).toInstant(), 60, WorkoutCost.Basis.EFFORT)
                 .named("Ripetute", "running");
         Map<String, Object> model = new HashMap<>();
         model.put("summary", new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(),
