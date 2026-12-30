@@ -138,19 +138,19 @@ def errore2(t):                  # stessa velocita': impronte a terra, e tre mis
         if -60<d<1140 and tk<t+.02: c=RO if tk<k1 else V; pill(f,d,te+34,78,20,c); pill(f,d-26,te+34,30,26,c)
         if -60<d<1500 and tk>=t+.02 and tk<t+1.6: pill(f,d,te+34,78,20,GR); pill(f,d-26,te+34,30,26,GR)
     corri(f,u,m,X,te,sc,K)
-    batt=(u*2)%1; b=math.exp(-batt*5); c=RO if m>.5 else V; b4=g('b4')-.12; k5=w('b4',7); num=160+16*mo((t-k1)/.8)+4*mo((t-k5+.35)/.4); s=1+.05*b
+    batt=(u*2)%1; b=math.exp(-batt*5); c=RO if m>.5 else V; b4=g('b4')-.12; k5=w('b4',7); num=160+16*mo((t-k1)/.32)+4*mo((t-k5+.35)/.4); s=1+.05*b
     pill(f,835,640,340*s,250*s,BI,1,c); testo(f,[(f'{num:.0f}',INK)],835,610,130,sc=s,bordo=0); testo(f,[('PASSI AL MINUTO',INK)],835,708,28,bordo=0)
     cc=mo((t-k1)/.35); cc>0 and t<b4 and testo(f,[('+10%',VT)],835,815,80,sc=max(.1,el(t-k1)))
     if t>=b4:                    # contagiri: si sale fino ai 180
-        q=t-b4; e=ez(q/.4); cx,cy,R=540,1560,340; an=lambda v:math.pi*(1-(v-140)/60); pt=lambda v,r:(cx+r*math.cos(an(v)),cy-r*math.sin(an(v)))
+        q=(t-b4)*1.8; e=ez(q/.4); cx,cy,R=540,1560,340; an=lambda v:math.pi*(1-(v-140)/60); pt=lambda v,r:(cx+r*math.cos(an(v)),cy-r*math.sin(an(v)))
         linea(f,[pt(v,R) for v in np.linspace(140,140+60*e,60)],GR,62,1,False)
         if e>.95: linea(f,[pt(v,R) for v in np.linspace(180,200,24)],V,62,1,False)
         for v in (140,160,180,200): gr=v==180; testo(f,[(str(v),VT if gr else INK)],*pt(v,R+(92 if gr else 74)),66 if gr else 40,a=e,sc=1+.3*math.exp(-max(0,t-k5)*5)*(gr and t>k5))
         v=140+20*mo(q/.45)+16*mo((q-.35)/.5)+4*mo((t-k5+.35)/.4)+1.2*math.sin(t*9)*(.3+.7*math.exp(-max(0,t-k5)*3)); c=V if t>k5-.05 else RO
         linea(f,[(cx,cy),pt(v,R-52)],INK,20,1,False); pill(f,cx,cy,76,76,INK); pill(f,cx,cy,34,34,c); return f
-    righe=((b1+.35,k1,.78,.858,'FREQUENZA','BASSA','PIÙ ALTA'),(w('b2',3),k3,.92,.80,'TEMPO A TERRA','LUNGO','PIÙ BREVE'),(w('b2',9),k4,.92,.791,'CARICO SUL GINOCCHIO','ALTO','-14%'))
+    righe=((b1+.12,k1,.78,.858,'FREQUENZA','BASSA','PIÙ ALTA'),(w('b2',2),k3,.92,.80,'TEMPO A TERRA','LUNGO','PIÙ BREVE'),(w('b2',8),k4,.92,.791,'CARICO SUL GINOCCHIO','ALTO','-14%'))
     for i,(ta,tb,v0,v1,lab,p0,p1) in enumerate(righe):
-        y=1165+165*i; e=ez((t-ta)/.35); z=mo((t-tb)/.5)
+        y=1165+165*i; e=ez((t-ta)/.15); z=mo((t-tb)/.18)
         if e<=0: continue
         v=(v0+(v1-v0)*z)*e; c=V if z>.5 else RO; fo=font(44); lw=fo.getlength(lab)/K; testo(f,[(lab,INK)],90+lw/2,y,44,a=e); r=p1 if z>.5 else p0; rw=font(50).getlength(r)/K; pu=1+.22*math.exp(-max(0,t-tb)*6)*(t>tb); testo(f,[(r,c)],975-rw/2,y,50,a=e,sc=pu); barra(f,85,y+62,890,v0*e,(185,180,250),44) if z>0 and v1<v0 else None; l_=890*v; (z>0 and v1<v0) or barra(f,85,y+62,890,v,c,44); z>0 and v1<v0 and pill(f,85+l_/2,y+62,l_,44,c)
     e=mo((t-b3)/.4); e>0 and t<b4 and testo(f,[('STESSA VELOCITÀ',INK)],835,895,38,a=e)
@@ -168,9 +168,8 @@ def apertura(t):                 # corre al tramonto, il piede cade troppo avant
     omb(f,x+60*(q>-.1),te,200,True); P=corri(f,u,1,x,te,sc,K,du=.001 if tc<t<tr else .044); b=math.exp(-((q%.62)*4.5)) if q>=0 else 0
     if q>-.02: s0=1+.75*z; e=ez(q/.16); xf=(P['tac'][0]+P['pun'][0])/2; dolore(f,P['gin'][0]-8,P['gin'][1],b,.72*s0*e)
     f*=(1-(.30+.20*d)*np.clip((np.sqrt((xx-540)**2+((yy-960)*.62)**2)-430)/520,0,1)**1.4)[...,None]; ur>.05 and f.__iadd__(np.array([20,20,150])*ur*.45); return f
-def mandalo(t):                  # l'amico che corre cosi': il passo sbagliato, e l'aeroplanino che parte
-    x1=g('x1')-.12; tc=w('x1',6)-.02; q=t-x1; u=arrivo(t,tc); f=porto(strada(u,1)*1.35); scorre(f,strada(u,1)*1.35+700,TERRA,1-mo((t-tc+.36)/.26),K); P=corri(f,u,1,430,TERRA,1.35,K,du=.044 if t<tc else .001); s=el(q-.05); v=mo((q-.75)/.8); X,Y=790+v*520,860-v*420+24*math.sin(q*5); h=175*max(.05,s)
-    if t>tc: dolore(f,P['gin'][0]-8,P['gin'][1],math.exp(-((t-tc)%.7)*4),.62); xf=(P['tac'][0]+P['pun'][0])/2; tratt(f,430,P['anca'][1]+10,TERRA); quota(f,430,xf,TERRA+72,RO,ez((t-tc)/.25))
+def mandalo(t):                  # l'amico che corre cosi': il passo lungo, senza fermarsi, e l'aeroplanino che parte
+    x1=g('x1')-.12; q=t-x1; u=.1+q*CAD; f=porto(strada(u,1)*1.35); scorre(f,strada(u,1)*1.35+700,TERRA,1,K); corri(f,u,1,430,TERRA,1.35,K,du=.044); s=el(q-.05); v=mo((q-.75)/.8); X,Y=790+v*520,860-v*420+24*math.sin(q*5); h=175*max(.05,s)
     alone(f,X,Y,150,V,.5); [linea(f,[(X-h-60-150*i,Y+50+34*i),(X-h-130-150*i,Y+66+36*i)],INK,8,.8-.2*i) for i in range(3) if X-h-130-150*i>640]; pp=np.array([(-1,.05),(1,-.9),(.25,1),(-.12,.28),(-1,.05)])*h+(X,Y); mm=np.zeros((HH,WW),np.uint8); cv2.fillPoly(mm,[np.round(pp*K).astype(np.int32)],255,cv2.LINE_AA); met(f,np.array([60,190,35],np.float32),mm/255.); linea(f,pp,BI,13); linea(f,[pp[3],pp[1]],BI,11); return f
 def scena(t):
     a1,a2,a3,b1,b2,c1,c2,f1=[g(k)-.12 for k in ('a1','a2','a3','b1','b2','c1','c2','f1')]; s1=g('s1')-.12; fine=T['f1'][1]
