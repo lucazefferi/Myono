@@ -7,14 +7,14 @@ def met(Z,x,t,db):
 sof=lambda d=.28,a=300,b=2800:(lambda t:fl(rg.normal(0,1,len(t)),a,b)*np.sin(np.pi*t/d)**2)(ts(d)); sub=lambda f0,f1,d:(lambda t:np.sin(2*np.pi*np.cumsum(f0+(f1-f0)*(t/d)**.5)/SR)*np.exp(-t*4.5)*np.minimum(1,t/.004))(ts(d)); tac=lambda f=1500:(lambda t:np.sin(2*np.pi*f*t)*np.exp(-t*120)+fl(rg.normal(0,1,len(t)),1500,6000)*np.exp(-t*260)*.5)(ts(.08)); nota=lambda f,d=.9:(lambda t:(np.sin(2*np.pi*f*t)+.35*np.sin(2*np.pi*2*f*t)*np.exp(-t*3))*np.exp(-t*4.5)*np.minimum(1,t/.006))(ts(d))
 male=lambda t:(met(E,sub(105,44,.45),t,-13),met(E,tac(420),t,-20)); bene=lambda t:(met(E,nota(660),t,-22),met(E,nota(990),t+.07,-24)); passa=lambda t:met(E,sof(),t-.14,-24)
 fine=T['f1'][1]
-g0=w('h1',7); met(E,sof(.75,300,4200),max(0,g0-.72),-13); met(E,sub(110,30,1.0),g0,-6)
+g0=w('h1',5)-.02; met(E,sof(.75,300,4200),max(0,g0-.72),-13); met(E,sub(110,30,1.0),g0,-6)
 for c in (g0+.78,g0+1.56): met(E,sub(74,38,.28),c,-9); met(E,sub(66,36,.26),c+.22,-12)
 met(E,sof(.6,400,5000),T['h1'][1]-.30,-15); met(E,sof(1.2,250,3000),g('f1')-.5,-14); met(E,sub(60,34,1.4),g('f1')-.05,-9)
 nv=int((fine+1.6-g('f1'))*SR); met(E,fl(rg.normal(0,1,nv),180,900)*np.sin(np.linspace(0,np.pi,nv))**.6*(.6+.4*np.sin(np.linspace(0,9,nv))),g('f1'),-27)
 [(met(E,tac(900+150*i),w('s1',3+i),-17),met(E,sub(100,60,.2),w('s1',3+i),-18)) for i in range(3)]
-for k in ('s1','a1','a2','b1','c1','c2','f1'): passa(g(k)-.12)
+for k in ('s1','a1','a2','x1','b1','c1','c2','f1'): passa(g(k)-.12)
 P=lambda a,b,p,l:[met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),a+i*p,l) for i in range(int((b-a)/p))]
-P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); P(g('c1')-.1,g('c2')-.2,.42,-15); P(g('b1')-.7,g('b1')-.2,.40,-18); male(w('a2',3)); male(w('a2',8)); bene(w('a3',6))
+P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); P(g('c1')-.1,g('c2')-.2,.42,-15); male(w('x1',6)); met(E,sof(.7,600,5000),w('x1',0)+.35,-17); male(w('a2',3)); male(w('a2',8)); bene(w('a3',6))
 kb=w('b3',3); b_=g('b1')-.12   # il metronomo: lento, poi fitto
 for h in range(1,80):
     uh=h*.5; kf=.12+(kb-b_)*24/26; tk=b_+(uh-.12)*26/24 if uh<=kf else kb+(uh-kf)*26/31

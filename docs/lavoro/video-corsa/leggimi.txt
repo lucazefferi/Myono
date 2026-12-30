@@ -16,3 +16,4 @@ Anteprima 6: in chiusura del punto 2 la frase di Davide sui 180 passi al minuto,
 Anteprima 7: chiusura con il runner di fronte (reference/pollice-logo.jpg, allineato a pollice.jpg). ritaglia.py stacca corpo e
 avambraccio, pollice.py li anima: il braccio sale, il sorriso si apre, riflesso sugli occhiali, zoom sul volto, poi logo e «Commenta BETA».
 Anteprima 8: inizio «Ti spiego perché…», via «Mandalo a…» e la scena delle due strade; in chiusura solo il runner a mezzo busto.
+Anteprima 9: si apre in corsa sul tramonto (tramonto.py), punto 1 «l'overstriding», invito «Mandalo al tuo amico che corre così» fra 1 e 2, pause strette, sfondo grigio che scorre nei punti 1 e 2 e svanisce a corsa ferma (sfondo.py); copertina.py fa la copertina.
