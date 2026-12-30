@@ -6221,3 +6221,37 @@ sopra una decina è poco affidabile, e il numero lo decide Davide. Va detto che 
 scheda (`replaced_from`, `pain_eased`) e gli esercizi senza un carico.
 
 **Se non si fa**: il massimale resta un conto interno, e chi cambia ripetizioni non vede se è più forte.
+
+## 136. «Energia istantanea» in Home, e le calorie contate una volta sola — *deciso il 30/12 (Davide); in corso sul ramo `energia-istantanea`*
+
+**Perché**: il box del cibo mostrava due conti diversi (le calorie sull'obiettivo, e un contatore «deficit» che diceva altro), e toglieva dalle calorie
+mangiate anche il movimento che l'obiettivo contiene già.
+
+**Dove riprendere**: ramo `energia-istantanea`. Il calcolo, il box del cibo, la carta in Home, le prove e i documenti ci sono. Resta il
+riquadro di Vetro (sotto, «Aspetto»), poi verifica completa, pull request e unione: il via è già dato. Il commit finale toglie questa voce.
+
+**Il conto** (`CalorieBalance`, `RestingMetabolism.movementInTheTarget`)
+- Quante se ne possono mangiare oggi = obiettivo + le sole attive **oltre** il movimento che l'obiettivo contiene già (riposo × (fattore di attività − 1,2)).
+- Il box del cibo dice le mangiate su quelle che si possono mangiare, e sotto «Ne restano» o «Oltre di». Con un dispositivo che somma la giornata,
+  sotto ci sono Bruciate, Basali e Attive; altrimenti solo «Bruciate in allenamento».
+- Escono «Calorie effettive» e il contatore del deficit. Il grafico dello storico e il coach usano lo stesso conto.
+
+**Lo stato** (`InstantEnergy`): mangiate meno bruciate, di ieri e di oggi insieme, in quota di quello che si brucia in un giorno.
+- Verde «Carico», sotto il 20% di mancanza: «Hai le energie per sostenere un allenamento.»
+- Giallo «Medio», dal 20% al 40%: «Allenamento leggero, o mangia prima.»
+- Rosso «Scarico», dal 40%: «Energie basse: mangia prima di allenarti.»
+- Grigio «In attesa»: «Hai mangiato? Registra l'ultimo pasto.» Vale al posto del giallo e del rosso se nessun pasto è registrato da sei ore (dalle 10 in poi).
+- Un ieri senza pasti non si conta. Senza dispositivo il consumo è una stima; senza peso né dispositivo la carta non c'è.
+- Le soglie e le sei ore le ha scelte Claude: Davide le deve confermare.
+
+**Aspetto** (mock 3A del 30/12, la stessa cosa in tutti gli stati)
+- Sotto le tre pastiglie Passi, Sonno e Battito. In Vetro la carta ha lo stesso vetro chiaro della carta della condizione, non quello scuro delle
+  tessere; in Bento non ha riquadro, come la condizione.
+- Una riga sola: a sinistra il titolo bianco (11/16), lo stato a 30 punti nel suo colore, «*in base ai pasti registrati» (10/16); in mezzo
+  il quadrante con la saetta, la ghiera, la lancetta e la sua luce; a destra la guida, sempre su tre righe (13/18). Il «?» nell'angolo.
+- Spazio uguale ai due lati del quadrante, e uguale sopra e sotto. Titolo e stato non vanno mai a capo, anche a 360.
+- Si dice «un allenamento», mai «l'allenamento»: in un giorno di riposo sembrerebbe parlare di una seduta in programma.
+- Il «?» spiega i colori, il verde per primo. Il tocco sulla carta apre l'alimentazione; in grigio apre la casella del pasto.
+- «Bruciate oggi» esce dalla Home di Bento.
+
+**Se non si fa**: i due numeri del box continuano a contraddirsi, e un deficit sbagliato fa mangiare meno del dovuto.
