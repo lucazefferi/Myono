@@ -106,7 +106,7 @@ def fase1(t):                    # corre, arriva all'appoggio sulla parola, rest
 def errore1(t):                  # una figura grande: dove cade il piede, e cosa fa lo stinco
     a2=g('a2')-.12; a3=g('a3')-.12; v1=w('a2',3); v2=w('a2',8); v3=w('a2',9); u=fase1(t); du=max(0,fase1(t+1/60)-fase1(t-1/60)); z=mo((t-a2)/.45); sc=1.5-.17*z; x=520-75*z; te=1560-150*z; m=1-mo((t-a3-.1)/.7); ok=t>a3+.9
     f=porto(strada(u,m)*sc); scorre(f,strada(u,m)*sc,te,1-mo((t-v1+.42)/.28) if t<a3 else mo((t-a3-.04)/.16)*(1-mo((t-a3-.62)/.22)),K); s0=sc*1.1; av=ez((t-v1+.35)/.35); fermo=(v1-.05<t<a3+.05) or ok; c=V if ok else RO
-    zona(f,x,te,s0,av); P=corri(f,u,m,x,te,sc,K,du=du)
+    ok and zona(f,x,te,s0,ez((t-a3-.9)/.3)); P=corri(f,u,m,x,te,sc,K,du=du)
     if av>0: tratt(f,x,P['anca'][1]+10,P['anca'][1]+10+(te-P['anca'][1])*av)
     t1=v1 if not ok else a3+.95; t2=v2 if not ok else a3+1.05
     if fermo:
@@ -119,7 +119,7 @@ def errore1(t):                  # una figura grande: dove cade il piede, e cosa
 def confronto(t):                # le due figure ferme all'appoggio, stesso istante; poi ripartono
     t0=w('a3',4)-.06; fin=g('x1')-.12-.40; q=t-t0; e=ez(q/.3); L=.92; TE=1300; k=max(0,t-fin); u=.02+.012*min(q,2)+k*CAD; me=WW//2; F_=[]
     for x,m,c,lab in ((250,1,RO,'SBAGLIATA'),(790,0,V,'CORRETTA')):
-        f=porto(strada(u,m)*L); scorre(f,strada(u,m)*L,TERRA,mo(k/.14),K,y0=640+TERRA-TE); sh=int((TERRA-TE)*K); f=np.vstack([f[sh:],np.repeat(f[-1:],sh,0)]); zona(f,x,TE,L*1.1,1); P=corri(f,u+(0 if m or k>0 else .05),m,x,TE,L,K,du=.001 if k==0 else 1); X=x+20
+        f=porto(strada(u,m)*L); scorre(f,strada(u,m)*L,TERRA,mo(k/.14),K,y0=640+TERRA-TE); sh=int((TERRA-TE)*K); f=np.vstack([f[sh:],np.repeat(f[-1:],sh,0)]); m or zona(f,x,TE,L*1.1,1); P=corri(f,u+(0 if m or k>0 else .05),m,x,TE,L,K,du=.001 if k==0 else 1); X=x+20
         if k==0: tratt(f,x,P['anca'][1]+10,TE); xf=(P['tac'][0]+P['pun'][0])/2; quota(f,x,xf,TE+62,c,e); gambainfo(f,P,x,TE,L,c,e)
         testo(f,[('PIEDE LONTANO' if m else 'PIEDE SOTTO',c)],X,TE+130,50); s=el(q-.05); pill(f,X,572,440*s,94*s,RO if m else (60,205,40),1,BI); testo(f,[(lab,BI)],X,569,58,sc=max(.1,s),bordo=0); testo(f,[('FRENATA',INK)],X,TE+212,42); barra(f,X-190,TE+262,380,(.92 if m else .32)*e,c,40); segno(f,X,TE+350,40,not m,q-.25); F_.append(f)
     f=F_[0]; f[:,me:]=F_[1][:,me:]; f=f.copy(); f[:,me-max(1,int(4*K)):me+max(1,int(4*K))]=160; return f
