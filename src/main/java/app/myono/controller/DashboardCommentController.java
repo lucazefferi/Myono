@@ -84,14 +84,15 @@ public class DashboardCommentController {
         // Finché l'atleta tocca, il consiglio che c'è resta (Luca, 04/11: «aspettare che smetti di toccare, lo porterei a 5
         // minuti»): il riquadro torna a chiedere quando sono passati cinque minuti dall'ultimo gesto che ha salvato qualcosa,
         // e la riscrittura paga i fatti di quel momento una volta sola. Solo con un consiglio di oggi da mostrare: uno che
-        // non c'è, o di un altro giorno, si scrive subito. Non il cibo, che ha il suo bottone e le sue regole.
+        // non c'è, o di un altro giorno, si scrive subito (il giorno si guarda dal 30/12: dopo il check-up la risposta a «Come
+        // va?» era un tocco, e per cinque minuti restava il consiglio di ieri). Non il cibo, che ha il suo bottone e le sue regole.
         // Con i commenti già fermi l'attesa non serve: alla fine dei cinque minuti il rifiuto sarebbe lo stesso, e intanto
         // il riquadro mostrava il commento di ieri senza la riga che dice perché (28/11, la Home di Davide: «è rimasto fermo
         // al 27»; ogni gesto salvato ripartiva da capo, e la riga non arrivava mai). Il rifiuto qui sotto non costa niente.
         if (automatic && section != DashboardBox.NUTRITION && !commentsStopped(userId)) {
             BoxAdvice shown = storedAdvice(userId, section);
             java.time.Duration wait = touches.stillTouching(userId, java.time.Instant.now());
-            if (shown != null && !wait.isZero()) {
+            if (shown != null && !wait.isZero() && clock.now(userId).today().equals(shown.day())) {
                 log.info("Home advice {} for user {} (page): waiting {} s for the athlete to stop touching", section.id(),
                         userId, wait.toSeconds());
                 model.addAttribute("box", section);

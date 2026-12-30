@@ -57,8 +57,10 @@ class TheAdviceWaitsForTheAthleteTest {
     }
 
     private DashboardCommentController controller() {
+        app.myono.service.AthleteClock clock = mock(app.myono.service.AthleteClock.class);
+        when(clock.now(athlete)).thenReturn(app.myono.dto.AthleteNow.in(java.time.ZoneId.systemDefault()));
         return new DashboardCommentController(comments, currentUser, mock(app.myono.service.PainFollowUp.class),
-                mock(app.myono.service.AthleteClock.class), touches, mock(app.myono.service.AiBudgetGuard.class));
+                clock, touches, mock(app.myono.service.AiBudgetGuard.class));
     }
 
     @Test
@@ -91,6 +93,22 @@ class TheAdviceWaitsForTheAthleteTest {
         when(comments.stored(any())).thenReturn(new java.util.EnumMap<>(DashboardBox.class));
         controller().comment("load", true, true, new ExtendedModelMap());
         verify(comments, org.mockito.Mockito.times(2)).generate(athlete, DashboardBox.LOAD, true);
+    }
+
+    /** Davide, 30/12: «Perch rimane consiglio di ieri?». The pain told after the check-up was a touch, and yesterday's advice stayed. */
+    @Test
+    @DisplayName("il consiglio di ieri non aspetta che l'atleta smetta di toccare: quello di oggi si scrive subito")
+    void yesterdaysAdviceDoesNotWait() {
+        BoxAdvice yesterday = new BoxAdvice("<p>Oggi la palestra è fatta.</p>", Instant.now().minus(Duration.ofDays(1)),
+                LocalDate.now().minusDays(1), false, 1, "x");
+        when(comments.stored(any())).thenReturn(new java.util.EnumMap<>(Map.of(DashboardBox.LOAD, yesterday)));
+        when(comments.generate(eq(athlete), eq(DashboardBox.LOAD), anyBoolean()))
+                .thenReturn(GymCoachReply.answered("<p>Nuovo.</p>"));
+        touches.touched(athlete, Instant.now().minusSeconds(5));
+
+        controller().comment("load", true, true, new ExtendedModelMap());
+
+        verify(comments).generate(athlete, DashboardBox.LOAD, true);
     }
 
     @Test
