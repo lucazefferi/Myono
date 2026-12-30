@@ -92,7 +92,7 @@ class TheConditionSaysWhatItTakesTest {
     void theSheetKeepsItsSize() throws java.io.IOException {
         assertThat(sheet(new ConditionToday(List.of(), Set.of(), null, true, 0, app.myono.dto.InstantEnergy.State.EMPTY),
                 List.of())).contains("Nessuno: hai recuperato tutto.").contains("Energia").contains("Scarico")
-                .doesNotContain("??");
+                .containsPattern("(?s)Check-up.*?Fatto").doesNotContain(">Passi<").doesNotContain("??");
         Cascade css = Cascade.app();
         for (String style : List.of("galassia", "bento")) {
             List<Cascade.El> form = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell",
