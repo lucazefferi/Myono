@@ -4,3 +4,5 @@ Ordine: passo.py (accorcia il passo della sequenza) > pezzi.py (ritagli) > voce.
 Il ginocchio ricevuto e' nudo: pezzi.py gli mette i leggings neri del runner. Il numero del 10% e' di Frandsen et al., 2025 (BJSM).
 Anteprima 2: il runner non e' piu' una serie di pose, e' un burattino. burattino.py lo taglia in pezzi (cosce, stinchi, scarpe,
 braccia, busto) e lo fa correre con angoli continui; m = 1 passo lungo, m = 0 corretto. Il confronto affiancato e' in film.py.
+Anteprima 3: sfondo neutro, busto dritto (DRITTO in burattino.py), gomiti, spalle e punta della scarpa che si muovono, scia sul movimento.
+Apertura (runner-2) e chiusura (runner-3) in quadri.py: l'illustrazione si muove in profondita', con battito, scintille e neve.

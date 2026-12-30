@@ -7,10 +7,10 @@ def met(Z,x,t,db):
 sof=lambda d=.28,a=300,b=2800:(lambda t:fl(rg.normal(0,1,len(t)),a,b)*np.sin(np.pi*t/d)**2)(ts(d)); sub=lambda f0,f1,d:(lambda t:np.sin(2*np.pi*np.cumsum(f0+(f1-f0)*(t/d)**.5)/SR)*np.exp(-t*4.5)*np.minimum(1,t/.004))(ts(d)); tac=lambda f=1500:(lambda t:np.sin(2*np.pi*f*t)*np.exp(-t*120)+fl(rg.normal(0,1,len(t)),1500,6000)*np.exp(-t*260)*.5)(ts(.08)); nota=lambda f,d=.9:(lambda t:(np.sin(2*np.pi*f*t)+.35*np.sin(2*np.pi*2*f*t)*np.exp(-t*3))*np.exp(-t*4.5)*np.minimum(1,t/.006))(ts(d))
 male=lambda t:(met(E,sub(105,44,.45),t,-13),met(E,tac(420),t,-20)); bene=lambda t:(met(E,nota(660),t,-22),met(E,nota(990),t+.07,-24)); passa=lambda t:met(E,sof(),t-.14,-24)
 fine=T['f1'][1]
-CP=[.12,.53]   # appoggi dell'apertura
-for q,t in enumerate(CP): met(E,sub(120,36,.5),t,-8); met(E,fl(rg.normal(0,1,int(.13*SR)),200,2600)*np.exp(-ts(.13)*38),t,-12)
-for t in (.95,1.45,2.0,2.55): met(E,sub(96,38,.45),t,-10)
-met(E,sof(.4,500,5000),.85,-17)
+g0=w('h1',4); met(E,sof(.75,300,4200),max(0,g0-.72),-13); met(E,sub(110,30,1.0),g0,-6)
+for c in (g0+.78,g0+1.56): met(E,sub(74,38,.28),c,-9); met(E,sub(66,36,.26),c+.22,-12)
+met(E,sof(.6,400,5000),2.45,-15); met(E,sof(1.2,250,3000),g('f1')-.5,-14); met(E,sub(60,34,1.4),g('f1')-.05,-9)
+nv=int((fine+1.6-g('f1'))*SR); met(E,fl(rg.normal(0,1,nv),180,900)*np.sin(np.linspace(0,np.pi,nv))**.6*(.6+.4*np.sin(np.linspace(0,9,nv))),g('f1'),-27)
 [(met(E,tac(900+150*i),w('s1',3+i),-17),met(E,sub(100,60,.2),w('s1',3+i),-18)) for i in range(3)]
 for k in ('s1','a1','a2','b1','b2','m1','c1','c2','f1'): passa(g(k)-.12)
 P=lambda a,b,p,l:[met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),a+i*p,l) for i in range(int((b-a)/p))]
@@ -28,5 +28,5 @@ for i in range(n):
     for h in (.5,): met(B,fl(rg.normal(0,1,int(.03*SR)),6500,12000)*np.exp(-ts(.03)*160),t+h*bt,-33)
 V=np.zeros(N)
 for k in T: f=wave.open(f'voci/{k}.wav'); v=np.frombuffer(f.readframes(f.getnframes()),np.int16)/32768; i=int((g(k)-.05)*SR); v=v[max(0,-i):]; i=max(0,i); m=min(len(v),N-i); V[i:i+m]+=v[:m]   # Giulio entra com'e'
-d=np.clip(np.sqrt(sg.fftconvolve(V**2,np.ones(2400)/2400,'same').clip(0))/.05,0,1); d=sg.fftconvolve(d,np.hanning(9600)/np.hanning(9600).sum(),'same').clip(0,1); k=(np.sqrt((V[np.abs(V)>.02]**2).mean()),np.sqrt((B**2).mean()),np.sqrt((E**2).mean())); print('voce %.3f musica %.3f effetti %.3f'%k); x=V/k[0]*.17+B/k[1]*.05*10**(-9*d/20)+E*10**(-10*d/20)*.6; x=np.tanh(x*1.2)/1.2; a=int(.6*SR); x[-a:]*=np.linspace(1,0,a)
+d=np.clip(np.sqrt(sg.fftconvolve(V**2,np.ones(2400)/2400,'same').clip(0))/.05,0,1); d=sg.fftconvolve(d,np.hanning(9600)/np.hanning(9600).sum(),'same').clip(0,1); k=(np.sqrt((V[np.abs(V)>.02]**2).mean()),np.sqrt((B**2).mean()),np.sqrt((E**2).mean())); print('voce %.3f musica %.3f effetti %.3f'%k); tm=np.arange(len(B))/SR; bg=1-.72*np.clip((tm-g0+.1)/.15,0,1)*np.clip((2.9-tm)/.5,0,1); B=(B.T*bg).T; x=V/k[0]*.17+B/k[1]*.05*10**(-9*d/20)+E*10**(-10*d/20)*.6; x=np.tanh(x*1.2)/1.2; a=int(.6*SR); x[-a:]*=np.linspace(1,0,a)
 o=wave.open('col.wav','wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((np.clip(x*.5,-1,1)*32767).astype(np.int16).tobytes()); o.close(); print('suono',round(F,1))
