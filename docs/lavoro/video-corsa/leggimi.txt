@@ -13,3 +13,5 @@ Anteprima 5: il punto 2 non e' piu' le scarpe da gara, e' la frequenza dei passi
 Numeri: +10% di passi a parita' di velocita' = -14% di carico di picco sulla rotula (Lenhart 2014, 30 runner). Sul tempo a terra le prove
 sono limitate (revisione 2022, PMC9441414): barra senza percentuale. Infografica nuova anche per il punto 1.
 Anteprima 6: in chiusura del punto 2 la frase di Davide sui 180 passi al minuto, con il contagiri.
+Anteprima 7: chiusura con il runner di fronte (reference/pollice-logo.jpg, allineato a pollice.jpg). ritaglia.py stacca corpo e
+avambraccio, pollice.py li anima: il braccio sale, il sorriso si apre, riflesso sugli occhiali, zoom sul volto, poi logo e «Commenta BETA».

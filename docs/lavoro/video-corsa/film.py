@@ -61,6 +61,7 @@ def notte(c,t,vel=1):
     return f
 from gemini import corri,gamba,strada
 from quadri import quadro,luce,scintille,neve
+from pollice import scena_pollice
 TERRA=1560; FOM=cv2.blur(FO,(61,1)); ANG=np.arctan2(yy-1050,xx-540); RAG=np.sqrt((xx-540)**2+(yy-1050)**2)
 MAG=(170,30,255); VIO=(255,45,120); ARA=(20,140,255); GIA=(30,225,255); CIA=(255,215,30); BLU=(255,90,20); TEA=(170,215,20); VES=(60,190,20)
 NEU=(np.array([238,238,239],np.float32)-26*np.clip(np.sqrt((xx-540)**2+((yy-900)*.62)**2)/1000,0,1)[...,None]**1.7).astype(np.float32)
@@ -188,9 +189,14 @@ def scena(t):
         if e>0: met(f,np.array(V),((np.abs(xx-X2)<130)&(yy<base-h1*e)&(yy>base-h1*e-90*e))*1.); alone(f,X2,base-565,130,V,.5*e); s=el(t-w('c2',3)); testo(f,[('+10%',V)],X2,base-740,150,sc=max(.1,s))
         linea(f,[(130,base),(950,base)],INK,6,1,False); testo(f,[('10 KM',(255,255,255))],X1,base-h1/2,74,bordo=0,a=cl(q*3)); e>.5 and testo(f,[('11 KM',(255,255,255))],X2,base-h1/2,74,bordo=0)
         testo(f,[('LA PIÙ LUNGA',BI)],X1,base+48,42); testo(f,[('DEL MESE',BI)],X1,base+98,42); testo(f,[('LA PROSSIMA,',V)],X2,base+48,42,a=e); testo(f,[('AL MASSIMO',V)],X2,base+98,42,a=e); testo(f,[('Frandsen 2025, 5.205 runner',(255,255,255))],540,base+165,30,bordo=4); return f
-    q=t-f1; e=t-fine+.55; z=mo(q/3.4)     # chiusura: dal volto alla strada verde che si accende
+    tp=w('f1',3)-.08
+    if t>=tp:
+        f=scena_pollice(t-tp,fine-.30-tp,WW,HH,t); e=t-fine-.08
+        if e>0: s=el(e); k=520/LG.shape[1]; spr(f,LG,LG.shape[1]/2,LG.shape[0]/2,540,1270,k*max(.05,s)); b=1+.03*math.sin(e*8); alone(f,540,1450,240,V,.4); pill(f,540,1450,860*s*b,170*s*b,(60,215,40),1,BI); testo(f,[('COMMENTA BETA',BI)],540,1444,78,sc=max(.1,s*b),bordo=0)
+        return f
+    q=t-f1; e=-1; z=mo(q/2.2)     # chiusura: dal volto alla strada verde che si accende
     f,to=quadro('fine',WW,HH,390+175*z,790+190*z,560+530*z,px=-46*(1-z)+14,py=20*z,resp=math.sin(t*2.6)); k=WW/(560+530*z); vi=[(235,1745),(420,1640),(560,1560),(720,1420),(875,1265),(862,1120),(850,1000),(880,900),(840,820),(902,745),(830,690),(815,660)]
-    L=np.r_[0,np.cumsum(np.hypot(*np.diff(np.array(vi),axis=0).T))]; acc=mo((t-w('f1',0)-.2)/2.0); f*=.80
+    L=np.r_[0,np.cumsum(np.hypot(*np.diff(np.array(vi),axis=0).T))]; acc=mo((t-f1)/1.0); f*=.80
     for o in np.linspace(0,1,46):
         x,y=np.interp(o*L[-1],L,[p[0] for p in vi]),np.interp(o*L[-1],L,[p[1] for p in vi]); pe=(1-o*.82); on=cl((acc*1.1-o)*8); onda=math.exp(-(((o-(t*.75)%1.15)/.07)**2)); luce(f,*to(x,y),58*pe*k,(40,255,70),(.10+.42*onda)*on)
     for x,y,p in ((620,760,1),(560,860,2),(600,680,3)): luce(f,*to(x,y),80*k,(30,20,255),.22*max(0,math.sin(t*7+p*2)*math.sin(t*11.3+p))*(1-.6*acc))
@@ -208,8 +214,8 @@ CA[0][0]=-1; NUM=dict(a='1',b='2',c='3')
 def frame(t):
     global NOTTE; NOTTE=t<g('s1')-.12 or t>=g('f1')-.12
     f=scena(t); fine=T['f1'][1]; j=max(i for i,c in enumerate(CA) if c[0]-.06<=t); c0,s,k=CA[j]
-    if t<fine-.55:
-        ac=RO if k in('h1','a1','a2','b1','b2','c1','s1') else V; ac=(95,85,255) if ac==RO else ac; parti=[(p,ac if i%2 else BI) for i,p in enumerate(s.split('*')) if p]; n=104; L=sum(font(n).getlength(p) for p,_ in parti)/K; ap=k in('h1','h2'); n=min(n,n*(800 if ap else 940)/L); e=t-c0+.06; cx_,cy_=(485,1500) if ap else (540,345)
+    if t<fine-.28:
+        ac=RO if k in('h1','a1','a2','b1','b2','c1','s1') else V; ac=(95,85,255) if ac==RO else ac; parti=[(p,ac if i%2 else BI) for i,p in enumerate(s.split('*')) if p]; n=104; L=sum(font(n).getlength(p) for p,_ in parti)/K; ap=k in('h1','h2') or(k=='f1' and t>=w('f1',3)-.08); n=min(n,n*(800 if ap else 940)/L); e=t-c0+.06; cx_,cy_=(485,1500) if ap else (540,345)
         testo(f,parti,cx_,cy_,n,a=cl(e*12+.2),sc=1 if j==0 else .86+.14*ez(e*7),bordo=11)
         if j==0: testo(f,[('DOPO LA CORSA?',BI)],cx_,cy_+105,74,bordo=10)
         if k[0] in NUM and k!='a3': pill(f,108,475,92,92,RO,1,BI); testo(f,[(NUM[k[0]],BI)],108,472,62,bordo=0)

@@ -21,7 +21,7 @@ for h in range(1,80):
     if b_<tk<g('m1')-.2: met(E,tac(1050 if uh<=kf else 1500),tk,-19); met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),tk,-19)
 male(w('b2',3)); male(w('b2',9)); met(E,sof(.6,500,4500),kb+.1,-17); [bene(w('b3',q)) for q in (4,9,12)]; met(E,sof(.8,400,5200),w('b4',7)-.6,-16); bene(w('b4',7)); met(E,sub(80,150,.35),w('b4',7),-13)
 met(E,sof(.7,600,5000),w('m1',0)+.35,-17); bene(w('m1',0)+.1)
-met(E,sub(60,34,1.1),w('c1',3),-10); met(E,tac(700),g('c2'),-18); met(E,sub(80,150,.35),w('c2',3),-13); bene(w('c2',4)); bene(w('f1',1)); met(E,sub(100,38,.8),fine-.45,-10); bene(fine-.35)
+met(E,sub(60,34,1.1),w('c1',3),-10); met(E,tac(700),g('c2'),-18); met(E,sub(80,150,.35),w('c2',3),-13); bene(w('c2',4)); bene(w('f1',1)); tp=w('f1',3)-.08; met(E,sof(.35,400,5200),tp-.05,-13); met(E,sub(150,60,.35),tp+.42,-9); [met(E,nota(v),tp+.44+.05*i,-19) for i,v in enumerate((880,1174.7,1568))]; met(E,sof(.6,300,5000),fine-.42,-11); met(E,sub(100,36,.9),fine+.1,-8); bene(fine+.16)
 # musica sobria: 96 battiti, la minore, cassa morbida, basso e un tappeto
 bt=60/126; ac=[(110,(220,261.6,329.6)),(87.3,(174.6,220,261.6)),(130.8,(196,261.6,329.6)),(98,(196,246.9,293.7))]; n=int(F/bt)+1
 for i in range(n):
