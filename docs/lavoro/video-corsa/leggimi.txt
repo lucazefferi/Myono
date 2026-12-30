@@ -1,0 +1,3 @@
+Reel educativo sulla corsa (overstriding e ginocchia): immagini di partenza, mandate da Davide il 30/12.
+reference/: il runner in quattro scene, la sequenza con il passo troppo lungo e la stessa con il passo corto.
+passo.py: come si e' ottenuta la seconda dalla prima, muovendo anca, ginocchio e caviglia (legge orig.png = la sequenza di partenza).
