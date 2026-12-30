@@ -160,16 +160,13 @@ def errore2(t):                  # stessa velocita': impronte a terra, e tre mis
 def arrivo(t,tc):                # fase della corsa che arriva all'appoggio nell'istante tc e li' quasi si ferma
     r=tc-t; return -(r-.05)*CAD if r>.10 else -CAD*r*r/.20 if r>0 else 0.
 def ginoc(): z=fotogramma(0,1,.001); return (z[2]-HX)*SG,(z[3]-SUO)*SG
-def apertura(t):                 # corre al tramonto, il piede cade troppo avanti, la camera va sul ginocchio che si accende
+def apertura(t):                 # corre su bianco come il resto, il piede cade troppo avanti, la camera va sul ginocchio che si accende
     tc=w('h1',5)-.02; tr=w('h1',8)+.10; q=t-tc; u=arrivo(t,tc) if t<tr else arrivo(tr,tc)+(t-tr)*CAD*mo((t-tr)/.25+.35); d=mo((q+.10)/.22); z=mo((q-.02)/.40)*(1-mo((t-tr)/.45)); sc=1.42+.95*z; te=1385; gx,gy=ginoc(); x=505*(1-z)+(560-gx*sc)*z; te=te*(1-z)+(960-gy*sc)*z
-    mv=1-mo((q+.2)/.22)+mo((t-tr)/.3); ur=math.exp(-max(0,q)*9)*(q>=0); x+=10*ur*math.sin(t*80); f=porto_vivo(WW,HH,strada(u,1)*1.42+900,cl(mv),1+.30*z,560,960); gr=f.mean(2,keepdims=True); f=f*(1-.60*d)+gr*np.array([.60,.44,.54])*.60*d; f*=1-.28*d
-    linee=cl(mv)
-    if linee>.1:
-        rg=np.random.default_rng(5)
-        for i in range(11): Y=rg.uniform(330,1330); X=1300-((t*rg.uniform(2300,3300)+rg.uniform(0,2600))%2600); linea(f,[(X,Y),(X+rg.uniform(160,380),Y)],(255,255,255),rg.uniform(3,7),.55*linee,False)
+    mv=1-mo((q+.2)/.22)+mo((t-tr)/.3); ur=math.exp(-max(0,q)*9)*(q>=0); x+=10*ur*math.sin(t*80); f=porto(strada(u,1)*1.42); scorre(f,strada(u,1)*1.42+300,1385,cl(mv),K)
     omb(f,x+60*(q>-.1),te,200,True); P=corri(f,u,1,x,te,sc,K,du=.001 if tc<t<tr else .044); b=math.exp(-((q%.62)*4.5)) if q>=0 else 0
     if q>-.02: s0=1+.75*z; e=ez(q/.16); xf=(P['tac'][0]+P['pun'][0])/2; dolore(f,P['gin'][0]-8,P['gin'][1],b,.72*s0*e)
-    f*=(1-(.30+.20*d)*np.clip((np.sqrt((xx-540)**2+((yy-960)*.62)**2)-430)/520,0,1)**1.4)[...,None]; ur>.05 and f.__iadd__(np.array([20,20,150])*ur*.45); return f
+    if ur>.03: f[:]=f*(1-.30*ur)+np.array([90,80,255],np.float32)*.30*ur
+    return f
 def mandalo(t):                  # l'amico che corre cosi': il passo lungo, senza fermarsi, e l'aeroplanino che parte
     x1=g('x1')-.12; q=t-x1; u=.1+q*CAD; f=porto(strada(u,1)*1.35); scorre(f,strada(u,1)*1.35+700,TERRA,1,K); corri(f,u,1,430,TERRA,1.35,K,du=.044); s=el(q-.05); v=mo((q-.75)/.8); X,Y=790+v*520,860-v*420+24*math.sin(q*5); h=175*max(.05,s)
     alone(f,X,Y,150,V,.5); [linea(f,[(X-h-60-150*i,Y+50+34*i),(X-h-130-150*i,Y+66+36*i)],INK,8,.8-.2*i) for i in range(3) if X-h-130-150*i>640]; pp=np.array([(-1,.05),(1,-.9),(.25,1),(-.12,.28),(-1,.05)])*h+(X,Y); mm=np.zeros((HH,WW),np.uint8); cv2.fillPoly(mm,[np.round(pp*K).astype(np.int32)],255,cv2.LINE_AA); met(f,np.array([60,190,35],np.float32),mm/255.); linea(f,pp,BI,13); linea(f,[pp[3],pp[1]],BI,11); return f
@@ -209,7 +206,7 @@ for k,s in C.items():
     assert i==len(W[k]),(k,i,len(W[k]))
 CA.sort(key=lambda c:c[0]); CA[0][0]=-1; NUM=dict(a='1',b='2',c='3')
 def frame(t):
-    global NOTTE; NOTTE=t<g('s1')-.12 or t>=g('f1')-.12
+    global NOTTE; NOTTE=t>=g('f1')-.12
     f=scena(t); fine=T['f1'][1]; j=max(i for i,c in enumerate(CA) if c[0]-.06<=t); c0,s,k=CA[j]
     if t<fine-.28:
         ac=RO if k in('h1','x1','a1','a2','b1','b2','c1','s1') else V; ac=(95,85,255) if ac==RO else ac; parti=[(p,ac if i%2 else BI) for i,p in enumerate(s.split('*')) if p]; n=104; L=sum(font(n).getlength(p) for p,_ in parti)/K; ap=k in('h1','f1'); n=min(n,n*(800 if ap else 940)/L); e=t-c0+.06; cx_,cy_=(485,1500) if ap else (540,345)
