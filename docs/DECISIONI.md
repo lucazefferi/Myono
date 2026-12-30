@@ -1314,6 +1314,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar
 - 2026-12-24 (8) — Il corpo in 3D esce dalla Home: al suo posto la sagoma anatomica, con le fibre
 - 2026-12-24 (10) — Il box del cibo: la barra delle calorie a lineette, gli anelli senza alone, e in Vetro le tacche e il box scuro
+- 2026-12-30 (8) — In Vetro la testata del menu sta sotto l'ora, in riga con le voci
 - 2026-12-24 (11) — La testata di Vetro ha la chat, i suoi comandi sono più piccoli, e la tavolozza sta nel menu laterale
 - 2026-12-24 (12) — In Vetro le tessere sono di vetro scuro, in tutte le tavolozze
 - 2026-12-24 (13) — La sagoma ha un interruttore 2D/HD, e l'account ricorda dove l'atleta l'ha lasciato
@@ -67213,3 +67214,19 @@ Sotto, gli allenamenti che pesano ancora, una riga bassa ciascuno: le tacche dic
 
 Prove: `RecoveryFigureTest.theLineOfThePainEndsOnIt`, `TheConditionSheetRendersTest`, `TheConditionTilesTest.theMoreItWeighsTheLessIsLit`,
 `condition-lines.test.mjs`, `TheHomeCountsItsQueriesIT.theSilhouetteAddsAFixedFew`.
+
+## 2026-12-30 (8) — In Vetro la testata del menu sta sotto l'ora, in riga con le voci
+
+Davide, con la cattura del menu aperto: *«rimangono sotto orario data ecc, abbassali»*. Foto, nome, tavolozza e X stavano dietro l'ora e la
+batteria dell'iPhone.
+
+La fascia in cima al menu nasce per Bento: ha margini negativi che la portano fino ai bordi del pannello, dietro la barra di stato, e
+nell'imbottitura si riprende lo stesso spazio (`--safe-top`). Vetro le cambiava solo l'imbottitura, 16 punti fissi: saliva dietro l'ora e non
+ridava niente, e gli stessi margini la tagliavano di 14 punti a sinistra. In Vetro il menu è una colonna di tessere senza pannello, quindi
+la fascia non ha margini (`.menu-hero`, `margin: 0`): comincia sotto la barra di stato ed è larga quanto le voci. Bento non cambia.
+
+La prova del 15/12 guardava il pannello, che lo spazio lo lasciava, e non la fascia che lo scavalcava. Ora chiede che chi sale dietro la barra
+di stato si riprenda lo spazio, nei due stili. Per vederlo `Cascade` ha imparato che uno spazio dentro `calc(…)` non separa due misure: prima
+leggeva `calc(-4px` e la prova era verde sul foglio rotto.
+
+Prove: `TheIphoneStatusBarIsLeftFreeTest.theHeadOfTheDrawerClearsTheStatusBar`, vista rossa; catture a 360 e 430 con una barra di stato da 59.

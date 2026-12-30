@@ -244,9 +244,20 @@ final class Cascade {
         return found;
     }
 
+    /** The sizes of a shorthand: a space inside {@code calc(4px + var(--x))} separates nothing. */
+    private static String[] sizes(String value) {
+        StringBuilder marked = new StringBuilder();
+        int depth = 0;
+        for (char c : value.toCharArray()) {
+            depth += c == '(' ? 1 : c == ')' ? -1 : 0;
+            marked.append(depth == 0 && Character.isWhitespace(c) ? '\n' : c);
+        }
+        return marked.toString().split("\n+");
+    }
+
     private static String side(String value, int index) {
         boolean important = value.endsWith("!important");
-        String[] parts = value.replace("!important", "").trim().split("\\s+");
+        String[] parts = sizes(value.replace("!important", "").trim());
         String one = switch (parts.length) {
             case 1 -> parts[0];
             case 2 -> parts[index % 2];
@@ -727,6 +738,10 @@ final class Cascade {
         assertThat(sheet.winner(chain("p.b"), "height", Context.PHONE).value()).isEqualTo("9px");
         assertThat(sheet.winner(chain("p.b"), "height", new Context(400, true, false))).isNull();
         assertThat(sheet.winner(chain("p.b"), "flex-basis", Context.PHONE).value()).isEqualTo("88px");
+        Cascade sum = ofText(".b { margin: calc(-4px - var(--up)) calc(1px + (2px * 3)) 5px }");
+        assertThat(sum.winner(chain("p.b"), "margin-top", Context.PHONE).value()).as("calc, sopra").isEqualTo("calc(-4px - var(--up))");
+        assertThat(sum.winner(chain("p.b"), "margin-left", Context.PHONE).value()).as("calc, di lato").isEqualTo("calc(1px + (2px * 3))");
+        assertThat(sum.winner(chain("p.b"), "margin-bottom", Context.PHONE).value()).as("calc, sotto").isEqualTo("5px");
         Cascade either = ofText(":is([data-x], .y) > .b { width: 7px }");
         assertThat(either.winner(chain("div[data-x]", "p.b"), "width", Context.PHONE).value()).as(":is, la prima").isEqualTo("7px");
         assertThat(either.winner(chain("div.y", "p.b"), "width", Context.PHONE).value()).as(":is, la seconda").isEqualTo("7px");
