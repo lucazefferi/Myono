@@ -14511,6 +14511,54 @@ document.addEventListener('toggle', function (event) {
 })();
 
 /*
+ * The body in the condition sheet (30/12, the cockpit of «Cosa ho considerato»): a line from each instrument to the place it
+ * speaks of. The server says where that place is, in thousandths of the drawing (data-aim-x, data-aim-y); how far away it is
+ * depends on the phone, so the lines are measured here, and again at every new size. A closed sheet is as wide as nothing: its
+ * first size is its opening, when the two images of the drawing are asked for too (data-href), and not by every home.
+ */
+(function () {
+  "use strict";
+  var SVG = 'http://www.w3.org/2000/svg';
+  function piece(name, attributes) {
+    var made = document.createElementNS(SVG, name);
+    Object.keys(attributes).forEach(function (key) { made.setAttribute(key, attributes[key]); });
+    return made;
+  }
+  function draw(stage) {
+    var links = stage.querySelector('.condition-links'), body = stage.querySelector('.condition-body > svg:not(.recovery-defs)');
+    if (!stage.offsetWidth || !links || !body) return;
+    body.querySelectorAll('image[data-href]').forEach(function (image) {
+      image.setAttribute('href', image.getAttribute('data-href'));
+      image.removeAttribute('data-href');
+    });
+    var from = links.getBoundingClientRect(), figure = body.getBoundingClientRect();
+    var drawn = [];
+    stage.querySelectorAll('.condition-tile[data-aim-x]').forEach(function (tile) {
+      var dial = tile.querySelector('.condition-dial').getBoundingClientRect();
+      var way = dial.left < figure.left ? 1 : -1;
+      var x = (way > 0 ? dial.right : dial.left) + 2 * way - from.left, y = dial.top + dial.height / 2 - from.top;
+      var toX = figure.left - from.left + figure.width * tile.getAttribute('data-aim-x') / 1000;
+      var toY = figure.top - from.top + figure.height * tile.getAttribute('data-aim-y') / 1000;
+      var colour = window.getComputedStyle(tile.querySelector('.condition-tile-word')).color;
+      drawn.push(piece('path', { d: 'M' + x + ' ' + y + 'H' + (x + 14 * way) + 'L' + toX + ' ' + toY }),
+        piece('circle', { cx: toX, cy: toY, r: 3, stroke: colour }));
+    });
+    links.replaceChildren.apply(links, drawn);
+  }
+  var sizes = window.ResizeObserver ? new window.ResizeObserver(function (seen) {
+    seen.forEach(function (one) { draw(one.target); });
+  }) : null;
+  function start(root) {
+    if (!sizes) return;
+    sizes.disconnect();
+    (root || document).querySelectorAll('[data-condition-stage]').forEach(function (stage) { sizes.observe(stage); });
+  }
+  start(document);
+  window.myonoPagina.quando(start);
+  document.body.addEventListener('htmx:afterSwap', function () { start(document); });
+})();
+
+/*
  * «Attività recenti» a pagine (16/12, Luca: «paginato a 5 e permette di tornare indietro alle ultime 15 attività (3 pagine in
  * tutto)»). The server writes the three pages and lights the first; a step lights the next or the one before, writes «2 di 3»
  * from the words it left on the pager (%N%, %OF%), dims the step that has no page beyond it and brings the top of the card

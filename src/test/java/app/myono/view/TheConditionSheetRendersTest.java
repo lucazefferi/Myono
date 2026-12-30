@@ -46,4 +46,47 @@ class TheConditionSheetRendersTest {
 
         assertThat(sheet).contains("Ripetute").contains("Ieri");
     }
+
+    /**
+     * The body in the middle (30/12): in Bento too, where the page has no silhouette of its own and so no stripes to borrow. Its
+     * mask has a name of its own: with the one of the card, whose image waits for a tap, the muscles would not be drawn.
+     */
+    @Test
+    @DisplayName("il corpo sta nel foglio nei due stili, con la sua maschera e le linee verso la testa, il petto e il dolore")
+    void theBodyIsInTheSheet() {
+        for (String style : List.of("galassia", "bento")) {
+            Map<String, Object> model = new HashMap<>();
+            model.put("style", style);
+            model.put("summary", new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(),
+                    DashboardSummary.PlannedWeek.none(), ConditionToday.none(), List.of(), RecoveryPace.usual()));
+            model.put("energy", new app.myono.dto.DailyEnergy(232, false, 353));
+            model.put("checkInForm", new DailyCheckInForm());
+            model.put("when", new AvailableInTheAppTest.Clock(ROME));
+            model.put("today", LocalDate.now(ROME));
+            model.put("recovery", new app.myono.dto.RecoveryFigure(false,
+                    List.of(new app.myono.dto.RecoveryFigure.Load(app.myono.dto.CatalogExercise.Muscle.CHEST, .8, java.time.Instant.now(), false)),
+                    List.of(new app.myono.dto.RecoveryFigure.Sore(app.myono.model.BodyPlace.CALF, app.myono.model.BodyArea.Side.LEFT, 3,
+                            false))));
+            String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
+            String sheet = page.substring(page.indexOf("id=\"condizione\""), page.indexOf("</dialog>", page.indexOf("id=\"condizione\"")));
+
+            assertThat(sheet).as(style).contains("mask=\"url(#condition-fibres-front)\"").contains("recovery-load is-load-10")
+                    .contains("recovery-pain").doesNotContain(" href=\"/img/corpo");
+            assertThat(sheet.split("data-aim-x=\"\\d+\" data-aim-y=\"\\d+\"", -1)).as(style + ": una linea per strumento").hasSize(4);
+            assertThat(page.split("id=\"recoveryHatch\"", -1)).as(style + ": le righe del dolore una volta sola").hasSize(2);
+            assertThat(page.split("id=\"condition-fibres-front\"", -1)).hasSize(2);
+        }
+    }
+
+    /** The X was cut inside its own ring of focus: four red dots at the corners, on every sheet (30/12). */
+    @Test
+    @DisplayName("il cerchio del fuoco sulla X di un foglio sta dentro al ritaglio, e all'apertura il fuoco va al titolo")
+    void theFocusOfTheXIsInsideItsCut() throws java.io.IOException {
+        // Read from the sheet: the cascade of the tests has no focus.
+        assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "")).contains(".orb-x[data-sheet-close] { clip-path: inset(3px); }")
+                .containsPattern("\\.orb-x\\[data-sheet-close]:focus-visible \\{ outline-offset: -5px; }");
+        assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/fragments/condition-sheet.html")))
+                .contains("<h2 tabindex=\"-1\" autofocus");
+    }
 }

@@ -61,7 +61,7 @@ class TheConditionSaysWhatItTakesTest {
     }
 
     @Test
-    @DisplayName("il foglio della condizione è il mock: sagoma, pallini, onda e quattro tessere, senza numeri (21/12)")
+    @DisplayName("il foglio della condizione è il mock: uno strumento per ogni cosa, le tacche del recupero, nessun numero (30/12)")
     void theSheetIsTheMock() {
         // The last minute of yesterday: at noon it was recovered, and gone from the sheet, every afternoon the suite ran (30/12).
         app.myono.dto.WorkoutCost yesterday = new app.myono.dto.WorkoutCost(java.util.UUID.randomUUID(),
@@ -71,9 +71,9 @@ class TheConditionSaysWhatItTakesTest {
 
         String sheet = sheet(new ConditionToday(List.of(Reason.SLEEP_UNDER_6), Set.of(Source.CHECK_UP)), List.of(yesterday));
 
-        assertThat(sheet).as("la sagoma della corsa").contains("condition-workout-ico");
-        assertThat(sheet.split("<i class=\"is-on\"", -1)).as("molto: quattro pallini accesi su cinque").hasSize(5);
-        assertThat(sheet).as("il recupero è la barra a onda").containsPattern("class=\"macro-fill fill-\\d+\"");
+        assertThat(sheet.split("<i class=\"is-on\"", -1)).as("molto: quattro barrette accese su cinque").hasSize(5);
+        assertThat(sheet).as("il recupero sono le tacche accese attorno alla corsa").containsPattern(
+                "(?s)<li class=\"condition-workout\">\\s*<span class=\"condition-dial\".*?stroke-dasharray=\"1.8 3 [^\"]*0 200\"");
         assertThat(sheet).as("il giorno è quello di oggi, non la condizione che si chiamava come lui").contains("Ieri");
         assertThat(sheet).contains("Molto");
         assertThat(sheet).containsPattern("condition-tile is-weighs\"[^<]*>(?s).*?Sonno.*?Poco stanotte");
@@ -97,8 +97,8 @@ class TheConditionSaysWhatItTakesTest {
         for (String style : List.of("galassia", "bento")) {
             List<Cascade.El> form = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell",
                     "dialog#condizione.checkin-dialog[modal]", "div.checkin-form.condition-sheet");
-            assertThat(css.winner(form, "height", Cascade.Context.PHONE).value()).isEqualTo("min(92dvh, 860px)");
-            assertThat(css.winner(form.subList(0, 4), "height", Cascade.Context.PHONE).value()).isEqualTo("min(92dvh, 860px)");
+            assertThat(css.winner(form, "height", Cascade.Context.PHONE).value()).isEqualTo("min(92dvh, 752px)");
+            assertThat(css.winner(form.subList(0, 4), "height", Cascade.Context.PHONE).value()).isEqualTo("min(92dvh, 752px)");
         }
     }
 

@@ -867,22 +867,22 @@ public class DashboardController {
         List<MemoryEntry> newNotes = newNotesSince(memories, Instant.now().minus(NEW_NOTES_WINDOW));
         model.addAttribute("newestNote", newNotes.isEmpty() ? null : newNotes.get(0));
         model.addAttribute("otherNewNotes", Math.max(0, newNotes.size() - 1));
-        // Vetro shows the last three saved, of any age, with the count of the rest, and the silhouette; Bento never pays its
-        // reads (22/12).
+        // The silhouette: on the card of Vetro, and since 30/12 in the condition sheet of both styles.
+        if (recovery != null) {
+            boolean female = athlete.profile().map(app.myono.dto.AthleteProfile::sex).orElse(null)
+                    == app.myono.model.Sex.FEMALE;
+            model.addAttribute("recoveryAnatomy",
+                    athlete.profile().map(app.myono.dto.AthleteProfile::anatomicalFigure).orElse(false));
+            model.addAttribute("recovery", recovery.of(user.id(), female, athlete.now().today(), Instant.now(),
+                    openPains, pageReads));
+            trace.mark("recovery");
+        }
+        // Vetro shows the last three saved, of any age, with the count of the rest (22/12).
         if (app.myono.model.LookStyle.GALASSIA.id().equals(model.getAttribute("style"))) {
             List<MemoryEntry> saved = savedNotes(memories);
             int shown = Math.min(LAST_NOTES, saved.size());
             model.addAttribute("lastNotes", saved.subList(0, shown));
             model.addAttribute("moreNotes", saved.size() - shown);
-            if (recovery != null) {
-                boolean female = athlete.profile().map(app.myono.dto.AthleteProfile::sex).orElse(null)
-                        == app.myono.model.Sex.FEMALE;
-                model.addAttribute("recoveryAnatomy",
-                        athlete.profile().map(app.myono.dto.AthleteProfile::anatomicalFigure).orElse(false));
-                model.addAttribute("recovery", recovery.of(user.id(), female, athlete.now().today(), Instant.now(),
-                        openPains, pageReads));
-                trace.mark("recovery");
-            }
         }
 
         String tab = homeTab(address);

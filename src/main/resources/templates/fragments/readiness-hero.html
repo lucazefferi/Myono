@@ -227,63 +227,9 @@
       <th:block th:replace="~{fragments/readiness-hero :: numbers}"></th:block>
     </div>
     </th:block>
-    <!--/* What the ring counted, with no points (21/12, Luca: «Rendi più intuitivo il box non solo testo buttato lì», then the
-         confirmed mock): each workout that still weighs with its silhouette, five dots (three until 26/12) for how much it weighed and a bar
-         of ticks (a wave until 28/12) for how much of it is recovered; then sleep, check-up, steps, pains and energy as tiles, fine, weighing or missing. */-->
-    <dialog class="checkin-dialog" id="condizione" th:if="${summary.readiness() != null}"
-            th:attr="aria-label=#{condition.sheet.title}">
-        <div class="checkin-form condition-sheet">
-            <header class="checkin-dialog-head">
-                <div>
-                    <p class="eyebrow" th:text="#{dashboard.readiness.label}">Physical condition</p>
-                    <h2 th:text="#{condition.sheet.title}">What I counted</h2>
-                </div>
-                <button type="button" class="orb-x" data-sheet-close th:attr="aria-label=#{records.edit.close}">
-                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                </button>
-            </header>
-            <div class="record-sheet-body" th:with="counted=${summary.countedWorkouts()}, condition=${summary.condition()}">
-                <h3 class="condition-sheet-part" th:text="#{condition.sheet.workouts}">Workouts of the last 4 days</h3>
-                <p class="empty-note" th:if="${counted.isEmpty()}" th:text="#{condition.sheet.noWorkouts}">No workouts.</p>
-                <ul class="condition-workouts" th:unless="${counted.isEmpty()}">
-                    <li class="condition-workout" th:each="one : ${counted}">
-                        <span class="condition-workout-ico"><th:block
-                              th:replace="~{fragments/icons :: icon(${one.iconName()})}"></th:block></span>
-                        <span class="condition-workout-head">
-                            <span class="condition-workout-name"
-                                  th:text="${one.title()} ?: (${one.sportKey() != null} ? #{'sport.' + ${one.sportKey()}} : #{condition.sheet.aWorkout})">Run</span>
-                            <span class="condition-workout-when"><th:block
-                                  th:replace="~{fragments/last-session :: dayWord(${one.end()})}"></th:block><th:block
-                                  th:text="' · ' + ${when.format(one.end(), 'HH:mm')}"> · 18:30</th:block></span>
-                        </span>
-                        <span class="condition-workout-row">
-                            <span class="condition-workout-label" th:text="#{condition.sheet.weight}">Weight</span>
-                            <span class="condition-workout-dots" aria-hidden="true"><i th:each="dot : ${#numbers.sequence(1, T(app.myono.dto.DashboardSummary.CountedWorkout).DOTS)}"
-                                  th:classappend="${dot <= one.dots()} ? 'is-on'"></i></span>
-                            <span class="condition-workout-word" th:text="#{'condition.weight.' + ${one.weight().name()}}">A lot</span>
-                        </span>
-                        <span class="condition-workout-row">
-                            <span class="condition-workout-label" th:text="#{condition.sheet.recovery}">Recovery</span>
-                            <span class="macro-track condition-workout-bar" aria-hidden="true"><span class="macro-fill"
-                                  th:classappend="'fill-' + ${one.recovered()}"></span></span>
-                            <span class="condition-workout-word" th:classappend="'is-' + ${#strings.toLowerCase(one.left().name())}"
-                                  th:text="#{'condition.left.' + ${one.left().name()}}">Still weighs</span>
-                        </span>
-                    </li>
-                </ul>
-                <h3 class="condition-sheet-part" th:text="#{condition.sheet.body}">The rest of today</h3>
-                <ul class="condition-tiles">
-                    <li class="condition-tile" th:each="tile : ${condition.tiles()}"
-                        th:classappend="'is-' + ${#strings.toLowerCase(tile.state().name())}">
-                        <span class="condition-tile-ico"><th:block
-                              th:replace="~{fragments/icons :: icon(${tile.icon()})}"></th:block></span>
-                        <span class="condition-tile-name" th:text="#{'condition.tile.' + ${tile.part()}}">Sleep</span>
-                        <span class="condition-tile-word" th:text="#{'condition.tile.word.' + ${tile.word()}}">All good</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </dialog>
+    <!--/* What the ring counted, with no points: the sheet a tap on it opens (21/12). */-->
+    <th:block th:if="${summary.readiness() != null}"><dialog
+              th:replace="~{fragments/condition-sheet :: sheet}"></dialog></th:block>
     <!--/* Cosa di oggi non è ancora arrivato dal telefono, sotto alle caselle e nel colore di dettaglio (26/10, Luca: «un testo color
          dettaglio che dice "Se passi, sonno e calorie non sono aggiornati, apri e refresha le app collegate" [...] quando
          rileviamo che qualcuno dei dati precedenti non è aggiornato»). Una frase per combinazione, che nomina quello che

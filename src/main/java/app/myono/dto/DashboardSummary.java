@@ -169,7 +169,7 @@ public record DashboardSummary(
      * @param end       when it ended
      * @param weight    how much it weighed when it ended
      * @param left      how much of it the athlete has recovered by now
-     * @param recovered the share recovered, 0 to 95 in steps of 5: the width of its bar of ticks, never written as a number
+     * @param recovered the share recovered, 0 to 95 in steps of 5: how much of its instrument is lit, never written as a number
      */
     public record CountedWorkout(String title, String sport, Instant end, Weight weight, Left left, int recovered) {
 
@@ -213,6 +213,11 @@ public record DashboardSummary(
 
         /** The dots of the scale. */
         public static final int DOTS = 5;
+
+        /** The ticks of its instrument, lit as far as it is recovered: see {@link RingTicks}. */
+        public String lit() {
+            return RingTicks.lit(recovered / 100.0);
+        }
 
         /** The sport's silhouette, as the rest of the home draws it. */
         public String iconName() {

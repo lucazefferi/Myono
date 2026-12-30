@@ -1291,6 +1291,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-30 (4) — «Energia istantanea» dice il livello di energia, mai se allenarsi
 - 2026-12-30 (5) — «Cosa ho considerato»: l'energia al posto dei passi, e il check-up dice «Fatto»
 - 2026-12-30 (6) — «Energia istantanea»: a pari il contatore è al massimo
+- 2026-12-30 (7) — «Cosa ho considerato» è una plancia attorno al corpo
 - 2026-12-30 (3) — Il consiglio di ieri non resta in Home dopo il check-up: l'attesa dei cinque minuti vale solo per quello di oggi
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
@@ -67189,3 +67190,26 @@ box del cibo. Stati, colori, soglie e punti sulla condizione non cambiano. Conta
 massimo anche se oggi si è mangiato più di quello che si è bruciato.
 
 Prova: `InstantEnergyTest.levelIsFull`.
+
+## 2026-12-30 (7) — «Cosa ho considerato» è una plancia attorno al corpo
+
+**Cosa non andava.** Davide, sul foglio della condizione: *«Non devono per forza essere così grosse le schede. [...] più carino, più moderno, più da
+cockpit, biologico, tecnologico»*. Quattro tessere grandi e quasi vuote, che si allungavano per riempire il foglio. Di due mock ha scelto il B.
+
+**Cosa si fa.** Al centro la sagoma anatomica con quello che ogni muscolo ha ancora addosso e i dolori al loro posto, ai lati uno strumento per cosa: una
+ghiera di 36 tacche con l'icona, il nome e la parola. Una linea va da ogni strumento al punto del corpo di cui parla (testa, petto, addome, il dolore).
+Sotto, gli allenamenti che pesano ancora, una riga bassa ciascuno: le tacche dicono quanto è recuperato, le barrette quanto ha pesato.
+
+- **Più tacche accese vuol dire più in ordine, ovunque.** Nel mock la ghiera dei dolori si riempiva con il dolore, al contrario delle altre. Le tacche
+  vanno a passi grossi (tutte, 70%, 45%, 20%, nessuna): mai i punti, che restano segreti (02/11).
+- Energia «Medio» è gialla, non arancione: è a metà strada.
+- **Il foglio è alto sempre uguale**, 752 punti e non più 860: il corpo sta fermo e la plancia prende quello che gli allenamenti lasciano.
+- Se il dolore si vede solo da dietro (la schiena), il corpo è girato: una linea verso un punto che non si vede direbbe il falso.
+- **La sagoma si legge ora anche in Bento**, che fino al 30/12 non ne pagava le letture: al più otto per apertura, le stesse di Vetro. I due disegni
+  grandi si chiedono solo quando il foglio si apre.
+- «Tanti negli ultimi giorni» è «Tanti», «Infortunio aperto» è «Infortunio»: accanto al corpo una parola sta su una riga.
+- **I puntini rossi agli angoli della X**, su ogni foglio, erano il cerchio del fuoco tagliato dal ritaglio della X: ora sta dentro. In questo foglio il
+  fuoco va al titolo.
+
+Prove: `RecoveryFigureTest.theLineOfThePainEndsOnIt`, `TheConditionSheetRendersTest`, `TheConditionTilesTest.theMoreItWeighsTheLessIsLit`,
+`condition-lines.test.mjs`, `TheHomeCountsItsQueriesIT.theSilhouetteAddsAFixedFew`.

@@ -253,9 +253,9 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
     }
 
     /**
-     * The Vetro home reads the silhouette of the recovery on top of what Bento reads (22/12): a fixed few, whatever the athlete
-     * did in the last two days and a half. Measured as a difference, on the same athlete and on the same day of the week, and
-     * again with twice the gym workouts: a read for each would show there.
+     * The home reads the silhouette of the recovery (22/12, in Vetro; since 30/12 in Bento too, whose condition sheet shows the
+     * body): a fixed few, whatever the athlete did in the last two days and a half. Measured on the same athlete in the two
+     * styles, and again with twice the gym workouts: a read for each would show there.
      *
      * <p>Measured on 22/12 with three gym workouts done in the app: 58 for Bento, 68 for Vetro, and 68 again with six. On 23/12, with
      * what the page had already read handed over: 65, seven more than Bento, and on a Sunday 71 against 64. On 24/12 one more,
@@ -263,8 +263,8 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
      * read grouped by the database, and none without a gym workout in the window.
      */
     @Test
-    @DisplayName("la home di Vetro aggiunge poche letture, e non una per allenamento")
-    void theVetroHomeAddsAFixedFew() throws Exception {
+    @DisplayName("la sagoma costa le stesse letture nei due stili, poche, e non una per allenamento")
+    void theSilhouetteAddsAFixedFew() throws Exception {
         CurrentUserPrincipal athlete = anAthleteWithAYear();
         gymInTheApp(athlete.userId(), 1, 3);
         jdbc.update("UPDATE users SET preferred_style = 'bento' WHERE id = ?", athlete.userId());
@@ -275,7 +275,8 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         int six = secondOpening(athlete);
 
         System.out.println("S-042 home statements: bento=" + bento + " vetro=" + three + " vetro, il doppio delle palestre=" + six);
-        assertThat(three - bento).as("le letture della sagoma").isBetween(1, VETRO_READS);
+        assertThat(three).as("le stesse letture nei due stili").isEqualTo(bento);
+        assertThat(three).as("il tetto della home, e quello che legge la sagoma").isLessThanOrEqualTo(HOME_CEILING + SILHOUETTE_READS);
         assertThat(six).as("con il doppio delle palestre").isLessThanOrEqualTo(three);
     }
 
@@ -283,7 +284,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
      * What the silhouette may read: the workouts, what is behind them, their sessions with exercises, sets and blocks, the
      * planned ones, and the athlete's best sets (24/12).
      */
-    private static final int VETRO_READS = 8;
+    private static final int SILHOUETTE_READS = 8;
 
     /** Gym workouts of one exercise and four sets done in the app, one every four hours back from now, each behind its activity. */
     private void gymInTheApp(UUID athlete, int from, int to) {

@@ -223,6 +223,50 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     }
 
     /**
+     * The side the condition sheet shows, which has one drawing: the front, or the back when what hurts is only seen from
+     * behind.
+     */
+    public String tellingView() {
+        return spots("front").isEmpty() && !spots("back").isEmpty() ? "back" : "front";
+    }
+
+    /** Where a line of the condition sheet ends, in thousandths of the anatomical drawing. */
+    public record Aim(int x, int y) {
+    }
+
+    /**
+     * The place of the body an instrument of that sheet speaks of: the head for the sleep, the chest for the check-up, the
+     * belly for the energy, the calf for the steps, and for the pains the one that hurts nearest to their side, an injury
+     * before a pain, or the thigh with none.
+     */
+    public Aim aim(String part) {
+        return switch (part) {
+            case "SLEEP" -> aim(BodyPlace.HEAD, -1);
+            case "CHECK_UP" -> aim(BodyPlace.CHEST, 1);
+            case "ENERGY" -> aim(BodyPlace.CORE, -1);
+            case "STEPS" -> aim(BodyPlace.CALF, -1);
+            default -> spots(tellingView()).stream()
+                    .max(java.util.Comparator.comparing(Spot::injury).thenComparingInt(Spot::x))
+                    .map(spot -> aim(spot.x(), spot.y())).orElseGet(() -> aim(BodyPlace.THIGH, 1));
+        };
+    }
+
+    private Aim aim(BodyPlace name, int side) {
+        Place place = PLACES.get(name);
+        return aim(width(tellingView(), false) / 2 + side * (female ? place.femaleX() : place.x()),
+                female ? place.femaleY() : place.y());
+    }
+
+    /** From the flat drawing, where the places were measured, to the anatomical one: the same body around its own middle. */
+    private Aim aim(int x, int y) {
+        String view = tellingView();
+        double taller = height(view, true) / (double) height(view, false);
+        double fromMiddle = taller * (x - width(view, false) / 2.0);
+        return new Aim((int) Math.round(500 + 1000 * fromMiddle / width(view, true)),
+                (int) Math.round(1000.0 * y / height(view, false)));
+    }
+
+    /**
      * What carries the dots onto the anatomical drawing, as an SVG transform: it is the same body, taller, around its own
      * middle. Null on the flat one, where the places were measured.
      */

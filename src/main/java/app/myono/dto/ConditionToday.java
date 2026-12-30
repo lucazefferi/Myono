@@ -139,75 +139,106 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
     }
 
     /**
-     * One tile of «Il resto di oggi» in the condition sheet (21/12, the confirmed mock): what it is, its icon, how it stands
-     * and the word that says so, all without points.
+     * One instrument of the condition sheet (30/12; a tile until then): what it is, its icon, how it stands and the word that
+     * says so, all without points.
      *
      * @param part  SLEEP, CHECK_UP, ENERGY, PAIN or STEPS: the suffix of its name
      * @param icon  the icon it wears
-     * @param state fine, weighing on today, or saying nothing
+     * @param state fine, halfway, weighing on today, or saying nothing
      * @param word  the suffix of the word under the name
+     * @param share how much of it is in order, the part of its ring that is lit: a rough step for each reason, never its points
      */
-    public record Tile(String part, String icon, State state, String word) {
+    public record Tile(String part, String icon, State state, String word, double share) {
 
-        public enum State { FINE, WEIGHS, MISSING }
+        public enum State { FINE, HALFWAY, WEIGHS, MISSING }
+
+        private static Tile fine(String part, String icon, String word) {
+            return new Tile(part, icon, State.FINE, word, 1);
+        }
+
+        private static Tile missing(String part, String icon, String word) {
+            return new Tile(part, icon, State.MISSING, word, 0);
+        }
+
+        /** The ticks of its ring: see {@link RingTicks}. */
+        public String lit() {
+            return RingTicks.lit(share);
+        }
     }
+
+    private static final double MOST_OF_IT = .7;
+    private static final double HALF_OF_IT = .45;
+    private static final double LITTLE_OF_IT = .2;
 
     /**
      * Sleep, check-up, energy and pains: what weighs wins over what is missing, and each part names what weighs. The steps
      * have a tile only on the days they take something off, or the sheet would hide it (30/12, Davide: «Togli passi»).
      */
     public List<Tile> tiles() {
-        List<Tile> tiles = new java.util.ArrayList<>(List.of(sleepTile(), checkUpTile()));
+        return java.util.stream.Stream.concat(leftTiles().stream(), rightTiles().stream()).toList();
+    }
+
+    /** The instruments on the left of the body: the sleep, the energy, and the steps on the days they weigh. */
+    public List<Tile> leftTiles() {
+        List<Tile> tiles = new java.util.ArrayList<>(List.of(sleepTile()));
         if (energy != null) {
             tiles.add(energyTile());
         }
-        tiles.add(painTile());
         if (has(Reason.STEPS_SPIKE)) {
-            tiles.add(new Tile("STEPS", "steps", Tile.State.WEIGHS, "STEPS_SPIKE"));
+            tiles.add(new Tile("STEPS", "steps", Tile.State.WEIGHS, "STEPS_SPIKE", HALF_OF_IT));
         }
         return List.copyOf(tiles);
     }
 
+    /** The instruments on its right: the check-up and the pains. */
+    public List<Tile> rightTiles() {
+        return List.of(checkUpTile(), painTile());
+    }
+
     private Tile energyTile() {
-        return new Tile("ENERGY", "bolt", switch (energy) {
-            case READY -> Tile.State.FINE;
-            case LOW, EMPTY -> Tile.State.WEIGHS;
-            case UNKNOWN -> Tile.State.MISSING;
-        }, "ENERGY_" + energy.name());
+        String word = "ENERGY_" + energy.name();
+        return switch (energy) {
+            case READY -> Tile.fine("ENERGY", "bolt", word);
+            case LOW -> new Tile("ENERGY", "bolt", Tile.State.HALFWAY, word, MOST_OF_IT);
+            case EMPTY -> new Tile("ENERGY", "bolt", Tile.State.WEIGHS, word, LITTLE_OF_IT);
+            case UNKNOWN -> Tile.missing("ENERGY", "bolt", word);
+        };
     }
 
     private Tile sleepTile() {
-        if (has(Reason.SLEEP_UNDER_5, Reason.SLEEP_UNDER_6, Reason.SLEEP_UNDER_7)) {
-            return new Tile("SLEEP", "moon", Tile.State.WEIGHS, "SLEEP_SHORT");
+        for (Reason reason : List.of(Reason.SLEEP_UNDER_5, Reason.SLEEP_UNDER_6, Reason.SLEEP_UNDER_7)) {
+            if (has(reason)) {
+                return new Tile("SLEEP", "moon", Tile.State.WEIGHS, "SLEEP_SHORT", reason == Reason.SLEEP_UNDER_5 ? LITTLE_OF_IT
+                        : reason == Reason.SLEEP_UNDER_6 ? HALF_OF_IT : MOST_OF_IT);
+            }
         }
         if (has(Reason.SLEEP_QUALITY_1, Reason.SLEEP_QUALITY_2)) {
-            return new Tile("SLEEP", "moon", Tile.State.WEIGHS, "SLEEP_POOR");
+            return new Tile("SLEEP", "moon", Tile.State.WEIGHS, "SLEEP_POOR", has(Reason.SLEEP_QUALITY_1) ? LITTLE_OF_IT : HALF_OF_IT);
         }
-        return misses(Source.SLEEP) ? new Tile("SLEEP", "moon", Tile.State.MISSING, "MISSING")
-                : new Tile("SLEEP", "moon", Tile.State.FINE, "FINE");
+        return misses(Source.SLEEP) ? Tile.missing("SLEEP", "moon", "MISSING") : Tile.fine("SLEEP", "moon", "FINE");
     }
 
     private Tile checkUpTile() {
         if (has(Reason.FATIGUE_4, Reason.FATIGUE_5)) {
-            return new Tile("CHECK_UP", "pulse", Tile.State.WEIGHS, "FATIGUE");
+            return new Tile("CHECK_UP", "pulse", Tile.State.WEIGHS, "FATIGUE", has(Reason.FATIGUE_5) ? LITTLE_OF_IT : HALF_OF_IT);
         }
         if (has(Reason.SORENESS)) {
-            return new Tile("CHECK_UP", "pulse", Tile.State.WEIGHS, "SORENESS");
+            return new Tile("CHECK_UP", "pulse", Tile.State.WEIGHS, "SORENESS", HALF_OF_IT);
         }
         if (misses(Source.CHECK_UP)) {
-            return new Tile("CHECK_UP", "pulse", Tile.State.MISSING, "MISSING");
+            return Tile.missing("CHECK_UP", "pulse", "MISSING");
         }
-        return checkUpToday ? new Tile("CHECK_UP", "pulse", Tile.State.FINE, "DONE")
-                : new Tile("CHECK_UP", "pulse", Tile.State.MISSING, "YESTERDAY");
+        return checkUpToday ? Tile.fine("CHECK_UP", "pulse", "DONE") : Tile.missing("CHECK_UP", "pulse", "YESTERDAY");
     }
 
     private Tile painTile() {
         for (Reason reason : List.of(Reason.INJURY, Reason.PAIN_STRONG, Reason.PAIN_MODERATE, Reason.PAIN_MILD)) {
-            if (reasons.contains(reason)) {
-                return new Tile("PAIN", "heart", Tile.State.WEIGHS, reason.name());
+            if (has(reason)) {
+                return new Tile("PAIN", "heart", Tile.State.WEIGHS, reason.name(), reason == Reason.PAIN_MILD ? MOST_OF_IT
+                        : reason == Reason.PAIN_MODERATE ? HALF_OF_IT : LITTLE_OF_IT);
             }
         }
-        return new Tile("PAIN", "heart", Tile.State.FINE, "NONE");
+        return Tile.fine("PAIN", "heart", "NONE");
     }
 
     private boolean has(Reason... any) {

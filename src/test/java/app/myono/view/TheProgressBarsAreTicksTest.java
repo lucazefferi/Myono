@@ -24,8 +24,6 @@ class TheProgressBarsAreTicksTest {
 
     /** The tracks of the app, inside what holds them: the calories last, the only one eighteen points high. */
     private static final List<List<String>> TRACKS = List.of(
-            List.of("dialog#condizione.checkin-dialog", "ul.condition-workouts", "li.condition-workout", "span.condition-workout-row",
-                    "span.macro-track.condition-workout-bar"),
             List.of("section.next-workout", "div.week-cycle", "span.week-cycle-bar"),
             List.of("details.ai-left", "span.ai-left-meters", "span.ai-left-meter", "span.ai-left-track"),
             List.of("div.proposal-wait", "div.proposal-wait-progress", "span.ai-left-track"),
@@ -86,7 +84,7 @@ class TheProgressBarsAreTicksTest {
     void theReserveThatEndsKeepsItsColour() throws IOException {
         Cascade css = Cascade.app();
         for (var state : List.of(List.of("low", "var(--warn)"), List.of("spent", "var(--danger)"))) {
-            List<Cascade.El> fill = with(track("galassia", TRACKS.get(2)), "span.ai-left-fill.ai-left-fill--" + state.get(0) + ".fill-90");
+            List<Cascade.El> fill = with(track("galassia", TRACKS.get(1)), "span.ai-left-fill.ai-left-fill--" + state.get(0) + ".fill-90");
             for (String end : List.of("--bar-from", "--bar-to")) {
                 assertThat(css.winner(fill, end, Cascade.Context.PHONE).value()).as(state.get(0) + " " + end).isEqualTo(state.get(1));
             }
@@ -115,7 +113,7 @@ class TheProgressBarsAreTicksTest {
                 found += parents.size();
             }
         }
-        assertThat(found).as("le barre dei template").isGreaterThanOrEqualTo(6);
+        assertThat(found).as("le barre dei template").isGreaterThanOrEqualTo(5);
     }
 
     /** The ticks are uncovered where they stand: a clip on the fill, never a width that grows and drags them along. */

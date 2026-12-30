@@ -109,7 +109,7 @@
 
 <!--/*
   The drawings of the card, each by itself: the landing puts the same ones under the hands of a visitor (27/12), so what the site
-  shows is always the app of today.
+  shows is always the app of today. The condition sheet has a silhouette of its own, so a mask takes the name of who asks for it.
 */-->
 <th:block th:fragment="ring(dial)">
     <!--/* The dots inside the ring (22/12, Luca: «colori che variano e sfumano in intensità, posizione, gradiente tra
@@ -148,18 +148,18 @@
     </pattern>
 </svg>
 
-<svg th:fragment="drawing(figure, view, striped, hd)" role="img" xmlns="http://www.w3.org/2000/svg"
+<svg th:fragment="drawing(figure, view, striped, hd, name)" role="img" xmlns="http://www.w3.org/2000/svg"
      th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back}, picture=@{${figure.image(view, striped)}}, fibres=@{${figure.fibres(view)}},
               w=${figure.width(view, striped)}, h=${figure.height(view, striped)}"
      th:class="${striped} ? 'is-anatomy'"
      th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
-    <mask th:if="${striped}" th:id="'recovery-fibres-' + ${view}">
+    <mask th:if="${striped}" th:id="${name} + '-fibres-' + ${view}">
         <image x="0" y="0" th:attr="href=${hd} ? ${fibres}, data-href=${hd} ? null : ${fibres}, width=${w}, height=${h}"/>
     </mask>
     <image class="recovery-body" x="0" y="0"
            th:attr="href=${!striped or hd} ? ${picture}, data-href=${striped and !hd} ? ${picture}, width=${w}, height=${h}"/>
     <!--/* On the striated drawing the colour lies under its fibres, which are its mask and are laid over it too. */-->
-    <g th:attr="mask=${striped} ? 'url(#recovery-fibres-' + ${view} + ')'">
+    <g th:attr="mask=${striped} ? 'url(#' + ${name} + '-fibres-' + ${view} + ')'">
         <path th:each="shape : ${figure.shapes(view, striped)}" th:class="'recovery-load is-load-' + ${shape.step()}"
               th:attr="d=${shape.path()}"/>
     </g>
@@ -196,7 +196,7 @@
     <div class="recovery-figures" data-recovery-open data-tappable role="region" th:attr="aria-label=#{recovery.title}">
         <figure class="recovery-figure" th:each="view : ${ {'front', 'back'} }">
             <th:block th:each="striped : ${ {false, true} }">
-                <svg th:replace="~{fragments/vetro-hero :: drawing(${figure}, ${view}, ${striped}, ${hd})}"></svg>
+                <svg th:replace="~{fragments/vetro-hero :: drawing(${figure}, ${view}, ${striped}, ${hd}, 'recovery')}"></svg>
             </th:block>
         </figure>
     </div>
