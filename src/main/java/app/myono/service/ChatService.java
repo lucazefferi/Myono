@@ -273,9 +273,11 @@ public class ChatService {
         StringBuilder text = new StringBuilder();
         try {
             var day = nutrition.today(userId);
-            var spent = energy.today(userId, users.getProfile(userId));
+            var profile = users.getProfile(userId);
+            var spent = energy.today(userId, profile);
             EnergyBalanceFacts.appendTo(text,
-                    new app.myono.dto.CalorieBalance(day.totalKcal(), spent.trainedKcal()),
+                    new app.myono.dto.CalorieBalance(day.totalKcal(), spent.trainedKcal(),
+                            RestingMetabolism.movementInTheTarget(profile)),
                     spent.measured(), day.targets().kcal(), spent.wholeDay());
         } catch (RuntimeException noProfile) {
             return "";

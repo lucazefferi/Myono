@@ -14,8 +14,8 @@ import app.myono.util.SmoothPath;
  * andamento deficit surplus, con una riga tratteggiata grigia che indica il target (che segue sui andamento se varia il
  * target) e linea che sta sopra o sotto in base a surplus o deficit»</i>).
  *
- * <p>Ogni punto mette le calorie effettive (le assunte meno le attive di quel giorno) contro l'obiettivo di quel giorno, tenuti
- * da V271 a partire dal 01/12. <b>Conta solo un giorno con dei pasti e con un obiettivo</b>: un giorno senza pasti non è un
+ * <p>Ogni punto mette le calorie assunte contro quelle che quel giorno si potevano mangiare: l'obiettivo, più le attive oltre il
+ * movimento che contiene già ({@link CalorieBalance}, dal 30/12); obiettivo e attive sono tenuti da V271 a partire dal 01/12. <b>Conta solo un giorno con dei pasti e con un obiettivo</b>: un giorno senza pasti non è un
  * deficit, è un giorno non registrato (la regola dello storico, {@code NutritionHistoryRepository}). <b>Oggi c'è</b>, ed è
  * l'ultimo punto: è in corso, ma il grafico parte da oggi e senza oggi sarebbe vuoto fino a domani - lo storico delle
  * calorie, che parte dal primo pasto, oggi lo lascia fuori.
@@ -46,19 +46,19 @@ public record CalorieBalanceTrend(Range range, Unit unit, LocalDate slotFrom, Lo
      * Un punto: un giorno, o la media al giorno dei giorni contati di una settimana o di un mese.
      *
      * @param days         quanti giorni contati ci sono dentro
-     * @param netKcal      le calorie effettive, in media
-     * @param targetKcal   l'obiettivo, in media
+     * @param eatenKcal      le calorie assunte, in media
+     * @param targetKcal   quelle che si potevano mangiare, in media
      * @param deficitDays  quanti di quei giorni sono sotto l'obiettivo (o proprio sopra)
      */
-    public record Point(LocalDate from, int days, int netKcal, int targetKcal, int deficitDays) {
+    public record Point(LocalDate from, int days, int eatenKcal, int targetKcal, int deficitDays) {
 
         /** Quanto sopra (positivo) o sotto (negativo) l'obiettivo. */
         public int gapKcal() {
-            return netKcal - targetKcal;
+            return eatenKcal - targetKcal;
         }
 
         public boolean surplus() {
-            return netKcal > targetKcal;
+            return eatenKcal > targetKcal;
         }
     }
 
@@ -119,12 +119,12 @@ public record CalorieBalanceTrend(Range range, Unit unit, LocalDate slotFrom, Lo
 
     /** Il fondo e la cima dell'asse, a mezze migliaia, attorno ai valori del periodo (la regola: l'asse si adatta). */
     private int low() {
-        int least = points.stream().mapToInt(p -> Math.min(p.netKcal(), p.targetKcal())).min().orElse(2000);
+        int least = points.stream().mapToInt(p -> Math.min(p.eatenKcal(), p.targetKcal())).min().orElse(2000);
         return Math.floorDiv(least - 100, 500) * 500;
     }
 
     private int high() {
-        int most = points.stream().mapToInt(p -> Math.max(p.netKcal(), p.targetKcal())).max().orElse(2500);
+        int most = points.stream().mapToInt(p -> Math.max(p.eatenKcal(), p.targetKcal())).max().orElse(2500);
         return Math.max(low() + 500, Math.floorDiv(most + 100 + 499, 500) * 500);
     }
 
@@ -155,18 +155,18 @@ public record CalorieBalanceTrend(Range range, Unit unit, LocalDate slotFrom, Lo
         return unit == Unit.DAY && point.from().equals(today);
     }
 
-    /** I pallini delle calorie effettive, al loro giorno: un giorno non contato lascia il suo buco sull'asse. */
+    /** I pallini delle calorie assunte, al loro giorno: un giorno non contato lascia il suo buco sull'asse. */
     public List<Dot> dots() {
         return points.stream().map(p -> {
             double x = x(p.from());
             long step = Math.round((x - LEFT) / (RIGHT - LEFT) * 20);
-            return new Dot(x, y(p.netKcal()), p.surplus(), isToday(p), "lights-" + Math.max(0, Math.min(20, step)) * 5);
+            return new Dot(x, y(p.eatenKcal()), p.surplus(), isToday(p), "lights-" + Math.max(0, Math.min(20, step)) * 5);
         }).toList();
     }
 
-    /** La linea delle calorie effettive: una curva che non inventa ({@link SmoothPath}). */
+    /** La linea delle calorie assunte: una curva che non inventa ({@link SmoothPath}). */
     public String path() {
-        return SmoothPath.through(points.stream().map(p -> new SmoothPath.Point(x(p.from()), y(p.netKcal()))).toList());
+        return SmoothPath.through(points.stream().map(p -> new SmoothPath.Point(x(p.from()), y(p.eatenKcal()))).toList());
     }
 
     /**

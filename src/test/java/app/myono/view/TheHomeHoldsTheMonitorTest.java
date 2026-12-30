@@ -156,11 +156,11 @@ class TheHomeHoldsTheMonitorTest {
     }
 
     /**
-     * La cifra delle calorie uguale sulle due pagine, anche con un allenamento e sotto zero: la testata della
+     * La cifra delle calorie, quelle mangiate, uguale sulle due pagine, con e senza un allenamento (30/12): la testata della
      * home è quella di {@code /diet} carattere per carattere, e le barre pure.
      */
     @Test
-    @DisplayName("la testata e le barre della home sono quelle di /diet: senza allenamento, con, e sotto zero")
+    @DisplayName("la testata e le barre della home sono quelle di /diet, e un allenamento non tocca le calorie mangiate")
     void theSameFigureOnBothPages() throws Exception {
         for (int burned : new int[] {0, 389, 1500}) {
             HomePages home = new HomePages();
@@ -173,8 +173,7 @@ class TheHomeHoldsTheMonitorTest {
 
             String head = TemplatePages.element(onTheHome, "class=\"nutrition-head");
             assertThat(head).as("la testata sulla home, con %d kcal di allenamento", burned).isNotEmpty()
-                    .contains(burned > 0 ? "Calorie effettive" : "Calorie assunte")
-                    .containsPattern(">" + (burned > 0 ? 1060 - burned : 1060) + "<");
+                    .contains("Calorie assunte").contains(">1060<");
             // Dal 10/12 la testata e le pastiglie aprono lo storico della pagina in cui stanno (data-opens-history): a meno
             // di quel collegamento, sono le stesse.
             assertThat(toTheFoodPage(head)).isEqualTo(TemplatePages.element(onTheFoodPage, "class=\"nutrition-head"));
@@ -336,7 +335,7 @@ class TheHomeHoldsTheMonitorTest {
 
     /**
      * Con lo script, un gesto sul monitor della home scambia il monitor della home: il contenitore intero,
-     * con la cifra di {@code /diet} (con un allenamento, le effettive) e i collegamenti che tornano alla home.
+     * con la cifra di {@code /diet} e i collegamenti che tornano alla home.
      */
     @Test
     @DisplayName("con lo script, un pasto dalla home torna nel monitor della home, con la cifra di /diet")
@@ -350,7 +349,7 @@ class TheHomeHoldsTheMonitorTest {
 
         assertThat(swap.getModelAndView().getViewName()).isEqualTo("fragments/nutrition-card :: nutritionCard");
         String card = BodyPages.Food.card(swap.getModelAndView().getViewName(), swap.getModelAndView().getModel());
-        assertThat(TemplatePages.element(card, "class=\"nutrition-head")).contains("Calorie effettive").contains(">671<");
+        assertThat(TemplatePages.element(card, "class=\"nutrition-head")).contains("Calorie assunte").contains(">1060<");
         assertThat(card).contains("name=\"back\" value=\"/dashboard\"")
                 .contains("href=\"/dashboard?obiettivi=true#obiettivi\"").doesNotContain("href=\"/diet?");
 

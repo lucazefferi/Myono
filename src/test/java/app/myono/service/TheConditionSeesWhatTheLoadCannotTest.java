@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import app.myono.dto.ConditionToday;
 import app.myono.dto.ConditionToday.Reason;
 import app.myono.dto.ConditionToday.Source;
+import app.myono.dto.InstantEnergy.State;
 import app.myono.dto.DailyCheckInView;
 import app.myono.dto.DashboardSummary;
 import app.myono.repository.HealthStepsRepository.StepsAverage;
@@ -20,7 +21,7 @@ import app.myono.repository.HealthStepsRepository.StepsAverage;
 /**
  * La condizione completa (Luca, 29/10: <i>«Condizione deve sempre considerare anche sonno, check-up, trend passi e macro
  * assunti»</i>), con i numeri approvati lo stesso giorno: {@code docs/lavoro/SETTIMANA-ADATTIVA.md} §3.0. Le righe della
- * fase B0 del piano, una per prova. Dal 07/11 senza i pasti e con i dolori e gli infortuni (Luca: «In assenza di dolori,
+ * fase B0 del piano, una per prova. Dal 07/11 al 30/12 senza i pasti, e con i dolori e gli infortuni (Luca: «In assenza di dolori,
  * infortuni [...] le calorie lasciamole fuori»).
  */
 class TheConditionSeesWhatTheLoadCannotTest {
@@ -34,7 +35,27 @@ class TheConditionSeesWhatTheLoadCannotTest {
 
     private static ConditionToday of(Integer sleepMinutes, DailyCheckInView checkUp, StepsAverage lastThree,
             StepsAverage usual, int worstPain, boolean injured) {
-        return Condition.of(sleepMinutes, checkUp, YESTERDAY.plusDays(1), lastThree, usual, worstPain, injured);
+        return Condition.of(sleepMinutes, checkUp, YESTERDAY.plusDays(1), lastThree, usual, worstPain, injured,
+                null);
+    }
+
+    private static ConditionToday withEnergy(State energy) {
+        return Condition.of(480, checkUp(4, 1, 1), YESTERDAY.plusDays(1), null, null, 0, false, energy);
+    }
+
+    /** 30/12, Davide: «Energia verde -0 condizione, arancione -5, rossa -10. Grigia -0». */
+    @Test
+    @DisplayName("l'energia: gialla toglie 5, rossa 10, verde e grigia niente")
+    void theEnergyWeighs() {
+        assertThat(withEnergy(State.READY).points()).isZero();
+        assertThat(withEnergy(State.LOW).points()).isEqualTo(5);
+        assertThat(withEnergy(State.EMPTY).points()).isEqualTo(10);
+        assertThat(withEnergy(State.UNKNOWN).points()).isZero();
+        assertThat(withEnergy(State.UNKNOWN).missing()).as("l'impronta dei consigli legge le fonti che mancano").doesNotContain(
+                Source.SLEEP).isEqualTo(withEnergy(null).missing());
+        assertThat(rested(withEnergy(State.EMPTY)).readiness()).isEqualTo(90);
+        assertThat(Condition.forThePrompt(withEnergy(State.LOW))).contains("ate less than was burned yesterday and today (-5)");
+        assertThat(Condition.forThePrompt(withEnergy(State.EMPTY))).contains("ate much less than was burned").contains("(-10)");
     }
 
     /**

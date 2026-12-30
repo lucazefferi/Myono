@@ -1036,7 +1036,9 @@ una riga `chat` del registro, nello stesso secchio di una domanda scritta (`LIMI
   Le calorie bruciate oggi arrivano al modello con quello che sono (`EnergyBalanceFacts`): «Burned in training today»
   con la riga che dice che sono i soli allenamenti, o dal 20/10, con il telefono che somma la giornata, «Active calories
   burned today (whole day, from the phone)» con la riga che dice che gli allenamenti sono dentro e che il riposo non va
-  aggiunto, perché l'obiettivo lo contiene già (`docs/DECISIONI.md` 2026-10-20 (2)).
+  aggiunto, perché l'obiettivo lo contiene già (`docs/DECISIONI.md` 2026-10-20 (2)). Dal 30/12 il blocco dice anche quante di
+  quelle calorie sono oltre il movimento che l'obiettivo contiene già, quanto si può mangiare oggi e quanto resta, e vieta di
+  togliere le bruciate da quello mangiato (`CalorieBalance`, DECISIONI 2026-12-30 (1)).
 - **Un giorno si dice a parole, e le parole le scrive il server** (28/10, Luca: *«Basta menzionare le date numeriche,
   deve dire martedì mercoledì giovedì ecc e se si riferisce a giorni della sett prima o dopo deve dire esempio martedì
   scorso, giovedì prossimo, per le date più lontane esempio mercoledì 12 dicembre ecc»*; era la regola del 05/10,
@@ -1355,7 +1357,8 @@ rende ora per ora al suo ritmo, dall'età e dallo stile di vita -; né il piano 
 riceve così, con il ritmo detto a parole («faster than most», «like most», «slower than most») e mai le ore o i punti all'ora,
 e la frase che non deve spiegare il numero con le sedute in programma (`docs/DECISIONI.md` 2026-11-07 (9)). Prima, dal 29/10,
 era la condizione completa: l'anello toglie al carico fino a 30 punti per il sonno, il check-up, i passi, e dal 07/11 i dolori
-e gli infortuni al posto dei pasti di ieri (`Condition`), e il numero che arriva nel prompt è lo stesso dell'anello. Il ritratto
+e gli infortuni al posto dei pasti di ieri; dal 30/12 anche l'energia di adesso, 5 o 10 punti («ate less than was burned yesterday
+and today (-5)», DECISIONI 2026-12-30 (2)) (`Condition`), e il numero che arriva nel prompt è lo stesso dell'anello. Il ritratto
 (`AthletePortrait`) e il commento della home ricevono una riga sola, `Condition.forThePrompt`: quanto è stato tolto e per
 cosa («slept under 6 hours last night (-10)»), quello che oggi non si sapeva, e *«already inside the readiness score: do not
 subtract it again, and do not build a score of your own»*. Il commento della home ha anche la terza causa: quando il corpo

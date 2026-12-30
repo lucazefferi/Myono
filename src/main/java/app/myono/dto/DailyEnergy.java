@@ -29,11 +29,11 @@ package app.myono.dto;
  * lands — which is exactly what the athlete expected the tile to do.
  *
  * @param trainedKcal     what today's workouts cost, summed since the day of eating began: the
- *                        ACTIVE calories, the ones the food monitor subtracts; with {@link Scope#DAY}, the day's
+ *                        ACTIVE calories, the ones that raise what can be eaten past the target's own movement; with {@link Scope#DAY}, the day's
  *                        active calories from the phone plus those of the workouts it did not see
  * @param measured        whether all of the figure came from a device rather than from our estimate
  * @param totalKcal       the same workouts TOTAL, as a watch reports them: active plus the resting cost
- *                        of their minutes. The home draws the two halves in a small ring (28/09). With
+ *                        of their minutes. With
  *                        {@link Scope#DAY}, the day's active plus the resting the phone counted so far
  * @param scope           of what: today's workouts, or the whole day as the phone summed it (20/10)
  * @param waiting         the phone sends the day's calories, and today's have not arrived yet: the figures are the
@@ -45,7 +45,7 @@ public record DailyEnergy(int trainedKcal, boolean measured, int totalKcal, Scop
      * Di cosa parlano i numeri (20/10). {@link #TRAINING}: gli allenamenti di oggi, le loro attive e il riposo dei loro minuti,
      * com'era sempre. {@link #DAY}: il telefono collegato ha sommato la giornata - le attive di tutto il giorno (con gli
      * allenamenti che il telefono non ha visto) e il riposo fino a adesso; allora {@code trainedKcal} sono le attive del
-     * giorno, quelle che il monitor dei pasti toglie (Luca, 20/10: «le attive del giorno»).
+     * giorno (Luca, 20/10: «le attive del giorno»); alzano quanto si puo' mangiare solo oltre il movimento che l'obiettivo contiene.
      */
     public enum Scope { TRAINING, DAY }
 
@@ -65,91 +65,12 @@ public record DailyEnergy(int trainedKcal, boolean measured, int totalKcal, Scop
     }
 
     /**
-     * Il riposo dei minuti degli allenamenti: il totale meno le attive, mai sotto zero. E' la meta'
-     * azzurra dell'anello in home (Luca, 28/09: «un piccolo cerchio, con colore principale accentato
-     * per le attive e altro colore per le basali bruciate durante quel lasso di tempo»).
+     * Il riposo: dei minuti degli allenamenti, o della giornata fino a adesso con {@link Scope#DAY}. Il totale meno le
+     * attive, mai sotto zero.
      */
     public int basalKcal() {
         return Math.max(0, totalKcal - trainedKcal);
     }
-
-    /** Il raggio dell'anello piccolo, nel riquadro 36 per 36 del template, centrato in 18,18. */
-    private static final double R = 15;
-
-    /** Mezza ampiezza massima della sfumatura fra i due colori, in gradi. */
-    private static final double BLEND = 22;
-
-    /** Quanto dell'anello e' attivo, in gradi da mezzogiorno in senso orario. */
-    private double activeDegrees() {
-        int total = trainedKcal + basalKcal();
-        return total <= 0 ? 0 : 360.0 * trainedKcal / total;
-    }
-
-    /**
-     * Tutto l'anello e' attivo: non c'e' riposo da contare (un totale senza durata, o senza peso nel
-     * profilo). Allora niente arco e niente sfumature, un cerchio solo.
-     */
-    public boolean activeIsWhole() {
-        return activeDegrees() >= 359.5;
-    }
-
-    /**
-     * L'arco delle attive, da mezzogiorno in senso orario, come percorso SVG: dal server e come
-     * attributo, perche' la CSP non lascia scrivere uno stile nella pagina. Nullo quando non c'e' arco
-     * da disegnare (tutto attivo, o niente).
-     */
-    public String activePath() {
-        double a = activeDegrees();
-        return a <= 0.5 || activeIsWhole() ? null : arc(0, a);
-    }
-
-    /**
-     * Le due sfumature fra i colori, dove l'arco delle attive comincia (a mezzogiorno, dal riposo alle
-     * attive) e dove finisce (dalle attive al riposo). Luca, 28/09: *«non mettere stacco netto tra i
-     * colori ma sfumatura come l'anello della condizione»*. Un gradiente lineare su un tratto corto
-     * dell'anello: su un tratto corto la corda segue l'arco, e il colore passa senza scalino. Il tratto
-     * e' al piu' un terzo di ciascuno dei due archi, cosi' un arco piccolo resta del suo colore.
-     */
-    public RingBlend blendStart() {
-        double h = blendHalf();
-        return h <= 0 ? null : blend(-h, h);
-    }
-
-    /** La sfumatura dove finiscono le attive: vedi {@link #blendStart()}. */
-    public RingBlend blendEnd() {
-        double h = blendHalf();
-        double a = activeDegrees();
-        return h <= 0 ? null : blend(a - h, a + h);
-    }
-
-    private double blendHalf() {
-        double a = activeDegrees();
-        if (a <= 0.5 || activeIsWhole()) return 0;
-        return Math.min(BLEND, Math.min(a, 360 - a) / 3);
-    }
-
-    private static RingBlend blend(double from, double to) {
-        return new RingBlend(arc(from, to), num(x(from)), num(y(from)), num(x(to)), num(y(to)));
-    }
-
-    /** Un arco in senso orario da {@code from} a {@code to} gradi, zero a mezzogiorno. */
-    private static String arc(double from, double to) {
-        int large = to - from > 180 ? 1 : 0;
-        return "M" + num(x(from)) + " " + num(y(from))
-                + " A15 15 0 " + large + " 1 " + num(x(to)) + " " + num(y(to));
-    }
-
-    private static double x(double deg) { return 18 + R * Math.sin(Math.toRadians(deg)); }
-
-    private static double y(double deg) { return 18 - R * Math.cos(Math.toRadians(deg)); }
-
-    private static String num(double v) { return String.format(java.util.Locale.ROOT, "%.2f", v); }
-
-    /**
-     * Un tratto di sfumatura: il percorso e i due capi del gradiente, dal colore di prima a quello di
-     * dopo nel senso dell'anello.
-     */
-    public record RingBlend(String path, String x1, String y1, String x2, String y2) {}
 
     /** Whether anything has been recorded today at all: a workout, or the phone's day. */
     public boolean hasTraining() {

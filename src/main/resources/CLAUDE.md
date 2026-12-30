@@ -114,9 +114,11 @@ o `.nutrition-progress-track`, la scatola che si riempie è `.macro-fill` o `.ai
 disegna una regola sola, «THE PROGRESS BARS ARE TICKS» in `app.css` (`TheProgressBarsAreTicksTest`). Una barra nuova usa quelle scatole,
 non una sua. Vanno dal colore di dettaglio all'accento, misurati sulla pista intera; chi avvisa (la riserva del coach che finisce) dice
 i suoi due colori in `--bar-from` e `--bar-to`, mai in `background`. Gli anelli no. **All'ingresso le tacche si scoprono, ferme**
-(`ticks-fill`, un ritaglio): mai uno `scaleX`, che le stira. **Nel box del cibo «deficit» e «surplus» sono del quadrante** (28/12,
-`CalorieDial`: mangiato contro bruciato, solo con un dispositivo che somma la giornata): la distanza dall'obiettivo, accanto a lui, si
-dice «Ne restano».
+(`ticks-fill`, un ritaglio): mai uno `scaleX`, che le stira. **Nel box del cibo un conto solo** (30/12): mangiate su quelle
+che si possono mangiare, e sotto «Ne restano» o «Oltre di»; «deficit» e «surplus» stanno nel grafico dello storico. Il quadrante è di
+**«Energia istantanea»** in Home (`InstantEnergy`): quattro stati con le stesse misure, titolo e stato su una riga, guida di tre; una frase nuova
+si prova a 360 (DECISIONI 2026-12-30 (1)). Il quadrante sale con i tempi scritti da `paintDials`: una tacca nuova porta `data-at`. **«Cosa ho
+considerato» ha un'altezza sola**, qualunque cosa contenga, e mostra solo gli allenamenti che pesano ancora (2026-12-30 (2)).
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
@@ -349,18 +351,15 @@ mockup»*): ogni regola di Galassia nomina anche `:root[data-style="bento"]`, e 
 Bento nomina tutti e due. Sopra c'è il blocco «THE NEW BENTO» in fondo ad `app.css` (cartigli staccati, anello aperto, numeri in
 due colonne con le linee dei sette giorni). Quello che solo Bento disegna porta `only-bento`, nascosto altrove da una regola
 sola: lo stile si cambia senza ricaricare, quindi il markup c'è per tutti e due (`TheNewBentoTest`, DECISIONI 2026-12-15 (7)). **Dal 15/12 sera la Home di Bento è corta** (*«troppo lunga»*): la condizione accanto alle sue parole, Passi, Sonno e HRV (dal 15/12 notte Battito) in
-fila sopra «Bruciate oggi» (con `order`, il markup resta quello di Galassia), dal 20/12 le calorie come una linea arancione
-sui giorni chiusi, oggi escluso (`.burn-line`, `HomeLines.burn`), e la pastiglia di oggi larga in fondo (DECISIONI 2026-12-15 (11)). **Dal 15/12 notte la carta della condizione porta «Oggi»** e, sotto, il check-up fatto o da fare (`.readiness-today`, `only-bento`;
+fila sopra «Energia istantanea» (con `order`; fino al 30/12 c'era «Bruciate oggi»), e la pastiglia di oggi larga in fondo (DECISIONI 2026-12-15 (11)). **Dal 15/12 notte la carta della condizione porta «Oggi»** e, sotto, il check-up fatto o da fare (`.readiness-today`, `only-bento`;
 le parole della condizione sono `display: contents`, celle della sua griglia); **dal 17/12 finché il check-up è da fare «Oggi» è lui**, con «+N» per le sedute di oggi (`DayPlan.sessionsToday`), **e dal 20/12 è un avviso** su tutte e due le righe della colonna (`.checkup-alert`: il battito in un cerchio, «Check-up da fare», perché, «+N»; bordo e velo dell'accento), senza la porta sotto e senza la frase con il bottone sotto le tessere (Luca: *«rendilo un po' più simile a un avviso»*); **e dal 24/12 «Myono dice» senza un commento dice come iniziare la giornata** (`box-comment :: invite`, `dashboard.comment.startTheDay`; Luca: *«Myono dice vuoto non va bene»*), mai un riquadro vuoto, e fatto torna il carosello: le due carte a 16 punti dal bordo, l'anello e la
 sua parola con la stessa aria sopra, in mezzo e sotto, misurata sullo schermo; i pallini dicono il carosello. **E Passi, Sonno e
 Battito disegnano dati veri**: le sette colonne dei passi, i gradini della notte e le dodici colonne del battito vengono dal server
 (`PhoneShapes`, `fragments/phone-shapes`), uguali in grande nelle loro pagine; un grafico nuovo di una tessera fa lo stesso, mai un
 disegno di prova (DECISIONI 2026-12-15 (15)). **Ogni tessera ha la stessa aria sopra e sotto, 9 punti dall'inchiostro al bordo** (*«stessi bordi sopra e sotto»*), misurata sullo schermo e non letta dalle regole: un'etichetta o un arco aperto tengono spazio vuoto loro (DECISIONI 2026-12-15 (14)).
 **In Home l'alone del Feed sta solo sotto «Myono dice»** (15/12, Luca: *«Effetto neon solo a card condizione e box
-myono dice»*; dal 20/12 la condizione e «Bruciate oggi» non hanno più scatola, né fondo né bordo né foto né alone: *«Rimuovi box di
-sfondo non solo alone neon»*, `TheHomeTilesGlowLikeTheFeedTest`): il gettone `--neon-under`; un'altra tessera della Home non lo prende. **L'anello delle calorie non ha
-alone** (*«Elimina effetto neon, mantieni gradiente»*), e
-«Myono dice» porta le tre stelline nell'angolo (DECISIONI 2026-12-15 (5)).
+myono dice»*; dal 20/12 la condizione non ha più scatola, né fondo né bordo né foto né alone: *«Rimuovi box di
+sfondo non solo alone neon»*, `TheHomeTilesGlowLikeTheFeedTest`): il gettone `--neon-under`; un'altra tessera della Home non lo prende. «Myono dice» porta le tre stelline nell'angolo (DECISIONI 2026-12-15 (5)).
 **In Galassia i pieni sono vetro** (14/11), **e in Bento** (15/12): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
 `--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). **Dal 16/12 il vetro è lucido e liscio** (Luca: *«lucido
 ma liscio non bombato»*, *«riflesso netto»*): tinta piatta, riflesso netto sulla metà alta, niente bagliori radiali. **Dal 19/12 il colore è pieno e saturo** (Luca: *«sembra solo uva»*, poi il mock 3a): una sfumatura del colore schiarito in alto

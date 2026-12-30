@@ -359,7 +359,7 @@ invece di scrivere i suoi millisecondi, si spegne con «riduci movimento», anim
 si misura su Android prima di andare su `main` (la home che scattava, `docs/DECISIONI.md` 2026-09-29 (7)). Non
 si anima mai un testo mentre lo si legge, e della barra in basso solo due cose: la campana, e **la barra che si stringe
 scorrendo** (Luca, 02/11), l'unica eccezione al «solo `transform` e `opacity`» - larghezza, altezza e margini, perché un
-`transform` sulla barra fissa la fa arrancare (2026-11-02 (16)). **La seconda eccezione è l'onda delle barre di avanzamento** (02/12): si scopre con un `clip-path` sul suo
+`transform` sulla barra fissa la fa arrancare (2026-11-02 (16)). E il quadrante dell'energia cambia `color` a scatti, due volte in una salita (30/12). **La seconda eccezione è l'onda delle barre di avanzamento** (02/12): si scopre con un `clip-path` sul suo
 `::before`, e la pista che la segue sposta `left` e `width` sull'`::after`: strisce alte dieci punti, due secondi e mezzo al primo
 ingresso, perché uno `scaleX` sulla scatola stirava le gobbe; le lineette della barra delle calorie (24/12) si scoprono allo stesso
 modo (`ticks-fill`). **La terza è l'anello di Bento** (15/12): la tela si scopre lungo l'arco con un angolo in una maschera conica, una volta (DECISIONI 2026-12-15 (10)). Il primo uso: la seduta

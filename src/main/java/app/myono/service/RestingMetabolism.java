@@ -84,6 +84,16 @@ public final class RestingMetabolism {
     /** Il riposo della vita di tutti i giorni, come multiplo del metabolismo a riposo: quello di Garmin. */
     public static final double DAILY_LIFE_FACTOR = 1.2;
 
+    /**
+     * The movement a day's target already holds: the activity factor of the profile beyond the resting of an ordinary day.
+     * Active calories up to here are inside the target, and only what goes past it raises it ({@code CalorieBalance}, 30/12).
+     */
+    public static int movementInTheTarget(AthleteProfile profile) {
+        Double resting = kcalPerDay(profile);
+        return resting == null ? 0
+                : (int) Math.round(resting * Math.max(0, profile.activityFactor() - DAILY_LIFE_FACTOR));
+    }
+
     /** Il riposo al minuto: quello che costa un minuto di un allenamento anche da fermi. */
     public static Double baseKcalPerMinute(AthleteProfile profile) {
         Double resting = kcalPerDay(profile);

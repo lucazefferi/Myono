@@ -39,10 +39,27 @@ class TheEnergyQueryReadsNumericIT extends DatabaseIntegrationTestBase {
                 VALUES (?, ?, 'WATCH', ?, now(), 'RUNNING', 3600, 10000.5, 150.0)
                 """, UUID.randomUUID(), athlete, UUID.randomUUID().toString());
 
-        var rows = activities.energySince(athlete, Instant.now().minusSeconds(86_400));
+        var rows = activities.energyBetween(athlete, Instant.now().minusSeconds(86_400), Instant.now().plusSeconds(60));
 
         assertThat(rows).hasSize(1);
         assertThat(rows.get(0).distanceMeters()).isEqualTo(10000.5);
         assertThat(rows.get(0).elevationGainMeters()).isEqualTo(150.0);
+    }
+
+    @Test
+    @DisplayName("yesterday's day stops where today's begins: today's run is not in it")
+    void theDayHasAnEnd() {
+        jdbc.update("DELETE FROM users");
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "ieri");
+        Instant boundary = Instant.parse("2026-12-30T03:00:00Z");
+        for (Instant start : new Instant[] {boundary.minusSeconds(1), boundary}) {
+            jdbc.update("""
+                    INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s)
+                    VALUES (?, ?, 'WATCH', ?, ?, 'RUNNING', 3600)
+                    """, UUID.randomUUID(), athlete, UUID.randomUUID().toString(), java.sql.Timestamp.from(start));
+        }
+
+        assertThat(activities.energyBetween(athlete, boundary.minusSeconds(86_400), boundary)).hasSize(1);
+        assertThat(activities.energyBetween(athlete, boundary, boundary.plusSeconds(86_400))).hasSize(1);
     }
 }

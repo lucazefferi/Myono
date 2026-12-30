@@ -16,6 +16,9 @@ import java.util.Set;
  * dolori, infortuni [...] No, le calorie lasciamole fuori»</i>): i pasti di ieri non tolgono più niente, un dolore aperto
  * di fascia media o forte e un infortunio aperto sì.
  *
+ * <p><b>Dal 30/12 anche i pasti, ma solo come «Energia istantanea»</b> (Davide: <i>«Energia verde -0 condizione, arancione -5,
+ * rossa -10. Grigia -0»</i>): quello che si è mangiato fra ieri e oggi contro quello che si è bruciato, dentro al tetto.
+ *
  * <p>Li calcola {@code Condition}; li sottrae {@link DashboardSummary#readiness()}, così l'anello, la frase sotto, la «?»
  * e i coach dicono la stessa cifra.
  *
@@ -28,12 +31,15 @@ import java.util.Set;
  *                per il sonno, e «Cosa ho guardato» non lo dice «in ordine» come se fosse fatto
  * @param pain    il numero del dolore aperto più forte, da 0 (nessuno) a 10: toglie {@link #PER_PAIN_POINT} punti per punto,
  *                fuori da {@link #MOST} (01/12)
+ * @param energy  «Energia istantanea», per la sua tessera, o null dove non c'è: senza peso e senza dispositivo. Non è fra le
+ *                {@link Source}: i pasti non scritti la portano a «In attesa», e l'impronta dei consigli della home, che legge
+ *                le fonti mancanti, li farebbe riscrivere al modello ogni volta
  */
 public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.time.Instant checkUp,
-        boolean checkUpToday, int pain) {
+        boolean checkUpToday, int pain, InstantEnergy.State energy) {
 
     /**
-     * Le sottrazioni del sonno, del check-up, dei passi e dell'infortunio non vanno oltre questo, tutte insieme: il carico resta
+     * Le sottrazioni del sonno, del check-up, dei passi, dell'energia e dell'infortunio non vanno oltre questo, tutte insieme: il carico resta
      * la base. Il dolore no (01/12): ha la sua regola, {@link #PER_PAIN_POINT}.
      */
     public static final int MOST = 30;
@@ -75,7 +81,9 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
          */
         PAIN_MILD(0), PAIN_MODERATE(0), PAIN_STRONG(0),
         /** Un infortunio aperto: com'era, dentro al tetto (01/12, Luca: «infortunio deve rimanere come prima»). */
-        INJURY(10);
+        INJURY(10),
+        /** «Energia istantanea» gialla e rossa (30/12, Davide); verde e grigia non tolgono niente. */
+        ENERGY_LOW(5), ENERGY_EMPTY(10);
 
         private final int points;
 
@@ -99,6 +107,12 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
      */
     public ConditionToday(List<Reason> reasons, Set<Source> missing) {
         this(reasons, missing, null, !missing.contains(Source.CHECK_UP), 0);
+    }
+
+    /** Without the energy: who did not read it. */
+    public ConditionToday(List<Reason> reasons, Set<Source> missing, java.time.Instant checkUp, boolean checkUpToday,
+            int pain) {
+        this(reasons, missing, checkUp, checkUpToday, pain, null);
     }
 
     /**
@@ -128,7 +142,7 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
      * One tile of «Il resto di oggi» in the condition sheet (21/12, the confirmed mock): what it is, its icon, how it stands
      * and the word that says so, all without points.
      *
-     * @param part  SLEEP, CHECK_UP, STEPS or PAIN: the suffix of its name
+     * @param part  SLEEP, CHECK_UP, STEPS, PAIN or ENERGY: the suffix of its name
      * @param icon  the icon it wears
      * @param state fine, weighing on today, or saying nothing
      * @param word  the suffix of the word under the name
@@ -138,9 +152,19 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         public enum State { FINE, WEIGHS, MISSING }
     }
 
-    /** Sleep, check-up, steps and pains: what weighs wins over what is missing, and each part names what weighs. */
+    /** Sleep, check-up, steps, pains and energy: what weighs wins over what is missing, and each part names what weighs. */
     public List<Tile> tiles() {
-        return List.of(sleepTile(), checkUpTile(), stepsTile(), painTile());
+        List<Tile> four = List.of(sleepTile(), checkUpTile(), stepsTile(), painTile());
+        return energy == null ? four : java.util.stream.Stream.concat(four.stream(), java.util.stream.Stream.of(energyTile()))
+                .toList();
+    }
+
+    private Tile energyTile() {
+        return new Tile("ENERGY", "bolt", switch (energy) {
+            case READY -> Tile.State.FINE;
+            case LOW, EMPTY -> Tile.State.WEIGHS;
+            case UNKNOWN -> Tile.State.MISSING;
+        }, "ENERGY_" + energy.name());
     }
 
     private Tile sleepTile() {

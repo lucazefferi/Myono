@@ -4014,28 +4014,6 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
    colonna e la casella vuota in fondo alla riga. Qui c'era la coppia .is-skipped/.set-skipped, che
    la diceva a parole sotto ai numeri. */
 
-/* "estimate", on the expenditure tile. Quiet, but present on the number itself rather than only in
-   the note below - somebody reading the tile alone must still see it.
-
-   Called .tile-flag and not .tile-warn, which is what it was. That name already belonged to the
-   modifier forty lines above - the border and glow a tile gets when the week is spiking - and this
-   rule, being later, won. So on exactly the weeks the warning was meant for, the "this week"
-   tile stopped being a tile: it took display:inline-block, border-radius:999px, 9px type and 1px
-   of padding, shrank to fit its own text and rendered as a pill. Two unrelated things, one class
-   name, and the collision only showed above 150%. */
-.tile-flag {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 1px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
 /* One line per discipline under the percentage: "1 / 3 palestra", "7,5 / 12 km corsa". The
    percentage says how the week is going; these say which half of it is behind. */
 /*
@@ -7934,6 +7912,13 @@ body button.gauge-open:active { box-shadow: none; }
 /* The condition sheet: a part title, then one row per workout (name, day and time, the words), then the rest as text. */
 .condition-sheet-part { margin: 16px 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
 .condition-sheet-part:first-child { margin-top: 0; }
+/* One height whatever it holds (30/12, Davide: «deve rimanere grande uguale»): the ceiling every sheet has, reached with four
+   workouts. With fewer the tiles share what is left, so nothing is empty at the foot; with more the body scrolls. */
+#condizione:modal, #condizione .condition-sheet { height: min(92dvh, 860px); }
+.condition-sheet .record-sheet-body { flex: 1 1 auto; display: flex; flex-direction: column; }
+.condition-sheet .record-sheet-body > * { flex: none; }
+.condition-sheet .condition-tiles { flex: 1 0 auto; grid-auto-rows: minmax(max-content, 1fr); }
+.condition-sheet .condition-tile-ico { margin-bottom: auto; }
 /* The condition sheet as the confirmed mock (21/12): a row per workout with its silhouette, five dots for its weight and a bar
    of ticks for its recovery; then four tiles for the rest of today. Recovery and tiles say how things stand in the three
    semantic tokens: --over still weighs, --warn nearly there, --ok fine. */
@@ -7973,7 +7958,6 @@ body button.gauge-open:active { box-shadow: none; }
 .condition-workout-word { font-size: 13px; text-align: right; }
 .condition-workout-word.is-still { color: var(--over); }
 .condition-workout-word.is-mostly_back { color: var(--warn); }
-.condition-workout-word.is-back { color: var(--ok); }
 .condition-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7990,6 +7974,8 @@ body button.gauge-open:active { box-shadow: none; }
   border: 1px solid var(--line-soft);
   border-radius: 12px;
 }
+/* An odd tile at the end takes the whole row. */
+.condition-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .condition-tile-ico { width: 32px; height: 32px; margin-bottom: 4px; }
 .condition-tile-ico .ico { display: block; width: 16px; height: 16px; }
 .condition-tile-name { font-size: 15px; }
@@ -8979,24 +8965,8 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   letter-spacing: 1.3px;
   color: var(--mut2);
 }
-/* La testata e' il disegno del mock del bento (29/09): a sinistra il titolo e il numero grande col suo bersaglio; a
-   destra, quando l'allenamento e' costato qualcosa, le due righe piccole con una linea verticale in mezzo.
-   minmax(0, 1fr) su tutte e due le colonne: il minimo implicito di `1fr` e' il contenuto, e una colonna larga quanto
-   «ALLENAMENTO (ATTIVE)» spingerebbe la carta fuori dal telefono senza dirlo (`body { overflow-x: clip }`).
-   Con la spiegazione aperta il blocco di sinistra prende la riga intera, e le righe scendono sotto: aperta sono
-   quattro paragrafi, e in mezza carta sarebbero quattro colonne di parole singole. */
-.nutrition-head-split {
-  display: grid;
-  /* Dal 01/12 la sinistra più larga: accanto al numero c'è «di 2600 kcal», e l'anello che stava lì non c'è più. */
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: center;
-  column-gap: 16px;
-  row-gap: 16px;
-}
 .nutrition-hero-main { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; }
 .nutrition-hero-text { display: flex; flex-direction: column; gap: 4px; flex: 0 1 auto; min-width: 0; }
-.nutrition-hero-main:has(.nutrition-explain[open]) { grid-column: 1 / -1; }
-.nutrition-kcal-net { display: block; }
 /* Largo quanto la sua scritta: largo come la colonna, il bersaglio del tocco starebbe anche sotto al numero. */
 .nutrition-hero-main .nutrition-explain > summary { width: fit-content; }
 /* Il titolo e' l'etichetta del numero: in condensato maiuscolo e grigio, come nel mock. */
@@ -9011,35 +8981,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .nutrition-hero-main .nutrition-kcal { white-space: nowrap; }
 .nutrition-hero-main .nutrition-kcal-value { font-size: 40px; font-weight: 400; line-height: 1.05; }
 .nutrition-hero-main .nutrition-kcal-target { font-size: 14px; letter-spacing: 0; }
-.nutrition-kcal-parts {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-  padding-left: 8px;
-  border-left: 1px solid var(--line);
-}
-.nutrition-kcal-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.nutrition-kcal-label {
-  font-family: var(--cond);
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 9.5px;
-  letter-spacing: .6px;
-  line-height: 1.25;
-  text-transform: uppercase;
-  color: var(--mut);
-}
-/* Gli addendi: grigi e piccoli dal 01/12 (Luca, sul mock: «Attive e assunte più piccole e in grigio, non grassettate») - il
-   colore resta al netto, l'unica cifra accesa. Erano l'inchiostro normale a 17. */
-.nutrition-kcal-partvalue {
-  color: var(--mut);
-  flex: 0 0 auto;
-  font-size: 15px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
 .nutrition-no-target { margin: 8px 0 0; font-size: 12.5px; }
 
 /* ---------- IL BOX DEL MOCK DEL 01/12 ----------
@@ -9090,7 +9031,7 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 }
 .macro-fill:not(.fill-100),
 .ai-left-fill:not(.fill-100) { width: round(down, calc(var(--f, 100) * 1%), 8px); }
-/* Oltre l'obiettivo la barra resta nel colore della tavolozza, ed è arancione solo il numero delle calorie effettive (Luca,
+/* Oltre l'obiettivo la barra resta nel colore della tavolozza, ed è arancione solo il numero grande (Luca,
    01/12: «la barra delle calorie deve rimanere color palette e diventa arancio solo il numero delle calorie effettive quando
    sforano»). */
 .nutrition-hero-main .nutrition-kcal-value.is-over { color: var(--over); }
@@ -9102,68 +9043,69 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   font-size: 13px;
   color: var(--mut);
 }
-/* ---------- THE DIAL OF THE BALANCE (28/12) ----------
-   In the place of the two small rows, when a device sums the whole day (CalorieDial). Eighty-eight points wide (Davide: «più
-   piccolo»): at 360 the title and «di 2600 kcal» keep their line beside it. Green around even, red at the two ends: the shade
-   is a class from the server, and the ticks, the edge and the light behind the needle take it as their colour. */
-.nutrition-head-split.has-dial { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
-.nutrition-dial { display: block; justify-self: end; width: 88px; }
-.nutrition-dial svg { display: block; width: 100%; height: auto; overflow: visible; }
-.nutrition-dial .is-off { color: color-mix(in srgb, var(--ink) 20%, transparent); }
-.nutrition-dial .is-0 { color: var(--ok); }
-.nutrition-dial .is-1 { color: color-mix(in oklch, var(--warn) 25%, var(--ok)); }
-.nutrition-dial .is-2 { color: color-mix(in oklch, var(--warn) 50%, var(--ok)); }
-.nutrition-dial .is-3 { color: color-mix(in oklch, var(--warn) 75%, var(--ok)); }
-.nutrition-dial .is-4 { color: var(--warn); }
-.nutrition-dial .is-5 { color: color-mix(in oklch, var(--danger) 25%, var(--warn)); }
-.nutrition-dial .is-6 { color: color-mix(in oklch, var(--danger) 50%, var(--warn)); }
-.nutrition-dial .is-7 { color: color-mix(in oklch, var(--danger) 75%, var(--warn)); }
-.nutrition-dial .is-8 { color: var(--danger); }
-.nutrition-dial-ticks line { stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
-.nutrition-dial path { fill: none; stroke-linecap: round; }
-.nutrition-dial-rail { stroke: color-mix(in srgb, var(--ink) 10%, transparent); stroke-width: 3.6; }
-.nutrition-dial-edge { stroke: currentColor; stroke-width: 2.4; }
-.nutrition-dial .nutrition-dial-sweep { stroke-width: 15.5; stroke-linecap: butt; }
-.nutrition-dial-dim { stop-color: currentColor; stop-opacity: 0; }
-.nutrition-dial-lit { stop-color: currentColor; stop-opacity: .55; }
-.nutrition-dial-base { stop-color: var(--ink); stop-opacity: .5; }
-.nutrition-dial-tip { stop-color: var(--ink); }
-.nutrition-dial-needle { transform-box: view-box; transform-origin: 64px 63px; }
-.nutrition-dial-disc { fill: rgb(0 0 0 / .28); stroke-width: 1.2; }
-.nutrition-dial-rim-top { stop-color: var(--ink); stop-opacity: .5; }
-.nutrition-dial-rim-foot { stop-color: var(--ink); stop-opacity: .1; }
-.nutrition-dial text {
-  fill: var(--ink);
-  font-family: var(--sans);
-  font-size: 22.5px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.4px;
-  text-anchor: middle;
-}
-.nutrition-dial text.is-long { font-size: 19px; }
-.nutrition-dial-side {
-  display: flex;
+/* ---------- «ENERGIA ISTANTANEA» (30/12) ----------
+   Under steps, sleep and heart (Davide): the name and the state on the left, the dial in the middle, what it means on the right:
+   one row, with the same air over and under it («Titolo così in alto non mi piace, aumenta troppo il margine superiore»). The
+   ring, the needle and its light are the old dial of the balance (28/12), «ricicla solo ghiera, lancetta e suo effetto»; every
+   lit part takes the colour of the state.
+   One scale for the four faces («revisione tipografica»): the name 11/16, the state 30/32, as wide as its column, what it means
+   13/18 on three lines, the note 10/16. Nothing wraps but the guide, and the card is as tall in every state. */
+.energy-now {
+  --state: var(--ok);
+  --dial-for: calc(var(--motion-big) * 3);
+  position: relative;
+  display: grid;
+  /* Each column as wide as what it holds, and what is left goes in equal parts on the two sides of the dial (72 to 104 wide). */
+  grid-template-columns: auto minmax(72px, 104px) 88px;
   justify-content: space-between;
-  padding: 0 8px;
-  font-family: var(--cond);
-  font-size: 10.5px;
-  letter-spacing: .6px;
-  line-height: 16px;
-  text-transform: uppercase;
-  color: var(--mut);
+  align-items: center;
+  gap: 8px;
+  color: var(--state);
 }
-.nutrition-dial-side b { font-weight: 400; color: var(--ink); }
-.nutrition-dial-side i { font-style: normal; }
-/* The needle settles onto its value, with its light coming up behind it. */
+.energy-now.is-low { --state: var(--warn); }
+.energy-now.is-empty { --state: var(--danger); }
+.energy-now.is-unknown { --state: var(--mut); }
+.energy-explain { position: absolute; top: 0; right: 0; z-index: 2; }
+.energy-now > .energy-explain > summary { width: 44px; height: 44px; min-height: 0; padding: 8px; justify-content: flex-end; align-items: flex-start; }
+.energy-explain .explain-mark { width: 16px; height: 16px; font-size: 11px; }
+.energy-name { font-size: 11px; line-height: 16px; text-transform: uppercase; white-space: nowrap; color: var(--ink); }
+.energy-side { display: grid; gap: 4px 0; }
+.energy-state { font-size: 30px; font-weight: 500; line-height: 32px; white-space: nowrap; color: var(--state); }
+.energy-basis { font-size: 10px; line-height: 16px; white-space: nowrap; color: var(--mut); }
+.energy-what { min-height: 54px; margin: 0; display: flex; align-items: center; font-size: 13px; line-height: 18px; text-wrap: balance; color: var(--ink); }
+.energy-dial { display: block; width: 100%; height: auto; overflow: visible; }
+.energy-dial path { fill: none; stroke-linecap: round; }
+.energy-ticks line { stroke: color-mix(in srgb, var(--ink) 20%, transparent); stroke-width: 1.9; stroke-linecap: round; }
+.energy-ticks line.is-lit { stroke: currentColor; }
+.energy-rail { stroke: color-mix(in srgb, var(--ink) 10%, transparent); stroke-width: 3.6; }
+.energy-edge { stroke-width: 2.4; }
+.energy-dial .energy-sweep { stroke-width: 15.5; stroke-linecap: butt; }
+.energy-dim { stop-color: currentColor; stop-opacity: 0; }
+.energy-half { stop-color: currentColor; stop-opacity: .55; }
+.energy-lit { stop-color: currentColor; }
+.energy-base { stop-color: var(--ink); stop-opacity: .5; }
+.energy-tip { stop-color: var(--ink); }
+.energy-foot { stop-color: var(--ink); stop-opacity: .1; }
+.energy-needle { transform-box: view-box; transform-origin: 64px 63px; }
+.energy-hub { fill: rgb(0 0 0 / .28); stroke-width: 1.2; }
+.energy-bolt { stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+/* The needle climbs from the bottom of the red to its value, and the dial goes red, yellow and green as it passes them (30/12,
+   Davide: «passando da rosso a arancio a verde in base a dove si ferma»). Where it starts and when it passes a tick or a colour
+   depend on the value, and app.js writes them (--dial-*, paintDials). The curve is the parabola those times are worked out on. */
 @media (prefers-reduced-motion: no-preference) {
-  .nutrition-dial.is-visible .nutrition-dial-needle { animation: dial-settle calc(var(--motion-big) * 2) var(--ease-snap) both; }
-  .nutrition-dial.is-visible .nutrition-dial-trail { animation: dial-light var(--motion-big) linear var(--motion-big) both; }
+  .energy-now.is-visible .energy-needle { animation: dial-climb var(--dial-for) cubic-bezier(.333, .667, .667, 1) both; }
+  .energy-now.is-visible .energy-trail { animation: dial-light var(--motion-big) linear var(--dial-for) both; }
+  .energy-now.is-visible .energy-ticks .is-lit { animation: dial-tick 1ms linear var(--dial-at, 0s) both; }
+  .energy-now.is-visible .energy-dial {
+    animation: dial-red var(--dial-red, 0s) linear backwards, dial-yellow var(--dial-yellow, 0s) linear var(--dial-red, 0s);
+  }
 }
-.nutrition-dial-needle.is-left { --from: 30deg; }
-.nutrition-dial-needle.is-right { --from: -30deg; }
-@keyframes dial-settle { from { transform: rotate(var(--from)); } }
+@keyframes dial-climb { from { transform: rotate(var(--dial-from, 0deg)); } }
 @keyframes dial-light { from { opacity: 0; } }
-/* What it is made of: eaten, resting, active, each on one line with its figure (29/12: two lines did not leave room for the box). */
+@keyframes dial-tick { from { stroke: color-mix(in srgb, var(--ink) 20%, transparent); } }
+@keyframes dial-red { from, to { color: var(--danger); } }
+@keyframes dial-yellow { from, to { color: var(--warn); } }
+/* What was burned: the total, resting and active, each on one line with its figure (29/12: two lines did not leave room for the box). */
 .nutrition-spent {
   display: flex;
   justify-content: space-between;
@@ -9175,8 +9117,8 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .nutrition-spent > div { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
 .nutrition-spent dt { font-family: var(--cond); font-size: 10.5px; letter-spacing: .6px; line-height: 20px; text-transform: uppercase; color: var(--mut); }
 .nutrition-spent dd { margin: 0; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; color: var(--ink); }
-.nutrition-gap.is-deficit .nutrition-gap-kcal { color: var(--accent-2-text); }
-.nutrition-gap.is-surplus .nutrition-gap-kcal { color: var(--over); }
+.nutrition-gap .nutrition-gap-kcal { color: var(--accent-2-text); }
+.nutrition-gap.is-over .nutrition-gap-kcal { color: var(--over); }
 /* Tre caselle in fila, una per macro: l'anello con la percentuale dentro, il nome con la sua icona, «150 / 185 g». */
 .macro-rings { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .macro-ring { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 4px; text-align: center; }
@@ -14084,12 +14026,10 @@ h3.session-exercise-name {
 /* ---------- l'andamento di calorie, passi e sonno dal telefono (23/10) ----------
    La curva e l'elenco sono quelli del trend carichi qui sopra: «stesso stile dei grafici». */
 
-/* La casella della home che porta alla pagina: un collegamento steso sopra la casella, e il «?» delle calorie sopra
-   di lui (una piega non sta dentro a un <a>). Fuori dalla griglia delle caselle, perche' e' posizionato. */
+/* La casella della home che porta alla pagina: un collegamento steso sopra la casella. Fuori dalla griglia delle caselle, perche' e' posizionato. */
 .tile.has-history { position: relative; }
 .tile-open { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .tile-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tile.has-history .tile-explain { position: relative; z-index: 2; }
 
 /* Le pastiglie: tutta la riga, una per numero; quella della pagina piena nell'accento. Dal 09/12 sono cinque, con
    l'icona sopra la parola: in fila, a 360, «Calorie» e «Battito» uscivano dalla pastiglia. */
@@ -18716,7 +18656,6 @@ label.error-page-menu {
 .condition-numbers .tile-small { display: flex; flex-direction: column; justify-content: center; }
 .condition-numbers .tile-small .tile-hint-line { display: block; white-space: nowrap; }
 /* Passi o sonno da solo prende la fila, anche con la carta «Oggi» sotto (06/12). */
-.condition-numbers .tile-wide + .tile-small:is(:last-child, :has(+ .today-carousel:last-child)),
 .condition-numbers .tile-small:first-child:last-child { grid-column: 1 / -1; }
 .condition-numbers .tile-label { font-size: 9.5px; letter-spacing: .7px; line-height: 1.25; }
 .condition-numbers .tile-label > .ico { width: 12px; height: 12px; }
@@ -18735,14 +18674,6 @@ label.error-page-menu {
    si allarga per una parola: cede lei, non la carta. */
 .condition-numbers .tiles > .tile-small { min-width: 0; }
 .condition-numbers .tile-small.is-empty .tile-hint { font-size: 10.5px; line-height: 1.3; }
-/* Con passi e sonno le due schede con la foto si abbassano, e la fila si apre sotto («si fanno un
-   pochino piu' basse le card e si fa spazio li'», 28/09). */
-.condition-numbers .tiles-with-pair .tile-wide { padding: 4px 8px 8px; }
-.condition-numbers .tiles-with-pair .tile-wide .tile-value b { font-size: 16px; }
-.condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 10.5px; }
-/* E con passi e sonno le righe strette sulla loro scrittura (30/09). */
-.condition-numbers .tiles-with-pair .tile-wide .tile-value { line-height: 1; }
-
 /* LE FOTO. Bianco e nero morbido gia' nel file, quindi qui c'e' solo quanto si vedono: poco, perche'
    sono uno sfondo e non un soggetto - «devono essere meno visibili, altrimenti non fungono piu' da
    sfondo ma catturano l'attenzione». Nessuna tinta e nessuna sfumatura di colore sopra: le fasce di
@@ -18760,25 +18691,6 @@ label.error-page-menu {
   mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
   pointer-events: none;
 }
-.tile-photo { position: relative; overflow: hidden; isolation: isolate; }
-.tile-photo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: center / cover no-repeat;
-  /* Come nella versione del mock che andava bene (28/09: «falle come nello screen vecchio»): la foto
-     senza filtri. Le prove piu' scure - la foto scurita, poi
-     la scheda quasi nera - sono state tolte: «sono troppo scure». Al 15% come nel mock, sul fondo
-     scuro della scheda (sotto, .condition-numbers .tile). */
-  opacity: .15;
-  pointer-events: none;
-}
-/* «Bruciate in allenamento»: l'uomo che fa i bicipiti (Luca, 03/10, scelta fra bicipiti e squat dal mock: «Usa foto curl
-   bicipiti»). Ritagliata sulla parte destra della foto della palestra, dove stanno il viso e il manubrio: la tessera e'
-   quasi quadrata. Era uno scatto di corsa, come la tessera accanto. */
-.tile-burn::before { background-image: url('/img/home/condizione-bicipiti.webp'); }
-
 /* IL CAROSELLO DI «OGGI» (06/12, Luca: «La pastiglia attività in programma oggi portala sotto le altre e falla un po' più bassa» e
    «voglio che la pastiglia abbia possibilità di scorrere lateralmente come in carosello mostrando le prossime sedute programmate,
    senza ricaricare la pagina»). Sotto l'anello e i numeri, larga tutta la carta: una scheda per seduta (readiness-hero ::
@@ -18906,71 +18818,11 @@ label.error-page-menu {
    (`kcal`, in larghezza e altezza): le cifre e le etichette crescono con la sua larghezza, e l'anello prende
    tutto il resto - a sinistra sul filo dell'icona della voce, con le cifre a destra sul bordo interno - fino a
    dove lo ferma l'altezza. */
-.condition-numbers .tiles > .tile-wide { align-self: stretch; }
-.condition-numbers .tile-burn { display: flex; flex-direction: column; }
-/* Quello che avanza nella tessera sta metà sopra la cifra e metà sotto il piede (30/09): con il piede spinto in fondo la riga
-   si staccava dalla cifra, con la cifra in alto il vuoto finiva in fondo. Cifra e righe restano un blocco solo, a metà. */
-.condition-numbers .tile-burn > .tile-value { margin-top: auto; }
-.condition-numbers .tile-burn > .tile-value + .tile-foot { margin-bottom: auto; }
-/* IL CERCHIO E LE INFORMAZIONI HANNO LA STESSA ALTEZZA (Luca, 28/09, cerchiando il cerchio piccolo fra la riga
-   di «232» e quella di «nostra stima»: il cerchio grosso come le informazioni, allineato al bordo alto e a
-   quello basso). Due colonne di una griglia: il cerchio, quadrato, prende la larghezza che le cifre lasciano
-   (fino all'altezza della riga), le informazioni a destra si allungano fino alla sua altezza e si dividono lo
-   spazio - la cifra in alto sul bordo alto del cerchio, «nostra stima» in basso sul suo bordo basso. Le cifre
-   crescono in modo che l'altezza naturale delle informazioni e il diametro del cerchio quasi coincidano. Il
-   riquadro dell'anello e' stretto sul cerchio (viewBox 1,85 - 34,15: il raggio 15 piu' meta' del tratto), cosi'
-   il bordo del cerchio e' il bordo dell'elemento. */
-.kcal-row { flex: 1 1 0; min-height: 46px; container: kcal / size; display: grid;
-  grid-template-columns: minmax(42px, 1fr) auto; align-content: center; align-items: stretch;
-  column-gap: clamp(7px, 5cqw, 10px); margin-top: 4px; }
-.kcal-ring { justify-self: start; align-self: center; width: 100%; max-width: min(100cqh, 92px); aspect-ratio: 1;
-  height: auto; overflow: visible;
-  /* Pieni dal 30/09 («colori accesi come nel mock»): erano mescolati al fondo della carta, al 78 e al 72 per cento. */
-  --kcal-active: var(--accent);
-  --kcal-basal: var(--accent-2); }
-.kcal-ring circle, .kcal-ring path { fill: none; stroke-width: 2.3; stroke-linecap: butt; }
-/* Il disegno all'apertura, come l'anello grande e senza il suo battito: la maschera e' un
-   cerchio bianco intero (il tratto piu' largo dell'anello, e due unita' oltre il resto per non lasciare un
-   filo alla giuntura), che a riposo copre tutto; `from` senza `to`, come `gauge-draw`: il valore d'arrivo e'
-   quello scritto qui. Stessa durata e stessa curva dell'anello grande, cosi' si chiudono insieme. */
-.kcal-ring .kcal-reveal { fill: none; stroke: #fff; stroke-width: 8; stroke-dasharray: 95 95; stroke-dashoffset: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .tile-burn.is-visible .kcal-ring .kcal-reveal { animation: kcal-draw 2.5s cubic-bezier(.2, .75, .3, 1); }
-}
-@keyframes kcal-draw { from { stroke-dashoffset: 95; } }
-.kcal-ring circle { transform: rotate(-90deg); transform-origin: 18px 18px; }
-.kcal-ring-basal { stroke: var(--kcal-basal); }
-.kcal-ring-active { stroke: var(--kcal-active); }
-.kcal-stop-active { stop-color: var(--kcal-active); }
-.kcal-stop-basal { stop-color: var(--kcal-basal); }
-/* Il totale al peso delle altre cifre, non in grassetto (31/10, «Togli il grassetto...»; la scorciatoia `font:` era sfuggita
-   alla pulizia, Luca 02/11: «quella cifra lì continua ad essere grassettata grossa come prima»), e piu' piccolo: 8,5 unita'
-   dell'anello sono la misura delle cifre accanto. */
-.kcal-ring-total { font: 400 8.5px var(--sans); fill: var(--ink); font-variant-numeric: tabular-nums; }
-/* Le due righe rientrano, sopra e sotto, del 6% dell'altezza della riga dell'anello (07/12, Luca: «aumenta un po i margini
-   superiori e inferiori di calorie attive e basali, devono essere più vicine alla mediana orizzontale del cerchio»): erano sui
-   bordi del cerchio. In proporzione e non in punti, perche' la riga va da 117 a 134 e il cerchio da 53 a 78 fra 360 e 430, e lo
-   spazio fra le due cifre con lui: a 360 ne restano 9. Misurato in Chromium: il centro di ogni cifra a 21 dalla mezzeria del
-   cerchio a 430 (era 29), a 16 a 390 (era 24), a 12 a 360 (era 19). */
-.kcal-legend { display: flex; justify-self: end; align-self: stretch; flex-direction: column;
-  justify-content: space-between; align-items: flex-start; gap: 0; padding-block: 6cqh; }
-.kcal-line { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; line-height: 1; }
-.kcal-line b { font-size: clamp(14px, 12.3cqw, 26px); font-weight: 400; font-variant-numeric: tabular-nums; }
-.kcal-line em { font-style: normal; font-family: var(--cond); font-size: clamp(9px, 6cqw, 13px); letter-spacing: .5px;
-  text-transform: uppercase; color: var(--mut); }
-.kcal-active b { color: var(--accent-text); }
-.kcal-basal b { color: var(--accent-2-text); }
-/* «Nostra stima» piu' piccola, e la scritta sulla colonna delle cifre (Luca, 28/09: «più piccolo e allineato
-   alla prima cifra a sx delle info»): e' la scritta ad allinearsi, non la pastiglia, che per questo esce a
-   sinistra di quanto misurano il suo margine e il suo filo (4 + 1). */
-.kcal-legend .tile-flag { font-size: clamp(7px, 4.6cqw, 10px); line-height: 1.25; letter-spacing: .4px; white-space: nowrap;
-  padding: 0 4px; margin: 0 0 0 -5px; }
 /* L'avviso del carico, dal 28/09 sotto l'anello: allineato a sinistra come era in «I tuoi numeri». */
 .condition-card > .alert { text-align: left; margin-top: 16px; }
 /* Quello che segue l'anello e i numeri sta sulla pagina, non dentro una carta: la nota della stima, l'allenamento
    aperto, la lettura del coach e la frase di riserva prendono lo stacco del bento (12) e perdono quello che
    avevano da piede di una carta - il filo sopra e il rientro (.box-comment). */
-.condition-card > .load-estimate-note,
 .condition-card > .readiness-note { margin: 16px 4px 0; }
 /* La frase di riserva si toglie quando arriva il commento del coach (17/11). */
 .readiness-fallback:has(+ .box-comment .ai-feedback) { display: none; }
@@ -18979,26 +18831,11 @@ label.error-page-menu {
    secondo colore, --accent-2, non l'accento), alla misura della nota sulla stima. */
 .condition-card > .phone-behind { margin: 16px 4px 0; font-size: 13px; line-height: 1.45; color: var(--accent-2-text); }
 .condition-card > .box-comment { margin-top: 16px; padding-top: 0; border-top: 0; }
-/* «Bruciate in allenamento» su una riga (Luca, 28/09: «rimane uguale su una riga»): nella colonna dei
-   numeri a 390 la scheda e' larga 168, e la voce alla misura di sempre ne chiedeva 164 piu' i margini.
-   Le due voci delle schede con la foto un filo piu' strette, uguali fra loro; */
-.condition-numbers .tile-wide .tile-label { white-space: nowrap; font-size: 9px; letter-spacing: .2px; gap: 4px; }
-.condition-numbers .tile-wide { padding-left: 8px; padding-right: 8px; }
-/* e a 360, dove la colonna e' larga 138, la voce delle calorie lascia la sua icona: sarebbe andata a capo.
-   Misurato sulla colonna e non sulla finestra, perche' e' lei a decidere (container-type, sopra). */
 @container (max-width: 150px) {
-  .condition-numbers .tile-wide .tile-label { font-size: 8.2px; letter-spacing: .1px; }
   .condition-numbers .tile-small { padding: 4px 8px; }
   .condition-numbers .tile-small .tile-label { letter-spacing: .2px; gap: 4px; }
   .condition-numbers .tile-small .tile-value b { font-size: 13px; }
 }
-/* CON PASSI E SONNO LA TESSERA ALTA SI STRINGE E LE INFORMAZIONI NON ESCONO (Luca, 08/10, sul telefono: «con anche passi e sonno le info nei box
-   escono, risolvi, piuttosto abbassa i margini verticali o diminuisci font»). La testata di una tessera prendeva 44 punti - il dito,
-   `.explain > summary` - con la scritta di 12 al centro: qui la testata e' alta quanto la scritta, e il bersaglio da 44 e' uno
-   pseudo-elemento che non sposta niente. */
-.condition-numbers .tiles-with-pair .tile-wide > .tile-explain > summary { min-height: 0; align-items: flex-start; position: relative; }
-.condition-numbers .tiles-with-pair .tile-wide > .tile-explain > summary::after { content: ""; position: absolute; inset: -16px -4px -16px -4px; }
-
 /* ---------- «IN PROGRAMMA · OGGI», COME LA CARTA DELLE SCHEDE PALESTRA (Luca, 29/09) ----------
    «NO, la card che abbiamo per palestra e' piu' sicura e concentrata: mettici solo "in programma oggi", "Corsa -
    ripetute" e il tasto "dettagli" con la freccia bassa accentata che apre le informazioni piu' dettagliate
@@ -19192,7 +19029,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 :root[data-style="galassia"] #nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .nutrition-details { padding-top: 16px; }
 #nutrition[data-on-home] .nutrition-details > .card-head { margin: 0; }
 #nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .nutrition-head { flex: 1 0 auto; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding: calc(8px + var(--air)) 16px; }
-#nutrition[data-on-home] .nutrition-dial { width: calc(76px + 3 * var(--air)); }
 #nutrition[data-on-home] .nutrition-progress { margin-top: 8px; }
 #nutrition[data-on-home] .nutrition-progress-sub { margin-top: 4px; }
 #nutrition[data-on-home] > .nutrition-today > .nutrition-frame > .macro-rings { flex: 1 0 auto; }
@@ -20027,48 +19863,11 @@ html[data-writing-meal="3"] .macro-rings { display: none; }
    quelle di prima: la condizione, la settimana, le calorie bruciate col loro anello, i passi, il sonno. */
 .condition-card .gauge-hero .gauge-score { color: var(--accent-text); }
 
-/* SENZA PASSI E SONNO IMPORTATI le tessere si ingrandiscono e riempiono la fila che si libera (Luca, 29/09: «come sempre, se non ci
-   sono passi e sonno importati ingrandisci le card e riempi le zone liberate»). La classe la scrive il server (`readiness-roomy`, sui numeri in
-   readiness-hero.html: la stessa condizione che accende `tiles-with-pair`, scritta una volta dal 06/11): le cifre e le scritte delle due tessere piu' grosse,
-   l'anello delle calorie piu' largo. L'anello grande no, dal 30/09: e' grande uguale nei due casi, perche' il suo riquadro da'
-   l'altezza alla fila. */
-.condition-numbers.readiness-roomy .tile-value b { font-size: 26px; }
-.condition-numbers.readiness-roomy .tile-value em { font-size: 11px; }
-.condition-numbers.readiness-roomy .tile-hint { font-size: 12.5px; }
-.condition-numbers.readiness-roomy .kcal-row { min-height: 72px; }
-.condition-numbers.readiness-roomy .kcal-ring { max-width: min(100cqh, 104px); }
-
-/* NIENTE VUOTO SOPRA E NIENTE SCRITTE SUL BORDO (Luca, 30/09, sul telefono di Davide: la riga fra «Questa settimana» e «17%» troppo
-   larga, «e altre 1» a contatto con il bordo basso). La cifra alta quanto la sua scrittura (line-height 1: la riga da 26 punti ne
-   prendeva 31), le righe del piede strette, e il controllo alto 18 anche senza passi e sonno: lo spazio avanzato va in fondo. */
-/* La piega dell'etichetta non cresce: `.explain` ha `flex: 1 1 auto`, scritto per le righe, e nella tessera - una colonna - si
-   prendeva tutto lo spazio avanzato, sotto «Questa settimana» (la riga vuota cerchiata). */
-.condition-numbers .tile-wide > .tile-explain { flex: none; }
-.condition-numbers .tile-wide .tile-value, .condition-numbers .tile-wide .tile-value b { line-height: 1; }
-.condition-numbers .tile-wide { padding-bottom: 16px; }
-/* «Non hai ancora registrato nulla» su una riga (Luca, 30/09: «fallo stare su una sola riga»): a capo, la seconda riga toccava il
-   bordo. La misura segue la larghezza della colonna (cqw), fino a 11 punti: a 390 la frase ne chiede 150 su 142. */
-.condition-numbers .tiles .tile-burn .tile-hint { white-space: nowrap; font-size: clamp(8px, 6.3cqw, 11px); }
-
-/* I «?» DELLE TESSERE (Luca, 29/09: «aggiungi dei piccoli "?" alla card che spiegano il contenuto, come era gia' prima»): erano sul titolo
-   «I tuoi numeri», che nel bento non c'e' piu'. Ora ognuna delle quattro tessere ha il suo: l'etichetta a sinistra, il segno piccolo a
-   destra, e la spiegazione - una riga o due, non un paragrafo. Dal 30/09, con lo script, e' un fumetto sopra la pagina come tutte le
-   «?» (app.js); senza, la piega si apre sotto, nella tessera. Senza il rientro e il filo del corpo di una sezione, e con l'etichetta
-   che puo' andare a capo: «Bruciate in allenamento» accanto al segno non ci sta su una riga a 390. */
-.tile-explain > summary { justify-content: space-between; align-items: flex-start; gap: 4px; }
-.condition-numbers .tile-explain .tile-label { flex: 1 1 auto; min-width: 0; white-space: normal; }
-.tile-explain .explain-mark { width: 16px; height: 16px; font-size: 11px; }
-.tile-explain .explain-body { margin: 4px 0 0; padding: 0; border: 0; font-size: 12px; line-height: 1.4; color: var(--mut); }
-
 /* Le due colonne larghe uguale: con `flex: 1 1 0` il riquadro dell'anello partiva dai suoi 18 punti di bordo e imbottitura e i
    numeri da zero, e l'anello restava 18 punti piu' largo - 182 contro 164 a 390. Tutte e due partono dalla meta' e si stringono
    uguale; Senza numeri l'anello resta solo, e cresce a tutta riga. */
 .condition-card .readiness > .readiness-left,
 .condition-card .readiness > .condition-numbers { flex: 1 1 50%; }
-/* Nemmeno il binario delle pieghe aperte (`details.explain[open]`: bordo a sinistra e titolo con margine negativo): sposterebbe l'etichetta. */
-details.tile-explain[open] { padding-left: 0; border-left: 0; }
-details.tile-explain[open] > summary { margin-left: 0; padding-left: 0; }
-
 /* ---------- le carte-sezione della home (Luca, 29/09) ----------
    Una carta per argomento, con dentro le sue tessere: «Oggi», «Programma», «Attività recenti» (era «Allenamenti»). Il titolo e' un occhiello nell'accento
    della tavolozza, come quello delle altre carte. Dentro, le carte che c'erano prendono il gradino di chiaro di ogni carta dentro una
@@ -22183,14 +21982,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="bento"] .gauge-hero .gauge-track { stroke-width: 8.5; stroke: color-mix(in srgb, var(--ink) 6%, transparent); }
 :root[data-style="galassia"] .gauge-hero .gauge-arc,
 :root[data-style="bento"] .gauge-hero .gauge-arc { stroke-width: 9; }
-/* L'anello delle calorie, sottile (14/11, lo scambio qui sopra): il tratto da 2,3 a 1,15. Senza alone dal 15/12 (Luca: «Elimina effetto
-   neon, mantieni gradiente e sfumatura tra i colori»): restano i due colori e le sfumature fra loro. */
-:root[data-style="galassia"] .kcal-ring circle,
-:root[data-style="galassia"] .kcal-ring path,
-:root[data-style="bento"] .kcal-ring circle,
-:root[data-style="bento"] .kcal-ring path { stroke-width: 1.15; }
-:root[data-style="galassia"] .kcal-ring .kcal-reveal,
-:root[data-style="bento"] .kcal-ring .kcal-reveal { stroke-width: 8; }
 /* La foschia al centro, come nel mock: un velo scuro con un soffio dei due colori. Ferma, un fondo e non un'ombra. */
 :root[data-style="galassia"] .gauge-hero::before,
 :root[data-style="bento"] .gauge-hero::before {
@@ -23895,10 +23686,12 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-fra
 :root[data-style="bento"] .condition-numbers .tile-small:nth-child(1 of .tile-small) { grid-column: 1; }
 :root[data-style="bento"] .condition-numbers .tile-small:nth-child(2 of .tile-small) { grid-column: 3; }
 :root[data-style="bento"] .condition-numbers .tile-small:nth-child(3 of .tile-small) { grid-column: 5; }
-:root[data-style="bento"] .condition-numbers .tile-burn,
+:root[data-style="bento"] .condition-numbers .energy-now,
 :root[data-style="bento"] .condition-numbers .today-carousel { grid-column: 1 / -1; }
-/* The three small ones on top, then «Bruciate oggi», then the day (Luca, 15/12: «Le tre pastiglie vanno sopra a bruciate oggi»). */
-:root[data-style="bento"] .condition-numbers .tile-burn { order: 1; }
+/* The three small ones on top, then «Energia istantanea» (30/12), then the day. */
+:root[data-style="bento"] .condition-numbers .energy-now { order: 1; }
+/* No box here: the «?» stands in the air over the guide, not on its first line. */
+:root[data-style="bento"] .energy-explain { top: -16px; }
 :root[data-style="bento"] .condition-numbers .today-carousel { order: 2; }
 :root[data-style="bento"] .condition-numbers .tile,
 :root[data-style="bento"] .today-slide {
@@ -23909,15 +23702,12 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-fra
   padding: 16px;
 }
 :root[data-style="bento"] .condition-numbers .tile-small { justify-content: flex-start; gap: 4px; }
-:root[data-style="bento"] .condition-numbers .tile-burn::before { display: none; }
 :root[data-style="bento"] .condition-numbers .tile-label { font-size: 12px; letter-spacing: 1.2px; line-height: 16px; }
 :root[data-style="bento"] .condition-numbers .tile-label > .ico { width: 16px; height: 16px; color: var(--tile-line); }
 :root[data-style="bento"] .condition-numbers .tile-value b,
-:root[data-style="bento"] .condition-numbers .tile-small .tile-value b,
-:root[data-style="bento"] .condition-numbers .tiles-with-pair .tile-wide .tile-value b { font-size: 24px; line-height: 28px; }
+:root[data-style="bento"] .condition-numbers .tile-small .tile-value b { font-size: 24px; line-height: 28px; }
 :root[data-style="bento"] .condition-numbers .tile-small .tile-value b { color: var(--ink); }
-:root[data-style="bento"] .condition-numbers .tile-hint,
-:root[data-style="bento"] .condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 12px; }
+:root[data-style="bento"] .condition-numbers .tile-hint { font-size: 12px; }
 :root[data-style="bento"] .condition-numbers .tile-small { padding: 16px 8px 8px; min-height: 0; }
 :root[data-style="bento"] .condition-numbers .tile-small .tile-label { gap: 4px; font-size: 10px; letter-spacing: 1px; }
 :root[data-style="bento"] .condition-numbers .tile-small .tile-label > .ico { width: 14px; height: 14px; }
@@ -23928,28 +23718,11 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-fra
    grafici come standard)»). 8 points of padding; the labels' line box keeps two over their capitals, taken back, and the ring of
    the condition keeps empty room under its open arc and a little over it, taken back with its margins. Measured 9 points of air
    over the ink and 9 under it on all three. */
-:root[data-style="bento"] .condition-numbers .tile-small,
-:root[data-style="bento"] .condition-numbers .tile-burn { padding-top: 8px; padding-bottom: 8px; }
-:root[data-style="bento"] .condition-numbers .tile-small .tile-label,
-:root[data-style="bento"] .condition-numbers .tile-burn .tile-label { margin-top: -2px; }
+:root[data-style="bento"] .condition-numbers .tile-small { padding-top: 8px; padding-bottom: 8px; }
+:root[data-style="bento"] .condition-numbers .tile-small .tile-label { margin-top: -2px; }
 
 :root[data-style="bento"] .condition-card .readiness-left .gauge-hero { margin-top: 4px; margin-bottom: -16px; }
 :root[data-style="bento"] .tile-spark { display: block; width: 100%; height: 16px; margin-top: 4px; overflow: visible; }
-/* «Bruciate oggi»: the ring and the two numbers, and on the right the closed days as a line, today left out; in the palette's colour
-   and not too saturated (Luca, 15/12). */
-:root[data-style="bento"] .tile-burn .kcal-row { padding-right: 160px; }
-:root[data-style="bento"] .condition-numbers .tile-burn.has-burn-line { min-height: 0; }
-:root[data-style="bento"] .condition-numbers .tile-burn .kcal-row { min-height: 64px; }
-.burn-line { --phone-line: #ff8a1c; position: absolute; top: 32px; right: 16px; width: 144px; height: 56px; overflow: visible; }
-.burn-line-path { fill: none; stroke: var(--phone-line); stroke-width: 2; stroke-linecap: round; }
-.burn-dot { fill: var(--surface); stroke: var(--phone-line); stroke-width: 1.5; }
-.burn-dot.is-last { fill: var(--phone-line); }
-.burn-day { font-size: 8px; fill: var(--mut); }
-/* The calories line draws from the left like the seven-day lines (21/12, Luca: «Anche questo deve essere animato»): it only
-   faded in. */
-@media (prefers-reduced-motion: no-preference) {
-  .burn-line.is-visible { animation: spark-reveal 2s cubic-bezier(.2, .75, .3, 1) both; }
-}
 :root[data-style="bento"] .tile-spark path { fill: none; stroke: var(--tile-line); stroke-width: 2; stroke-linecap: round; }
 /* The steps of the seven days, as columns from edge to edge of the tile, the highest at the top, today lit (15/12 night). */
 .tile-columns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: end; height: 24px; margin-top: 4px; }
@@ -23995,7 +23768,6 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-fra
 @keyframes gauge-lit-beat { 30% { transform: scale(1.06); } }
 @keyframes spark-reveal { from { clip-path: inset(-4px 100% -4px -4px); } to { clip-path: inset(-4px -4px -4px -4px); } }
 @keyframes macro-ring-draw { from { stroke-dasharray: 0 100; } }
-:root[data-style="bento"] .tile-burn { --tile-line: #ff8a1c; }
 :root[data-style="bento"] .tile:has(> a[href$="/salute/passi"]) { --tile-line: #2fd170; }
 :root[data-style="bento"] .tile:has(> a[href$="/salute/sonno"]) { --tile-line: #4fa8ff; }
 :root[data-style="bento"] .tile:has(> a[href$="/salute/battito"]) { --tile-line: #ff4d5e; }
@@ -24079,24 +23851,18 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-fra
 .plan-card-preview-ico.is-muscles { display: flex; justify-content: center; gap: 4px; width: 56px; height: 60px; border: 0; border-radius: 0; }
 .plan-card-preview-ico.is-muscles svg { display: block; width: auto; height: 60px; }
 
-/* ---------- THE CONDITION AND «BRUCIATE OGGI» WITHOUT A BOX (20/12) ----------
-   Luca, on the two cards at the top of the Home: «Rimuovi l'effetto neon di sfondo di questi due campi», then «Rimuovi box di
+/* ---------- THE CONDITION WITHOUT A BOX (20/12) ----------
+   Luca, on the two cards then at the top of the Home: «Rimuovi l'effetto neon di sfondo di questi due campi», then «Rimuovi box di
    sfondo non solo alone neon»: no face, no border, no shadow and no photo behind them; what they hold sits on the page. In both
    styles, after the tile rules they share with the other tiles of the Home. */
 :root[data-style="bento"] main .condition-card .readiness-left.bento-tile,
-:root[data-style="galassia"] main .condition-card .readiness-left.bento-tile,
-:root[data-style="bento"] main .tile.tile-wide.tile-burn,
-:root[data-style="galassia"] main .tile.tile-wide.tile-burn {
+:root[data-style="galassia"] main .condition-card .readiness-left.bento-tile {
   border-color: transparent;
   background: none;
   box-shadow: none;
 }
 :root[data-style="bento"] main .condition-card .readiness-left.bento-tile::before,
-:root[data-style="galassia"] main .condition-card .readiness-left.bento-tile::before,
-:root[data-style="bento"] main .tile.tile-wide.tile-burn::before,
-:root[data-style="galassia"] main .tile.tile-wide.tile-burn::before,
-:root[data-style="bento"] main .tile.tile-wide.tile-burn::after,
-:root[data-style="galassia"] main .tile.tile-wide.tile-burn::after { display: none; }
+:root[data-style="galassia"] main .condition-card .readiness-left.bento-tile::before { display: none; }
 
 
 /* The notice when the watch's charts are not here (21/12, Luca: «un avviso bello grosso»): the accent border and veil of the
@@ -24503,6 +24269,8 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
 :root[data-style="galassia"] .box-comment .ai-feedback:not(.ai-summary),
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask,
 :root[data-style="galassia"] #sezione-oggi .memory-last { border: 1px solid var(--glass-rim); background: var(--glass) border-box; box-shadow: none; }
+/* The light glass of the condition card, not the dark one of the tiles (30/12, Davide: «dandogli stessa scheda leggera come carta condizione principale»). */
+:root[data-style="galassia"] .energy-now { border: 1px solid var(--glass-rim); background: var(--glass-lit); box-shadow: none; }
 .vetro-hero {
   background: var(--glass-lit);
   position: relative;
@@ -24850,6 +24618,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 /* Steps, sleep and heart. */
 .vetro-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
 .vetro-tiles:not(:has(*)) { display: none; }
+:root[data-style="galassia"] .energy-now { margin-top: 16px; padding: 16px; border-radius: 28px; }
 .vetro-tiles .tile { --tile-line: var(--accent); position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 112px; padding: 16px; border-radius: 24px; }
 .vetro-tiles .tile-label { gap: 4px; font-size: 11px; line-height: 16px; letter-spacing: 1px; color: var(--mut); white-space: nowrap; }
 .vetro-tiles .tile-label > .ico { width: 12px; height: 12px; color: var(--mut); }

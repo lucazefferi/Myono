@@ -18,7 +18,7 @@ final class NoCondition {
     static ObjectProvider<Condition> provider() {
         Condition nothing = new Condition(mock(HealthSleepService.class), mock(HealthStepsService.class),
                 mock(DailyCheckInService.class), mock(app.myono.repository.PainReportRepository.class),
-                mock(app.myono.repository.AthleteInjuryRepository.class), mock(AthleteClock.class));
+                mock(app.myono.repository.AthleteInjuryRepository.class), mock(AthleteClock.class), mock(EnergyNow.class));
         ObjectProvider<Condition> provider = mock(ObjectProvider.class);
         when(provider.getObject()).thenReturn(nothing);
         return provider;

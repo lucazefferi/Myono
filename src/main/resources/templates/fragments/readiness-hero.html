@@ -228,8 +228,8 @@
     </div>
     </th:block>
     <!--/* What the ring counted, with no points (21/12, Luca: «Rendi più intuitivo il box non solo testo buttato lì», then the
-         confirmed mock): each workout of the last four days with its silhouette, five dots (three until 26/12) for how much it weighed and a bar
-         of ticks (a wave until 28/12) for how much of it is recovered; then sleep, check-up, steps and pains as four tiles, fine, weighing or missing. */-->
+         confirmed mock): each workout that still weighs with its silhouette, five dots (three until 26/12) for how much it weighed and a bar
+         of ticks (a wave until 28/12) for how much of it is recovered; then sleep, check-up, steps, pains and energy as tiles, fine, weighing or missing. */-->
     <dialog class="checkin-dialog" id="condizione" th:if="${summary.readiness() != null}"
             th:attr="aria-label=#{condition.sheet.title}">
         <div class="checkin-form condition-sheet">
@@ -290,24 +290,6 @@
          manca: l'italiano accorda il verbo con quello che manca (PhoneBehind.key). */-->
     <p class="phone-behind" th:if="${phoneBehind != null and phoneBehind.any()}"
        th:text="#{'dashboard.phone.behind.' + ${phoneBehind.key()}}">Last night's sleep has not arrived yet.</p>
-    <!--/* La nota della stima e l'avviso del carico, a tutta larghezza sotto l'anello e i numeri: stavano
-         in fondo a «I tuoi numeri», e dal 28/09 quella e' la colonna stretta accanto all'anello, dove una
-         frase lunga andava su dieci righe (visto a schermo). Le condizioni sono quelle di prima. */-->
-    <th:block th:if="${summary.hasData() or todaySteps != null or lastNight != null}">
-        <!--/* Solo senza la giornata del telefono (26/10, Luca: «Non ho capito l'utilita di quella scritta», «Togli»): con
-             Apple Salute «Collega un account» non porta a niente, e la stima la dice gia' «nostra stima» sui numeri. */-->
-        <p class="muted load-estimate-note"
-           th:if="${energy != null and energy.isApproximate() and !energy.wholeDay()}">
-            <span th:text="#{dashboard.load.spendEstimated.explain}">
-                This is an algorithmic estimate. Connect a device for a measured figure.
-            </span>
-            <!--/* «I tuoi consensi», non un account (26/10, Luca: «non colleghiamo nessun account», «Al massimo parla di
-                 consensi»): la giornata arriva da Apple Salute o Health Connect quando la sua lettura e' accesa. */-->
-            <a th:href="@{/consensi}" th:text="#{consents.title}">Your consents</a>.
-        </p>
-
-    </th:block>
-
     <!--/*
       L'allenamento aperto, SUBITO SOTTO L'ANELLO: dentro a questa carta, fra l'anello con le sue
       parole e la lettura del coach. Davide: "in home page subito sotto l'anello deve apparire un
@@ -459,167 +441,25 @@
   vedo i passi". Adesso la sezione c'e' quando c'e' almeno un numero, e ogni casella porta la sua
   condizione: il difetto resta chiuso, e il markup dei passi e' incluso una volta.
 */-->
-<!--/* `pair`: la fila di passi e sonno sotto alla grande, con un numero dal telefono o vuota a chi ha già sincronizzato con
-     Salute (06/11). Senza la fila le tessere sono larghe (`readiness-roomy`, anello delle calorie più grande): la stessa
-     condizione, scritta una volta qui, decide le due cose. Fino al 06/11 erano due condizioni, e a chi non aveva mai
-     sincronizzato le caselle vuote abbassavano le grandi mentre l'anello restava quello largo: tagliato (la home di un beta
-     tester, Luca: «Anello è tagliato e quei box non dovrebbero esserci se non sincronizzato con salute»). */-->
+<!--/* `pair`: passi, sonno e battito, con un numero dal telefono o vuoti a chi ha già sincronizzato con Salute (06/11, Luca: «quei
+     box non dovrebbero esserci se non sincronizzato con salute»). */-->
 <div th:fragment="numbers" class="condition-numbers" id="numeri"
      th:with="synced=${healthEnabled == true and healthConsent != null and healthConsent.lastRead() != null},
-              pair=${todaySteps != null or lastNight != null or synced}"
-     th:classappend="${!pair} ? 'readiness-roomy'">
-    <!--/*
-      LA SCHEDA GRANDE HA UNA FOTO, e passi e sonno no (Luca, 28/09). Bianco e nero morbido e
-      appena visibile, scritto dal foglio di stile e non qui: «devono essere meno visibili, altrimenti
-      non fungono piu' da sfondo ma catturano l'attenzione». Con passi e sonno la scheda si
-      abbassa e sotto si apre la fila (tiles-with-pair): con un numero dal telefono, o vuote a chi ha già
-      sincronizzato con Salute (06/11; dal 25/10 era sempre, e a chi non aveva mai letto niente due caselle «—»
-      abbassavano le grandi e tagliavano l'anello). Fino al 06/12 le grandi erano due, con «Questa settimana» sopra a
-      «Bruciate»: è diventata il carosello di «Oggi», l'ultima della colonna (todayCarousel).
-    */-->
-    <div class="tiles" th:classappend="${pair} ? 'tiles-with-pair'">
-            <!--/*
-              The burned tile: what training cost today, and nothing else.
-
-              It read "today's expenditure" over resting metabolism plus training, and the athlete's
-              report was that it had been stuck for days. It had: the resting half is Mifflin-St
-              Jeor over weight, height, age and sex, which is the same number every morning, so on
-              any day without a workout the tile showed a constant.
-
-              And the constant was wrong for them. Their Garmin puts their basal at 2200-2300; the
-              formula said 1789, a quarter under - which is what a formula that cannot see body
-              composition does to a muscular person. Real daily expenditure also needs everything
-              they do away from training, and we have no all-day heart rate and no biometrics at
-              all.
-
-              So: training only, which is the part we can honestly account for. Zero before the
-              first session is true, and it moves the moment one lands.
-
-              Since 2026-09-21 there IS a step count, when the athlete imports one from their
-              phone - and it is the tile BESIDE this one, deliberately, not a term inside it. A
-              measured figure and an estimate added together stop being distinguishable, and this
-              one sits next to what they have eaten, where it reads as permission.
-            */-->
-            <div class="tile tile-wide tile-photo tile-burn" data-when-seen
-                 th:classappend="${(energy.wholeDay() ? 'has-history' : '')
-                         + (homeLines != null and !homeLines.burn().isEmpty() ? ' has-burn-line' : '')}">
-                <details class="explain tile-explain">
-                    <summary>
-                        <span class="tile-label">
-                    <span th:replace="~{fragments/icons :: icon('load')}"></span>
-                    <span th:text="${energy.wholeDay()} ? #{dashboard.load.spendDay} : #{dashboard.load.spend}">Burned in training</span>
-                        </span>
-                        <span class="explain-mark" aria-hidden="true">?</span>
-                    </summary>
-                    <p class="explain-body" th:text="${energy.wholeDay()} ? #{explain.burnDay} : #{explain.burn}">Explanation.</p>
-                </details>
-                <!--/*
-                  L'ANELLO PICCOLO (Luca, 28/09): «un piccolo cerchio, con colore principale accentato
-                  per le attive e altro colore per le basali bruciate durante quel lasso di tempo», e
-                  accanto i due numeri. Al centro il totale, come lo dice un orologio; l'arco
-                  nell'accento sono le attive, quelle che il monitor del cibo toglie; quello nel secondo
-                  colore dell'anello grande e' il riposo dei minuti di allenamento. Era «353 totali»
-                  sulla carta della seduta e «232 bruciate» qui, lo stesso allenamento in due unita' e
-                  niente che lo dicesse. Gli archi e le due sfumature fra i colori dal server
-                  (DailyEnergy.activePath, blendStart, blendEnd): la CSP non lascia scrivere uno stile.
-                */-->
-                <span class="kcal-row" th:if="${energy.hasTraining()}">
-                    <svg class="kcal-ring" viewBox="1.85 1.85 32.3 32.3" aria-hidden="true">
-                        <defs th:with="bs=${energy.blendStart()}, be=${energy.blendEnd()}">
-                            <linearGradient id="kcalBlendStart" gradientUnits="userSpaceOnUse" th:if="${bs != null}"
-                                            th:attr="x1=${bs.x1()},y1=${bs.y1()},x2=${bs.x2()},y2=${bs.y2()}">
-                                <stop class="kcal-stop-basal" offset="0"/>
-                                <stop class="kcal-stop-active" offset="1"/>
-                            </linearGradient>
-                            <linearGradient id="kcalBlendEnd" gradientUnits="userSpaceOnUse" th:if="${be != null}"
-                                            th:attr="x1=${be.x1()},y1=${be.y1()},x2=${be.x2()},y2=${be.y2()}">
-                                <stop class="kcal-stop-active" offset="0"/>
-                                <stop class="kcal-stop-basal" offset="1"/>
-                            </linearGradient>
-                        </defs>
-                        <!--/* L'anello si disegna come quello grande (Luca, 28/09: «l'animazione del cerchio che si
-                             carica ci sia anche nel cerchio piu' piccolo, senza scintille ne' battito»): una
-                             maschera, un cerchio bianco il cui tratto cresce dall'alto in senso orario
-                             (`.kcal-reveal`, stroke-dashoffset, come `.gauge-arc`). Le sfumature e i due archi
-                             stanno sotto la maschera: si scoprono insieme, e a riposo la maschera e' intera. */-->
-                        <mask id="kcalReveal" maskUnits="userSpaceOnUse" x="-2" y="-2" width="40" height="40">
-                            <circle class="kcal-reveal" cx="18" cy="18" r="15"/>
-                        </mask>
-                        <g class="kcal-ring-arcs" mask="url(#kcalReveal)">
-                            <circle class="kcal-ring-basal" cx="18" cy="18" r="15"/>
-                            <circle class="kcal-ring-active" cx="18" cy="18" r="15" th:if="${energy.activeIsWhole()}"/>
-                            <path class="kcal-ring-active" th:if="${energy.activePath() != null}"
-                                  th:attr="d=${energy.activePath()}"/>
-                            <path class="kcal-ring-blend" stroke="url(#kcalBlendStart)" th:if="${energy.blendStart() != null}"
-                                  th:attr="d=${energy.blendStart().path()}"/>
-                            <path class="kcal-ring-blend" stroke="url(#kcalBlendEnd)" th:if="${energy.blendEnd() != null}"
-                                  th:attr="d=${energy.blendEnd().path()}"/>
-                        </g>
-                        <text class="kcal-ring-total" data-countup x="18" y="21" text-anchor="middle"
-                              th:text="${energy.totalKcal()}">353</text>
-                    </svg>
-                    <span class="kcal-legend">
-                        <span class="kcal-line kcal-active">
-                            <b data-countup th:text="${energy.trainedKcal()}">720</b>
-                            <em th:text="#{dashboard.load.spendActive}">active</em>
-                        </span>
-                        <span class="kcal-line kcal-basal">
-                            <b data-countup th:text="${energy.basalKcal()}">121</b>
-                            <em th:text="#{dashboard.load.spendBasal}">resting</em>
-                        </span>
-                        <!--/* «Nostra stima» nella colonna dei numeri, sotto le informazioni e non in
-                             fondo alla scheda: e' il posto che fa crescere l'anello senza far crescere
-                             la scheda (Luca, 28/09). */-->
-                        <span class="tile-flag" th:if="${energy.isApproximate()}"
-                              th:text="#{dashboard.load.spendEstimated}">Estimate</span>
-                    </span>
-                </span>
-                <span class="tile-value" th:unless="${energy.hasTraining()}">
-                    <b>0</b>
-                    <em th:text="#{dashboard.load.spendUnit}">kcal</em>
-                </span>
-                <span class="tile-foot">
-                    <span class="tile-hint" th:unless="${energy.hasTraining() or energy.waiting()}"
-                          th:text="#{dashboard.load.spendNone}">nothing recorded yet today</span>
-                    <!--/* Il telefono manda la giornata e quella di oggi non è ancora arrivata (20/10): i numeri sono degli
-                         allenamenti, e la carta dice perché non sono quelli del giorno. */-->
-                    <span class="tile-hint" th:if="${energy.waiting()}"
-                          th:text="#{dashboard.load.spendWaiting}">today's calories are not here from the phone yet</span>
-                </span>
-                <!--/* Toccata porta all'andamento (23/10), quando le calorie sono quelle della giornata dal telefono. Un
-                     collegamento steso sulla casella e non la casella dentro a un <a>: il «?» è una piega, e un elemento
-                     che si apre dentro a un collegamento non è markup valido. Il «?» sta sopra, e si apre ancora. */-->
-                <!--/* In Bento the closed days as a line, today left out (20/12, Luca: «troppe colonne ora in home», «Escludi oggi,
-                     grafico solo fino a ultimo giorno confermato»); the points come from HomeLines, the CSP lets no style be written. */-->
-                <svg class="burn-line only-bento" data-when-seen aria-hidden="true" viewBox="0 0 120 48"
-                     th:if="${homeLines != null and !homeLines.burn().isEmpty()}">
-                    <path class="burn-line-path" th:attr="d=${homeLines.burnPath()}" d=""/>
-                    <circle th:each="dot : ${homeLines.burn()}" r="3" class="burn-dot"
-                            th:classappend="${dot.last()} ? 'is-last'" th:attr="cx=${dot.x()},cy=${dot.y()}"/>
-                    <text th:each="dot : ${homeLines.burn()}" class="burn-day" y="47" text-anchor="middle"
-                          th:attr="x=${dot.x()}" th:text="${#strings.toUpperCase(when.formatDate(dot.day(), 'EEEEE'))}">L</text>
-                </svg>
-                <a class="tile-open" th:if="${energy.wholeDay()}" th:href="@{/salute/calorie}"
-                   th:with="opens=#{phone.history.calories.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
-            </div>
-
+              pair=${todaySteps != null or lastNight != null or synced}">
+    <div class="tiles">
         <!--/* `th:replace` pesa 100 e `th:if` 300: sullo stesso tag la condizione non deciderebbe
              niente, quindi ogni casella porta la sua condizione dentro al frammento. */-->
         <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
         <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
         <th:block th:replace="~{fragments/readiness-hero :: heartTile}"></th:block>
-        <!--/* La carta «Oggi» per ultima, sotto «Bruciate», passi e sonno (06/12, Luca con il disegno: «la pastiglia dell'attività
+        <!--/* «Energia istantanea» in the place of «Bruciate oggi» (30/12, Davide), under the three small ones. */-->
+        <th:block th:if="${instantEnergy != null}">
+            <section th:replace="~{fragments/instant-energy :: card(${instantEnergy}, false)}"></section>
+        </th:block>
+        <!--/* La carta «Oggi» per ultima, sotto passi e sonno (06/12, Luca con il disegno: «la pastiglia dell'attività
              sotto a quella delle calorie lì, dei passi e del sonno»). */-->
         <th:block th:replace="~{fragments/readiness-hero :: todayCarousel}"></th:block>
     </div>
-
-    <!--/*
-      And the reason, once, under the grid: an estimate the athlete can improve is worth telling
-      them how to improve. Only when nothing is connected - repeating it to somebody who already
-      synced a watch that simply has not recorded anything today would be noise.
-    */-->
-
-
 </div>
 
 <!--/*

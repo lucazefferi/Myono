@@ -125,6 +125,7 @@ public class TheHomeRendersWholeTest {
         when(dashboard.summaryFor(ATHLETE)).thenReturn(new DashboardSummary(0, null, List.of(),
                 List.of(), List.of(), DashboardSummary.PlannedWeek.none(), app.myono.dto.ConditionToday.none()));
         when(dailyEnergy.today(any(), any())).thenReturn(new DailyEnergy(0, false));
+        when(dailyEnergy.yesterday(any(), any())).thenReturn(new DailyEnergy(0, false));
         when(nextWorkout.forAthlete(any(), any())).thenReturn(new NextWorkout(List.of(), false, null, false));
         LocalDate monday = SATURDAY.minusDays(5);
         when(planned.weeksAround(any(), anyInt(), anyInt())).thenReturn(List.of(new WeekAtAGlance(
@@ -291,8 +292,7 @@ public class TheHomeRendersWholeTest {
         assertInOrder(main, "id=\"load\"", "id=\"numeri\"", "id=\"next\"");
         int numbers = main.indexOf("id=\"numeri\"");
         assertThat(main.substring(numbers, main.indexOf("</section>", numbers)))
-                .as("la casella di quanto e' costato l'allenamento, accanto all'anello (28/09)")
-                .contains("tile-burn");
+                .as("«Bruciate oggi» è uscita dalla Home il 30/12").doesNotContain("tile-burn");
         assertThat(main).as("i sette giorni hanno la loro pagina dal 02/11").doesNotContain("class=\"day-bars\"");
     }
 

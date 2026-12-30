@@ -380,9 +380,10 @@ public class ActivityQueryRepository {
      * see {@link app.myono.service.DailyEnergyService}. There are only ever a handful of rows in a
      * day, which is what makes reading them affordable.
      *
+     * @param until the end of the day, left out: tomorrow for a day still running
      * @return one row per workout, in no particular order
      */
-    public List<TrainedEnergy> energySince(UUID userId, Instant since) {
+    public List<TrainedEnergy> energyBetween(UUID userId, Instant since, Instant until) {
         // from_phone (20/10): l'allenamento è arrivato anche dal telefono (Apple Salute, Health Connect), da solo o unito a
         // un'altra fonte. Le sue calorie sono allora già nel totale del giorno che il telefono somma, e non si aggiungono.
         return jdbc.query("""
@@ -395,7 +396,7 @@ public class ActivityQueryRepository {
                        """ + DEVICE_KCAL + """
                  AS device_kcal
                 FROM activities a
-                WHERE a.user_id = ? AND a.start_time >= ?
+                WHERE a.user_id = ? AND a.start_time >= ? AND a.start_time < ?
                 """,
                 (rs, row) -> new TrainedEnergy(
                         SportType.normalize(rs.getString("sport_type")),
@@ -407,7 +408,7 @@ public class ActivityQueryRepository {
                         decimal(rs, "elevation_gain_m"),
                         rs.getBoolean("from_phone"),
                         rs.getBoolean("device_kcal")),
-                userId, java.sql.Timestamp.from(since));
+                userId, java.sql.Timestamp.from(since), java.sql.Timestamp.from(until));
     }
 
     /**

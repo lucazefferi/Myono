@@ -93,6 +93,7 @@ final class HomePages {
         when(dashboard.summaryFor(BodyPages.ATHLETE)).thenReturn(new DashboardSummary(0, null, List.of(),
                 List.of(), List.of(), DashboardSummary.PlannedWeek.none(), app.myono.dto.ConditionToday.none()));
         when(dailyEnergy.today(any(), any())).thenReturn(new DailyEnergy(0, false));
+        when(dailyEnergy.yesterday(any(), any())).thenReturn(new DailyEnergy(0, false));
         NextWorkoutService nextWorkout = mock(NextWorkoutService.class);
         when(nextWorkout.forAthlete(any(), any())).thenReturn(new NextWorkout(List.of(), false, null, false));
         LocalDate monday = saturday.minusDays(5);

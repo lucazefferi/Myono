@@ -1286,6 +1286,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (8) — I bottoni pieni in vetro saturo con gli angoli da 12, e la loro parola a 16 al peso 500
 - 2026-12-19 (9) — Lo sfondo leggero, C1: pagina blu notte, carte piatte un gradino più chiare, un filo azzurrino
 - 2026-12-20 (1) — Home: il check-up da fare è un avviso, niente invito sotto le tessere, condizione e «Bruciate oggi» senza scatola; il magenta torna pieno; il battito a medie
+- 2026-12-30 (1) — Le calorie non contano due volte il movimento, e «Energia istantanea» in Home dice se ci si può allenare
+- 2026-12-30 (2) — L'energia pesa sulla condizione, il suo quadrante sale, e «Cosa ho considerato» mostra solo quello che pesa ancora
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
 - 2026-12-20 (7) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
@@ -67060,3 +67062,76 @@ il bonus uguale al miglioramento, e il tetto del 30%, perché chi la prima volta
 
 Prove: `SetEffortTest.aBeatenRecordIsWorthABonus`, `nothingToBeat`, `SetBestsTest.theRecordBeforeAWorkout`, `MuscleWorkTest.aBeatenRecordRaisesItsGroup`,
 `AnExerciseOnOneLimbCountsBothSidesTest`, `TheVolumeLiftedIsRealSqlIT.oneSideAtATimeCountsTwice`, `TheBestSetsOfAnAthleteIT`.
+
+## 2026-12-30 (1) — Le calorie non contano due volte il movimento, e «Energia istantanea» in Home dice se ci si può allenare
+
+Davide, sul box del cibo: *«come è possibile che sono a 1700 kcal effettivo su 2600 e mi dice deficit 170»*, poi *«È confuso e quindi sembra
+sbagliato, dobbiamo risolvere»*. C'erano due conti diversi nello stesso riquadro, e uno era sbagliato.
+
+**Il conto sbagliato.** L'obiettivo del profilo contiene già il movimento di una giornata normale (il fattore di attività), e la carta toglieva
+comunque da quello mangiato tutte le attive della giornata: il movimento contava due volte, e prima del primo pasto il numero era sotto zero. Era stato
+accettato il 20/10 (DECISIONI 2026-10-20 (5)). Ora solo le attive **oltre** quelle già contenute (`RestingMetabolism.movementInTheTarget`:
+il riposo per il fattore di attività meno 1,2) alzano quello che si può mangiare (`CalorieBalance`). «Quello che si brucia si mangia in più» resta
+vero, da lì in su. Lo leggono la carta, il grafico dello storico e il coach (`EnergyBalanceFacts`: due righe con il conto fatto, e il divieto di
+togliere o aggiungere altro).
+
+**Il box del cibo** dice una cosa sola: il numero grande sono le calorie mangiate, accanto quante se ne possono mangiare oggi, sotto la barra quante
+ne restano. Sotto, con un dispositivo che somma la giornata, Bruciate, Basali e Attive; altrimenti solo «Bruciate in allenamento». «Calorie effettive»,
+le due righe piccole e il contatore del deficit (28/12) sono usciti.
+
+**«Energia istantanea»** (`InstantEnergy`, `fragments/instant-energy`) prende il posto del contatore, in Home sotto passi, sonno e battito: *«Il deficit
+in tempo reale serve anche a capire se sono pronto ad allenarmi»*. Mangiato meno bruciato, di ieri e di oggi insieme, in quota di quello che si brucia in
+un giorno:
+
+| Stato | Quanto manca | Cosa dice |
+|---|---|---|
+| Carico, verde | meno del 20% | hai le energie per sostenere un allenamento |
+| Medio, giallo | dal 20% al 40% | allenamento leggero, o mangia prima |
+| Scarico, rosso | dal 40% | mangia prima di allenarti |
+| In attesa, grigio | non si sa | hai mangiato? registra l'ultimo pasto |
+
+- **Il grigio al posto di un giallo o un rosso falsi**: *«io stesso spesso carico i pasti anche ore dopo»*. Se la lettura è bassa e non c'è un pasto da sei
+  ore (dalle 10 in poi) si chiede, non si giudica. Un ieri senza nessun pasto non si conta, invece di contarlo come digiuno.
+- **Ieri si confronta con il consumo di ieri**: con il solo consumo di oggi, come diceva il primo testo, sarebbe quasi sempre verde.
+- «Un allenamento», mai «l'allenamento»: in un giorno di riposo sembrerebbe parlare di una seduta in programma.
+- Senza un dispositivo il consumo è una stima dal profilo; senza peso né dispositivo la carta non c'è.
+- Un pasto registrato dalla Home la aggiorna insieme al box del cibo (`hx-swap-oob`).
+- Del contatore vecchio restano la ghiera, la lancetta e la sua luce; al centro la saetta. **Una scala sola per i quattro stati** (*«Troppa differenza di
+  numero di righe, titoli che vanno a capo»*): a sinistra il titolo, lo stato a 30 punti quanto la colonna e «*in base ai pasti registrati», in mezzo il quadrante, a destra la guida sempre di
+  tre righe; una riga sola con la stessa aria sopra e sotto, il «?» nell'angolo, la carta alta uguale (*«Titolo così in alto non mi piace, aumenta troppo il
+  margine superiore»*, *«Carico più grande così riempendo più il vuoto»*). Lo stato grigio si chiama «In attesa» perché «Hai mangiato?» andava a capo: la domanda sta nella guida.
+- **In Vetro ha il vetro chiaro della carta della condizione**, non quello scuro delle tessere, e resta sotto di loro (*«dandogli stessa scheda leggera
+  come carta condizione principale»*, mock 3A); in Bento non ha riquadro, come la condizione.
+- **«Bruciate oggi» esce dalla Home di Bento**, con il suo anello e la sua linea: le bruciate stanno nel box del cibo e nel loro storico.
+
+**Scelte di Claude, da confermare con Davide**: le soglie del 20% e del 40%, e le sei ore. **Un limite**: il movimento contenuto nell'obiettivo si calcola
+con il profilo di oggi anche per i giorni passati del grafico, perché quello di allora non è salvato.
+
+Prove: `InstantEnergyTest`, `TheInstantEnergyCardTest`, `TheCalorieBarFollowsTheBigFigureTest`, `TheBalanceChartTest`,
+`TheCoachCountsWhatTrainingCostTest`, `TheEnergyQueryReadsNumericIT.theDayHasAnEnd`.
+
+## 2026-12-30 (2) — L'energia pesa sulla condizione, il suo quadrante sale, e «Cosa ho considerato» mostra solo quello che pesa ancora
+
+Davide: *«Metterò una correlazione tra energia e condizione, comunque sono collegate. Energia verde -0 condizione, arancione -5, rossa -10. Grigia
+-0»*, e *«Quando [...] tocca condizione [...] gli diciamo cosa consideriamo, va messo anche questo»*.
+
+- **Sostituisce «le calorie lasciamole fuori» di Luca** (DECISIONI 2026-11-07 (9)), ma non riporta la regola di allora, che toglieva punti a chi ieri era
+  rimasto sotto l'obiettivo: adesso conta solo se l'energia basta per allenarsi. In grigio, cioè senza pasti registrati, non si toglie niente.
+- I punti (`ConditionToday.Reason.ENERGY_LOW`, `ENERGY_EMPTY`) stanno **dentro al tetto dei trenta**, con il sonno, il check-up e i passi. Lo stato è
+  quello della carta (`EnergyNow`, lo stesso conto di `InstantEnergy`), e lo dicono la «?», «Cosa ho guardato» del mattino e il coach.
+- **L'energia non è una fonte che «manca»** (`Source`): l'impronta dei consigli della Home legge le fonti mancanti, e ogni passaggio al grigio farebbe
+  riscrivere il consiglio al modello.
+- La condizione si legge al più ogni quindici minuti, e di nuovo dopo ogni pasto. Un pasto registrato dalla Home aggiorna subito la carta
+  dell'energia; l'anello alla prossima apertura della Home.
+
+**Il quadrante sale** (*«la vetta che sale passando da rosso a arancio a verde in base a dove si ferma»*): la lancetta parte dal fondo del rosso, le
+tacche si accendono al suo passaggio e il colore si ferma su quello dello stato. Quando cambia dipende dal valore, e la CSP non lascia scrivere stili
+dal server: i tempi li scrive `paintDials` (app.js). In grigio e con «riduci movimento» è fermo.
+
+**«Cosa ho considerato»** (*«Allenamenti recuperati spariscono. La pastiglia che si apre toccando condizione deve rimanere grande uguale»*): un allenamento
+recuperato non toglie più niente e non si mostra (due allenamenti vicini si recuperano uno dopo l'altro: finché l'anello toglie qualcosa, l'ultimo
+resta); il titolo diventa «Allenamenti che pesano ancora». Il foglio è alto uguale con zero, uno o molti
+allenamenti: il posto che avanza se lo dividono le tessere, che ora sono cinque con l'energia.
+
+Prove: `TheConditionSeesWhatTheLoadCannotTest.theEnergyWeighs`, `EnergyNowTest`, `TheConditionTilesTest`, `ReadinessFatigueTest`,
+`TheConditionSaysWhatItTakesTest.theSheetKeepsItsSize`, `TheMorningCheckTest.theEnergyIsLooked`, `mobile/tests/dial.test.mjs`.

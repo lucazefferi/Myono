@@ -28,23 +28,31 @@ import app.myono.dto.CalorieBalance;
 class TheCoachCountsWhatTrainingCostTest {
 
     @Test
-    @DisplayName("il netto e la distanza dal bersaglio arrivano già fatti")
+    @DisplayName("quanto può mangiare e quanto resta arrivano già fatti")
     void theSubtractionIsHandedOver() {
         StringBuilder text = new StringBuilder();
-        EnergyBalanceFacts.appendTo(text, new CalorieBalance(1900, 391), true, 2000, false);
+        EnergyBalanceFacts.appendTo(text, new CalorieBalance(1900, 391, 0), true, 2000, false);
         String block = text.toString();
 
         assertThat(block).as("quello che ha mangiato").contains("1900");
         assertThat(block).as("quello che gli e' costato allenarsi").contains("391");
-        assertThat(block)
-                .as("il netto, fatto qui e non dal modello")
-                .contains("Net after training: 1509 kcal");
-        assertThat(block)
-                .as("e quanto manca al bersaglio, anche quello gia' fatto: 2000 - 1509")
-                .contains("leaves 491 kcal to the 2000 kcal target");
-        assertThat(block)
-                .as("con l'istruzione di usarlo, o i due numeri restano li' senza che serva a nulla")
-                .contains("Use the NET figure");
+        assertThat(block).as("quanto può mangiare oggi, fatto qui e non dal modello")
+                .contains("That is 391 kcal beyond the movement their 2000 kcal target already holds, so today they can eat 2391 kcal.");
+        assertThat(block).as("e quanto resta").contains("That leaves 491 kcal to eat.");
+        assertThat(block).as("con l'istruzione di usarlo, o i numeri restano lì senza che serva a nulla")
+                .contains("use the \"leaves\" (or \"over\") figure as it is")
+                .contains("Never take the calories burned off what was eaten");
+    }
+
+    /** The movement the target already holds is not given back twice (30/12). */
+    @Test
+    @DisplayName("il movimento che l'obiettivo contiene già non alza niente, e il blocco lo dice")
+    void theMovementOfAnOrdinaryDayIsAlreadyInside() {
+        StringBuilder text = new StringBuilder();
+        EnergyBalanceFacts.appendTo(text, new CalorieBalance(1900, 391, 500), true, 2000, true);
+
+        assertThat(text.toString()).contains("Their 2000 kcal target already holds this movement: nothing is added to it.")
+                .contains("That leaves 100 kcal to eat.").doesNotContain("beyond the movement");
     }
 
     /**
@@ -57,11 +65,11 @@ class TheCoachCountsWhatTrainingCostTest {
     @DisplayName("oltre il bersaglio, la frase gira")
     void overTheTargetReadsTheOtherWay() {
         StringBuilder text = new StringBuilder();
-        EnergyBalanceFacts.appendTo(text, new CalorieBalance(2500, 350), false, 2000, false);
+        EnergyBalanceFacts.appendTo(text, new CalorieBalance(2500, 350, 0), false, 2000, false);
 
         assertThat(text.toString())
-                .as("2150 netto contro 2000 di bersaglio sono 150 oltre, non -150 che restano")
-                .contains("That is 150 kcal over the 2000 kcal target")
+                .as("2500 su 2350 sono 150 oltre, non -150 che restano")
+                .contains("That is 150 kcal over.")
                 .doesNotContain("leaves -");
     }
 
@@ -75,9 +83,9 @@ class TheCoachCountsWhatTrainingCostTest {
     @DisplayName("una spesa stimata e' dichiarata come tale")
     void anEstimateSaysSo() {
         StringBuilder measured = new StringBuilder();
-        EnergyBalanceFacts.appendTo(measured, new CalorieBalance(1000, 400), true, null, false);
+        EnergyBalanceFacts.appendTo(measured, new CalorieBalance(1000, 400, 0), true, null, false);
         StringBuilder guessed = new StringBuilder();
-        EnergyBalanceFacts.appendTo(guessed, new CalorieBalance(1000, 400), false, null, false);
+        EnergyBalanceFacts.appendTo(guessed, new CalorieBalance(1000, 400, 0), false, null, false);
 
         assertThat(measured.toString()).contains("(measured)");
         assertThat(guessed.toString()).contains("(our estimate)");
@@ -93,11 +101,11 @@ class TheCoachCountsWhatTrainingCostTest {
     @DisplayName("senza un tetto, niente riga sul tetto")
     void noTargetNoGap() {
         StringBuilder text = new StringBuilder();
-        EnergyBalanceFacts.appendTo(text, new CalorieBalance(1900, 391), true, null, false);
+        EnergyBalanceFacts.appendTo(text, new CalorieBalance(1900, 391, 0), true, null, false);
 
         assertThat(text.toString())
-                .contains("Net after training: 1509 kcal")
-                .doesNotContain("target.");
+                .contains("Burned in training today: 391 kcal")
+                .doesNotContain("kcal target").doesNotContain("to eat.\n");
     }
 
     /**
@@ -110,7 +118,7 @@ class TheCoachCountsWhatTrainingCostTest {
     @DisplayName("niente allenamento, niente blocco")
     void nothingBurnedIsNoBlock() {
         StringBuilder text = new StringBuilder();
-        EnergyBalanceFacts.appendTo(text, new CalorieBalance(1900, 0), true, 2000, false);
+        EnergyBalanceFacts.appendTo(text, new CalorieBalance(1900, 0, 0), true, 2000, false);
         EnergyBalanceFacts.appendSpendOnly(text, 0, true, false);
 
         assertThat(text.toString()).isEmpty();
@@ -128,7 +136,7 @@ class TheCoachCountsWhatTrainingCostTest {
     @DisplayName("il blocco dice sempre che vede solo l'allenamento")
     void theLimitIsAlwaysStated() {
         StringBuilder full = new StringBuilder();
-        EnergyBalanceFacts.appendTo(full, new CalorieBalance(1900, 391), true, 2000, false);
+        EnergyBalanceFacts.appendTo(full, new CalorieBalance(1900, 391, 0), true, 2000, false);
         StringBuilder spendOnly = new StringBuilder();
         EnergyBalanceFacts.appendSpendOnly(spendOnly, 391, true, false);
 

@@ -189,6 +189,19 @@ class TheMorningCheckTest {
     }
 
     @Test
+    @DisplayName("«Cosa ho guardato» dice l'energia in fondo, dove c'è (30/12)")
+    void theEnergyIsLooked() {
+        when(summary.condition()).thenReturn(new ConditionToday(List.of(ConditionToday.Reason.ENERGY_LOW), Set.of(), null, true, 0,
+                app.myono.dto.InstantEnergy.State.LOW));
+
+        assertThat(card().looked().getLast()).satisfies(row -> {
+            assertThat(row.key()).isEqualTo("energy");
+            assertThat(row.text()).isEqualTo("medio: hai mangiato meno di quanto hai bruciato");
+            assertThat(row.state()).isEqualTo(MorningCard.State.WEIGHS);
+        });
+    }
+
+    @Test
     @DisplayName("«Cosa ho guardato»: sei fonti in ordine, a parole, e nessuna soglia né regola (i pasti no, dal 07/11)")
     void whatItLookedAt() {
         List<MorningCard.Looked> looked = card().looked();

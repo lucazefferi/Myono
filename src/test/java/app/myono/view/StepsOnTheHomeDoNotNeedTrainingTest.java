@@ -94,7 +94,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
         assertThat(trained).doesNotContain("??");
         assertThat(renderNumbers(null, false))
                 .as("dal 25/10 la sezione c'e' sempre, con le sue carte")
-                .contains("id=\"numeri\"").contains("tile-burn");
+                .contains("id=\"numeri\"");
     }
 
     /**
@@ -121,42 +121,13 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
     }
 
     /**
-     * <b>L'anello piccolo delle calorie</b> (Luca, 28/09): al centro il totale, accanto le attive e le
-     * basali; senza allenamenti niente anello, ma lo zero e la frase di sempre.
+     * <b>Passi e sonno vuoti solo a chi ha già sincronizzato con Salute</b> (06/11, Luca, sulla home di un beta tester: <i>«quei box
+     * non dovrebbero esserci se non sincronizzato con salute»</i>): a chi non ha mai letto niente dal telefono due caselle «—» non dicono
+     * niente. Una casella vuota dice «—» e cosa la riempie, e il tocco porta dove si risolve.
      */
     @Test
-    @DisplayName("bruciate in allenamento: il totale nell'anello, attive e basali accanto")
-    void theBurnedTileSplitsTheTotal() {
-        String trained = render("numbers", context -> {
-            context.setVariable("today", LocalDate.of(2026, 9, 28));
-            context.setVariable("summary", new DashboardSummary(0, null, List.of(),
-                    List.of(org.mockito.Mockito.mock(app.myono.dto.ActivitySummary.class)),
-                    List.of(), DashboardSummary.PlannedWeek.none(), app.myono.dto.ConditionToday.none()));
-            context.setVariable("energy", new DailyEnergy(232, false, 353));
-        });
-        assertThat(trained).contains("class=\"kcal-ring\"").contains(">353<").contains(">232<")
-                .contains(">121<").contains("attive").contains("basali");
-        // Niente stacco netto fra i colori (28/09): le due sfumature, ognuna col suo gradiente.
-        assertThat(trained).contains("stroke=\"url(#kcalBlendStart)\"").contains("stroke=\"url(#kcalBlendEnd)\"")
-                .contains("id=\"kcalBlendStart\"").contains("id=\"kcalBlendEnd\"");
-
-        String empty = renderNumbers(null, true);
-        assertThat(empty).doesNotContain("kcal-ring").contains("non hai ancora registrato nulla");
-    }
-
-    /**
-     * <b>Sempre tutte e quattro le carte</b> (25/10, Luca, sulla home di un account senza allenamenti, con passi e sonno
-     * allungati fino in fondo all'anello: <i>«Perché si vede male a destra?»</i>, e poi <i>«Che ne dici di mostrare sempre
-     * tutte le card?»</i>). La combinazione «solo passi e sonno» nessuno l'aveva disegnata: ora la griglia ha una forma sola.
-     * Una carta vuota dice «—» e cosa la riempie, e il tocco porta dove si risolve; passi e sonno solo con il pilota acceso.
-     *
-     * <p><b>E passi e sonno vuoti solo a chi ha già sincronizzato con Salute</b> (06/11, Luca, sulla home di un beta tester:
-     * <i>«quei box non dovrebbero esserci se non sincronizzato con salute»</i>): a chi non ha mai letto niente dal telefono -
-     * dal browser, o con l'app senza aver mai dato Salute - due caselle «—» non dicono niente, e abbassavano le due grandi.
-     */
-    @Test
-    @DisplayName("senza allenamenti la carta grande c'è; passi e sonno vuoti solo dopo una sincronizzazione")
-    void everyCardIsAlwaysThere() {
+    @DisplayName("passi e sonno vuoti solo dopo una sincronizzazione")
+    void theEmptyTilesNeedASync() {
         var noConsent = app.myono.repository.HealthConsentRepository.State.NONE;
         String empty = render("numbers", context -> {
             context.setVariable("today", LocalDate.of(2026, 10, 25));
@@ -167,9 +138,7 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("healthConsent", noConsent);
             context.setVariable("phoneReadsOff", "");
         });
-        assertThat(empty).contains("tile-burn");
-        assertThat(empty).as("mai sincronizzato con Salute: niente passi e sonno vuoti, e la grande resta alta")
-                .doesNotContain("tile-small").doesNotContain("tiles-with-pair");
+        assertThat(empty).as("mai sincronizzato con Salute: niente passi e sonno vuoti").doesNotContain("tile-small");
 
         var givenNeverRead = new app.myono.repository.HealthConsentRepository.State(
                 java.util.Set.of("steps", "sleep"), java.util.Map.of());
@@ -195,27 +164,22 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("healthConsent", given);
             context.setVariable("phoneReadsOff", "sleep");
         });
-        assertThat(waiting).containsPattern("class=\"tiles tiles-with-pair\"");
         assertThat(waiting.split("tile tile-small is-empty", -1)).as("passi e sonno, vuoti").hasSize(3);
         assertThat(waiting).as("già sincronizzato, e oggi niente passi: si sincronizza dalla carta Salute")
                 .contains(">sincronizza dal telefono<").contains("href=\"/connections#salute\"")
                 .as("il sonno spento: si riaccende da «I tuoi consensi»").contains(">spento<");
 
-        assertThat(renderNumbers(null, false)).as("con il pilota spento passi e sonno non ci sono, e la fila nemmeno")
-                .doesNotContain("tile-small").doesNotContain("tiles-with-pair");
+        assertThat(renderNumbers(null, false)).as("con il pilota spento passi e sonno non ci sono")
+                .doesNotContain("tile-small");
     }
 
     /**
-     * <b>Tutte le cifre crescono, e le figure si disegnano</b> (Luca, 28/09: <i>«l'animazione del cerchio che
-     * si carica ci sia anche nel cerchio piu' piccolo, senza scintille ne' battito; la barra della settimana
-     * deve caricarsi come quelle del monitor nutrizionale; i numeri devono crescere tutti, ora solo alcuni»</i>).
-     * Il contatore legge un numero per elemento: il totale nell'anello, le basali, il fatto di ogni riga della
-     * settimana. <b>Il sonno no</b> (Luca, dopo: <i>«solo le cifre che variano durante la giornata»</i>): e' una
-     * lettura per notte, e i passi si'.
+     * <b>I passi crescono, il sonno no</b> (Luca, 28/09: <i>«solo le cifre che variano durante la giornata»</i>): il sonno è una lettura
+     * per notte.
      */
     @Test
-    @DisplayName("ogni numero che cambia nella giornata conta, il sonno no, e l'anello e la barra partono quando la scheda e' inquadrata")
-    void everyFigureGrowsAndTheDrawingsStartWhenSeen() {
+    @DisplayName("i passi contano, il sonno no")
+    void theStepsGrowAndTheSleepDoesNot() {
         String all = render("numbers", context -> {
             context.setVariable("today", LocalDate.of(2026, 9, 28));
             var lead = new DashboardSummary.DisciplineProgress(app.myono.model.SportType.STRENGTH,
@@ -229,14 +193,9 @@ class StepsOnTheHomeDoNotNeedTrainingTest {
             context.setVariable("todaySteps", new HealthStepsView("HEALTH_CONNECT", LocalDate.of(2026, 9, 28), "Europe/Rome", 8432));
             context.setVariable("lastNight", new app.myono.dto.HealthSleepView("HEALTH_CONNECT", LocalDate.of(2026, 9, 28), "Europe/Rome", 425));
         });
-        assertThat(all).containsPattern("<text[^>]*\\bdata-countup\\b[^>]*>353<")
-                .containsPattern("<b[^>]*\\bdata-countup\\b[^>]*>232<").containsPattern("<b[^>]*\\bdata-countup\\b[^>]*>121<")
-                .containsPattern("\\bdata-countup\\b[^>]*>8432<");
+        assertThat(all).containsPattern("\\bdata-countup\\b[^>]*>8432<");
         assertThat(all).as("il sonno e' la lettura di una notte: non cambia durante la giornata, e non conta")
                 .containsPattern("<b>7h 05m</b>").doesNotContainPattern("data-countup[^>]*>7</span>h");
-        assertThat(all).as("la scheda con la foto parte quando è inquadrata").containsPattern("tile-burn\"\\s+data-when-seen");
-        assertThat(all).as("l'anello piccolo si disegna con la sua maschera").contains("id=\"kcalReveal\"")
-                .contains("mask=\"url(#kcalReveal)\"");
     }
 
     private static int count(String text, String needle) {

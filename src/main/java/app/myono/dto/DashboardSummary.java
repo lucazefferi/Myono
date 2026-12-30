@@ -16,7 +16,7 @@ import app.myono.model.SportType;
  * @param weeklyVolumes  the last weeks of training, oldest first
  * @param recentActivities the five most recent sessions
  * @param plannedWeek      what the athlete said their week would be, and how much of it is done
- * @param condition        what sleep, the check-up, the steps, pains and injuries take off the ring (29/10, 07/11)
+ * @param condition        what sleep, the check-up, the steps, pains, injuries and the energy take off the ring (29/10, 07/11, 30/12)
  * @param costs            what each workout of the last days cost the ring, from {@code WorkoutCosts} (07/11); null to
  *     estimate them from {@code recentActivities}, as the tests that build a summary by hand do
  * @param pace             how fast this athlete recovers, from age and lifestyle (07/11)
@@ -65,7 +65,7 @@ public record DashboardSummary(
      * fatica degli ultimi tre giorni sopra: una seduta in più del previsto portava l'anello a 10.
      *
      * <p><b>E dal 29/10 non è il carico da solo</b> (Luca: <i>«Condizione deve sempre considerare anche sonno,
-     * check-up, trend passi e macro assunti»</i>; dal 07/11 senza i pasti, con i dolori e gli infortuni): {@link #condition}
+     * check-up, trend passi e macro assunti»</i>; dal 07/11 con i dolori e gli infortuni, dal 30/12 con «Energia istantanea»): {@link #condition}
      * toglie fino a {@link ConditionToday#MOST} punti, e mai sotto 10. Senza niente da cui partire resta {@code null}. La
      * frequenza a riposo e l'HRV non ci sono ancora (fase E del piano).
      *
@@ -127,6 +127,7 @@ public record DashboardSummary(
     /**
      * The workouts the ring counts now, newest first, for the condition sheet (21/12, Luca: «Se io tocco il numero della
      * condizione deve aprirmi su un box che mi spiega cosa ha considerato [...] senza i numeri», then the confirmed mock).
+     * One that is fully recovered is not there (30/12, Davide: «Allenamenti recuperati spariscono»): it takes nothing off.
      */
     public List<CountedWorkout> countedWorkouts() {
         return countedWorkoutsAt(Instant.now());
@@ -135,7 +136,13 @@ public record DashboardSummary(
     /** {@link #countedWorkouts()} at a given moment, for the tests. */
     List<CountedWorkout> countedWorkoutsAt(Instant now) {
         double perHour = pace.pointsPerHour();
-        return costsInOrder(now).stream().map(cost -> {
+        List<WorkoutCost> all = costsInOrder(now);
+        List<WorkoutCost> weighing = all.stream().filter(cost -> CountedWorkout.weighs(leftOf(cost, perHour, now))).toList();
+        // Close workouts are recovered one after the other: the ring can still be paying for them when each, alone, is back.
+        if (weighing.isEmpty() && !all.isEmpty() && CountedWorkout.weighs(deficitAt(now))) {
+            weighing = List.of(all.getLast());
+        }
+        return weighing.stream().map(cost -> {
             String title = cost.title();
             String sport = cost.sport();
             if (sport == null) {
@@ -144,10 +151,14 @@ public record DashboardSummary(
                 title = seen == null ? null : seen.title();
                 sport = seen == null ? null : seen.sportType();
             }
-            double left = cost.points() - perHour * hoursBetween(cost.end(), now);
+            double left = leftOf(cost, perHour, now);
             return new CountedWorkout(title, sport, cost.end(), CountedWorkout.weightOf(cost.points()),
                     CountedWorkout.leftOf(cost.points(), left), CountedWorkout.recoveredOf(cost.points(), left));
         }).toList().reversed();
+    }
+
+    private static double leftOf(WorkoutCost cost, double perHour, Instant now) {
+        return cost.points() - perHour * hoursBetween(cost.end(), now);
     }
 
     /**
@@ -158,7 +169,7 @@ public record DashboardSummary(
      * @param end       when it ended
      * @param weight    how much it weighed when it ended
      * @param left      how much of it the athlete has recovered by now
-     * @param recovered the share recovered, 0 to 100 in steps of 5: the width of its bar of ticks, never written as a number
+     * @param recovered the share recovered, 0 to 95 in steps of 5: the width of its bar of ticks, never written as a number
      */
     public record CountedWorkout(String title, String sport, Instant end, Weight weight, Left left, int recovered) {
 
@@ -174,7 +185,12 @@ public record DashboardSummary(
 
         public enum Weight { MAXIMAL, HEAVY, MEDIUM, LIGHT, VERY_LIGHT }
 
-        public enum Left { STILL, MOSTLY_BACK, BACK }
+        public enum Left { STILL, MOSTLY_BACK }
+
+        /** Whether anything of it is left: under a point the ring no longer moves for it. */
+        static boolean weighs(double left) {
+            return left >= 1;
+        }
 
         static Weight weightOf(double points) {
             return points >= MAXIMAL_FROM ? Weight.MAXIMAL : points >= HEAVY_FROM ? Weight.HEAVY
@@ -182,13 +198,10 @@ public record DashboardSummary(
         }
 
         static Left leftOf(double points, double left) {
-            return left < 1 ? Left.BACK : left < points / 2 ? Left.MOSTLY_BACK : Left.STILL;
+            return left < points / 2 ? Left.MOSTLY_BACK : Left.STILL;
         }
 
         static int recoveredOf(double points, double left) {
-            if (points <= 0 || left < 1) {
-                return 100;
-            }
             double share = 1 - Math.min(points, left) / points;
             return (int) Math.min(95, Math.round(share * 20) * 5);
         }
@@ -249,11 +262,11 @@ public record DashboardSummary(
 
     /**
      * @param fatigue what the workouts of the last days still take off it
-     * @param body    what sleep, the check-up, the steps, pains and injuries take off it ({@link ConditionToday})
+     * @param body    what sleep, the check-up, the steps, pains, injuries and the energy take off it ({@link ConditionToday})
      */
     public record ReadinessParts(int fatigue, int body) {
 
-        /** Whether the body - sleep, check-up, steps, pains, injuries - takes more than training. */
+        /** Whether the body - sleep, check-up, steps, pains, injuries, energy - takes more than training. */
         public boolean bodyDecides() {
             return body > fatigue;
         }

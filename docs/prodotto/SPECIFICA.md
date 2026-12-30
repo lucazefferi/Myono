@@ -939,9 +939,9 @@ informativo senza vendor lock-in.
 > giornata è ancora quella che la carta mostrava; scelto, la carta non torna finché i fatti non cambiano. Finché «Come va?»
 > chiede un dolore la carta non c'è: arriva detto il numero. La carta arriva dopo la pagina, e senza script non c'è. `docs/DECISIONI.md`, 2026-10-29 (8); `docs/lavoro/SETTIMANA-ADATTIVA.md` §3 e §5.
 
-> **[v4.839] (2026-12-21)** **Toccando l'anello della condizione si apre «Cosa ho considerato»**: gli allenamenti degli
-> ultimi quattro giorni con quanto hanno pesato e quanto pesano ancora, poi sonno, check-up, passi e dolori, a parole e senza
-> numeri. E il costo di un allenamento cambia in tre punti: le ripetute al passo dei giri veloci, una corsa letta dal passo
+> **[v4.839] (2026-12-21)** **Toccando l'anello della condizione si apre «Cosa ho considerato»**: gli allenamenti
+> che pesano ancora (**[v4.934]** dal 30/12 *un allenamento recuperato non si mostra*) con quanto hanno pesato e quanto pesano, poi sonno, check-up,
+> passi, dolori e, dal 30/12, l'energia, a parole e senza numeri. E il costo di un allenamento cambia in tre punti: le ripetute al passo dei giri veloci, una corsa letta dal passo
 > almeno metà di un'ora dura, la palestra contata a serie al più un'ora dura (`docs/DECISIONI.md`, 2026-12-21 (3)).
 
 > **[v4.840] (2026-12-21)** **Un allenamento dal telefono con il battito solo nella serie ne prende la media**: Garmin Connect
@@ -1866,6 +1866,13 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.934] (2026-12-30)** **L'energia pesa sulla condizione**: gialla toglie 5 punti, rossa 10, verde e grigia niente; ha la sua tessera in «Cosa
+> ho considerato», che mostra solo gli allenamenti che pesano ancora e resta alto uguale. Il quadrante di «Energia istantanea» sale dal rosso al
+> suo valore (`docs/DECISIONI.md`, 2026-12-30 (2)). Sostituisce «senza i pasti» del 07/11.
+> **[v4.933] (2026-12-30)** **Il box del cibo conta quello che si è mangiato su quello che si può mangiare oggi**: l'obiettivo, più le sole
+> attive oltre il movimento che contiene già. «Calorie effettive» e il contatore del deficit non ci sono più. In Home, sotto passi, sonno e
+> battito, **«Energia istantanea»** (carico, medio, scarico, in attesa) dice se quello che si è mangiato basta per allenarsi; «Bruciate oggi»
+> esce dalla Home (`docs/DECISIONI.md`, 2026-12-30 (1)). Sostituisce il box di [v4.913] e la tessera delle calorie di Bento.
 > **[v4.932] (2026-12-29)** **«Cosa hai allenato»**: la quota di un gruppo è per metà le sue serie (di più su un muscolo grande) e per metà i
 > chili, ogni serie per quanto era vicina al meglio dell'atleta; «Dorso» comprende i dorsali. Sostituisce la regola delle sole serie
 > (`docs/DECISIONI.md`, 2026-12-29 (17)). Un esercizio che batte il suo record del 10% o più conta di più, di altrettanto, fino al 30%. **A

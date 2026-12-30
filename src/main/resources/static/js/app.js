@@ -6658,10 +6658,33 @@ window.myonoDito = (function () {
   // Le misure tutte insieme, le cifre e le figure, e le scritture dopo: la stessa ragione di guarda().
   // fermo: la pagina ridisegnata sul posto (scambia, 23/11). Quello che e' gia' sullo schermo l'atleta l'ha visto animarsi
   // all'apertura, e resta finito con i numeri nuovi; quello sotto, che non ha ancora visto, si anima quando ci arriva.
+  /*
+   * «Energia istantanea» (30/12): the dial climbs from the bottom of its red to its value, and passes each tick and each colour
+   * at a moment that depends on that value. The style sheet cannot work it out and the CSP lets no style come from the
+   * server, so the moments are written here: on a parabola that slows down, a share x of the way is reached at 1 - √(1 - x).
+   */
+  var DIAL_STARTS = -120, YELLOW_FROM = -60, GREEN_FROM = 0;
+  function paintDials(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('[data-dial]'), function (card) {
+      var way = parseFloat(card.getAttribute('data-dial')) - DIAL_STARTS;
+      if (!(way > 0)) return;
+      function when(angle) {
+        return 'calc(var(--dial-for) * ' + (1 - Math.sqrt(1 - Math.min(1, (angle - DIAL_STARTS) / way))).toFixed(4) + ')';
+      }
+      card.style.setProperty('--dial-from', -way + 'deg');
+      card.style.setProperty('--dial-red', when(YELLOW_FROM));
+      card.style.setProperty('--dial-yellow', 'calc(' + when(GREEN_FROM) + ' - ' + when(YELLOW_FROM) + ')');
+      Array.prototype.forEach.call(card.querySelectorAll('.is-lit[data-at]'), function (tick) {
+        tick.style.setProperty('--dial-at', when(parseFloat(tick.getAttribute('data-at'))));
+      });
+    });
+  }
+
   function animateFigures(root, fermo) {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
+    paintDials(root);
     var cifre = Array.prototype.slice.call((root || document).querySelectorAll('[data-countup]'));
     var figure = Array.prototype.slice.call((root || document).querySelectorAll('[data-when-seen]'));
     var cifreAccanto = cifre.map(beside);

@@ -109,7 +109,7 @@ class TheNutritionCardWarnsWhenTargetsDisagreeTest {
         model.put("nutritionEstimate", new NutritionDay.Targets(2584, 340, 144, 72, false, false));
         model.put("macroTargets", new MacroTargetForm(2000, 150, 400, 80));
         model.put("nutritionHistory", List.of());
-        model.put("nutritionBalance", new CalorieBalance(0, 0));
+        model.put("nutritionBalance", new CalorieBalance(0, 0, 0));
         // Il formatore del modello, che la pagina vera ha sempre (ThemeAdvice): dal 14/11 il modulo del pasto scrive i giorni
         // di «Registra un pasto passato» con lui.
         model.put("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));

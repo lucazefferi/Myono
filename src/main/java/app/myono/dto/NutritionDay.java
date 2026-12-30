@@ -188,7 +188,7 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
 
     /**
      * The three macronutrients, in the order the card draws their rings under the calories' bar
-     * ({@link CalorieBalance#netBar}; rings since 01/12, bars until then), so the template holds no list of its own.
+     * ({@link CalorieBalance#bar}; rings since 01/12, bars until then), so the template holds no list of its own.
      *
      * <p><b>There were four, and hydration is gone from the monitor.</b> It was the only bar
      * measuring something this application cannot see: kilocalories, carbohydrate, protein and fat

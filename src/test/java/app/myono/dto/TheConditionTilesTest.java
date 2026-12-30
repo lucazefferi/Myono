@@ -29,6 +29,21 @@ class TheConditionTilesTest {
     }
 
     @Test
+    @DisplayName("l'energia è la quinta tessera, in fondo, quando c'è (30/12)")
+    void theEnergyIsTheFifth() {
+        assertThat(energy(InstantEnergy.State.READY)).isEqualTo(new Tile("ENERGY", "bolt", State.FINE, "ENERGY_READY"));
+        assertThat(energy(InstantEnergy.State.LOW)).isEqualTo(new Tile("ENERGY", "bolt", State.WEIGHS, "ENERGY_LOW"));
+        assertThat(energy(InstantEnergy.State.EMPTY)).isEqualTo(new Tile("ENERGY", "bolt", State.WEIGHS, "ENERGY_EMPTY"));
+        assertThat(energy(InstantEnergy.State.UNKNOWN)).isEqualTo(new Tile("ENERGY", "bolt", State.MISSING, "ENERGY_UNKNOWN"));
+    }
+
+    private static Tile energy(InstantEnergy.State state) {
+        List<Tile> tiles = new ConditionToday(List.of(), Set.of(), null, true, 0, state).tiles();
+        assertThat(tiles).hasSize(5);
+        return tiles.get(4);
+    }
+
+    @Test
     @DisplayName("il mock: poco sonno pesa, il check-up manca, passi e dolori in ordine")
     void theMock() {
         List<Tile> tiles = new ConditionToday(List.of(Reason.SLEEP_UNDER_6), Set.of(Source.CHECK_UP)).tiles();

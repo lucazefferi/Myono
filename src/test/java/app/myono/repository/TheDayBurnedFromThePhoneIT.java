@@ -110,7 +110,7 @@ class TheDayBurnedFromThePhoneIT extends DatabaseIntegrationTestBase {
                 """, UUID.randomUUID(), athlete, merged);
         workout("MANUAL");
 
-        var rows = activities.energySince(athlete, Instant.now().minusSeconds(86_400));
+        var rows = activities.energyBetween(athlete, Instant.now().minusSeconds(86_400), Instant.now().plusSeconds(60));
 
         assertThat(rows).hasSize(3);
         assertThat(rows.stream().filter(ActivityQueryRepository.TrainedEnergy::fromPhone).count()).isEqualTo(2);
@@ -135,7 +135,7 @@ class TheDayBurnedFromThePhoneIT extends DatabaseIntegrationTestBase {
                 """, UUID.randomUUID(), athlete, withoutCalories);
         workout("IN_APP");
 
-        var rows = activities.energySince(athlete, Instant.now().minusSeconds(86_400));
+        var rows = activities.energyBetween(athlete, Instant.now().minusSeconds(86_400), Instant.now().plusSeconds(60));
 
         assertThat(rows).hasSize(3);
         assertThat(rows.stream().filter(ActivityQueryRepository.TrainedEnergy::isMeasured).count())

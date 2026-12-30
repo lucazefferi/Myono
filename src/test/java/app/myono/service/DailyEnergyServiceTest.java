@@ -71,8 +71,9 @@ class DailyEnergyServiceTest {
     void setUp() {
         activities = mock(ActivityQueryRepository.class);
         clock = mock(AthleteClock.class);
-        when(clock.startOfDayOfEating(any(AthleteProfile.class)))
+        when(clock.startOfDayOfEating(org.mockito.ArgumentMatchers.nullable(AthleteProfile.class)))
                 .thenReturn(Instant.parse("2026-08-01T01:00:00Z"));
+        when(clock.zoneOf(org.mockito.ArgumentMatchers.nullable(AthleteProfile.class))).thenReturn(java.time.ZoneId.of("Europe/Rome"));
         phone = mock(HealthStepsService.class);
         when(clock.dayOfEating(any(AthleteProfile.class))).thenReturn(java.time.LocalDate.parse("2026-08-01"));
         when(clock.dayOfEating(any(java.util.UUID.class))).thenReturn(java.time.LocalDate.parse("2026-08-01"));
@@ -275,11 +276,11 @@ class DailyEnergyServiceTest {
 
         service.today(ATHLETE, PROFILE);
 
-        org.mockito.Mockito.verify(activities).energySince(ATHLETE, Instant.parse("2026-08-01T01:00:00Z"));
+        org.mockito.Mockito.verify(activities).energyBetween(ATHLETE, Instant.parse("2026-08-01T01:00:00Z"), Instant.parse("2026-08-02T01:00:00Z"));
     }
 
     private void given(TrainedEnergy... rows) {
-        when(activities.energySince(eq(ATHLETE), any())).thenReturn(List.of(rows));
+        when(activities.energyBetween(eq(ATHLETE), any(), any())).thenReturn(List.of(rows));
     }
 
     // ---------- la giornata dal telefono (Luca, 20/10) ----------

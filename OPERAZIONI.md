@@ -3432,7 +3432,7 @@ calories as the total on both (iOS 16+: active plus resting statistics instead o
 Android: `TotalCaloriesBurnedRecord`, new `READ_TOTAL_CALORIES_BURNED` permission). Play Console: the Health Connect
 data declaration must list the two new data types (basal metabolic rate, total calories burned), or the release is
 rejected. To check on the phones: on an iPhone, the home after a walk recorded by Apple
-Health must say «Bruciate oggi» with the same active calories that Health shows for the day; on Android, the permission
+Health must show under the food box («Attive», since 30/12; «Bruciate oggi» until then) the same active calories that Health shows for the day; on Android, the permission
 sheet must list «Metabolismo basale» and «Calorie totali bruciate», and the same walk must show the same calories as
 on an iPhone, give or take what the two phones measure. A denied calorie permission is not an error: the steps still arrive.
 `docs/DECISIONI.md` 2026-10-20 (2).

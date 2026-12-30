@@ -105,17 +105,18 @@ class TodayCarouselTest {
     }
 
     @Test
-    @DisplayName("il carosello è l'ultima della colonna dei numeri, sotto «Bruciate», e «Questa settimana» non c'è più")
+    @DisplayName("il carosello è l'ultima della colonna dei numeri, sotto «Energia istantanea», e «Questa settimana» non c'è più")
     void lastInTheNumbersColumn() {
         Map<String, Object> model = model(DayPlan.slides(List.of(new DayPlan(TODAY, List.of())), TODAY));
+        model.put("instantEnergy", new app.myono.dto.InstantEnergy(app.myono.dto.InstantEnergy.State.READY, 60));
         String hero = TemplatePages.view("fragments/readiness-hero :: hero", model);
         assertThat(hero).doesNotContain("tile-week").doesNotContain("Questa settimana");
         // Luca, 06/12, con il disegno: «la pastiglia dell'attività sotto a quella delle calorie lì, dei passi e del sonno».
         String tiles = TemplatePages.element(hero, "class=\"tiles");
-        int burn = tiles.indexOf("tile-burn");
+        int energy = tiles.indexOf("class=\"energy-now");
         int carousel = tiles.indexOf("class=\"today-carousel\"");
-        assertThat(burn).isPositive();
-        assertThat(carousel).as("dentro alla colonna dei numeri, dopo «Bruciate»").isGreaterThan(burn);
+        assertThat(energy).isPositive();
+        assertThat(carousel).as("dentro alla colonna dei numeri, dopo «Energia istantanea»").isGreaterThan(energy);
     }
 
     /**

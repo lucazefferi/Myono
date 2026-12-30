@@ -257,6 +257,8 @@ public final class BodyPages {
             when(users.getMacroTargets(ATHLETE)).thenReturn(new app.myono.dto.MacroTargetForm(null, null, null, null));
             when(energy.today(any(), any()))
                     .thenReturn(new app.myono.dto.DailyEnergy(0, false));
+            when(energy.yesterday(any(), any()))
+                    .thenReturn(new app.myono.dto.DailyEnergy(0, false));
             CurrentAthlete athlete = athlete();
             when(photos.from(any(), any())).thenReturn(new app.myono.controller.PhotoIntake.Taken(List.of(), null));
             // Lo storico dei pasti (22/11): una settimana con un giorno, per le pagine che lo disegnano.
