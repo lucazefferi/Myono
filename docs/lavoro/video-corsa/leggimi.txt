@@ -9,3 +9,6 @@ Apertura (runner-2) e chiusura (runner-3) in quadri.py: l'illustrazione si muove
 Anteprima 4: il burattino e' sostituito dalla clip di Gemini mandata da Davide (reference/corsa-gemini.mp4). gemini.py la mette nelle scene:
 giro dei fotogrammi 73-99, un disegno per fotogramma; la versione corretta nasce dalla stessa clip, riportando il piede davanti verso il corpo (RI).
 La seconda clip, chiesta col passo corto, aveva lo stesso passo della prima (194 pixel contro 195) e non e' usata.
+Anteprima 5: il punto 2 non e' piu' le scarpe da gara, e' la frequenza dei passi (piu' passi al minuto, piu' corti, meno tempo a terra).
+Numeri: +10% di passi a parita' di velocita' = -14% di carico di picco sulla rotula (Lenhart 2014, 30 runner). Sul tempo a terra le prove
+sono limitate (revisione 2022, PMC9441414): barra senza percentuale. Infografica nuova anche per il punto 1.

@@ -12,10 +12,15 @@ for c in (g0+.78,g0+1.56): met(E,sub(74,38,.28),c,-9); met(E,sub(66,36,.26),c+.2
 met(E,sof(.6,400,5000),2.45,-15); met(E,sof(1.2,250,3000),g('f1')-.5,-14); met(E,sub(60,34,1.4),g('f1')-.05,-9)
 nv=int((fine+1.6-g('f1'))*SR); met(E,fl(rg.normal(0,1,nv),180,900)*np.sin(np.linspace(0,np.pi,nv))**.6*(.6+.4*np.sin(np.linspace(0,9,nv))),g('f1'),-27)
 [(met(E,tac(900+150*i),w('s1',3+i),-17),met(E,sub(100,60,.2),w('s1',3+i),-18)) for i in range(3)]
-for k in ('s1','a1','a2','b1','b2','m1','c1','c2','f1'): passa(g(k)-.12)
+for k in ('s1','a1','a2','b1','m1','c1','c2','f1'): passa(g(k)-.12)
 P=lambda a,b,p,l:[met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),a+i*p,l) for i in range(int((b-a)/p))]
-P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); P(g('m1')-.1,g('c1')-.2,.40,-19); P(g('c1')-.1,g('c2')-.2,.42,-15); P(w('a3',6)+.8,g('b1')-.2,.40,-18); male(w('a2',3)); male(w('a2',8)); bene(w('a3',6))
-[met(E,tac(1300),w('b1',5)+i*.13,-20) for i in range(7)]; male(w('b1',7)+.25); met(E,sub(70,130,.3),w('b2',4),-14); bene(w('b2',6)); met(E,sof(.7,600,5000),w('m1',0)+.35,-17); bene(w('m1',0)+.1)
+P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); P(g('m1')-.1,g('c1')-.2,.40,-19); P(g('c1')-.1,g('c2')-.2,.42,-15); P(g('b1')-.7,g('b1')-.2,.40,-18); male(w('a2',3)); male(w('a2',8)); bene(w('a3',6))
+kb=w('b3',3); b_=g('b1')-.12   # il metronomo: lento, poi fitto
+for h in range(1,80):
+    uh=h*.5; kf=.12+(kb-b_)*24/26; tk=b_+(uh-.12)*26/24 if uh<=kf else kb+(uh-kf)*26/31
+    if b_<tk<g('m1')-.2: met(E,tac(1050 if uh<=kf else 1500),tk,-19); met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),tk,-19)
+male(w('b2',3)); male(w('b2',9)); met(E,sof(.6,500,4500),kb+.1,-17); [bene(w('b3',q)) for q in (4,9,12)]
+met(E,sof(.7,600,5000),w('m1',0)+.35,-17); bene(w('m1',0)+.1)
 met(E,sub(60,34,1.1),w('c1',3),-10); met(E,tac(700),g('c2'),-18); met(E,sub(80,150,.35),w('c2',3),-13); bene(w('c2',4)); bene(w('f1',1)); met(E,sub(100,38,.8),fine-.45,-10); bene(fine-.35)
 # musica sobria: 96 battiti, la minore, cassa morbida, basso e un tappeto
 bt=60/126; ac=[(110,(220,261.6,329.6)),(87.3,(174.6,220,261.6)),(130.8,(196,261.6,329.6)),(98,(196,246.9,293.7))]; n=int(F/bt)+1

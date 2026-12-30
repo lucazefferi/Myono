@@ -78,39 +78,71 @@ def scia(f,t,y0=560,y1=1500):
 def dolore(f,X,Y,b,s=1):
     alone(f,X,Y,95*s,RO,1.1+.8*b); cerchio(f,X,Y,(70+12*b)*s,BI,9*s,.9); b>.03 and cerchio(f,X,Y,(80+330*(1-b))*s,RO,12*s,b*1.2)
     for i in range(8): an=i*math.pi/4+.3; r0,r1=(105+20*b)*s,(150+75*b)*s; linea(f,[(X+math.cos(an)*r0,Y+math.sin(an)*r0),(X+math.cos(an+.07)*(r0+r1)/2,Y+math.sin(an+.07)*(r0+r1)/2),(X+math.cos(an)*r1,Y+math.sin(an)*r1)],RO,10*s,.4+.6*b)
-def confronto(t,a2,a3,b1):
-    v1=w('a2',3); v2=w('a2',8); v3=w('a2',9); g3=a3+.12; v4=w('a3',6); q=t-a2; fin=v4+.75
-    def fu(t):
-        if t<v1: r_=v1-t; return 1-1.25*r_*r_/(r_+.12)
-        if t<g3: return 1+.022*(t-v1)/(g3-v1)
-        if t<g3+.95: return 1.022+1.033*mo((t-g3)/.95)
-        if t<fin: return 2.055+.03*(t-g3-.95)/(fin-g3-.95)
-        return 2.085+30/26*(t-fin)
-    u=fu(t); du=max(0,fu(t+1/60)-fu(t-1/60))
-    fase=0 if t<g3 else 1; L=.92; TE=1330; s0=strada(u,1)*L; s1=strada(u,0)*L; f=porto(s0*1.0,False); sh=int((TERRA-TE)*K); f=np.vstack([f[sh:],np.repeat(f[-1:],sh,0)]); f2=porto(s1,False); f2=np.vstack([f2[sh:],np.repeat(f2[-1:],sh,0)]); me=WW//2
-    punti=[]
-    for h,x,m in ((f,272,1),(f2,808,0)): punti.append(corri(h,u,m,x,TE,L,K,du=du))
-    f[:,me:]=f2[:,me:]; f=f.copy(); e=mo((t-g3)/.4); scuro_=lambda a,b,k:f[:,a:b].__setitem__(slice(None),f[:,a:b]*(1-k)+NEU[:,a:b]*k)
-    if t<fin: scuro_(me,WW,.62*(1-e)*ez(q/.5)); scuro_(0,me,.62*e)
-    f[:,me-max(1,int(5*K)):me+max(1,int(5*K))]=150
-    for x,lab,c,ok in ((270,'SBAGLIATA',RO,False),(810,'CORRETTA',(60,205,40),True)): s=el(q-.05-.12*ok); s>0 and (pill(f,x,572,430*s,92*s,c,1,BI),testo(f,[(lab,BI)],x,569,58,sc=max(.1,s),bordo=0))
-    for n,(x,c,ta,tb) in enumerate(((272,RO,v1,v2),(808,V,v4-.75,v4-.1))):
-        if t<ta-.25 or (n==0 and g3+.05<t<g3+.95) or t>fin+.05: 
-            if not(n==0 and t>fin): pass
-        attivo=(ta-.25<=t<g3) if n==0 else (g3+.95<=t<fin)
-        if attivo:
-            P=punti[n]; al=ez((t-ta+.25)/.3); y0=P['anca'][1]
-            for j in range(int((TE+40-y0)/26*al)+1): linea(f,[(x,y0+j*26),(x,y0+j*26+13)],INK,7,1,False)
-            l=ez((t-ta)/.3); xf=(P['tac'][0]+P['pun'][0])/2
-            if l>0: xb=x+(xf-x)*l; linea(f,[(x,TE+58),(xb,TE+58)],c,15); s=1 if xf>x else -1; linea(f,[(xb-24*s,TE+34),(xb,TE+58),(xb-24*s,TE+82)],c,15)
-            z=t-tb
-            if z>0: dolore(f,*P['gin'],math.exp(-(z%.7)*4),.62) if n==0 else (alone(f,*P['gin'],60,V,.9),cerchio(f,*P['gin'],52,V,9))
-            if n==0 and t>v3-.05: r=ez((t-v3+.05)/.25); X,Y=P['tac']; linea(f,[(X+190,Y-150),(X+190-130*r,Y-60)],INK,16); linea(f,[(X+190-130*r+44,Y-52),(X+190-130*r,Y-60),(X+190-130*r+10,Y-104)],INK,16)
-    A=lambda ta:el(t-ta) if t>ta else 0
-    for x,ta,txt,c in ((270,v1,'PIEDE LONTANO',RO),(270,v2,'GINOCCHIO RIGIDO',RO),(810,v4-.75,'PIEDE SOTTO',V),(810,v4-.1,'GINOCCHIO MORBIDO',V)):
-        s=A(ta); s>0 and testo(f,[(txt,c)],x,1455 if 'PIEDE' in txt else 1520,46 if len(txt)<16 else 42,sc=max(.1,s))
-    if t>fin-.1: segno(f,810,1610,46,True,t-fin+.1); segno(f,270,1610,40,False,t-fin+.1)
+GR=(205,203,203)
+def barra(f,x,y,l,v,c,h=40):     # misuratore orizzontale che parte da x
+    pill(f,x+l/2,y,l,h,GR); v=max(v*l,h); pill(f,x+v/2,y,v,h,c)
+def zona(f,x,te,sc,a,c=V):       # la fascia a terra sotto il corpo: qui deve cadere il piede
+    if a<=0: return
+    r=78*sc; m=(np.abs(xx-x)<r)*np.clip((te+16-yy)/420,0,1)*(yy>te-430*sc)*(yy<te+16); met(f,np.array(c),(1-np.clip((te+16-yy)/(430*sc),0,1))*(np.abs(xx-x)<r)*(yy<te+16)*.34*a); pill(f,x,te+18,2*r*a,18,c)
+def gambainfo(f,P,x,te,sc,c,a):  # stinco: quanto e' inclinato rispetto alla verticale
+    if a<=0: return
+    (kx,ky),(cx,cy)=P['gin'],P['cav']; kx-=8*sc; ex,ey=kx+(cx-kx)*a,ky+(cy-ky)*a; linea(f,[(kx,ky),(ex,ey)],BI,20*sc,1,False); linea(f,[(kx,ky),(ex,ey)],c,12*sc,1,False)
+    for X,Y in ((kx,ky),(ex,ey)): pill(f,X,Y,34*sc,34*sc,BI); pill(f,X,Y,22*sc,22*sc,c)
+def quota(f,x0,x1,y,c,a,sp=13):  # distanza fra corpo e piede
+    if a<=0: return
+    x1=x0+(x1-x0)*a; linea(f,[(x0,y),(x1,y)],c,sp,1,False); linea(f,[(x0,y-24),(x0,y+24)],c,sp,1,False); linea(f,[(x1,y-24),(x1,y+24)],c,sp,1,False)
+def tratt(f,x,y0,y1): [linea(f,[(x,y),(x,min(y+14,y1))],INK,7,1,False) for y in np.arange(y0,y1,27)]
+CAD=30/26
+def fase1(t):                    # corre, arriva all'appoggio sulla parola, resta li' quasi fermo; poi un altro giro corretto
+    a2=g('a2')-.12; a3=g('a3')-.12; v1=w('a2',3)
+    if t<v1: r_=v1-t; return 1-CAD*r_*r_/(r_+.10)
+    if t<a3: return 1+.02*(t-v1)/(a3-v1)
+    if t<a3+.95: return 1.02+1.035*mo((t-a3)/.95)
+    return 2.055+.02*(t-a3-.95)
+def errore1(t):                  # una figura grande: dove cade il piede, e cosa fa lo stinco
+    a2=g('a2')-.12; a3=g('a3')-.12; v1=w('a2',3); v2=w('a2',8); v3=w('a2',9); u=fase1(t); du=max(0,fase1(t+1/60)-fase1(t-1/60)); z=mo((t-a2)/.45); sc=1.5-.17*z; x=520-75*z; te=1560-150*z; m=1-mo((t-a3-.1)/.7); ok=t>a3+.9
+    f=porto(strada(u,m)*sc); scia(f,t) if t<v1-.3 or a3+.1<t<a3+.8 else None; s0=sc*1.1; av=ez((t-v1+.35)/.35); fermo=(v1-.05<t<a3+.05) or ok; c=V if ok else RO
+    zona(f,x,te,s0,av); P=corri(f,u,m,x,te,sc,K,du=du)
+    if av>0: tratt(f,x,P['anca'][1]+10,P['anca'][1]+10+(te-P['anca'][1])*av)
+    t1=v1 if not ok else a3+.95; t2=v2 if not ok else a3+1.05
+    if fermo:
+        xf=(P['tac'][0]+P['pun'][0])/2; quota(f,x,xf,te+72,c,ez((t-t1)/.3)); s=el(t-t1); s>0 and testo(f,[('LONTANO' if not ok else 'SOTTO DI TE',c)],max(x+60,(x+xf)/2),te+138,66,sc=max(.1,s))
+        gambainfo(f,P,x,te,sc,c,ez((t-t2)/.3))
+        if not ok and t>v2: dolore(f,P['gin'][0]-8,P['gin'][1],math.exp(-((t-v2)%.7)*4),.62); s=el(t-v2); testo(f,[('GINOCCHIO',RO)],862,P['gin'][1]-44,44,sc=max(.1,s)); testo(f,[('QUASI DRITTO',RO)],862,P['gin'][1]+8,44,sc=max(.1,s))
+    if t>v3-.08 and not (t>a3+.05 and not ok):   # misuratore della frenata
+        e=ez((t-v3+.08)/.3); v=.92*e if not ok else .92-.60*mo((t-a3-.9)/.4); testo(f,[('FRENATA',INK)],210,te+230,50,a=e); barra(f,360,te+232,560,v,RO if v>.6 else (0,150,240) if v>.42 else V,44)
     return f
+def confronto(t):                # le due figure ferme all'appoggio, stesso istante; poi ripartono
+    t0=w('a3',4)-.06; fin=g('b1')-.12-.62; q=t-t0; e=ez(q/.3); L=.92; TE=1300; k=max(0,t-fin); u=.02+.012*min(q,2)+k*CAD; me=WW//2; F_=[]
+    for x,m,c,lab in ((250,1,RO,'SBAGLIATA'),(790,0,V,'CORRETTA')):
+        f=porto(strada(u,m)*L); sh=int((TERRA-TE)*K); f=np.vstack([f[sh:],np.repeat(f[-1:],sh,0)]); zona(f,x,TE,L*1.1,1); P=corri(f,u+(0 if m or k>0 else .05),m,x,TE,L,K,du=.001 if k==0 else 1); X=x+20
+        if k==0: tratt(f,x,P['anca'][1]+10,TE); xf=(P['tac'][0]+P['pun'][0])/2; quota(f,x,xf,TE+62,c,e); gambainfo(f,P,x,TE,L,c,e)
+        testo(f,[('PIEDE LONTANO' if m else 'PIEDE SOTTO',c)],X,TE+130,50); s=el(q-.05); pill(f,X,572,440*s,94*s,RO if m else (60,205,40),1,BI); testo(f,[(lab,BI)],X,569,58,sc=max(.1,s),bordo=0); testo(f,[('FRENATA',INK)],X,TE+212,42); barra(f,X-190,TE+262,380,(.92 if m else .32)*e,c,40); segno(f,X,TE+350,40,not m,q-.25); F_.append(f)
+    f=F_[0]; f[:,me:]=F_[1][:,me:]; f=f.copy(); f[:,me-max(1,int(4*K)):me+max(1,int(4*K))]=160; return f
+def cad2(t):                     # fase della corsa nel punto 2: lenta e lunga, poi fitta e corta
+    b1=g('b1')-.12; k=w('b3',3); return .12+(t-b1)*24/26 if t<k else .12+(k-b1)*24/26+(t-k)*31/26
+def errore2(t):                  # stessa velocita': impronte a terra, e tre misuratori che cambiano sulle parole
+    b1,b2,b3=[g(k)-.12 for k in ('b1','b2','b3')]; k1=w('b3',3); k2=w('b3',6); k3=w('b3',9); k4=w('b3',12); m=1-mo((t-k1)/.7); u=cad2(t); sc=.82; te=1010; X=400
+    f=porto(0); vel=560; pos=(t-b1)*vel    # la velocita' e' la stessa prima e dopo
+    met(f,np.array([176,176,178]),np.clip(1-np.abs(yy-te-9)/3,0,1)*.9)
+    n0=0                          # un'impronta ogni appoggio: mezzo giro
+    for h in range(0,80):
+        uh=h*.5; tk=b1+(uh-.12)*26/24; kf=cad2(k1)
+        if uh>kf: tk=k1+(uh-kf)*26/31
+        d=X+70*(.75+.25*m)-(t-tk)*vel
+        if -60<d<1140 and tk<t+.02: c=RO if tk<k1 else V; pill(f,d,te+34,78,20,c); pill(f,d-26,te+34,30,26,c)
+        if -60<d<1500 and tk>=t+.02 and tk<t+1.6: pill(f,d,te+34,78,20,GR); pill(f,d-26,te+34,30,26,GR)
+    corri(f,u,m,X,te,sc,K)
+    batt=(u*2)%1; b=math.exp(-batt*5); c=RO if m>.5 else V; num=160+16*mo((t-k1)/.8); s=1+.05*b
+    pill(f,835,640,340*s,250*s,BI,1,c); testo(f,[(f'{num:.0f}',INK)],835,610,130,sc=s,bordo=0); testo(f,[('PASSI AL MINUTO',INK)],835,708,28,bordo=0)
+    cc=mo((t-k1)/.35); cc>0 and testo(f,[('+10%',VT)],835,815,80,sc=max(.1,el(t-k1)))
+    righe=((b1+.35,k1,.78,.858,'FREQUENZA','BASSA','PIÙ ALTA'),(w('b2',3),k3,.92,.80,'TEMPO A TERRA','LUNGO','PIÙ BREVE'),(w('b2',9),k4,.92,.791,'CARICO SUL GINOCCHIO','ALTO','-14%'))
+    for i,(ta,tb,v0,v1,lab,p0,p1) in enumerate(righe):
+        y=1165+165*i; e=ez((t-ta)/.35); z=mo((t-tb)/.5)
+        if e<=0: continue
+        v=(v0+(v1-v0)*z)*e; c=V if z>.5 else RO; fo=font(44); lw=fo.getlength(lab)/K; testo(f,[(lab,INK)],90+lw/2,y,44,a=e); r=p1 if z>.5 else p0; rw=font(50).getlength(r)/K; pu=1+.22*math.exp(-max(0,t-tb)*6)*(t>tb); testo(f,[(r,c)],975-rw/2,y,50,a=e,sc=pu); barra(f,85,y+62,890,v0*e,(185,180,250),44) if z>0 and v1<v0 else None; l_=890*v; (z>0 and v1<v0) or barra(f,85,y+62,890,v,c,44); z>0 and v1<v0 and pill(f,85+l_/2,y+62,l_,44,c)
+    e=mo((t-b3)/.4); e>0 and testo(f,[('STESSA VELOCITÀ',INK)],835,895,38,a=e)
+    testo(f,[('Lenhart 2014, 30 runner: carico di picco sulla rotula',INK)],540,1655,27,bordo=4,a=mo((t-k4)/.3)); return f
 def scena(t):
     a1,a2,a3,b1,b2,m1,c1,c2,f1=[g(k)-.12 for k in ('a1','a2','a3','b1','b2','m1','c1','c2','f1')]; s1=g('s1')-.12; fine=T['f1'][1]
     if t<s1:       # apertura sul tramonto: si vede lui, si piomba sulle ginocchia, si risale al volto
@@ -132,23 +164,11 @@ def scena(t):
             e=t-w('s1',3+i)
             if e>0: x=250+290*i; s=el(e); alone(f,x,1700,110,RO,.5); pill(f,x,1700,176*s,176*s,RO,1,BI); testo(f,[(str(i+1),BI)],x,1694,118,sc=max(.1,s),bordo=0)
         return f
-    if t<a2:       # passo lungo, al rallentatore verso la fine
-        q=t-a1; u=.55+q*30/26; f=porto(strada(u,1)*1.5,True,(RO,.16)); scia(f,t); omb(f,520,TERRA); polvere(f,u,1,520,TERRA,1.5); corri(f,u,1,520,TERRA,1.5,K,du=.044); return f
-    if t<b1: return confronto(t,a2,a3,b1)
-    if t<b2:       # la scarpa da gara pesta tutti i giorni
-        q=t-b1; f=raggi(t,MAG,VIO,ARA,.8); v=w('b1',5); n=(t-v)/.13; h=0; im=9
-        if 0<=n<7: h=abs(math.sin((n%1)*math.pi))*120; im=(n%1)*.13
-        elif n>=7: im=t-v-.91
-        else: h=30*abs(math.sin(q*5))
-        y=1180-h; sq=1-.07*math.exp(-im*22) if n>=0 else 1; met(f,np.array([188,188,190]),np.clip((yy-1190)*K,0,1)*.85); n>=0 and cerchio(f,400,1190,60+im*1500,(150,150,152),8,cl(1-im*5)); spr(f,'gara',840,930,540+(1-ez(q/.35))*-1000,y,.76,rot=-5*h/120,sy=sq)
-        for i in range(7):
-            e=t-v-i*.13; x=150+130*i; on=e>0; pill(f,x,1500,110,110,RO if on else (120,116,116),1,BI); testo(f,[('LMMGVSD'[i],BI)],x,1497,62,sc=1+.35*math.exp(-e*9) if on else 1,bordo=0)
-        testo(f,[('OGNI GIORNO',BI)],540,1385,58,a=cl((q-.3)*4)); return f
-    if t<m1:       # confronto: gara e lenti
-        q=t-b2; e=ez(q/.35); f=raggi(t,TEA,VES,(120,255,235),.5); spr(f,'gara',840,650,540+60*e,1130-440*e,.76-.32*e,rot=-7*(1-e)+2*math.sin(q*4)); testo(f,[('GARA',BI)],150,690,60,a=e); segno(f,935,690,58,False,q-.25)
-        k=t-w('b2',2); bb=abs(math.sin(max(0,k-.3)*5.2))*math.exp(-max(0,k-.3)*.55)*130; u=ez(k/.35); sch=1-.11*(1-min(1,bb/40)) if k>.3 else 1
-        if u>0: met(f,np.array([188,188,190]),np.clip((yy-1500)*K,0,1)*.75); omb(f,560,1500,330-bb,True); spr(f,'scarpa',900,1165,560+(1-u)*1100,1500-bb,.53,sy=sch); testo(f,[('LENTI',BI)],540,1600,80,a=u); segno(f,935,1010,74,True,t-w('b2',6)+.05)
-        return f
+    if t<a2:       # passo lungo
+        u=fase1(a2)+(t-a2)*CAD; f=porto(strada(u,1)*1.5); scia(f,t); corri(f,u,1,520,TERRA,1.5,K); return f
+    if t<w('a3',4)-.06: return errore1(t)
+    if t<b1: return confronto(t)
+    if t<m1: return errore2(t)
     if t<c1:       # mandalo
         q=t-m1; u=.1+q*30/26; f=porto(strada(u,0)*1.35); scia(f,t); omb(f,430,TERRA); polvere(f,u,0,430,TERRA,1.35); corri(f,u,0,430,TERRA,1.35,K,du=.044); s=el(q-.05); v=mo((q-1.0)/.8); X,Y=760+v*520,900-v*420+24*math.sin(q*5); h=190*max(.05,s)
         alone(f,X,Y,150,V,.5); [linea(f,[(X-h-60-150*i,Y+50+34*i),(X-h-130-150*i,Y+66+36*i)],INK,8,.8-.2*i) for i in range(3) if X-h-130-150*i>620]; pp=np.array([(-1,.05),(1,-.9),(.25,1),(-.12,.28),(-1,.05)])*h+(X,Y); mm=np.zeros((HH,WW),np.uint8); cv2.fillPoly(mm,[np.round(pp*K).astype(np.int32)],255,cv2.LINE_AA); met(f,np.array([60,190,35],np.float32),mm/255.); linea(f,pp,BI,13); linea(f,[pp[3],pp[1]],BI,11); return f
@@ -171,7 +191,7 @@ def scena(t):
     if e>0:
         f*=1-.50*ez(e/.3); s=el(e); k=620/LG.shape[1]; spr(f,LG,LG.shape[1]/2,LG.shape[0]/2,540,800,k*max(.05,s)); b=1+.03*math.sin(e*8); alone(f,540,1180,240,V,.4); pill(f,540,1180,860*s*b,170*s*b,(60,215,40),1,BI); testo(f,[('COMMENTA BETA',BI)],540,1174,78,sc=max(.1,s*b),bordo=0)
     return f
-C=dict(h1='*GINOCCHIA KO*@8',h2='ECCO *PERCHÉ*@2',s1='SPESSO C’ENTRA@2|*UNO* DI QUESTI@3|*TRE ERRORI*@2',a1='IL *PASSO*@3|*TROPPO LUNGO*@2',a2='IL PIEDE *CADE*@3|*LONTANO* DAL CORPO@3|E IL *GINOCCHIO*@3|*FRENA*@1',a3='*ACCORCIA* IL PASSO@3|E APPOGGIA@2|PIÙ *SOTTO DI TE*@4',b1='LE *SCARPE DA GARA*@5|*TUTTI I GIORNI*@3',b2='PER I *LENTI*@3|USANE UN PAIO@3|*AMMORTIZZATO*@1',m1='*MANDALO*@1|A CHI CORRE *SEMPRE*@4|*CON QUELLE*@2',c1='*TROPPI CHILOMETRI*@3|*DI COLPO*@2',c2='AL *MASSIMO*@2|IL *10% IN PIÙ*@6|DELLA CORSA@2|*PIÙ LUNGA* DEL MESE@4',f1='*MYONO* TI AVVISA@3|QUANDO È IL CASO@4|DI ANDARE *PIÙ PIANO*@4')
+C=dict(h1='*GINOCCHIA KO*@8',h2='ECCO *PERCHÉ*@2',s1='SPESSO C’ENTRA@2|*UNO* DI QUESTI@3|*TRE ERRORI*@2',a1='IL *PASSO*@3|*TROPPO LUNGO*@2',a2='IL PIEDE *CADE*@3|*LONTANO* DAL CORPO@3|E IL *GINOCCHIO*@3|*FRENA*@1',a3='*ACCORCIA* IL PASSO@3|E APPOGGIA@2|PIÙ *SOTTO DI TE*@4',b1='*POCHI PASSI*@3|*AL MINUTO*@2',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA STESSA *VELOCITÀ*@3|*AUMENTA* LA FREQUENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3|*MENO CARICO*@2',m1='*MANDALO*@1|A CHI CORRE@3|A *PASSI LUNGHI*@3',c1='*TROPPI CHILOMETRI*@3|*DI COLPO*@2',c2='AL *MASSIMO*@2|IL *10% IN PIÙ*@6|DELLA CORSA@2|*PIÙ LUNGA* DEL MESE@4',f1='*MYONO* TI AVVISA@3|QUANDO È IL CASO@4|DI ANDARE *PIÙ PIANO*@4')
 CA=[]
 for k,s in C.items():
     i=0
@@ -182,10 +202,10 @@ def frame(t):
     global NOTTE; NOTTE=t<g('s1')-.12 or t>=g('f1')-.12
     f=scena(t); fine=T['f1'][1]; j=max(i for i,c in enumerate(CA) if c[0]-.06<=t); c0,s,k=CA[j]
     if t<fine-.55:
-        ac=RO if k in('h1','a1','a2','b1','c1','s1') else V; ac=(95,85,255) if ac==RO else ac; parti=[(p,ac if i%2 else BI) for i,p in enumerate(s.split('*')) if p]; n=104; L=sum(font(n).getlength(p) for p,_ in parti)/K; ap=k in('h1','h2'); n=min(n,n*(800 if ap else 940)/L); e=t-c0+.06; cx_,cy_=(485,1500) if ap else (540,345)
+        ac=RO if k in('h1','a1','a2','b1','b2','c1','s1') else V; ac=(95,85,255) if ac==RO else ac; parti=[(p,ac if i%2 else BI) for i,p in enumerate(s.split('*')) if p]; n=104; L=sum(font(n).getlength(p) for p,_ in parti)/K; ap=k in('h1','h2'); n=min(n,n*(800 if ap else 940)/L); e=t-c0+.06; cx_,cy_=(485,1500) if ap else (540,345)
         testo(f,parti,cx_,cy_,n,a=cl(e*12+.2),sc=1 if j==0 else .86+.14*ez(e*7),bordo=11)
         if j==0: testo(f,[('DOPO LA CORSA?',BI)],cx_,cy_+105,74,bordo=10)
-        if k[0] in NUM and k not in('a2','a3'): pill(f,108,475,92,92,RO,1,BI); testo(f,[(NUM[k[0]],BI)],108,472,62,bordo=0)
+        if k[0] in NUM and k!='a3': pill(f,108,475,92,92,RO,1,BI); testo(f,[(NUM[k[0]],BI)],108,472,62,bordo=0)
         spr(f,LG,LG.shape[1],LG.shape[0]/2,990,240,150/LG.shape[1])
     return np.clip(f,0,255).astype(np.uint8)
 if __name__=='__main__':
