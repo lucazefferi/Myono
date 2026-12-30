@@ -32,6 +32,6 @@ for i in range(n):
     if i%2: met(B,fl(rg.normal(0,1,int(.09*SR)),1200,5200)*np.exp(-ts(.09)*45),t,-27)
     for h in (.5,): met(B,fl(rg.normal(0,1,int(.03*SR)),6500,12000)*np.exp(-ts(.03)*160),t+h*bt,-33)
 V=np.zeros(N)
-for k in T: f=wave.open(f'voci/{k}.wav'); v=np.frombuffer(f.readframes(f.getnframes()),np.int16)/32768; i=int((g(k)-.05)*SR); v=v[max(0,-i):]; i=max(0,i); m=min(len(v),N-i); V[i:i+m]+=v[:m]   # Giulio entra com'e'
+for k in T: f=wave.open(f'voci/{k}.wav'); v=np.frombuffer(f.readframes(f.getnframes()),np.int16)/32768; v=v if f.getframerate()==SR else sg.resample_poly(v,SR,f.getframerate()); i=int((g(k)-.05)*SR); v=v[max(0,-i):]; i=max(0,i); m=min(len(v),N-i); V[i:i+m]+=v[:m]   # Giulio entra com'e'
 d=np.clip(np.sqrt(sg.fftconvolve(V**2,np.ones(2400)/2400,'same').clip(0))/.05,0,1); d=sg.fftconvolve(d,np.hanning(9600)/np.hanning(9600).sum(),'same').clip(0,1); k=(np.sqrt((V[np.abs(V)>.02]**2).mean()),np.sqrt((B**2).mean()),np.sqrt((E**2).mean())); print('voce %.3f musica %.3f effetti %.3f'%k); tm=np.arange(len(B))/SR; bg=1-.72*np.clip((tm-g0+.1)/.15,0,1)*np.clip((2.9-tm)/.5,0,1); B=(B.T*bg).T; x=V/k[0]*.17+B/k[1]*.05*10**(-9*d/20)+E*10**(-10*d/20)*.6; x=np.tanh(x*1.2)/1.2; a=int(.6*SR); x[-a:]*=np.linspace(1,0,a)
 o=wave.open('col.wav','wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((np.clip(x*.5,-1,1)*32767).astype(np.int16).tobytes()); o.close(); print('suono',round(F,1))

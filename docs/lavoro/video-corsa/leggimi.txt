@@ -22,3 +22,4 @@ Anteprima 12: voce tutta alla stessa velocita'; nel punto 2 ogni animazione dura
 Anteprima 13: runner immobile mentre si mostrano le distanze; finale «Miòno ti avvisa quando stai esagerando. Commenta beta per ricevere il link dell'app».
 Anteprima 14: apertura su bianco come il resto (il tramonto resta solo nella copertina).
 Anteprima 15: runner piu' grande nell'apertura, in copertina e nei punti 1 e 2.
+Voce finale: Giulio, lettura unica (eleven/leggi.py), frasi e tempi con eleven/taglia.py. Le anteprime avevano la voce di prova a velocita' doppia (24 kHz montati come 48): ora suono.py la converte.
