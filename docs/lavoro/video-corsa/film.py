@@ -133,15 +133,22 @@ def errore2(t):                  # stessa velocita': impronte a terra, e tre mis
         if -60<d<1140 and tk<t+.02: c=RO if tk<k1 else V; pill(f,d,te+34,78,20,c); pill(f,d-26,te+34,30,26,c)
         if -60<d<1500 and tk>=t+.02 and tk<t+1.6: pill(f,d,te+34,78,20,GR); pill(f,d-26,te+34,30,26,GR)
     corri(f,u,m,X,te,sc,K)
-    batt=(u*2)%1; b=math.exp(-batt*5); c=RO if m>.5 else V; num=160+16*mo((t-k1)/.8); s=1+.05*b
+    batt=(u*2)%1; b=math.exp(-batt*5); c=RO if m>.5 else V; b4=g('b4')-.12; k5=w('b4',7); num=160+16*mo((t-k1)/.8)+4*mo((t-k5+.35)/.4); s=1+.05*b
     pill(f,835,640,340*s,250*s,BI,1,c); testo(f,[(f'{num:.0f}',INK)],835,610,130,sc=s,bordo=0); testo(f,[('PASSI AL MINUTO',INK)],835,708,28,bordo=0)
-    cc=mo((t-k1)/.35); cc>0 and testo(f,[('+10%',VT)],835,815,80,sc=max(.1,el(t-k1)))
+    cc=mo((t-k1)/.35); cc>0 and t<b4 and testo(f,[('+10%',VT)],835,815,80,sc=max(.1,el(t-k1)))
+    if t>=b4:                    # contagiri: si sale fino ai 180
+        q=t-b4; e=ez(q/.4); cx,cy,R=540,1560,340; an=lambda v:math.pi*(1-(v-140)/60); pt=lambda v,r:(cx+r*math.cos(an(v)),cy-r*math.sin(an(v)))
+        linea(f,[pt(v,R) for v in np.linspace(140,140+60*e,60)],GR,62,1,False)
+        if e>.95: linea(f,[pt(v,R) for v in np.linspace(180,200,24)],V,62,1,False)
+        for v in (140,160,180,200): gr=v==180; testo(f,[(str(v),VT if gr else INK)],*pt(v,R+(92 if gr else 74)),66 if gr else 40,a=e,sc=1+.3*math.exp(-max(0,t-k5)*5)*(gr and t>k5))
+        v=140+20*mo(q/.45)+16*mo((q-.35)/.5)+4*mo((t-k5+.35)/.4)+1.2*math.sin(t*9)*(.3+.7*math.exp(-max(0,t-k5)*3)); c=V if t>k5-.05 else RO
+        linea(f,[(cx,cy),pt(v,R-52)],INK,20,1,False); pill(f,cx,cy,76,76,INK); pill(f,cx,cy,34,34,c); return f
     righe=((b1+.35,k1,.78,.858,'FREQUENZA','BASSA','PIÙ ALTA'),(w('b2',3),k3,.92,.80,'TEMPO A TERRA','LUNGO','PIÙ BREVE'),(w('b2',9),k4,.92,.791,'CARICO SUL GINOCCHIO','ALTO','-14%'))
     for i,(ta,tb,v0,v1,lab,p0,p1) in enumerate(righe):
         y=1165+165*i; e=ez((t-ta)/.35); z=mo((t-tb)/.5)
         if e<=0: continue
         v=(v0+(v1-v0)*z)*e; c=V if z>.5 else RO; fo=font(44); lw=fo.getlength(lab)/K; testo(f,[(lab,INK)],90+lw/2,y,44,a=e); r=p1 if z>.5 else p0; rw=font(50).getlength(r)/K; pu=1+.22*math.exp(-max(0,t-tb)*6)*(t>tb); testo(f,[(r,c)],975-rw/2,y,50,a=e,sc=pu); barra(f,85,y+62,890,v0*e,(185,180,250),44) if z>0 and v1<v0 else None; l_=890*v; (z>0 and v1<v0) or barra(f,85,y+62,890,v,c,44); z>0 and v1<v0 and pill(f,85+l_/2,y+62,l_,44,c)
-    e=mo((t-b3)/.4); e>0 and testo(f,[('STESSA VELOCITÀ',INK)],835,895,38,a=e)
+    e=mo((t-b3)/.4); e>0 and t<b4 and testo(f,[('STESSA VELOCITÀ',INK)],835,895,38,a=e)
     testo(f,[('Lenhart 2014, 30 runner: carico di picco sulla rotula',INK)],540,1655,27,bordo=4,a=mo((t-k4)/.3)); return f
 def scena(t):
     a1,a2,a3,b1,b2,m1,c1,c2,f1=[g(k)-.12 for k in ('a1','a2','a3','b1','b2','m1','c1','c2','f1')]; s1=g('s1')-.12; fine=T['f1'][1]
@@ -191,7 +198,7 @@ def scena(t):
     if e>0:
         f*=1-.50*ez(e/.3); s=el(e); k=620/LG.shape[1]; spr(f,LG,LG.shape[1]/2,LG.shape[0]/2,540,800,k*max(.05,s)); b=1+.03*math.sin(e*8); alone(f,540,1180,240,V,.4); pill(f,540,1180,860*s*b,170*s*b,(60,215,40),1,BI); testo(f,[('COMMENTA BETA',BI)],540,1174,78,sc=max(.1,s*b),bordo=0)
     return f
-C=dict(h1='*GINOCCHIA KO*@8',h2='ECCO *PERCHÉ*@2',s1='SPESSO C’ENTRA@2|*UNO* DI QUESTI@3|*TRE ERRORI*@2',a1='IL *PASSO*@3|*TROPPO LUNGO*@2',a2='IL PIEDE *CADE*@3|*LONTANO* DAL CORPO@3|E IL *GINOCCHIO*@3|*FRENA*@1',a3='*ACCORCIA* IL PASSO@3|E APPOGGIA@2|PIÙ *SOTTO DI TE*@4',b1='*POCHI PASSI*@3|*AL MINUTO*@2',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA STESSA *VELOCITÀ*@3|*AUMENTA* LA FREQUENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3|*MENO CARICO*@2',m1='*MANDALO*@1|A CHI CORRE@3|A *PASSI LUNGHI*@3',c1='*TROPPI CHILOMETRI*@3|*DI COLPO*@2',c2='AL *MASSIMO*@2|IL *10% IN PIÙ*@6|DELLA CORSA@2|*PIÙ LUNGA* DEL MESE@4',f1='*MYONO* TI AVVISA@3|QUANDO È IL CASO@4|DI ANDARE *PIÙ PIANO*@4')
+C=dict(h1='*GINOCCHIA KO*@8',h2='ECCO *PERCHÉ*@2',s1='SPESSO C’ENTRA@2|*UNO* DI QUESTI@3|*TRE ERRORI*@2',a1='IL *PASSO*@3|*TROPPO LUNGO*@2',a2='IL PIEDE *CADE*@3|*LONTANO* DAL CORPO@3|E IL *GINOCCHIO*@3|*FRENA*@1',a3='*ACCORCIA* IL PASSO@3|E APPOGGIA@2|PIÙ *SOTTO DI TE*@4',b1='*POCHI PASSI*@3|*AL MINUTO*@2',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA STESSA *VELOCITÀ*@3|*AUMENTA* LA FREQUENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3|*MENO CARICO*@2',b4='CERCA DI *MANTENERE*@3|UNA *CADENZA*@2|DI *ALMENO 180*@3|*PASSI* AL MINUTO@3',m1='*MANDALO*@1|A CHI CORRE@3|A *PASSI LUNGHI*@3',c1='*TROPPI CHILOMETRI*@3|*DI COLPO*@2',c2='AL *MASSIMO*@2|IL *10% IN PIÙ*@6|DELLA CORSA@2|*PIÙ LUNGA* DEL MESE@4',f1='*MYONO* TI AVVISA@3|QUANDO È IL CASO@4|DI ANDARE *PIÙ PIANO*@4')
 CA=[]
 for k,s in C.items():
     i=0
