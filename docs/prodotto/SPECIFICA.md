@@ -1866,6 +1866,8 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.937] (2026-12-30)** **Il contatore di «Energia istantanea» è pieno quando si è mangiato quello che si è bruciato**: prima lì segnava metà del
+> verde, e il fondo voleva un quinto di giornata in più. I colori non cambiano (`docs/DECISIONI.md`, 2026-12-30 (6)).
 > **[v4.936] (2026-12-30)** **In «Cosa ho considerato» l'energia sta al posto dei passi, e un check-up di oggi dice «Fatto»**, non «In ordine».
 > I passi hanno una tessera solo il giorno in cui pesano sulla condizione (`docs/DECISIONI.md`, 2026-12-30 (5)).
 > **[v4.935] (2026-12-30)** **«Energia istantanea» dice il livello di energia, non se allenarsi**: ottimale, medio (mangia per

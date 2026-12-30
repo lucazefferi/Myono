@@ -1290,6 +1290,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-30 (2) — L'energia pesa sulla condizione, il suo quadrante sale, e «Cosa ho considerato» mostra solo quello che pesa ancora
 - 2026-12-30 (4) — «Energia istantanea» dice il livello di energia, mai se allenarsi
 - 2026-12-30 (5) — «Cosa ho considerato»: l'energia al posto dei passi, e il check-up dice «Fatto»
+- 2026-12-30 (6) — «Energia istantanea»: a pari il contatore è al massimo
 - 2026-12-30 (3) — Il consiglio di ieri non resta in Home dopo il check-up: l'attesa dei cinque minuti vale solo per quello di oggi
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
@@ -67176,3 +67177,15 @@ e «In ordine» sembrava il risultato di un esame.
   fondo. Senza, il foglio nasconderebbe una cosa che abbassa l'anello. Che manchino lo dice ancora la «?».
 
 Prova: `TheConditionTilesTest.theStepsOnlyWhenTheyWeigh`.
+
+## 2026-12-30 (6) — «Energia istantanea»: a pari il contatore è al massimo
+
+**Cosa non andava.** Davide, con più calorie mangiate che bruciate: *«dovrebbe essere al massimo non a 3/4»*. La scala aveva il pari a metà del verde e
+teneva l'altra metà per chi mangia oltre: un'energia piena sembrava piena a tre quarti.
+
+**Cosa si fa.** Il fondo della scala è il pari: niente che manca, tutte le tacche accese. Da lì il verde scende fino al 20% che manca, in cima al
+quadrante, dove comincia il giallo. Chi mangia di più resta al massimo: il contatore dice se l'energia basta, non se si è mangiato troppo, che lo dice il
+box del cibo. Stati, colori, soglie e punti sulla condizione non cambiano. Conta ancora ieri insieme a oggi: con un ieri scarso la lancetta sta sotto il
+massimo anche se oggi si è mangiato più di quello che si è bruciato.
+
+Prova: `InstantEnergyTest.levelIsFull`.

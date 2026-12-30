@@ -60,8 +60,8 @@ public record InstantEnergy(State state, Integer angle) {
     private static final int TRAIL = 56;
     private static final int TICK_EVERY = 6;
 
-    /** The share of a day's burning between either colour's edge and the end of the scale. */
-    private static final double REST_OF_THE_SCALE = .40;
+    /** The share of a day's burning between the edge of red and the bottom of the scale. The top is what was burned, eaten. */
+    private static final double RED_SPANS = .40;
 
     /** The centre of the drawing, in a box of 128 by 96. */
     private static final int CENTRE_X = 64;
@@ -117,10 +117,11 @@ public record InstantEnergy(State state, Integer angle) {
                 || Duration.between(last.loggedAt(), now.toInstant()).compareTo(SILENCE) >= 0;
     }
 
+    /** Full as soon as nothing is missing (30/12, Davide: «dovrebbe essere al massimo»): until then it took a fifth more. */
     private static int angle(double missing) {
-        double at = missing < LOW_FROM ? (LOW_FROM - missing) / REST_OF_THE_SCALE * END
+        double at = missing < LOW_FROM ? (LOW_FROM - missing) / LOW_FROM * END
                 : missing < EMPTY_FROM ? (missing - LOW_FROM) / (EMPTY_FROM - LOW_FROM) * RED_ENDS
-                : RED_ENDS - (missing - EMPTY_FROM) / REST_OF_THE_SCALE * (END + RED_ENDS);
+                : RED_ENDS - (missing - EMPTY_FROM) / RED_SPANS * (END + RED_ENDS);
         return (int) Math.round(Math.max(-END, Math.min(END, at)));
     }
 
