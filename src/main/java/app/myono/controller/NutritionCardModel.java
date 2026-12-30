@@ -138,6 +138,8 @@ public class NutritionCardModel {
     public void putSwapOn(Model model, UUID userId, boolean fromTheHome) {
         fill(model, userId, energy(userId), fromTheHome ? HOME : FOOD_PAGE, null);
         putAdviceOn(model, userId);
+        // The meal just logged moves «Energia istantanea» too: its card travels with this one (hx-swap-oob).
+        model.addAttribute("energyFollows", fromTheHome);
     }
 
     /**
@@ -152,7 +154,7 @@ public class NutritionCardModel {
         app.myono.dto.PhoneHistoryView.Range range = app.myono.dto.PhoneHistoryView.Range.ofParam(asked.get("vista"));
         model.addAttribute("nutritionTrend", trends.of(userId, today, range));
         // Il grafico «Deficit e surplus» in cima allo storico (01/12), con lo stesso periodo.
-        model.addAttribute("nutritionBalanceTrend", trends.balance(userId, today, range));
+        model.addAttribute("nutritionBalanceTrend", trends.balance(userId, today, range, movementInTheTarget()));
     }
 
     /**
@@ -183,6 +185,10 @@ public class NutritionCardModel {
         return dailyEnergy.today(userId, athlete.profile().orElse(null));
     }
 
+    private int movementInTheTarget() {
+        return app.myono.service.RestingMetabolism.movementInTheTarget(athlete.profile().orElse(null));
+    }
+
     /**
      * What the card draws, for every caller: the day, the targets and their form, the week, the balance.
      *
@@ -202,16 +208,22 @@ public class NutritionCardModel {
         model.addAttribute("nutritionEstimate", card.estimate());
         model.addAttribute("macroTargets", model.getAttribute("macroTyped") instanceof MacroTargetForm typed
                 ? typed : users.getMacroTargets(userId));
-        model.addAttribute("nutritionHistory", nutrition.recentDays(userId));
+        List<app.myono.dto.NutritionHistoryDay> before = nutrition.recentDays(userId);
+        model.addAttribute("nutritionHistory", before);
         // Letto qui e non nella pagina: la carta la disegnano due pagine e i loro scambi, e un attributo
         // messo solo su una è un pezzo che c'è al caricamento e sparisce al primo scambio — è esattamente
         // come era sparito il bottone della foto, ed è il motivo per cui questa classe esiste.
         model.addAttribute("nutritionBalance",
-                new CalorieBalance(today.totalKcal(), energy.trainedKcal(), energy.wholeDay()));
-        model.addAttribute("nutritionDial", app.myono.dto.CalorieDial.of(today.totalKcal(), energy));
+                new CalorieBalance(today.totalKcal(), energy.trainedKcal(), movementInTheTarget()));
+        // The calories burned, under the bar: resting and active when a device sums the day, the workouts' otherwise.
+        model.addAttribute("nutritionBurned", energy);
         recordTheDay(userId, today, energy);
         model.addAttribute("foodPage", page);
         if (HOME.equals(page)) {
+            // «Energia istantanea»: beside the card because it reads the same meals, and a meal just logged moves both.
+            app.myono.dto.AthleteProfile profile = athlete.profile().orElse(null);
+            model.addAttribute("instantEnergy", app.myono.dto.InstantEnergy.of(today, before.isEmpty() ? null : before.get(0),
+                    energy, dailyEnergy.yesterday(userId, profile), profile, athlete.now().moment()));
             app.myono.dto.WrittenDiet plan = dietPlan(userId);
             app.myono.dto.DietToday onTheDay = dietOn(plan, 0);
             model.addAttribute("dietToday", onTheDay);

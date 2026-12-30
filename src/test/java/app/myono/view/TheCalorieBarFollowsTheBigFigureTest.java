@@ -43,18 +43,13 @@ import app.myono.service.NutritionService;
 import app.myono.service.UserService;
 
 /**
- * La barra delle calorie nel monitor nutrizionale, sopra i tre anelli dei macronutrienti (dal 01/12; sopra le loro tre
- * barre fino ad allora).
+ * <b>The food box counts what was eaten over what can be eaten today</b> (30/12). Until then the big figure was «calorie effettive»,
+ * eaten less every active calorie, while the target already contained the movement of an ordinary day: it counted twice, and a day with
+ * nothing eaten yet read a figure under zero. Now the active calories raise the target, and only past what it already holds
+ * ({@link CalorieBalance}); past the target the bar stays full and the figure turns orange (Luca, 01/12).
  *
- * <p>Chiesta da Davide il 25/09: <i>«aggiungere qua una barra (colore magenta direi) con tracking
- * delle calorie sul target come i macro»</i>. Le sue decisioni: misura il <b>netto</b> - mangiate
- * meno spese in allenamento, lo stesso numero della cifra grande - sull'obiettivo; un netto negativo
- * è una barra vuota; oltre il 100% la barra resta piena e il numero diventa arancione, per tutte e
- * quattro le barre.
- *
- * <p>La carta la disegnano due controller, e un pezzo messo su uno solo c'è al caricamento e sparisce
- * al primo scambio ({@code NutritionCardModel}): per questo l'ultima prova passa dal controller dei
- * pasti vero e rende il frammento che lui restituisce.
+ * <p>Two controllers draw the card, and a piece put on one of them disappears at the first swap ({@code NutritionCardModel}): the last
+ * test goes through the real controller of the meals.
  */
 class TheCalorieBarFollowsTheBigFigureTest {
 
@@ -62,69 +57,63 @@ class TheCalorieBarFollowsTheBigFigureTest {
             new NutritionDay.Targets(2300, 300, 150, 70, false, false);
 
     @Test
-    @DisplayName("l'esempio di Davide: 910 mangiate, 389 spese, obiettivo 2300 - 521 su 2300, il 23%")
-    void davidesExample() {
-        CalorieBalance balance = new CalorieBalance(910, 389);
-
-        assertThat(balance.netKcal()).isEqualTo(521);
-        assertThat(balance.netBar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(20, false, 0));
+    @DisplayName("the movement the target already holds adds nothing; what goes past it does")
+    void onlyTheExtraRaisesTheDay() {
+        assertThat(new CalorieBalance(0, 400, 500).gapTo(2600)).as("nothing eaten yet: the whole target is left, not more")
+                .isEqualTo(new CalorieBalance.TargetGap(2600, false));
+        CalorieBalance moved = new CalorieBalance(910, 389, 300);
+        assertThat(moved.extraKcal()).isEqualTo(89);
+        assertThat(moved.allowedKcal(2300)).isEqualTo(2389);
+        assertThat(moved.gapTo(2300)).isEqualTo(new CalorieBalance.TargetGap(1479, false));
+        assertThat(moved.bar(2300).percent()).isEqualTo(38);
     }
 
-    /**
-     * Sotto la barra, dal 01/12 (Luca, sul mock: <i>«deve essere "deficit calorico" se manca al target e "surplus calorico" se
-     * supera il target»</i>): quanto manca o quanto si è passato, sulle calorie effettive come la barra. Le assunte le dice la
-     * riga piccola accanto alla cifra grande; la barra «Calorie» delle assunte (Davide, 20/11) è andata con le quattro barre.
-     */
     @Test
-    @DisplayName("sotto la barra il deficit o il surplus delle effettive: 2885 mangiate, 429 attive, 2600 - deficit di 144")
-    void theGapIsOnTheNet() {
-        CalorieBalance balance = new CalorieBalance(2885, 429);
+    @DisplayName("past what can be eaten the gap turns, and exactly on it nothing is left")
+    void theGapTurns() {
+        assertThat(new CalorieBalance(2900, 133, 0).gapTo(2600)).isEqualTo(new CalorieBalance.TargetGap(167, true));
+        assertThat(new CalorieBalance(2600, 0, 0).gapTo(2600)).isEqualTo(new CalorieBalance.TargetGap(0, false));
+        assertThat(new CalorieBalance(900, 0, 0).gapTo(null)).isNull();
+    }
 
-        assertThat(balance.netBar(2600).percent()).isEqualTo(94);
-        assertThat(balance.gapTo(2600)).isEqualTo(new CalorieBalance.TargetGap(144, false));
-        assertThat(new CalorieBalance(2900, 133).gapTo(2600)).as("2767 su 2600: surplus")
-                .isEqualTo(new CalorieBalance.TargetGap(167, true));
-        assertThat(new CalorieBalance(2600, 0).gapTo(2600)).as("proprio sull'obiettivo: deficit di zero")
-                .isEqualTo(new CalorieBalance.TargetGap(0, false));
-        assertThat(new CalorieBalance(900, 0).gapTo(null)).isNull();
+    @Test
+    @DisplayName("the target holds the movement of the profile's activity, beyond an ordinary day's resting")
+    void theMovementInTheTarget() {
+        app.myono.dto.AthleteProfile active = profile();
+        double resting = app.myono.service.RestingMetabolism.kcalPerDay(active);
+        assertThat(app.myono.service.RestingMetabolism.movementInTheTarget(active)).isEqualTo((int) Math.round(resting * .35));
+        assertThat(app.myono.service.RestingMetabolism.movementInTheTarget(null)).as("no profile, nothing inside").isZero();
     }
 
     /**
-     * Oltre l'obiettivo la barra resta nel colore della tavolozza, e diventa arancione solo il numero delle calorie effettive
+     * Oltre l'obiettivo la barra resta nel colore della tavolozza, e diventa arancione solo il numero grande
      * (Luca, 01/12: «la barra delle calorie deve rimanere color palette e diventa arancio solo il numero delle calorie effettive
      * quando sforano»).
      */
     @Test
-    @DisplayName("oltre l'obiettivo è arancione il numero delle effettive, non la barra")
+    @DisplayName("oltre l'obiettivo è arancione il numero grande, non la barra")
     void overTheTargetTheFigureTurns() throws Exception {
         String over = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(cardFor(meal(2900, 120, 45, 25), 100));
         assertThat(over).containsPattern("class=\"nutrition-kcal-value is-over\"");
-        assertThat(progress(over)).contains("fill-100").doesNotContain("is-over").contains("Surplus calorico");
+        assertThat(progress(over)).contains("class=\"macro-fill fill-100\"").contains("Oltre di");
         String under = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(cardFor(meal(910, 120, 45, 25), 389));
         assertThat(under).doesNotContain("nutrition-kcal-value is-over");
     }
 
     @Test
-    @DisplayName("un netto negativo - allenamento prima del primo pasto - è una barra vuota, mai negativa")
-    void aNegativeNetIsAnEmptyBar() {
-        assertThat(new CalorieBalance(0, 389).netBar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(0, false, 0));
-        assertThat(new CalorieBalance(0, 0).netBar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(0, false, 0));
-    }
-
-    @Test
-    @DisplayName("senza allenamento il netto è il mangiato: metà, esatto, oltre")
+    @DisplayName("metà, esatto, oltre")
     void halfExactAndOver() {
-        assertThat(new CalorieBalance(1150, 0).netBar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(50, false, 0));
-        assertThat(new CalorieBalance(2300, 0).netBar(2300))
+        assertThat(new CalorieBalance(1150, 0, 0).bar(2300)).usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(50, false, 0));
+        assertThat(new CalorieBalance(2300, 0, 0).bar(2300))
                 .as("esatto è centrato, non oltre").usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(100, false, 0));
-        assertThat(new CalorieBalance(2700, 100).netBar(2300))
-                .as("2600 su 2300: piena, e oltre").usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(100, true, 0));
+        assertThat(new CalorieBalance(2700, 100, 0).bar(2300))
+                .as("2700 su 2400: piena, e oltre").usingRecursiveComparison().ignoringFields("percent").isEqualTo(new NutritionDay.Bar(100, true, 0));
     }
 
     @Test
     @DisplayName("senza obiettivo - un profilo senza peso - non c'è nessuna barra")
     void noTargetNoBar() {
-        assertThat(new CalorieBalance(910, 389).netBar(null)).isNull();
+        assertThat(new CalorieBalance(910, 389, 0).bar(null)).isNull();
     }
 
     @Test
@@ -140,14 +129,13 @@ class TheCalorieBarFollowsTheBigFigureTest {
     }
 
     @Test
-    @DisplayName("la barra delle effettive sta sopra i tre anelli, con il deficit sotto, e senza obiettivo non c'è")
+    @DisplayName("la barra sta sopra i tre anelli, con quanto resta sotto, e senza obiettivo non c'è")
     void theRowSitsAboveTheMacros() throws Exception {
         String html = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(cardFor(meal(910, 120, 45, 25), 389));
 
-        // Dal 01/12 (il mock del box): la barra larga delle effettive, 521 su 2300, e sotto il deficit di 1779; la barra
-        // delle assunte fra le quattro (Davide, 20/11) è andata con le quattro barre, e le assunte le dice la testata.
+        // 910 eaten over the 2689 of today: 2300 and the 389 burned.
         assertThat(html.indexOf("nutrition-progress")).isPositive().isLessThan(html.indexOf("macro-rings"));
-        assertThat(progress(html)).contains("fill-20").contains("23% dell&#39;obiettivo").contains("Deficit calorico")
+        assertThat(progress(html)).contains("fill-30").contains("34% dell&#39;obiettivo").contains("Ne restano")
                 .contains("1779 kcal").doesNotContain("is-over");
 
         Map<String, Object> noWeight = cardFor(meal(910, 120, 45, 25), 389);
@@ -193,26 +181,42 @@ class TheCalorieBarFollowsTheBigFigureTest {
         String html = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(model);
 
         assertThat(view).isEqualTo("fragments/nutrition-card :: nutritionCard");
-        assertThat(progress(html)).contains("fill-20").contains("1779 kcal");
+        assertThat(progress(html)).contains("fill-30").contains("1779 kcal");
     }
 
-    /**
-     * Con il telefono che somma la giornata il monitor toglie le attive del giorno (Luca, 20/10: «le attive del giorno»), e
-     * la riga lo dice: «Allenamento (attive)» accanto alle attive di una camminata in Salute era un'etichetta falsa.
-     */
+    /** Under the bar: resting and active when a device sums the day (Davide, 28/12), the workouts' alone otherwise, nothing without. */
     @Test
-    @DisplayName("con la giornata dal telefono la riga di quello che si toglie dice «Attive di oggi»")
-    void theDaysActiveSayWhatTheyAre() throws Exception {
-        Map<String, Object> training = cardFor(meal(910, 120, 45, 25), 389);
+    @DisplayName("sotto la barra quello che si è bruciato: la giornata dal dispositivo, o il solo allenamento")
+    void whatWasBurned() throws Exception {
         Map<String, Object> day = cardFor(meal(910, 120, 45, 25), 412);
-        day.put("nutritionBalance", new CalorieBalance(910, 412, true));
+        day.put("nutritionBurned", new DailyEnergy(412, true, 1912, DailyEnergy.Scope.DAY, false));
+        Map<String, Object> workout = cardFor(meal(910, 120, 45, 25), 389);
+        workout.put("nutritionBurned", new DailyEnergy(389, true, 450));
+        Map<String, Object> still = cardFor(meal(910, 120, 45, 25), 0);
+        still.put("nutritionBurned", new DailyEnergy(0, false));
 
-        String fromTraining = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(training);
         String fromThePhone = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(day);
+        assertThat(fromThePhone).containsPattern("Bruciate</dt>\\s*<dd>1912<").containsPattern("Basali</dt>\\s*<dd>1500<")
+                .containsPattern("Attive</dt>\\s*<dd>412<").doesNotContain("Bruciate in allenamento");
+        assertThat(TheNutritionCardWarnsWhenTargetsDisagreeTest.render(workout))
+                .containsPattern("Bruciate in allenamento</dt>\\s*<dd>389<").doesNotContain("Basali");
+        assertThat(TheNutritionCardWarnsWhenTargetsDisagreeTest.render(still)).doesNotContain("nutrition-spent");
+    }
 
-        // «Allenamento (attive)» si chiama «Attive» dal 01/12, come nel mock del box.
-        assertThat(fromTraining).contains(">Attive<").doesNotContain("Attive di oggi");
-        assertThat(fromThePhone).contains("Attive di oggi").doesNotContain(">Attive<").contains(">412<");
+    /** One title, one big figure, one target: «calorie effettive» and its two small rows left with the double count. */
+    @Test
+    @DisplayName("il numero grande sono le calorie mangiate, con l'obiettivo di oggi scritto una volta")
+    void theBigFigureIsWhatWasEaten() throws Exception {
+        String html = TheNutritionCardWarnsWhenTargetsDisagreeTest.render(cardFor(meal(910, 120, 45, 25), 389));
+        String main = TemplatePages.element(html, "class=\"nutrition-hero-main\"");
+        assertThat(main).contains("Calorie assunte").containsPattern("nutrition-kcal-value[^>]*>910<")
+                .containsOnlyOnce("2689 kcal").doesNotContain("effettive");
+    }
+
+    private static app.myono.dto.AthleteProfile profile() {
+        return new app.myono.dto.AthleteProfile("Tester", "tester@example.com", LocalDate.of(1990, 1, 1), new BigDecimal("80"),
+                new BigDecimal("180"), null, null, null, null, null, app.myono.model.Lifestyle.ACTIVE, null, null, null, null, null,
+                app.myono.model.LookStyle.BENTO, false);
     }
 
     /** A meal with these figures: also {@code TheFoodBoxOfVetroTest}'s. */
@@ -230,15 +234,15 @@ class TheCalorieBarFollowsTheBigFigureTest {
         model.put("nutritionEstimate", TARGETS);
         model.put("macroTargets", new MacroTargetForm(null, null, null, null));
         model.put("nutritionHistory", List.of());
-        model.put("nutritionBalance", new CalorieBalance(entry.kcal(), burned));
+        model.put("nutritionBalance", new CalorieBalance(entry.kcal(), burned, 0));
         model.put("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
         return model;
     }
 
-    /** The bar of the effective calories and the line under it. */
+    /** The bar of the calories and the line under it. */
     private static String progress(String html) {
         Matcher bar = Pattern.compile("(?s)<div class=\"nutrition-progress[^\"]*\"[^>]*>.*?</p>").matcher(html);
-        assertThat(bar.find()).as("la barra delle effettive").isTrue();
+        assertThat(bar.find()).as("la barra delle calorie").isTrue();
         return bar.group();
     }
 

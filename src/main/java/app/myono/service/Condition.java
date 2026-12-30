@@ -22,8 +22,8 @@ import app.myono.repository.HealthStepsRepository.StepsAverage;
  *
  * <p>Luca, 29/10: <i>«Condizione deve sempre considerare anche sonno, check-up, trend passi e macro assunti»</i>. Il
  * carico ({@code DashboardSummary.readiness}) resta la base; qui si decide quanto gli tolgono la notte, il check-up, i
- * passi, e dal 07/11 i dolori e gli infortuni aperti al posto dei pasti di ieri (Luca: <i>«le calorie lasciamole
- * fuori»</i>), con i punti in {@link Reason}. Un dato che manca non toglie niente: si dice mancante.
+ * passi, dal 07/11 i dolori e gli infortuni aperti, e dal 30/12 l'energia ({@link EnergyNow}; Davide, al posto del «le calorie
+ * lasciamole fuori» del 07/11), con i punti in {@link Reason}. Un dato che manca non toglie niente: si dice mancante.
  *
  * <p>Il sonno e i passi sono quelli che l'atleta ha detto di mandare al coach (le letture {@code ...ForTheCoach}): il
  * numero dell'anello arriva nel prompt, e un numero fatto con il sonno non deve portarcelo dove il consenso non c'è.
@@ -55,20 +55,22 @@ public class Condition {
     private final app.myono.repository.PainReportRepository pains;
     private final app.myono.repository.AthleteInjuryRepository injuries;
     private final AthleteClock clock;
+    private final EnergyNow energy;
 
     public Condition(HealthSleepService sleep, HealthStepsService steps, DailyCheckInService checkIns,
             app.myono.repository.PainReportRepository pains, app.myono.repository.AthleteInjuryRepository injuries,
-            AthleteClock clock) {
+            AthleteClock clock, EnergyNow energy) {
         this.sleep = sleep;
         this.steps = steps;
         this.checkIns = checkIns;
         this.pains = pains;
         this.injuries = injuries;
         this.clock = clock;
+        this.energy = energy;
     }
 
     /**
-     * La condizione di oggi per l'anello. Poche letture, una per fonte (i passi due): la chiama il riepilogo della home,
+     * La condizione di oggi per l'anello. Poche letture, una per fonte (i passi due, l'energia i pasti e il consumo di due giorni): la chiama il riepilogo della home,
      * che sta in cache, e non chi lo legge.
      */
     @Transactional(readOnly = true)
@@ -80,7 +82,8 @@ public class Condition {
                 checkIns.recent(userId).orElse(null), clock.wakingDay(userId),
                 steps.averageForTheCondition(userId, today, STEPS_RECENT_DAYS).orElse(null),
                 steps.averageForTheCondition(userId, today, STEPS_USUAL_DAYS).orElse(null),
-                worstPain, injuries.countByUserIdAndResolvedOnIsNull(userId) > 0);
+                worstPain, injuries.countByUserIdAndResolvedOnIsNull(userId) > 0,
+                energy.of(userId));
     }
 
     /**
@@ -94,9 +97,11 @@ public class Condition {
      * @param usual        i passi medi dei ventotto giorni finiti ieri, o null
      * @param worstPain    l'ultimo numero del dolore aperto più forte, 0 senza dolori
      * @param injured      se c'è un infortunio aperto
+     * @param energy       «Energia istantanea», o null dove non c'è
      */
     static ConditionToday of(Integer sleepMinutes, DailyCheckInView checkUp, LocalDate today, StepsAverage lastThree,
-            StepsAverage usual, int worstPain, boolean injured) {
+            StepsAverage usual, int worstPain, boolean injured,
+            app.myono.dto.InstantEnergy.State energy) {
         List<Reason> reasons = new ArrayList<>();
         Set<Source> missing = EnumSet.noneOf(Source.class);
         boolean checkUpToday = checkUp != null && checkUp.day() != null && checkUp.day().equals(today);
@@ -144,8 +149,13 @@ public class Condition {
         if (injured) {
             reasons.add(Reason.INJURY);
         }
+        if (energy == app.myono.dto.InstantEnergy.State.LOW) {
+            reasons.add(Reason.ENERGY_LOW);
+        } else if (energy == app.myono.dto.InstantEnergy.State.EMPTY) {
+            reasons.add(Reason.ENERGY_EMPTY);
+        }
         return new ConditionToday(reasons, missing, checkUp == null ? null : checkUp.updatedAt(), checkUpToday,
-                Math.max(0, worstPain));
+                Math.max(0, worstPain), energy);
     }
 
     /**
@@ -189,6 +199,8 @@ public class Condition {
             case PAIN_MODERATE -> "an open pain, moderate, " + pain;
             case PAIN_STRONG -> "an open pain, strong, " + pain;
             case INJURY -> "an open injury (-10)";
+            case ENERGY_LOW -> "ate less than was burned yesterday and today (-5)";
+            case ENERGY_EMPTY -> "ate much less than was burned yesterday and today (-10)";
         };
     }
 

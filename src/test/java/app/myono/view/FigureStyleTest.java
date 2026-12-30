@@ -97,7 +97,7 @@ class FigureStyleTest {
                 .contains("th:text=\"${summary.readiness()}\"");
         assertThat(Files.readString(NUTRITION, StandardCharsets.UTF_8))
                 .contains("data-countup")
-                .contains("th:text=\"${nutrition.totalKcal()}\"");
+                .contains("th:text=\"${nutritionBalance.intakeKcal()}\"");
     }
 
     /**
@@ -133,10 +133,7 @@ class FigureStyleTest {
 
         // E i contatori che l'atleta guarda per primi lo dichiarano.
         String hero = Files.readString(HERO, StandardCharsets.UTF_8);
-        // «Questa settimana», con la sua percentuale, dal 06/12 non c'è più (il carosello di «Oggi»).
-        assertThat(hero)
-                .as("what today's training burned")
-                .contains("<b data-countup th:text=\"${energy.trainedKcal()}\">");
+        assertThat(hero).as("today's steps").containsPattern("data-countup[^>]*todaySteps");
         // The span may carry other attributes - since 25/09 the class that turns the number orange
         // past its target - so the counter is found by its two attributes, not by the tag whole.
         String nutrition = Files.readString(NUTRITION, StandardCharsets.UTF_8);
@@ -145,8 +142,8 @@ class FigureStyleTest {
                         + "number next to a moving one is what makes the moving one readable")
                 .containsPattern("<span data-countup\\b[^>]*th:text=\"\\$\\{macro\\.rounded\\(\\)\\}\">");
         assertThat(nutrition)
-                .as("and the effective calories, the big figure over the bar (since 01/12 the bar of the eaten is gone)")
-                .containsPattern("<span class=\"nutrition-kcal-value\" data-countup\\b[^>]*\\s+th:text=\"\\$\\{nutritionBalance\\.netKcal\\(\\)\\}\">");
+                .as("and the calories eaten, the big figure over the bar")
+                .containsPattern("<span class=\"nutrition-kcal-value\" data-countup\\b[^>]*\\s+th:text=\"\\$\\{nutritionBalance\\.intakeKcal\\(\\)\\}\">");
     }
 
     /**

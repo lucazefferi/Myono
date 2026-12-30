@@ -129,22 +129,21 @@ public class NutritionService {
         return day(userId, profile, goals.findFor(userId));
     }
 
-    /**
-     * Ieri, il giorno del cibo prima di oggi, con gli obiettivi di oggi: per la condizione ({@link Condition}), che toglie
-     * qualcosa a chi ieri è rimasto sotto. Gli obiettivi di oggi e non quelli di allora, come dice {@link #recentDays}:
-     * sono quelli che l'atleta vede sulla carta, e un confronto con un obiettivo che non vede non lo può controllare.
-     */
+    /** What was eaten today and the day of eating before it, for {@link EnergyNow}: no targets, so only the two days are read. */
+    public record TwoDays(NutritionDay today, NutritionHistoryDay before) {
+    }
+
     @Transactional(readOnly = true)
-    public NutritionDay yesterday(UUID userId) {
-        var profile = users.getProfile(userId);
-        var own = users.getMacroTargets(userId);
-        var targetsNow = targets.forAthlete(profile, goals.findFor(userId), own);
-        LocalDate day = clock.dayOfEating(profile).minusDays(1);
-        List<NutritionDay.Entry> rows = entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()
-                .map(NutritionService::toEntry)
-                .toList();
-        return new NutritionDay(day, rows, new NutritionDay.Targets(targetsNow.kcal(), targetsNow.carbsG(),
-                targetsNow.proteinG(), targetsNow.fatG(), own.hasAny(), targetsNow.apart()));
+    public TwoDays lastTwoDays(UUID userId, app.myono.dto.AthleteProfile profile) {
+        LocalDate today = clock.dayOfEating(profile);
+        return new TwoDays(new NutritionDay(today, eatenOn(userId, today),
+                new NutritionDay.Targets(null, null, null, null, false, false)),
+                NutritionHistoryDay.of(today.minusDays(1), eatenOn(userId, today.minusDays(1))));
+    }
+
+    private List<NutritionDay.Entry> eatenOn(UUID userId, LocalDate day) {
+        return entries.findByUserIdAndLoggedOnOrderByCreatedAtDesc(userId, day).stream()
+                .map(NutritionService::toEntry).toList();
     }
 
     /**

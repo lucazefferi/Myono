@@ -55,22 +55,17 @@ class TheHomeTilesGlowLikeTheFeedTest {
                 "div.readiness-left.bento-tile"))).as("in the new Bento too").isEqualTo("none");
     }
 
-    /** La condizione e «Bruciate oggi» senza scatola (20/12): niente fondo né bordo, in tutti e due gli stili. */
+    /** The condition without a box (20/12): no background and no border, in both styles. */
     @Test
-    @DisplayName("la condizione e «Bruciate oggi» stanno sulla pagina, senza fondo né bordo")
-    void theTwoHaveNoBox() throws IOException {
+    @DisplayName("la condizione sta sulla pagina, senza fondo né bordo")
+    void theConditionHasNoBox() throws IOException {
         Cascade css = Cascade.app();
         for (String style : List.of("galassia", "bento")) {
-            List<List<Cascade.El>> two = List.of(
-                    home(style, "section.card.home-section", "section.condition-card", "div.readiness", "div.readiness-left.bento-tile"),
-                    home(style, "section.card.home-section", "section.condition-card", "div.readiness", "div.condition-numbers",
-                            "div.tiles", "div.tile.tile-wide.tile-photo.tile-burn"));
-            for (List<Cascade.El> one : two) {
-                String where = style + " " + one.get(one.size() - 1);
-                assertThat(css.winner(one, "background", Context.PHONE).value()).as(where).isEqualTo("none");
-                assertThat(css.winner(one, "border-color", Context.PHONE).value()).as(where).isEqualTo("transparent");
-                assertThat(css.winner(one, "display", Context.PHONE, "::before").value()).as(where).isEqualTo("none");
-            }
+            List<Cascade.El> condition = home(style, "section.card.home-section", "section.condition-card", "div.readiness",
+                    "div.readiness-left.bento-tile");
+            assertThat(css.winner(condition, "background", Context.PHONE).value()).as(style).isEqualTo("none");
+            assertThat(css.winner(condition, "border-color", Context.PHONE).value()).as(style).isEqualTo("transparent");
+            assertThat(css.winner(condition, "display", Context.PHONE, "::before").value()).as(style).isEqualTo("none");
         }
     }
 

@@ -441,6 +441,8 @@ public class MorningCheck {
             case PAIN_MODERATE -> "an open pain";
             case PAIN_STRONG -> "a strong open pain";
             case INJURY -> "an open injury";
+            case ENERGY_LOW -> "ate less than they burned yesterday and today";
+            case ENERGY_EMPTY -> "ate much less than they burned yesterday and today";
         };
     }
 
@@ -484,8 +486,8 @@ public class MorningCheck {
     }
 
     /**
-     * «Cosa ho guardato»: carico, condizione, sonno, check-up, dolori, passi, sempre in quest'ordine. I pasti no dal 07/11:
-     * la condizione non li conta più.
+     * «Cosa ho guardato»: carico, condizione, sonno, check-up, dolori, passi, sempre in quest'ordine, e l'energia dove c'è
+     * (30/12: dal 07/11 la condizione non contava più quello che si mangia).
      */
     private List<MorningCard.Looked> looked(Facts facts, Locale locale) {
         ConditionToday condition = facts.conditionToday();
@@ -501,7 +503,18 @@ public class MorningCheck {
         rows.add(checkUpRow(condition, locale));
         rows.add(painRow(facts, locale));
         rows.add(fromCondition("steps", Source.STEPS, EnumSet.of(Reason.STEPS_SPIKE), condition, locale));
+        if (condition.energy() != null) {
+            rows.add(energyRow(condition.energy(), locale));
+        }
         return rows;
+    }
+
+    private MorningCard.Looked energyRow(app.myono.dto.InstantEnergy.State energy, Locale locale) {
+        return new MorningCard.Looked("energy", word("morning.looked.energy." + energy.key(), locale), switch (energy) {
+            case READY -> MorningCard.State.OK;
+            case LOW, EMPTY -> MorningCard.State.WEIGHS;
+            case UNKNOWN -> MorningCard.State.MISSING;
+        });
     }
 
     /** Una riga dalle fonti della condizione: il motivo che ha pesato, il dato che mancava, o in ordine. */

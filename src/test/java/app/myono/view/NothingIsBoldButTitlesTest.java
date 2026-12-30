@@ -40,6 +40,8 @@ class NothingIsBoldButTitlesTest {
             ".vetro-today-words b", ".vetro-left .checkin-door-word",
             // «CONDIZIONE: OTTIMA» (Luca, 23/12): the word in the colour of its band, twelve pixels tall.
             ".gauge-state b",
+            // «Energia istantanea» (30/12, Davide): the state of the day, one word in its colour.
+            ".energy-state",
             // Its feed (22/12, the same mocks): the athlete's name, and the card of the workout in the letters of the Racing card.
             ":root[data-style=\"galassia\"] .post-head strong", ":root[data-style=\"galassia\"] .post-card-name",
             ":root[data-style=\"galassia\"] .post-card-hero", ":root[data-style=\"galassia\"] .post-card-row dd",

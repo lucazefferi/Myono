@@ -190,16 +190,30 @@ class ReadinessFatigueTest {
         var counted = with(List.of(lightThisMorning, hardYesterday, mediumThreeDaysAgo), RecoveryPace.usual())
                 .countedWorkoutsAt(NOW);
 
-        assertThat(counted).extracting(DashboardSummary.CountedWorkout::title).as("dal più recente, come nel mock")
-                .containsExactly(null, "4x800", "Lento");
+        assertThat(counted).extracting(DashboardSummary.CountedWorkout::title).as("dal più recente, e il lento di 70 ore fa non c'è: è recuperato (30/12)")
+                .containsExactly(null, "4x800");
         assertThat(counted).extracting(DashboardSummary.CountedWorkout::weight).containsExactly(
-                DashboardSummary.CountedWorkout.Weight.VERY_LIGHT, DashboardSummary.CountedWorkout.Weight.MAXIMAL,
-                DashboardSummary.CountedWorkout.Weight.MEDIUM);
+                DashboardSummary.CountedWorkout.Weight.VERY_LIGHT, DashboardSummary.CountedWorkout.Weight.MAXIMAL);
         assertThat(counted).extracting(DashboardSummary.CountedWorkout::left).as("60 - 20 ore di recupero: 22 restano")
                 .containsExactly(DashboardSummary.CountedWorkout.Left.STILL,
-                        DashboardSummary.CountedWorkout.Left.MOSTLY_BACK, DashboardSummary.CountedWorkout.Left.BACK);
+                        DashboardSummary.CountedWorkout.Left.MOSTLY_BACK);
         assertThat(counted.get(0).sportKey()).isEqualTo("strength");
         assertThat(counted.get(0).iconName()).isEqualTo("sport-strength");
+    }
+
+    /** Two sessions close together are recovered one after the other, so the sheet must not say «hai recuperato tutto» yet (30/12). */
+    @Test
+    @DisplayName("finché l'anello toglie qualcosa per gli allenamenti, l'ultimo resta nel foglio")
+    void theSheetNeverSaysRecoveredBeforeTheRing() {
+        DashboardSummary close = with(List.of(endedAgo(Duration.ofHours(33), 60).named("Prima", "running"),
+                endedAgo(Duration.ofHours(32), 60).named("Dopo", "running")), RecoveryPace.usual());
+
+        assertThat(close.countedWorkoutsAt(NOW)).singleElement().satisfies(last -> {
+            assertThat(last.title()).isEqualTo("Dopo");
+            assertThat(last.recovered()).isEqualTo(95);
+            assertThat(last.left()).isEqualTo(DashboardSummary.CountedWorkout.Left.MOSTLY_BACK);
+        });
+        assertThat(close.countedWorkoutsAt(NOW.plus(Duration.ofHours(60)))).isEmpty();
     }
 
     @Test
@@ -214,9 +228,9 @@ class ReadinessFatigueTest {
 
         assertThat(counted).extracting(DashboardSummary.CountedWorkout::dots)
                 .as("26/12, a cinque: un'ora dura cinque, mezza tre, un quinto di ora dura uno")
-                .containsExactly(1, 5, 3);
+                .containsExactly(1, 5);
         assertThat(counted).extracting(DashboardSummary.CountedWorkout::recovered)
-                .as("la parte recuperata, a passi di 5 per la barra: 3,8 di 12, 38 di 60, tutto")
-                .containsExactly(30, 65, 100);
+                .as("la parte recuperata, a passi di 5 per la barra: 3,8 di 12, 38 di 60")
+                .containsExactly(30, 65);
     }
 }

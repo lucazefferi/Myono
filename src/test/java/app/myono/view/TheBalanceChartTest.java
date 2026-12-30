@@ -26,14 +26,17 @@ import app.myono.service.NutritionTrendService;
 
 /**
  * <b>Il grafico «Deficit e surplus» in cima allo storico</b> (Luca, 01/12: <i>«Fai il grafico storico, deficit e surplus e tieni
- * i dati che servono di conseguenza a partire da oggi»</i>, dal mock approvato). Le calorie effettive di ogni giorno - le
- * assunte meno le attive tenute quel giorno - contro l'obiettivo di quel giorno; conta solo un giorno con dei pasti e un
+ * i dati che servono di conseguenza a partire da oggi»</i>, dal mock approvato). Le calorie mangiate ogni giorno contro
+ * quello che quel giorno si poteva mangiare: l'obiettivo, più le attive oltre il movimento che contiene già (30/12; fino ad allora le
+ * attive si toglievano tutte da quello mangiato); conta solo un giorno con dei pasti e un
  * obiettivo, oggi compreso; la linea dell'obiettivo va a gradini quando l'obiettivo cambia; il campo è arancione sopra e
- * azzurro sotto; e il dito dice il giorno, le effettive e quanto sopra o sotto.
+ * azzurro sotto; e il dito dice il giorno, le mangiate e quanto sopra o sotto.
  */
 class TheBalanceChartTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
+    /** The movement the target already holds: only what is burned beyond it raises the day. */
+    private static final int INSIDE = 300;
     /** Martedì 8 dicembre: la settimana va da mercoledì 2 a oggi. */
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 8);
 
@@ -54,29 +57,29 @@ class TheBalanceChartTest {
                 eaten(TODAY.minusDays(1), 2400),
                 eaten(TODAY, 2885)));
         when(balances.between(ATHLETE, TODAY.minusDays(6), TODAY)).thenReturn(List.of(
-                new NutritionDayBalances.Day(TODAY.minusDays(6), 2400, 0),
-                new NutritionDayBalances.Day(TODAY.minusDays(5), 2400, 200),
+                new NutritionDayBalances.Day(TODAY.minusDays(6), 2400, 280),
+                new NutritionDayBalances.Day(TODAY.minusDays(5), 2400, 500),
                 new NutritionDayBalances.Day(TODAY.minusDays(3), 2600, 0),
                 // Un bilancio senza pasti: un giorno non registrato, non un deficit.
                 new NutritionDayBalances.Day(TODAY.minusDays(2), 2600, 300),
                 // Senza obiettivo (niente peso sul profilo): non conta.
                 new NutritionDayBalances.Day(TODAY.minusDays(1), null, 0),
-                new NutritionDayBalances.Day(TODAY, 2600, 429)));
-        return new NutritionTrendService(history, balances).balance(ATHLETE, TODAY, Range.WEEK);
+                new NutritionDayBalances.Day(TODAY, 2600, 800)));
+        return new NutritionTrendService(history, balances).balance(ATHLETE, TODAY, Range.WEEK, INSIDE);
     }
 
     @Test
-    @DisplayName("S: le effettive contro l'obiettivo del giorno, solo i giorni con pasti e obiettivo, oggi compreso")
+    @DisplayName("S: le mangiate contro quello che quel giorno si poteva mangiare, solo i giorni con pasti e obiettivo, oggi compreso")
     void theWeek() {
         CalorieBalanceTrend week = week();
 
         assertThat(week.points()).extracting(CalorieBalanceTrend.Point::from)
                 .containsExactly(TODAY.minusDays(6), TODAY.minusDays(5), TODAY.minusDays(3), TODAY);
-        assertThat(week.points()).extracting(CalorieBalanceTrend.Point::netKcal).containsExactly(2380, 2700, 3100, 2456);
-        assertThat(week.points()).extracting(CalorieBalanceTrend.Point::gapKcal).containsExactly(-20, 300, 500, -144);
+        assertThat(week.points()).extracting(CalorieBalanceTrend.Point::eatenKcal).containsExactly(2380, 2900, 3100, 2885);
+        assertThat(week.points()).extracting(CalorieBalanceTrend.Point::gapKcal).containsExactly(-20, 300, 500, -215);
         assertThat(week.deficitDays()).isEqualTo(2);
         assertThat(week.surplusDays()).isEqualTo(2);
-        assertThat(week.averageGap()).as("(−20 + 300 + 500 − 144) / 4").isEqualTo(159);
+        assertThat(week.averageGap()).as("(−20 + 300 + 500 − 215) / 4").isEqualTo(141);
         assertThat(week.averageIsSurplus()).isTrue();
         assertThat(week.dots()).extracting(CalorieBalanceTrend.Dot::today).containsExactly(false, false, false, true);
         assertThat(week.ticks()).hasSize(7);
@@ -106,17 +109,17 @@ class TheBalanceChartTest {
                 new NutritionDayBalances.Day(TODAY, 2600, 0)));
         NutritionTrendService trends = new NutritionTrendService(history, balances);
 
-        CalorieBalanceTrend month = trends.balance(ATHLETE, TODAY, Range.MONTH);
+        CalorieBalanceTrend month = trends.balance(ATHLETE, TODAY, Range.MONTH, INSIDE);
         assertThat(month.unit()).isEqualTo(Unit.WEEK);
         assertThat(month.points()).singleElement().satisfies(p -> {
             assertThat(p.from()).isEqualTo(monday);
             assertThat(p.days()).isEqualTo(2);
-            assertThat(p.netKcal()).isEqualTo(2500);
+            assertThat(p.eatenKcal()).isEqualTo(2500);
             assertThat(p.targetKcal()).isEqualTo(2500);
             assertThat(p.deficitDays()).isEqualTo(1);
         });
 
-        assertThat(new NutritionTrendService(history, mock(NutritionDayBalances.class)).balance(ATHLETE, TODAY, Range.ALL)
+        assertThat(new NutritionTrendService(history, mock(NutritionDayBalances.class)).balance(ATHLETE, TODAY, Range.ALL, INSIDE)
                 .hasData()).isFalse();
     }
 
@@ -133,13 +136,13 @@ class TheBalanceChartTest {
 
         String balance = TemplatePages.element(sheet, "<section class=\"balance-trend\"");
         assertThat(balance).contains("Deficit e surplus").contains("class=\"phone-ranges\"")
-                .contains("Media al giorno").contains("+159 kcal").contains("Giorni in deficit").contains(">2<")
+                .contains("Media al giorno").contains("+141 kcal").contains("Giorni in deficit").contains(">2<")
                 .contains("di 4").contains("2 in surplus")
                 .contains("<ul class=\"chart-legend balance-legend\">")
                 .contains("clip-path=\"url(#bilancio-sopra)\"").contains("clip-path=\"url(#bilancio-sotto)\"")
-                .contains("class=\"balance-target\"").contains("obiettivo 2600")
+                .contains("class=\"balance-target\"").contains("obiettivo 3100")
                 .contains("data-chart-touch").contains("tabindex=\"0\"")
-                .contains("deficit 144 · obiettivo 2600").contains("surplus 500 · obiettivo 2600")
+                .contains("deficit 215 · obiettivo 3100").contains("surplus 500 · obiettivo 2600")
                 .containsPattern("class=\"trend-dot balance-dot lights-100 is-deficit is-today\"");
         assertThat(sheet.indexOf("<section class=\"balance-trend\"")).as("in cima, sopra i cinque bottoni dello storico")
                 .isLessThan(sheet.indexOf("<section class=\"macro-history\""));

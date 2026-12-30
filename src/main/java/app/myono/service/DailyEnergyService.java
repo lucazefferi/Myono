@@ -68,10 +68,22 @@ public class DailyEnergyService {
      */
     @Transactional(readOnly = true)
     public DailyEnergy today(UUID userId, AthleteProfile profile) {
+        return day(userId, profile, 0);
+    }
+
+    /** The day of eating before today, whole: what {@link app.myono.dto.InstantEnergy} sets against yesterday's meals. */
+    @Transactional(readOnly = true)
+    public DailyEnergy yesterday(UUID userId, AthleteProfile profile) {
+        return day(userId, profile, 1);
+    }
+
+    private DailyEnergy day(UUID userId, AthleteProfile profile, int back) {
         // Dall'inizio della giornata alimentare e non da mezzanotte (Davide, 25/09, S-080): questa
         // spesa si toglie dai pasti, e i pasti contano da quell'ora. Da mezzanotte, fra le 00:00 e
         // le 03:00 (oggi le 04:00) il monitor metteva i pasti di un giorno contro l'allenamento di un altro.
-        Instant dayBegan = clock.startOfDayOfEating(profile);
+        java.time.ZonedDateTime began = clock.startOfDayOfEating(profile).atZone(clock.zoneOf(profile)).minusDays(back);
+        Instant dayBegan = began.toInstant();
+        Instant dayEnds = began.plusDays(1).toInstant();
 
         // Each of today's workouts, priced by the provider where the provider said, and by us where
         // it did not. That second half is the fix for a tile that would not move: a provider's
@@ -96,7 +108,7 @@ public class DailyEnergyService {
         //
         // E la stima salvata di una seduta fatta nell'app si usa: veniva ignorata e ricalcolata a
         // MET per minuti, quindi le calorie dal lavoro fatto non arrivavano mai fin qui.
-        for (var workout : activities.energySince(userId, dayBegan)) {
+        for (var workout : activities.energyBetween(userId, dayBegan, dayEnds)) {
             Integer total;
             if (workout.isMeasured()) {
                 total = workout.providerKcal();
@@ -138,7 +150,7 @@ public class DailyEnergyService {
         // tolto (vedi DailyEnergy): l'aveva tolta perché era una costante, e questa la conta il telefono.
         // Il giorno alimentare, non la data: fra mezzanotte e le 04:00 i pasti sono ancora di ieri, e anche la giornata
         // del telefono contro cui stanno (la regola di S-080 qui sopra).
-        java.time.LocalDate today = profile == null ? clock.dayOfEating(userId) : clock.dayOfEating(profile);
+        java.time.LocalDate today = (profile == null ? clock.dayOfEating(userId) : clock.dayOfEating(profile)).minusDays(back);
         var day = phone.energyOf(userId, today);
         if (day.isPresent()) {
             // MA NON MENO DEGLI ALLENAMENTI CHE IL TELEFONO STESSO HA PORTATO (Davide, 20/11, con Apple Salute e Garmin

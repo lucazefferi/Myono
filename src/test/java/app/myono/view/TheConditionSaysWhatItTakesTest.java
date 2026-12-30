@@ -80,9 +80,25 @@ class TheConditionSaysWhatItTakesTest {
         assertThat(sheet).containsPattern("condition-tile is-fine\"[^<]*>(?s).*?Dolori.*?Nessuno");
         String words = org.springframework.web.util.HtmlUtils.htmlUnescape(sheet.replaceAll("(?s)<svg.*?</svg>", "")
                 .replaceAll("<[^>]+>", " "));
-        assertThat(words).contains("Allenamenti degli ultimi 4 giorni");
-        assertThat(words.replace("ultimi 4 giorni", "").replaceAll("\\d{1,2}:\\d{2}", ""))
-                .as("nessuna cifra fuori dal titolo e dall'ora: né punti né percentuali").doesNotContainPattern("[0-9]");
+        assertThat(words).contains("Allenamenti che pesano ancora");
+        assertThat(words.replaceAll("\\d{1,2}:\\d{2}", ""))
+                .as("nessuna cifra fuori dall'ora: né punti né percentuali").doesNotContainPattern("[0-9]");
+    }
+
+    /** 30/12, Davide: «Allenamenti recuperati spariscono. La pastiglia [...] deve rimanere grande uguale». */
+    @Test
+    @DisplayName("il foglio è alto uguale con e senza allenamenti, e dice che si è recuperato tutto")
+    void theSheetKeepsItsSize() throws java.io.IOException {
+        assertThat(sheet(new ConditionToday(List.of(), Set.of(), null, true, 0, app.myono.dto.InstantEnergy.State.EMPTY),
+                List.of())).contains("Nessuno: hai recuperato tutto.").contains("Energia").contains("Scarico")
+                .doesNotContain("??");
+        Cascade css = Cascade.app();
+        for (String style : List.of("galassia", "bento")) {
+            List<Cascade.El> form = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell",
+                    "dialog#condizione.checkin-dialog[modal]", "div.checkin-form.condition-sheet");
+            assertThat(css.winner(form, "height", Cascade.Context.PHONE).value()).isEqualTo("min(92dvh, 860px)");
+            assertThat(css.winner(form.subList(0, 4), "height", Cascade.Context.PHONE).value()).isEqualTo("min(92dvh, 860px)");
+        }
     }
 
     @Test

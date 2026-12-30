@@ -37,7 +37,7 @@ class AnEmptyCoachTileIsNotDrawnTest {
         model.put("nutritionEstimate", TARGETS);
         model.put("macroTargets", new MacroTargetForm(null, null, null, null));
         model.put("nutritionHistory", List.of());
-        model.put("nutritionBalance", new CalorieBalance(meals.isEmpty() ? 0 : 450, 0));
+        model.put("nutritionBalance", new CalorieBalance(meals.isEmpty() ? 0 : 450, 0, 0));
         model.put("foodPage", "/dashboard");
         model.put("when", new AvailableInTheAppTest.Clock(ZoneId.of("Europe/Rome")));
         return TheNutritionCardWarnsWhenTargetsDisagreeTest.render(model);

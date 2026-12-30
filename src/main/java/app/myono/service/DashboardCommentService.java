@@ -1916,7 +1916,8 @@ public class DashboardCommentService {
                 DailyEnergy out = energyToday(userId);
                 if (out != null) {
                     EnergyBalanceFacts.appendTo(text,
-                            new CalorieBalance(today.totalKcal(), out.trainedKcal()),
+                            new CalorieBalance(today.totalKcal(), out.trainedKcal(),
+                                    RestingMetabolism.movementInTheTarget(users.getProfile(userId))),
                             out.measured(), today.targets().kcal(), out.wholeDay());
                 }
             }

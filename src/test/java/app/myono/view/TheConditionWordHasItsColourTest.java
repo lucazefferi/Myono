@@ -49,13 +49,6 @@ class TheConditionWordHasItsColourTest {
         return chain(style, "div.readiness-left.bento-tile", "div.readiness-text", "p.gauge-state.is-" + band);
     }
 
-    private static List<Cascade.El> burn(String style, String... rest) {
-        List<String> all = new ArrayList<>(List.of("div.condition-numbers", "div.tiles",
-                "div.tile.tile-wide.tile-photo.tile-burn.is-visible", "span.kcal-row", "svg.kcal-ring"));
-        all.addAll(List.of(rest));
-        return chain(style, all.toArray(String[]::new));
-    }
-
     /**
      * Le fasce sono quelle che la Home sa dire: ogni parola sotto l'anello è una chiave {@code dashboard.readiness.<fascia>}
      * (il frammento la legge così). Una fascia nuova con la sua parola entra qui da sola, e senza il suo gettone la prova
@@ -154,21 +147,9 @@ class TheConditionWordHasItsColourTest {
     }
 
     @Test
-    @DisplayName("in Galassia la condizione è spessa e le calorie sottili, senza alone, anche nel nuovo Bento")
-    void theRingsSwapInGalassia() throws IOException {
+    @DisplayName("l'anello della condizione è spesso, in tutti e due gli stili")
+    void theRingIsThick() throws IOException {
         Cascade css = Cascade.app();
-        List<Cascade.El> basal = burn("galassia", "g.kcal-ring-arcs", "circle.kcal-ring-basal");
-        assertThat(css.winner(basal, "stroke-width", PHONE).value()).isEqualTo("1.15");
-        assertThat(css.winner(burn("galassia", "mask", "circle.kcal-reveal"), "stroke-width", PHONE).value())
-                .as("la maschera resta larga quanto l'anello").isEqualTo("8");
-        for (String style : List.of("galassia", "bento")) {
-            Cascade.Winner filter = css.winner(burn(style, "g.kcal-ring-arcs"), "filter", PHONE);
-            assertThat(filter == null || filter.value().equals("none"))
-                    .as("Luca, 15/12: niente neon sull'anello delle calorie, in %s", style).isTrue();
-        }
-        assertThat(css.winner(burn("bento", "g.kcal-ring-arcs", "circle.kcal-ring-basal"),
-                "stroke-width", PHONE).value()).as("the new Bento is Galassia here").isEqualTo("1.15");
-
         for (String style : List.of("galassia", "bento")) {
             List<Cascade.El> track = chain(style, "div.readiness-left.bento-tile", "div.gauge.gauge-hero", "svg",
                     "g.gauge-ring", "circle.gauge-track");
@@ -176,9 +157,6 @@ class TheConditionWordHasItsColourTest {
                     .isEqualTo("8.5");
         }
 
-        String hero = Files.readString(Path.of("src/main/resources/templates/fragments/readiness-hero.html"),
-                StandardCharsets.UTF_8);
-        assertThat(hero).as("l'anello delle calorie non ha più il filtro dell'alone").doesNotContain("<filter");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         assertThat(js).as("la tela dell'anello acceso ha il filo spesso come l'arco").contains("var FILO = 8.5;");
     }

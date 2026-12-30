@@ -13,8 +13,8 @@ import app.myono.dto.CalorieBalance;
  * <p>Non era disobbedienza: il prompt gli dava due numeri e gli lasciava la sottrazione, e la riga
  * subito dopo gli diceva «non sommarli». <b>Un numero che il modello deve ricavare è un numero che
  * il modello sbaglia</b>, ed è la regola di {@code AthleteMoment}: i conti si fanno in Java e si
- * consegna la risposta. Qui i conti sono quattro — mangiate, bruciate, netto, e quanto manca al
- * bersaglio — e arrivano tutti e quattro già fatti.
+ * consegna la risposta. Qui sono mangiate, bruciate, quanto le bruciate alzano il bersaglio e quanto resta
+ * (dal 30/12, {@link CalorieBalance}), e arrivano già fatti.
  *
  * <p><b>È una classe e non un metodo privato</b>, per la regola che questo progetto ha già pagato
  * due volte: un blocco scritto dentro a un servizio raggiunge quella superficie e nessun'altra. Le
@@ -41,8 +41,9 @@ final class EnergyBalanceFacts {
      * consigli scritti contro la versione precedente.
      */
     static final String INSTRUCTIONS =
-            "- Use the NET figure whenever you say where they stand or what is left to eat. Saying"
-            + " \"1900 of 2000\" over a day with training in it ignores the training.\n";
+            "- These figures are already worked out: use the \"leaves\" (or \"over\") figure as it is whenever you say where"
+            + " they stand or what is left to eat. Never take the calories burned off what was eaten, and never add them to"
+            + " the target: the target already holds the movement of an ordinary day.\n";
 
     /**
      * La riga che impedisce di trasformare una spesa parziale in un bilancio giornaliero.
@@ -89,17 +90,14 @@ final class EnergyBalanceFacts {
         text.append("- Eaten so far today: ").append(balance.intakeKcal()).append(" kcal\n");
         text.append(burnedLine(wholeDay)).append(balance.burnedKcal()).append(" kcal")
                 .append(measured ? " (measured)" : " (our estimate)").append('\n');
-        // Il netto gia' fatto. Lasciato da sottrarre al modello, il coach scriveva "1900 delle 2000"
-        // con 391 bruciate sotto agli occhi.
-        text.append("- Net after training: ").append(balance.netKcal()).append(" kcal\n");
         if (targetKcal != null) {
-            // Anche questo gia' fatto, e con il segno giusto: sopra il bersaglio la differenza e'
-            // "oltre", non "restano meno di zero".
-            int gap = targetKcal - balance.netKcal();
-            text.append(gap >= 0
-                            ? "- That leaves " + gap + " kcal to the "
-                            : "- That is " + (-gap) + " kcal over the ")
-                    .append(targetKcal).append(" kcal target.\n");
+            int allowed = balance.allowedKcal(targetKcal);
+            text.append(balance.extraKcal() > 0
+                    ? "- That is " + balance.extraKcal() + " kcal beyond the movement their " + targetKcal
+                            + " kcal target already holds, so today they can eat " + allowed + " kcal.\n"
+                    : "- Their " + targetKcal + " kcal target already holds this movement: nothing is added to it.\n");
+            int gap = allowed - balance.intakeKcal();
+            text.append(gap >= 0 ? "- That leaves " + gap + " kcal to eat.\n" : "- That is " + (-gap) + " kcal over.\n");
         }
         text.append(INSTRUCTIONS);
         text.append(wholeDay ? WHOLE_DAY : ONLY_TRAINING);

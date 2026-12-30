@@ -75,10 +75,11 @@ public class NutritionTrendService {
      * Il grafico «Deficit e surplus» (01/12): i giorni con dei pasti e con un bilancio tenuto (V271), oggi compreso, e per M e
      * Tutto le medie al giorno di ogni settimana o mese. Due letture su due finestre di date, unite qui per giorno.
      *
-     * @param today il giorno del mangiare di adesso ({@link AthleteClock#dayOfEatingAt})
+     * @param today  il giorno del mangiare di adesso ({@link AthleteClock#dayOfEatingAt})
+     * @param inside il movimento che l'obiettivo contiene già, dal profilo di adesso ({@link app.myono.dto.CalorieBalance})
      */
     @Transactional(readOnly = true)
-    public CalorieBalanceTrend balance(UUID userId, LocalDate today, Range range) {
+    public CalorieBalanceTrend balance(UUID userId, LocalDate today, Range range, int inside) {
         LocalDate from;
         LocalDate slotFrom;
         LocalDate slotTo;
@@ -123,14 +124,14 @@ public class NutritionTrendService {
             if (kcal == null || kcal <= 0 || day.targetKcal() == null) {
                 continue;
             }
-            int net = kcal - day.activeKcal();
+            int allowed = new app.myono.dto.CalorieBalance(kcal, day.activeKcal(), inside).allowedKcal(day.targetKcal());
             LocalDate period = unit == Unit.DAY ? day.day()
                     : unit == Unit.WEEK ? day.day().with(DayOfWeek.MONDAY) : day.day().withDayOfMonth(1);
             int[] sum = periods.computeIfAbsent(period, ignored -> new int[4]);
             sum[0]++;
-            sum[1] += net;
-            sum[2] += day.targetKcal();
-            sum[3] += net <= day.targetKcal() ? 1 : 0;
+            sum[1] += kcal;
+            sum[2] += allowed;
+            sum[3] += kcal <= allowed ? 1 : 0;
         }
         List<CalorieBalanceTrend.Point> points = periods.entrySet().stream()
                 .map(e -> new CalorieBalanceTrend.Point(e.getKey(), e.getValue()[0],

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--/*
   The top of the home in Vetro (22/12, the approved «Misto»): one glass card with today's session, the dial of the condition and
-  the check-up on the left, the silhouette of the recovery on the right, and under it steps, sleep and heart.
+  the check-up on the left, the silhouette of the recovery on the right, under it steps, sleep and heart, and then
+  «Energia istantanea».
   Used by fragments/readiness-hero.html in that style only. Of the old hero stay the tiles, the door of the check-up and the
   sheet «What I counted», which a tap on the dial opens.
 */-->
@@ -38,6 +39,9 @@
         <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
         <th:block th:replace="~{fragments/readiness-hero :: heartTile}"></th:block>
     </div>
+    <th:block th:if="${instantEnergy != null}">
+        <section th:replace="~{fragments/instant-energy :: card(${instantEnergy}, false)}"></section>
+    </th:block>
     <!--/* The whole notice the alarm opens: what the card under «Oggi» says in Bento, with the same «Va bene» that closes it for
          that card and that day (dashboard/gambe-ok). */-->
     <dialog class="checkin-dialog" id="avviso-oggi" th:if="${gymNoticeToday != null}" aria-labelledby="avviso-oggi-h">

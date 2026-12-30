@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/*
+  «Energia istantanea» (30/12, Davide): under steps, sleep and heart, whether what was eaten is enough to train now. The
+  ring, the needle and the light behind it are those of the old dial of the balance; the bolt is in the middle. The name and
+  the state on the left, the dial in the middle, what it means on the right, the «?» in the corner. InstantEnergy does the sums.
+
+  `oob`: the card travels with the food card after a meal, and takes its own place.
+*/-->
+<section th:fragment="card(energy, oob)" id="energia" class="energy-now" th:classappend="${energy.state().look()}"
+         th:attr="hx-swap-oob=${oob} ? 'true', data-dial=${energy.angle()}" data-when-seen aria-labelledby="energia-h">
+    <details class="explain energy-explain">
+        <summary th:attr="aria-label=#{energy.now.title}">
+            <span class="explain-mark" aria-hidden="true">?</span>
+        </summary>
+        <div class="explain-body" data-explain-list>
+            <p th:text="#{explain.energy.now}">Whether what you ate is enough to train now.</p>
+            <p th:text="#{explain.energy.now.ready}">Green: you have the energy for it.</p>
+            <p th:text="#{explain.energy.now.low}">Yellow: a light session, or eat something first.</p>
+            <p th:text="#{explain.energy.now.empty}">Red: eat before training.</p>
+            <p th:text="#{explain.energy.now.meals}">It counts only the meals you log.</p>
+        </div>
+    </details>
+    <div class="energy-side">
+        <span class="energy-name" id="energia-h" th:text="#{energy.now.title}">Instant energy</span>
+        <strong class="energy-state" th:text="#{${'energy.now.' + energy.state().key()}}">Charged</strong>
+        <span class="energy-basis" th:text="#{energy.now.basis}">*based on the meals you log</span>
+    </div>
+    <svg class="energy-dial" viewBox="0 0 128 96" aria-hidden="true" focusable="false"
+         th:with="sweep=${energy.sweep()}, edge=${energy.edge()}">
+        <defs>
+            <linearGradient id="energySweep" gradientUnits="userSpaceOnUse" th:if="${sweep != null}"
+                            th:attr="x1=${sweep.x1()}, y1=${sweep.y1()}, x2=${sweep.x2()}, y2=${sweep.y2()}">
+                <stop class="energy-dim" offset="0"/><stop class="energy-half" offset="1"/>
+            </linearGradient>
+            <linearGradient id="energyEdge" gradientUnits="userSpaceOnUse" th:if="${edge != null}"
+                            th:attr="x1=${edge.x1()}, y1=${edge.y1()}, x2=${edge.x2()}, y2=${edge.y2()}">
+                <stop class="energy-dim" offset="0"/><stop class="energy-lit" offset="1"/>
+            </linearGradient>
+            <linearGradient id="energyBeam" x1="0" y1="1" x2="0" y2="0">
+                <stop class="energy-base" offset="0"/><stop class="energy-tip" offset="1"/>
+            </linearGradient>
+            <linearGradient id="energyRim" x1="0" y1="0" x2="0" y2="1">
+                <stop class="energy-base" offset="0"/><stop class="energy-foot" offset="1"/>
+            </linearGradient>
+        </defs>
+        <g class="energy-ticks">
+            <line th:each="tick : ${energy.ticks()}" x1="64" x2="64" y1="2" th:classappend="${tick.lit()} ? 'is-lit'"
+                  th:attr="y2=${tick.major()} ? 11 : 8, data-at=${tick.angle()}, transform='rotate(' + ${tick.angle()} + ' 64 63)'"/>
+        </g>
+        <path class="energy-rail" d="M23.3 86.5A47 47 0 1 1 104.7 86.5"/>
+        <th:block th:if="${energy.angle() != null}">
+            <g class="energy-trail" th:if="${sweep != null}">
+                <path class="energy-sweep" stroke="url(#energySweep)" th:attr="d=${sweep.path()}"/>
+                <path class="energy-edge" stroke="url(#energyEdge)" th:attr="d=${edge.path()}"/>
+            </g>
+            <g th:attr="transform='rotate(' + ${energy.angle()} + ' 64 63)'">
+                <rect class="energy-needle" x="62.6" y="3" width="2.8" height="29" rx="1.4" fill="url(#energyBeam)"/>
+            </g>
+        </th:block>
+        <circle class="energy-hub" cx="64" cy="63" r="30" stroke="url(#energyRim)"/>
+        <path class="energy-bolt" d="M67 47 53 66h10l-3 14 15-20H64z"/>
+    </svg>
+    <p class="energy-what" th:text="#{${'energy.now.' + energy.state().key() + '.what'}}">You have the energy for it.</p>
+    <!--/* With no meal logged for hours, a tap opens the box where one is logged; otherwise the food tab. */-->
+    <a class="tile-open" th:if="${energy.angle() == null}" th:href="@{/dashboard(pasto='')} + '#nutrition'"
+       th:attr="aria-label=#{energy.now.log}"></a>
+    <a class="tile-open" th:unless="${energy.angle() == null}" th:href="@{/dashboard(tab='alimentazione')}"
+       th:attr="aria-label=#{energy.now.open}"></a>
+</section>
+
+</body>
+</html>

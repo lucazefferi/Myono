@@ -76,9 +76,6 @@ class TheNewBentoTest {
             "circle.macro-ring-arc" };
         assertThat(value(in("bento", arc), "animation")).contains("macro-ring-draw");
         assertThat(value(in("galassia", arc), "animation")).contains("macro-ring-draw");
-        // The calories line draws from the left like the others (21/12, Luca: «Anche questo deve essere animato»).
-        String[] burn = { "body", "main.app-shell", "section.condition-card", "div.tile.tile-burn", "svg.burn-line.only-bento.is-visible" };
-        assertThat(value(in("bento", burn), "animation")).contains("spark-reveal");
     }
 
     @Test
@@ -91,7 +88,7 @@ class TheNewBentoTest {
     }
 
     @Test
-    @DisplayName("the compact Bento home: the condition beside its words, three small tiles over «Bruciate», the day under it")
+    @DisplayName("the compact Bento home: the condition beside its words, three small tiles over «Energia istantanea», the day under it")
     void theHomeIsShort() throws java.io.IOException {
         String[] left = { "body", "main.app-shell", "section.condition-card", "div.readiness", "div.readiness-left" };
         assertThat(value(in("bento", left), "display")).isEqualTo("grid");
@@ -99,15 +96,13 @@ class TheNewBentoTest {
         // Three small tiles out to the card's edges with 24 points between them (15/12 night: «riportale allineate a bordi esterni»).
         assertThat(value(in("bento", tiles), "grid-template-columns"))
                 .isEqualTo("minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr)");
-        String[] burn = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
-            "div.tile.tile-burn" };
+        String[] energy = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
+            "section.energy-now" };
         String[] today = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
             "div.today-carousel" };
-        assertThat(value(in("bento", burn), "order")).isEqualTo("1");
+        assertThat(value(in("bento", energy), "order")).isEqualTo("1");
+        assertThat(value(in("bento", energy), "grid-column")).isEqualTo("1 / -1");
         assertThat(value(in("bento", today), "order")).isEqualTo("2");
         assertThat(value(in("bento", today), "display")).as("in Bento the day sits in the condition card").isEqualTo("none");
-        String[] columns = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
-            "div.tile.tile-burn", "svg.burn-line.only-bento" };
-        assertThat(value(in("galassia", columns), "display")).isEqualTo("none");
     }
 }
