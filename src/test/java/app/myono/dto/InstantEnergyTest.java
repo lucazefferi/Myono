@@ -57,13 +57,22 @@ class InstantEnergyTest {
     @Test
     @DisplayName("green, yellow from a fifth of a day missing, red from two fifths")
     void theThreeColours() {
-        assertThat(read(1000, 2000)).isEqualTo(new InstantEnergy(State.READY, 60));
+        assertThat(read(1000, 1800)).as("200 missing: halfway up the green").isEqualTo(new InstantEnergy(State.READY, 60));
         assertThat(read(1000, 1601).state()).as("399 missing").isEqualTo(State.READY);
         assertThat(read(1000, 1600)).as("400 missing: where yellow begins, straight up").isEqualTo(new InstantEnergy(State.LOW, 0));
         assertThat(read(1000, 1201).state()).isEqualTo(State.LOW);
         assertThat(read(1000, 1200)).as("800 missing").isEqualTo(new InstantEnergy(State.EMPTY, -60));
         assertThat(read(300, 500).angle()).as("the needle stops at the end").isEqualTo(-120);
+    }
+
+    /** Davide, 30/12, with more eaten than burned: «dovrebbe essere al massimo non a 3/4». */
+    @Test
+    @DisplayName("who ate what was burned is full, and more than that stays full")
+    void levelIsFull() {
+        assertThat(read(1000, 2000)).isEqualTo(new InstantEnergy(State.READY, 120));
+        assertThat(read(1100, null)).as("yesterday not logged").isEqualTo(new InstantEnergy(State.READY, 120));
         assertThat(read(3000, 3000).angle()).isEqualTo(120);
+        assertThat(read(1000, 2000).ticks()).allMatch(InstantEnergy.Tick::lit);
     }
 
     @Test
@@ -103,7 +112,7 @@ class InstantEnergyTest {
         int aDay = (int) Math.round(app.myono.service.RestingMetabolism.kcalPerDay(profile())
                 * app.myono.service.RestingMetabolism.DAILY_LIFE_FACTOR);
         assertThat(InstantEnergy.of(today(aDay / 2, "2026-12-30T13:00"), yesterday(aDay), none, none, profile(), NOW).angle())
-                .as("level with the formula").isEqualTo(60);
+                .as("level with the formula").isEqualTo(120);
         assertThat(InstantEnergy.of(today(aDay / 2, "2026-12-30T13:00"), yesterday(aDay / 2), none, none, profile(), NOW).state())
                 .isEqualTo(State.EMPTY);
     }
