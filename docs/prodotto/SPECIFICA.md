@@ -941,7 +941,7 @@ informativo senza vendor lock-in.
 
 > **[v4.839] (2026-12-21)** **Toccando l'anello della condizione si apre «Cosa ho considerato»**: gli allenamenti
 > che pesano ancora (**[v4.934]** dal 30/12 *un allenamento recuperato non si mostra*) con quanto hanno pesato e quanto pesano, poi sonno, check-up,
-> passi, dolori e, dal 30/12, l'energia, a parole e senza numeri. E il costo di un allenamento cambia in tre punti: le ripetute al passo dei giri veloci, una corsa letta dal passo
+> energia (dal 30/12, al posto dei passi) e dolori, a parole e senza numeri. E il costo di un allenamento cambia in tre punti: le ripetute al passo dei giri veloci, una corsa letta dal passo
 > almeno metà di un'ora dura, la palestra contata a serie al più un'ora dura (`docs/DECISIONI.md`, 2026-12-21 (3)).
 
 > **[v4.840] (2026-12-21)** **Un allenamento dal telefono con il battito solo nella serie ne prende la media**: Garmin Connect
@@ -961,7 +961,7 @@ informativo senza vendor lock-in.
 
 > **[v4.843] (2026-12-21)** **«Cosa ho considerato» si guarda, non si legge** (il mock confermato da Luca): ogni allenamento ha la
 > sagoma del suo sport, «Peso» con tre pallini (molto, abbastanza, poco) e «Recupero» con la barra a onda fin dove è recuperato e
-> la sua parola, dal più recente; sotto, quattro tessere, Sonno, Check-up, Passi e Dolori, verdi se in ordine, arancioni se pesano,
+> la sua parola, dal più recente; sotto, quattro tessere, Sonno, Check-up, Energia e Dolori (**[v4.936]** dal 30/12 *prima i Passi*), verdi se in ordine, arancioni se pesano,
 > tratteggiate se mancano, ognuna con una parola. Sempre senza numeri. Sostituisce le frasi della v4.839 (`docs/DECISIONI.md`,
 > 2026-12-21 (3)).
 > **[v4.893] (2026-12-26)** *(cambia i pallini della v4.843)* **Il peso ha cinque pallini** (massimo, molto, abbastanza, poco,
@@ -1866,6 +1866,8 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.936] (2026-12-30)** **In «Cosa ho considerato» l'energia sta al posto dei passi, e un check-up di oggi dice «Fatto»**, non «In ordine».
+> I passi hanno una tessera solo il giorno in cui pesano sulla condizione (`docs/DECISIONI.md`, 2026-12-30 (5)).
 > **[v4.935] (2026-12-30)** **«Energia istantanea» dice il livello di energia, non se allenarsi**: ottimale, medio (mangia per
 > ricaricarti), basso (fai un pasto per ricaricarti). Sostituisce «basta per allenarsi» della [v4.933] (`docs/DECISIONI.md`, 2026-12-30 (4)).
 > **[v4.934] (2026-12-30)** **L'energia pesa sulla condizione**: gialla toglie 5 punti, rossa 10, verde e grigia niente; ha la sua tessera in «Cosa

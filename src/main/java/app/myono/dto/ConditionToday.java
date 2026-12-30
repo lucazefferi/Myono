@@ -142,7 +142,7 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
      * One tile of «Il resto di oggi» in the condition sheet (21/12, the confirmed mock): what it is, its icon, how it stands
      * and the word that says so, all without points.
      *
-     * @param part  SLEEP, CHECK_UP, STEPS, PAIN or ENERGY: the suffix of its name
+     * @param part  SLEEP, CHECK_UP, ENERGY, PAIN or STEPS: the suffix of its name
      * @param icon  the icon it wears
      * @param state fine, weighing on today, or saying nothing
      * @param word  the suffix of the word under the name
@@ -152,11 +152,20 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         public enum State { FINE, WEIGHS, MISSING }
     }
 
-    /** Sleep, check-up, steps, pains and energy: what weighs wins over what is missing, and each part names what weighs. */
+    /**
+     * Sleep, check-up, energy and pains: what weighs wins over what is missing, and each part names what weighs. The steps
+     * have a tile only on the days they take something off, or the sheet would hide it (30/12, Davide: «Togli passi»).
+     */
     public List<Tile> tiles() {
-        List<Tile> four = List.of(sleepTile(), checkUpTile(), stepsTile(), painTile());
-        return energy == null ? four : java.util.stream.Stream.concat(four.stream(), java.util.stream.Stream.of(energyTile()))
-                .toList();
+        List<Tile> tiles = new java.util.ArrayList<>(List.of(sleepTile(), checkUpTile()));
+        if (energy != null) {
+            tiles.add(energyTile());
+        }
+        tiles.add(painTile());
+        if (has(Reason.STEPS_SPIKE)) {
+            tiles.add(new Tile("STEPS", "steps", Tile.State.WEIGHS, "STEPS_SPIKE"));
+        }
+        return List.copyOf(tiles);
     }
 
     private Tile energyTile() {
@@ -188,16 +197,8 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         if (misses(Source.CHECK_UP)) {
             return new Tile("CHECK_UP", "pulse", Tile.State.MISSING, "MISSING");
         }
-        return checkUpToday ? new Tile("CHECK_UP", "pulse", Tile.State.FINE, "FINE")
+        return checkUpToday ? new Tile("CHECK_UP", "pulse", Tile.State.FINE, "DONE")
                 : new Tile("CHECK_UP", "pulse", Tile.State.MISSING, "YESTERDAY");
-    }
-
-    private Tile stepsTile() {
-        if (has(Reason.STEPS_SPIKE)) {
-            return new Tile("STEPS", "steps", Tile.State.WEIGHS, "STEPS_SPIKE");
-        }
-        return misses(Source.STEPS) ? new Tile("STEPS", "steps", Tile.State.MISSING, "STEPS_MISSING")
-                : new Tile("STEPS", "steps", Tile.State.FINE, "FINE");
     }
 
     private Tile painTile() {

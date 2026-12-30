@@ -1289,6 +1289,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-30 (1) — Le calorie non contano due volte il movimento, e «Energia istantanea» in Home dice se ci si può allenare
 - 2026-12-30 (2) — L'energia pesa sulla condizione, il suo quadrante sale, e «Cosa ho considerato» mostra solo quello che pesa ancora
 - 2026-12-30 (4) — «Energia istantanea» dice il livello di energia, mai se allenarsi
+- 2026-12-30 (5) — «Cosa ho considerato»: l'energia al posto dei passi, e il check-up dice «Fatto»
 - 2026-12-30 (3) — Il consiglio di ieri non resta in Home dopo il check-up: l'attesa dei cinque minuti vale solo per quello di oggi
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
@@ -67133,7 +67134,7 @@ dal server: i tempi li scrive `paintDials` (app.js). In grigio e con «riduci mo
 **«Cosa ho considerato»** (*«Allenamenti recuperati spariscono. La pastiglia che si apre toccando condizione deve rimanere grande uguale»*): un allenamento
 recuperato non toglie più niente e non si mostra (due allenamenti vicini si recuperano uno dopo l'altro: finché l'anello toglie qualcosa, l'ultimo
 resta); il titolo diventa «Allenamenti che pesano ancora». Il foglio è alto uguale con zero, uno o molti
-allenamenti: il posto che avanza se lo dividono le tessere, che ora sono cinque con l'energia.
+allenamenti: il posto che avanza se lo dividono le tessere (dalla (5) quattro, con l'energia al posto dei passi).
 
 Prove: `TheConditionSeesWhatTheLoadCannotTest.theEnergyWeighs`, `EnergyNowTest`, `TheConditionTilesTest`, `ReadinessFatigueTest`,
 `TheConditionSaysWhatItTakesTest.theSheetKeepsItsSize`, `TheMorningCheckTest.theEnergyIsLooked`, `mobile/tests/dial.test.mjs`.
@@ -67163,3 +67164,15 @@ bruciato. Se allenarsi lo dicono la condizione, dove l'energia pesa già (2026-1
 Sostituisce la colonna «Cosa dice» e la regola «un allenamento, mai l'allenamento» della (1).
 
 Prova: `TheInstantEnergyCardTest.itNeverSpeaksOfTraining`.
+
+## 2026-12-30 (5) — «Cosa ho considerato»: l'energia al posto dei passi, e il check-up dice «Fatto»
+
+Davide, con il foglio aperto: *«Togli passi e mettici energia, check-up fatto, non "in ordine"»*. Con cinque tessere l'energia stava da sola in fondo,
+e «In ordine» sembrava il risultato di un esame.
+
+- Quattro tessere: Sonno, Check-up, Energia, Dolori. Un check-up di oggi senza niente che pesa dice «Fatto»; quello di ieri, mancante, o con
+  stanchezza e indolenzimento dice quello che diceva.
+- **I passi tolgono ancora punti** quando negli ultimi tre giorni sono molti più del solito: quel giorno, e solo quello, hanno la loro tessera in
+  fondo. Senza, il foglio nasconderebbe una cosa che abbassa l'anello. Che manchino lo dice ancora la «?».
+
+Prova: `TheConditionTilesTest.theStepsOnlyWhenTheyWeigh`.
