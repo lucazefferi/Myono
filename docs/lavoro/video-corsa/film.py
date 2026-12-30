@@ -152,13 +152,13 @@ def errore2(t):                  # stessa velocita': impronte a terra, e tre mis
     e=mo((t-b3)/.4); e>0 and t<b4 and testo(f,[('STESSA VELOCITÀ',INK)],835,895,38,a=e)
     testo(f,[('Lenhart 2014, 30 runner: carico di picco sulla rotula',INK)],540,1655,27,bordo=4,a=mo((t-k4)/.3)); return f
 def scena(t):
-    a1,a2,a3,b1,b2,m1,c1,c2,f1=[g(k)-.12 for k in ('a1','a2','a3','b1','b2','m1','c1','c2','f1')]; s1=g('s1')-.12; fine=T['f1'][1]
+    a1,a2,a3,b1,b2,c1,c2,f1=[g(k)-.12 for k in ('a1','a2','a3','b1','b2','c1','c2','f1')]; s1=g('s1')-.12; fine=T['f1'][1]
     if t<s1:       # apertura sul tramonto: si vede lui, si piomba sulle ginocchia, si risale al volto
         def ch(t,ks):
             for (a,*p),(b,*r) in zip(ks,ks[1:]):
                 if t<=b: e=mo((t-a)/(b-a)); return [x+(y-x)*e for x,y in zip(p,r)]
             return ks[-1][1:]
-        g0=w('h1',4); cx,cy,la=ch(t,[(-.45,610,930,1110),(g0,632,1070,600),(2.45,632,1050,540),(3.15,668,560,600),(4.2,672,520,560)]); b=max(math.exp(-((t-c)%9)*5) if t>=c else 0 for c in (g0,g0+.22,g0+.78,g0+1.0,g0+1.56,g0+1.78)); d=mo((t-g0+.25)/.35)*(1-mo((t-2.55)/.5)); ur=math.exp(-max(0,t-g0)*8)*(t>=g0)
+        g0=w('h1',7); fh=T['h1'][1]; cx,cy,la=ch(t,[(-.45,610,930,1110),(g0,632,1070,600),(fh-.30,632,1050,540),(fh+.32,668,560,600),(fh+1.2,672,520,560)]); b=max(math.exp(-((t-c)%9)*5) if t>=c else 0 for c in (g0,g0+.22,g0+.78,g0+1.0,g0+1.56,g0+1.78)); d=mo((t-g0+.25)/.35)*(1-mo((t-fh+.25)/.45)); ur=math.exp(-max(0,t-g0)*8)*(t>=g0)
         f,to=quadro('intro',WW,HH,cx+9*ur*math.sin(t*75),cy,la*(1-.018*b*d),px=-9*math.sin(t*.9),py=-6*mo(t/3),resp=math.sin(t*3.2)); gr=f.mean(2,keepdims=True); f=f*(1-.62*d)+(gr*np.array([.62,.42,.50]))*.62*d; f*=1-.30*d
         for x,y in ((410,1400),(785,1345)): luce(f,*to(x,y),95/la*WW,(30,255,60),(.30+.22*math.sin(t*9+x))*(1-d))
         scintille(f,to,t,[(410,1400),(785,1345)],(60,255,90),44,1-.8*d); k=WW/la
@@ -176,10 +176,7 @@ def scena(t):
         u=fase1(a2)+(t-a2)*CAD; f=porto(strada(u,1)*1.5); scia(f,t); corri(f,u,1,520,TERRA,1.5,K); return f
     if t<w('a3',4)-.06: return errore1(t)
     if t<b1: return confronto(t)
-    if t<m1: return errore2(t)
-    if t<c1:       # mandalo
-        q=t-m1; u=.1+q*30/26; f=porto(strada(u,0)*1.35); scia(f,t); omb(f,430,TERRA); polvere(f,u,0,430,TERRA,1.35); corri(f,u,0,430,TERRA,1.35,K,du=.044); s=el(q-.05); v=mo((q-1.0)/.8); X,Y=760+v*520,900-v*420+24*math.sin(q*5); h=190*max(.05,s)
-        alone(f,X,Y,150,V,.5); [linea(f,[(X-h-60-150*i,Y+50+34*i),(X-h-130-150*i,Y+66+36*i)],INK,8,.8-.2*i) for i in range(3) if X-h-130-150*i>620]; pp=np.array([(-1,.05),(1,-.9),(.25,1),(-.12,.28),(-1,.05)])*h+(X,Y); mm=np.zeros((HH,WW),np.uint8); cv2.fillPoly(mm,[np.round(pp*K).astype(np.int32)],255,cv2.LINE_AA); met(f,np.array([60,190,35],np.float32),mm/255.); linea(f,pp,BI,13); linea(f,[pp[3],pp[1]],BI,11); return f
+    if t<c1: return errore2(t)
     if t<c2:       # i chilometri salgono di colpo
         q=t-c1; u=.3+q*30/26; z=mo((t-w('c1',1))/1.1); m=z; f=porto(strada(u,m)*1.34,True,((110,20,40),.45),.12); scia(f,t); omb(f,520,TERRA); polvere(f,u,m,520,TERRA,1.34); P=corri(f,u,m,520,TERRA,1.34,K,du=.044); z>.5 and dolore(f,*P['gin' if (u%1)<.45 else 'gin2'],math.exp(-((u*2)%1)*3),.55)
         km=10+z*11; b=1+.12*z*abs(math.sin(q*12)); testo(f,[(f'{km:.0f}',BI if z<.4 else RO),(' KM',BI)],770,535,112,sc=b); return f
@@ -189,22 +186,11 @@ def scena(t):
         if e>0: met(f,np.array(V),((np.abs(xx-X2)<130)&(yy<base-h1*e)&(yy>base-h1*e-90*e))*1.); alone(f,X2,base-565,130,V,.5*e); s=el(t-w('c2',3)); testo(f,[('+10%',V)],X2,base-740,150,sc=max(.1,s))
         linea(f,[(130,base),(950,base)],INK,6,1,False); testo(f,[('10 KM',(255,255,255))],X1,base-h1/2,74,bordo=0,a=cl(q*3)); e>.5 and testo(f,[('11 KM',(255,255,255))],X2,base-h1/2,74,bordo=0)
         testo(f,[('LA PIÙ LUNGA',BI)],X1,base+48,42); testo(f,[('DEL MESE',BI)],X1,base+98,42); testo(f,[('LA PROSSIMA,',V)],X2,base+48,42,a=e); testo(f,[('AL MASSIMO',V)],X2,base+98,42,a=e); testo(f,[('Frandsen 2025, 5.205 runner',(255,255,255))],540,base+165,30,bordo=4); return f
-    tp=w('f1',3)-.08
-    if t>=tp:
-        f=scena_pollice(t-tp,fine-.30-tp,WW,HH,t); e=t-fine-.08
-        if e>0: s=el(e); k=520/LG.shape[1]; spr(f,LG,LG.shape[1]/2,LG.shape[0]/2,540,1270,k*max(.05,s)); b=1+.03*math.sin(e*8); alone(f,540,1450,240,V,.4); pill(f,540,1450,860*s*b,170*s*b,(60,215,40),1,BI); testo(f,[('COMMENTA BETA',BI)],540,1444,78,sc=max(.1,s*b),bordo=0)
-        return f
-    q=t-f1; e=-1; z=mo(q/2.2)     # chiusura: dal volto alla strada verde che si accende
-    f,to=quadro('fine',WW,HH,390+175*z,790+190*z,560+530*z,px=-46*(1-z)+14,py=20*z,resp=math.sin(t*2.6)); k=WW/(560+530*z); vi=[(235,1745),(420,1640),(560,1560),(720,1420),(875,1265),(862,1120),(850,1000),(880,900),(840,820),(902,745),(830,690),(815,660)]
-    L=np.r_[0,np.cumsum(np.hypot(*np.diff(np.array(vi),axis=0).T))]; acc=mo((t-f1)/1.0); f*=.80
-    for o in np.linspace(0,1,46):
-        x,y=np.interp(o*L[-1],L,[p[0] for p in vi]),np.interp(o*L[-1],L,[p[1] for p in vi]); pe=(1-o*.82); on=cl((acc*1.1-o)*8); onda=math.exp(-(((o-(t*.75)%1.15)/.07)**2)); luce(f,*to(x,y),58*pe*k,(40,255,70),(.10+.42*onda)*on)
-    for x,y,p in ((620,760,1),(560,860,2),(600,680,3)): luce(f,*to(x,y),80*k,(30,20,255),.22*max(0,math.sin(t*7+p*2)*math.sin(t*11.3+p))*(1-.6*acc))
-    scintille(f,to,t,[(235,1690),(470,1540),(870,1270)],(70,255,100),42); neve(f,t,K); f*=(1-.42*np.clip((np.sqrt((xx-540)**2+((yy-960)*.62)**2)-430)/520,0,1)**1.4)[...,None]
-    if e>0:
-        f*=1-.50*ez(e/.3); s=el(e); k=620/LG.shape[1]; spr(f,LG,LG.shape[1]/2,LG.shape[0]/2,540,800,k*max(.05,s)); b=1+.03*math.sin(e*8); alone(f,540,1180,240,V,.4); pill(f,540,1180,860*s*b,170*s*b,(60,215,40),1,BI); testo(f,[('COMMENTA BETA',BI)],540,1174,78,sc=max(.1,s*b),bordo=0)
+    tp=f1          # chiusura: solo il runner a mezzo busto
+    f=scena_pollice(t-tp,fine-.30-tp,WW,HH,t); e=t-fine-.08
+    if e>0: s=el(e); k=520/LG.shape[1]; spr(f,LG,LG.shape[1]/2,LG.shape[0]/2,540,1270,k*max(.05,s)); b=1+.03*math.sin(e*8); alone(f,540,1450,240,V,.4); pill(f,540,1450,860*s*b,170*s*b,(60,215,40),1,BI); testo(f,[('COMMENTA BETA',BI)],540,1444,78,sc=max(.1,s*b),bordo=0)
     return f
-C=dict(h1='*GINOCCHIA KO*@8',h2='ECCO *PERCHÉ*@2',s1='SPESSO C’ENTRA@2|*UNO* DI QUESTI@3|*TRE ERRORI*@2',a1='IL *PASSO*@3|*TROPPO LUNGO*@2',a2='IL PIEDE *CADE*@3|*LONTANO* DAL CORPO@3|E IL *GINOCCHIO*@3|*FRENA*@1',a3='*ACCORCIA* IL PASSO@3|E APPOGGIA@2|PIÙ *SOTTO DI TE*@4',b1='*POCHI PASSI*@3|*AL MINUTO*@2',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA STESSA *VELOCITÀ*@3|*AUMENTA* LA FREQUENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3|*MENO CARICO*@2',b4='CERCA DI *MANTENERE*@3|UNA *CADENZA*@2|DI *ALMENO 180*@3|*PASSI* AL MINUTO@3',m1='*MANDALO*@1|A CHI CORRE@3|A *PASSI LUNGHI*@3',c1='*TROPPI CHILOMETRI*@3|*DI COLPO*@2',c2='AL *MASSIMO*@2|IL *10% IN PIÙ*@6|DELLA CORSA@2|*PIÙ LUNGA* DEL MESE@4',f1='*MYONO* TI AVVISA@3|QUANDO È IL CASO@4|DI ANDARE *PIÙ PIANO*@4')
+C=dict(h1='TI SPIEGO *PERCHÉ*@3|TI FANNO *MALE*@3|LE *GINOCCHIA*@2|DOPO LA *CORSA*@3',s1='SPESSO C’ENTRA@2|*UNO* DI QUESTI@3|*TRE ERRORI*@2',a1='IL *PASSO*@3|*TROPPO LUNGO*@2',a2='IL PIEDE *CADE*@3|*LONTANO* DAL CORPO@3|E IL *GINOCCHIO*@3|*FRENA*@1',a3='*ACCORCIA* IL PASSO@3|E APPOGGIA@2|PIÙ *SOTTO DI TE*@4',b1='*POCHI PASSI*@3|*AL MINUTO*@2',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA STESSA *VELOCITÀ*@3|*AUMENTA* LA FREQUENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3|*MENO CARICO*@2',b4='CERCA DI *MANTENERE*@3|UNA *CADENZA*@2|DI *ALMENO 180*@3|*PASSI* AL MINUTO@3',c1='*TROPPI CHILOMETRI*@3|*DI COLPO*@2',c2='AL *MASSIMO*@2|IL *10% IN PIÙ*@6|DELLA CORSA@2|*PIÙ LUNGA* DEL MESE@4',f1='*MYONO* TI AVVISA@3|QUANDO È IL CASO@4|DI ANDARE *PIÙ PIANO*@4')
 CA=[]
 for k,s in C.items():
     i=0
@@ -215,9 +201,9 @@ def frame(t):
     global NOTTE; NOTTE=t<g('s1')-.12 or t>=g('f1')-.12
     f=scena(t); fine=T['f1'][1]; j=max(i for i,c in enumerate(CA) if c[0]-.06<=t); c0,s,k=CA[j]
     if t<fine-.28:
-        ac=RO if k in('h1','a1','a2','b1','b2','c1','s1') else V; ac=(95,85,255) if ac==RO else ac; parti=[(p,ac if i%2 else BI) for i,p in enumerate(s.split('*')) if p]; n=104; L=sum(font(n).getlength(p) for p,_ in parti)/K; ap=k in('h1','h2') or(k=='f1' and t>=w('f1',3)-.08); n=min(n,n*(800 if ap else 940)/L); e=t-c0+.06; cx_,cy_=(485,1500) if ap else (540,345)
+        ac=RO if k in('h1','a1','a2','b1','b2','c1','s1') else V; ac=(95,85,255) if ac==RO else ac; parti=[(p,ac if i%2 else BI) for i,p in enumerate(s.split('*')) if p]; n=104; L=sum(font(n).getlength(p) for p,_ in parti)/K; ap=k in('h1','f1'); n=min(n,n*(800 if ap else 940)/L); e=t-c0+.06; cx_,cy_=(485,1500) if ap else (540,345)
+        if k!='f1' and t>=g('f1')-.12: return np.clip(f,0,255).astype(np.uint8)
         testo(f,parti,cx_,cy_,n,a=cl(e*12+.2),sc=1 if j==0 else .86+.14*ez(e*7),bordo=11)
-        if j==0: testo(f,[('DOPO LA CORSA?',BI)],cx_,cy_+105,74,bordo=10)
         if k[0] in NUM and k!='a3': pill(f,108,475,92,92,RO,1,BI); testo(f,[(NUM[k[0]],BI)],108,472,62,bordo=0)
         spr(f,LG,LG.shape[1],LG.shape[0]/2,990,240,150/LG.shape[1])
     return np.clip(f,0,255).astype(np.uint8)
