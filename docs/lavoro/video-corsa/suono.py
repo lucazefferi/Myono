@@ -10,7 +10,7 @@ fine=T['f1'][1]
 g0=w('h1',5)-.02; met(E,sof(.75,300,4200),max(0,g0-.72),-13); met(E,sub(110,30,1.0),g0,-6)
 for c in (g0+.78,g0+1.56): met(E,sub(74,38,.28),c,-9); met(E,sub(66,36,.26),c+.22,-12)
 met(E,sof(.6,400,5000),T['h1'][1]-.30,-15); met(E,sof(1.2,250,3000),g('f1')-.5,-14); met(E,sub(60,34,1.4),g('f1')-.05,-9)
-nv=int((fine+1.6-g('f1'))*SR); met(E,fl(rg.normal(0,1,nv),180,900)*np.sin(np.linspace(0,np.pi,nv))**.6*(.6+.4*np.sin(np.linspace(0,9,nv))),g('f1'),-27)
+nv=int((T['f2'][1]+1.0-g('f1'))*SR); met(E,fl(rg.normal(0,1,nv),180,900)*np.sin(np.linspace(0,np.pi,nv))**.6*(.6+.4*np.sin(np.linspace(0,9,nv))),g('f1'),-27)
 [(met(E,tac(900+150*i),w('s1',3+i),-17),met(E,sub(100,60,.2),w('s1',3+i),-18)) for i in range(3)]
 for k in ('s1','a1','a2','x1','b1','c1','c2','f1'): passa(g(k)-.12)
 P=lambda a,b,p,l:[met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),a+i*p,l) for i in range(int((b-a)/p))]
