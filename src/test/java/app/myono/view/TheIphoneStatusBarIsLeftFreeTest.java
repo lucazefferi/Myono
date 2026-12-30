@@ -44,6 +44,25 @@ class TheIphoneStatusBarIsLeftFreeTest {
     }
 
     /**
+     * The head of the drawer (30/12, Davide: the photo and the X under the clock). In Bento the band climbs behind the
+     * status bar and gives the room back in its padding; in Vetro it is a tile, and must not climb at all.
+     */
+    @Test
+    @DisplayName("la testata del menu non finisce sotto l'ora, in Bento e in Vetro")
+    void theHeadOfTheDrawerClearsTheStatusBar() throws IOException {
+        Cascade css = Cascade.app();
+        for (String style : List.of("bento", "galassia")) {
+            List<Cascade.El> hero = Cascade.chain("html[data-style=" + style + "]", "body", "aside.menu-panel",
+                    "div.menu-hero");
+            for (String side : List.of("top", "right")) {
+                boolean climbs = css.winner(hero, "margin-" + side, Cascade.Context.PHONE).value().contains("--safe-");
+                boolean givesBack = css.winner(hero, "padding-" + side, Cascade.Context.PHONE).value().contains("--safe-");
+                assertThat(givesBack).as(style + ", " + side).isEqualTo(climbs);
+            }
+        }
+    }
+
+    /**
      * In orizzontale la tacca sta a sinistra o a destra (23/10, Luca: «sistemala adesso»). La pagina è una colonna di
      * 520 punti in mezzo e non ci arriva; ci arrivano le tre cose larghe quanto lo schermo: il menu laterale, attaccato
      * al bordo destro, la corsa a schermo intero e il foglio dal basso, largo 720 su un telefono di 812.

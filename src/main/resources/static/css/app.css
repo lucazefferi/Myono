@@ -24231,7 +24231,7 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
   box-shadow: none;
 }
 :root[data-style="galassia"] .menu-panel > * { flex: 0 0 auto; }
-:root[data-style="galassia"] .menu-panel > .menu-hero { gap: 16px; padding: 16px; border-radius: 28px; }
+:root[data-style="galassia"] .menu-panel > .menu-hero { gap: 16px; margin: 0; padding: 16px; border-radius: 28px; }
 :root[data-style="galassia"] .menu-hero .ai-left-meter,
 :root[data-style="galassia"] .menu-hero .ai-left-reset { padding: 8px 16px; border-radius: 16px; }
 :root[data-style="galassia"] .menu-panel .menu-top { min-height: 50px; padding: 0 16px 0 8px; border-radius: 25px; font-size: 17px; }
