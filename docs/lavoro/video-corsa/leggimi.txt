@@ -2,3 +2,5 @@ Reel educativo sulla corsa («Ti fanno male le ginocchia dopo aver corso? Ecco p
 reference/: le immagini mandate da Davide il 30/12 (runner, sequenza, ginocchio, scarpa da gara, scarpa ammortizzata) e la sequenza col passo corto.
 Ordine: passo.py (accorcia il passo della sequenza) > pezzi.py (ritagli) > voce.py (voce gratuita e tempi delle parole) > tempi.py > suono.py > monta.sh uscita passo scala crf.
 Il ginocchio ricevuto e' nudo: pezzi.py gli mette i leggings neri del runner. Il numero del 10% e' di Frandsen et al., 2025 (BJSM).
+Anteprima 2: il runner non e' piu' una serie di pose, e' un burattino. burattino.py lo taglia in pezzi (cosce, stinchi, scarpe,
+braccia, busto) e lo fa correre con angoli continui; m = 1 passo lungo, m = 0 corretto. Il confronto affiancato e' in film.py.

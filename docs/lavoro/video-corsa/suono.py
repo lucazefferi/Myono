@@ -7,12 +7,14 @@ def met(Z,x,t,db):
 sof=lambda d=.28,a=300,b=2800:(lambda t:fl(rg.normal(0,1,len(t)),a,b)*np.sin(np.pi*t/d)**2)(ts(d)); sub=lambda f0,f1,d:(lambda t:np.sin(2*np.pi*np.cumsum(f0+(f1-f0)*(t/d)**.5)/SR)*np.exp(-t*4.5)*np.minimum(1,t/.004))(ts(d)); tac=lambda f=1500:(lambda t:np.sin(2*np.pi*f*t)*np.exp(-t*120)+fl(rg.normal(0,1,len(t)),1500,6000)*np.exp(-t*260)*.5)(ts(.08)); nota=lambda f,d=.9:(lambda t:(np.sin(2*np.pi*f*t)+.35*np.sin(2*np.pi*2*f*t)*np.exp(-t*3))*np.exp(-t*4.5)*np.minimum(1,t/.006))(ts(d))
 male=lambda t:(met(E,sub(105,44,.45),t,-13),met(E,tac(420),t,-20)); bene=lambda t:(met(E,nota(660),t,-22),met(E,nota(990),t+.07,-24)); passa=lambda t:met(E,sof(),t-.14,-24)
 fine=T['f1'][1]
-met(E,sub(120,36,.7),.22,-7); met(E,fl(rg.normal(0,1,int(.16*SR)),200,2600)*np.exp(-ts(.16)*34),.22,-10); met(E,sof(.22),.02,-20)
-for t in (1.0,1.75,2.5): met(E,sub(92,40,.4),t,-13)
+CP=[.12,.53]   # appoggi dell'apertura
+for q,t in enumerate(CP): met(E,sub(120,36,.5),t,-8); met(E,fl(rg.normal(0,1,int(.13*SR)),200,2600)*np.exp(-ts(.13)*38),t,-12)
+for t in (.95,1.45,2.0,2.55): met(E,sub(96,38,.45),t,-10)
+met(E,sof(.4,500,5000),.85,-17)
 [(met(E,tac(900+150*i),w('s1',3+i),-17),met(E,sub(100,60,.2),w('s1',3+i),-18)) for i in range(3)]
 for k in ('s1','a1','a2','b1','b2','m1','c1','c2','f1'): passa(g(k)-.12)
 P=lambda a,b,p,l:[met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),a+i*p,l) for i in range(int((b-a)/p))]
-P(g('a1')-.1,g('a2')-.15,.55,-15); P(g('a3')+1.35,g('b1')-.2,.40,-18); male(w('a2',3)); male(w('a2',8)); bene(g('a3')+.3); bene(w('a3',6))
+P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); P(g('m1')-.1,g('c1')-.2,.40,-19); P(g('c1')-.1,g('c2')-.2,.42,-15); P(w('a3',6)+.8,g('b1')-.2,.40,-18); male(w('a2',3)); male(w('a2',8)); bene(w('a3',6))
 [met(E,tac(1300),w('b1',5)+i*.13,-20) for i in range(7)]; male(w('b1',7)+.25); met(E,sub(70,130,.3),w('b2',4),-14); bene(w('b2',6)); met(E,sof(.7,600,5000),w('m1',0)+.35,-17); bene(w('m1',0)+.1)
 met(E,sub(60,34,1.1),w('c1',3),-10); met(E,tac(700),g('c2'),-18); met(E,sub(80,150,.35),w('c2',3),-13); bene(w('c2',4)); bene(w('f1',1)); met(E,sub(100,38,.8),fine-.45,-10); bene(fine-.35)
 # musica sobria: 96 battiti, la minore, cassa morbida, basso e un tappeto
