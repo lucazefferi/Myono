@@ -1288,6 +1288,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (1) — Home: il check-up da fare è un avviso, niente invito sotto le tessere, condizione e «Bruciate oggi» senza scatola; il magenta torna pieno; il battito a medie
 - 2026-12-30 (1) — Le calorie non contano due volte il movimento, e «Energia istantanea» in Home dice se ci si può allenare
 - 2026-12-30 (2) — L'energia pesa sulla condizione, il suo quadrante sale, e «Cosa ho considerato» mostra solo quello che pesa ancora
+- 2026-12-30 (4) — «Energia istantanea» dice il livello di energia, mai se allenarsi
 - 2026-12-30 (3) — Il consiglio di ieri non resta in Home dopo il check-up: l'attesa dei cinque minuti vale solo per quello di oggi
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
@@ -67149,3 +67150,16 @@ riscrive subito, una volta: da lì è di oggi, e i tocchi dopo aspettano come pr
 che partiva cinque minuti dopo.
 
 Prova: `TheAdviceWaitsForTheAthleteTest.yesterdaysAdviceDoesNotWait`.
+
+## 2026-12-30 (4) — «Energia istantanea» dice il livello di energia, mai se allenarsi
+
+**Cosa non andava.** Davide, con un allenamento appena chiuso e la carta gialla: *«il contatore energetico non sa se io mi sono già allenato o meno
+[...] lui mi dice ancora mangia qualcosa prima di allenarti»*.
+
+**Cosa si fa.** Fra le sue due strade - una frase diversa quando entra un allenamento, o una neutra - la neutra: «Livello ottimale: hai energia da
+spendere», «Livello medio: mangia per ricaricarti» (con «qualcosa» andava su quattro righe), «Livello basso: fai un pasto per ricaricarti». Vale prima, dopo e nei giorni di riposo;
+l'altra sbagliava ancora con un allenamento che dall'orologio arriva ore dopo. Il «?» dice quanta energia si ha, dal cibo e da quello che si è
+bruciato. Se allenarsi lo dicono la condizione, dove l'energia pesa già (2026-12-30 (2)), e «Myono dice». Stati, soglie e conti non cambiano.
+Sostituisce la colonna «Cosa dice» e la regola «un allenamento, mai l'allenamento» della (1).
+
+Prova: `TheInstantEnergyCardTest.itNeverSpeaksOfTraining`.

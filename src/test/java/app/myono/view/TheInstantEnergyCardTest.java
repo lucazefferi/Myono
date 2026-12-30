@@ -26,11 +26,12 @@ class TheInstantEnergyCardTest {
     @DisplayName("each state has its word, its colour and what to do")
     void theFourFaces() {
         assertThat(card(State.READY, 60, false)).contains("energy-now is-ready").contains(">Carico<")
-                .contains("Hai le energie per sostenere un allenamento.").contains("*in base ai pasti registrati")
+                .contains("Livello ottimale: hai energia da spendere.").contains("*in base ai pasti registrati")
                 .contains("href=\"/dashboard?tab=alimentazione\"").doesNotContain("hx-swap-oob").doesNotContain("??");
-        assertThat(card(State.LOW, -30, false)).contains("energy-now is-low").contains(">Medio<").contains("mangia prima.");
+        assertThat(card(State.LOW, -30, false)).contains("energy-now is-low").contains(">Medio<")
+                .contains("Livello medio: mangia per ricaricarti.");
         assertThat(card(State.EMPTY, -90, false)).contains("energy-now is-empty").contains(">Scarico<")
-                .contains("mangia prima di allenarti.");
+                .contains("Livello basso: fai un pasto per ricaricarti.");
     }
 
     @Test
@@ -51,12 +52,12 @@ class TheInstantEnergyCardTest {
         assertThat(body).contains("Conta solo i pasti che registri");
     }
 
-    /** «Un allenamento, mai l'allenamento»: on a rest day it would speak of a session that is not there (30/12). */
+    /** Davide, 30/12, with a workout just closed: «lui mi dice ancora mangia qualcosa prima di allenarti». The card does not know of it. */
     @Test
-    @DisplayName("it speaks of a workout, never of the workout")
-    void aWorkoutNotTheWorkout() {
+    @DisplayName("it says the level of energy, never whether to train")
+    void itNeverSpeaksOfTraining() {
         for (State state : State.values()) {
-            assertThat(card(state, state == State.UNKNOWN ? null : 0, false)).doesNotContain("l&#39;allenamento");
+            assertThat(card(state, state == State.UNKNOWN ? null : 0, false)).doesNotContainIgnoringCase("allena");
         }
     }
 

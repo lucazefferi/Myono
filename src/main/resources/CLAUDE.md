@@ -117,7 +117,7 @@ i suoi due colori in `--bar-from` e `--bar-to`, mai in `background`. Gli anelli 
 (`ticks-fill`, un ritaglio): mai uno `scaleX`, che le stira. **Nel box del cibo un conto solo** (30/12): mangiate su quelle
 che si possono mangiare, e sotto «Ne restano» o «Oltre di»; «deficit» e «surplus» stanno nel grafico dello storico. Il quadrante è di
 **«Energia istantanea»** in Home (`InstantEnergy`): quattro stati con le stesse misure, titolo e stato su una riga, guida di tre; una frase nuova
-si prova a 360 (DECISIONI 2026-12-30 (1)). Il quadrante sale con i tempi scritti da `paintDials`: una tacca nuova porta `data-at`. **«Cosa ho
+si prova a 360 (DECISIONI 2026-12-30 (1)) e **dice il livello, mai se allenarsi**: non sa se l'allenamento è già fatto (2026-12-30 (4)). Il quadrante sale con i tempi scritti da `paintDials`: una tacca nuova porta `data-at`. **«Cosa ho
 considerato» ha un'altezza sola**, qualunque cosa contenga, e mostra solo gli allenamenti che pesano ancora (2026-12-30 (2)).
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
