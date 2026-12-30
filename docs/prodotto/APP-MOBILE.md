@@ -474,7 +474,11 @@ GHSA-mhqm-9wj8-w7r4). `minimatch` moved to 11.0.10. `tar` has no fixed 7.x, so t
 version above the `^7.5.3` that `@capacitor/cli` 8.5.2 asks for**: the CLI only calls `tar.extract({ file, cwd })` (its
 templates in `util/template.js`, the SPM template in `util/spm.js`), which 8.x keeps, and 8.x needs Node 22, which both
 workflows use. Checked: audit clean, the five templates the CLI ships extract with 8.0.5, `native:prepare` generates
-Android and iOS, the 194 JS tests pass. When `@capacitor/cli` itself moves to `tar` 8 the override goes. Third-
+Android and iOS, the 194 JS tests pass. When `@capacitor/cli` itself moves to `tar` 8 the override goes.
+**2026-12-30**: stopped again (PR #508, Android job), on new advisories for `tar` up to 8.2.0 (high, among them
+GHSA-2h56-6pjq-xv8m and GHSA-qxp6-2fh7-hvwj) and `minimatch` 11.0.0-11.0.24 (moderate). Overrides moved to `tar` 8.2.3 and
+`minimatch` 11.0.31. Checked the same way: audit clean, the five CLI templates extract, `native:prepare` generates Android
+and iOS, the 368 JS tests pass. Third-
 party workflow actions use full commit SHAs (annotated with their release tag) rather than mutable
 tags.
 
