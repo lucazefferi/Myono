@@ -69,22 +69,26 @@ salute: vale la regola sul tono qui sopra.
 Salvato il 29/12 (Davide: *«Salva tutti questi spunti per il futuro»*). «Alzate laterali» dura 41 secondi: tre errori, senza battute,
 con l'omino dei disegni dell'app. È il primo dato a favore degli educativi puliti, ed è **un video solo**.
 
-**Misurato** (sera del 29/12):
+**Misurato** (la sera del 29/12 e il giorno dopo):
 
-| | 20:18 | 21:01 |
-|---|---|---|
-| Visualizzazioni | 645 | 1.323 |
-| Salti | 38,1% | 41,7% |
-| Condivisioni | 1,2% | 0,6% |
-| «Mi piace» | 2,2% | 1,8% |
-| Salvataggi | 1,4% | 1,2% |
-| Tempo medio | 12 s | 12 s |
-| Nuovi follower | 1 | 1 |
+| | 29/12, 20:18 | 29/12, 21:01 | 30/12, 14:19 |
+|---|---|---|---|
+| Visualizzazioni | 645 | 1.323 | 5.303 |
+| Salti | 38,1% | 41,7% | 47,7% |
+| Condivisioni | 1,2% | 0,6% | 0,2% |
+| «Mi piace» | 2,2% | 1,8% | 1,3% |
+| Salvataggi | 1,4% | 1,2% | 1,0% (50) |
+| Tempo medio | 12 s | 12 s | 13 s |
+| Nuovi follower | 1 | 1 | 21 |
 
 - **Non si giudica la sera stessa.** Alle 20:18 la curva era piatta e sembrava finita; 43 minuti dopo le visualizzazioni erano
   raddoppiate. Il conto si fa il giorno dopo.
 - **I salvataggi tengono, le condivisioni no**: con il doppio delle visualizzazioni il tasso si è dimezzato, quindi di condivisioni
   nuove non ne sono arrivate quasi. Instagram elenca i tassi in ordine di importanza, e le condivisioni sono seconde, dopo i salti.
+- **I follower sono arrivati dopo**: 1 la prima sera, 21 il giorno dopo, uno ogni 250 visualizzazioni circa. Qui «Seguici» era
+  al secondo 5: fa uscire qualcuno, ma non si può dire che non funzioni.
+- **Chi l'ha visto**: il 98,8% non ci segue, il 96,4% è in Italia, il 64% ha dai 35 anni in su, lo 0,1% è minorenne (nel primo
+  episodio erano il 23%).
 - **Dove se ne vanno** (letto a occhio dalla curva delle 20:19): nei primi 4 secondi si scende al 50%; su «Seguici, e le correggiamo adesso»,
   secondi 5-7, dal 46% al 37%; nei tre errori, 7-34, il calo è lento, fino al 20%; quando arriva Myono, 34-36, si crolla al 7%.
 
