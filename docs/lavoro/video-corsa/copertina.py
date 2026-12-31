@@ -12,4 +12,4 @@ if len(A)>4:
 else: P=F.corri(f,0,1,485,TERRA,1.675,F.K,du=.001); F.dolore(f,P['gin'][0]-8,P['gin'][1],.66,1.05,ANELLO)
 for riga,n,y in zip(TIT,MASSIMO,Y):
     parti=[(t,F.RO if i%2 else F.BI) for i,t in enumerate(riga.split('*')) if t]; n=min(n,n*LAR/(sum(F.font(n).getlength(t) for t,_ in parti)/F.K)); F.testo(f,parti,540,y,n,bordo=14)
-F.logo(f,540,296,260); cv2.imwrite(A[2],np.clip(f,0,255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,95])
+F.logo(f,540,296,260); cv2.imwrite(A[2],np.clip(f,0,255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,98,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])

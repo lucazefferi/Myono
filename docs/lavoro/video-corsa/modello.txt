@@ -41,10 +41,11 @@ COPERTINA, uguale per tutti i video informativi, corsa e palestra (Davide, 31/12
 Fondo grigio chiaro del video; logo Myono pulito in alto, largo 260; titolo di due righe scure, corto, che nomina il problema di chi
 guarda, con una parola sola in magenta; la figura intera con la parte che fa male in rosso e l'anello piccolo e sottile (ANELLO=16).
 Tutto fra 240 e 1680 pixel, cosi' si legge anche nella griglia del profilo.
-Corsa:    copertina.py 1 uscita.jpg "GINOCCHIA *KO*|DOPO LA CORSA?"
-Palestra: copertina.py 1 uscita.jpg "PRIMA RIGA *PAROLA*|SECONDA RIGA?" figura.png x y   (ritaglio trasparente, e il punto che fa male)
+Corsa:    copertina.py 2 uscita.jpg "GINOCCHIA *KO*|DOPO LA CORSA?"
+Palestra: copertina.py 2 uscita.jpg "PRIMA RIGA *PAROLA*|SECONDA RIGA?" figura.png x y   (ritaglio trasparente, e il punto che fa male)
 Esempio finito: copertina-corsa.jpg.
 
 BORDI: Instagram a tutto schermo taglia circa 40 pixel per lato. Figure, piedi e scritte stanno fra 60 e 1020 pixel; fuori va solo un primo piano voluto.
 Riquadri con i numeri: quadrati, angoli smussati, bordo spesso 12 nel colore del momento (riquadro in film.py), mai la pillola con il filo sottile.
 Quote sotto i piedi: linea sottile (7,5), estremi squadrati, stanghette corte, vicine alla suola.
+Le copertine si esportano a scala 2 (2160x3840): a 1080 il logo sul telefono sembra sfocato.

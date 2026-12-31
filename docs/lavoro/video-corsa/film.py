@@ -11,8 +11,10 @@ I={n:cv2.imread(R+f) for n,f in (('due','runner-2-scarpe-accese.webp'),('vie','r
 SP={n:cv2.imread('a/'+n+'.png',-1) for n in ['ginocchio','scarpa','gara']+[q+str(i) for q in ('lungo','corto') for i in range(1,7)]}; FO=cv2.imread('fondo.png'); LG=cv2.imread('logo-pulito.png',-1); LG=LG if LG.shape[2]==4 else np.dstack([LG,np.full(LG.shape[:2],255,np.uint8)])
 yy,xx=np.mgrid[0:HH,0:WW].astype(np.float32)/K
 def met(f,rgb,al): f[:]=np.clip(f*(1-al[...,None])+rgb*al[...,None],0,255)
+def riduci(z,n):       # riduce pesando i colori con la trasparenza: senza, attorno alle lettere resta un bordino grigio
+    p=z.astype(np.float32); p[...,:3]*=p[...,3:]/255; p=cv2.resize(p,(n,round(n*z.shape[0]/z.shape[1])),interpolation=cv2.INTER_AREA); p[...,:3]*=255/np.maximum(p[...,3:],1); return np.clip(p,0,255)
 def logo(f,x,y,l,s=1,destra=False):      # il logo senza bagliore (Davide): largo l, ridotto una volta sola perche' resti nitido
-    n=max(2,round(l*K)); z=_LO.get(n); z=_LO.setdefault(n,cv2.resize(LG,(n,round(n*LG.shape[0]/LG.shape[1])),interpolation=cv2.INTER_AREA)) if z is None else z; spr(f,z,z.shape[1] if destra else z.shape[1]/2,z.shape[0]/2,x,y,s/K)
+    n=max(2,round(l*K)); z=_LO.get(n); z=_LO.setdefault(n,riduci(LG,n)) if z is None else z; spr(f,z,z.shape[1] if destra else z.shape[1]/2,z.shape[0]/2,x,y,s/K)
 _LO={}
 def spr(f,s,ax,ay,x,y,sc,rot=0,al=1,sy=1,tin=None):    # il punto (ax,ay) del ritaglio va in (x,y)
     s=SP[s] if isinstance(s,str) else s; c,n=math.cos(math.radians(rot)),math.sin(math.radians(rot)); M=np.array([[c*sc,-n*sc*sy,0],[n*sc,c*sc*sy,0]],np.float32)*K; M[0,2]=x*K-M[0,0]*ax-M[0,1]*ay; M[1,2]=y*K-M[1,0]*ax-M[1,1]*ay
