@@ -29,3 +29,4 @@ Versione 26 (31/12): magenta e ciano, pastiglie che si riempiono con il lampo, �
 Versione finale (31/12, anteprima 27): dopo «aumenta la cadenza» la voce tace 1,5 secondi (PAUSE in eleven/taglia.py) e lo scatto da 164 a 180 cade in quel silenzio, senza altri effetti sopra. Approvata da Davide.
 Frase dell'amico (31/12): «Mandalo al tuo amico che ha sempre male alle ginocchia», ridoppiata da sola; il video dura 47 secondi.
 Quella frase ha una regia sua, piu' calda e propositiva (TONO in eleven/leggi.py); le altre restano neutre.
+Punto 3 (31/12): «Massimo dieci per cento in più della corsa più lunga negli ultimi trenta giorni», ridoppiata da sola; il video dura 48 secondi.
