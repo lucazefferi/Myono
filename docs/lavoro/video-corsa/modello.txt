@@ -47,4 +47,4 @@ Esempio finito: copertina-corsa.jpg.
 
 BORDI: Instagram a tutto schermo taglia circa 40 pixel per lato. Figure, piedi e scritte stanno fra 60 e 1020 pixel; fuori va solo un primo piano voluto.
 Riquadri con i numeri: quadrati, angoli smussati, bordo spesso 12 nel colore del momento (riquadro in film.py), mai la pillola con il filo sottile.
-Quote sotto i piedi: linea molto sottile (5), estremi squadrati, stanghette corte, vicine alla suola.
+Quote sotto i piedi: linea sottile (7,5), estremi squadrati, stanghette corte, vicine alla suola.
