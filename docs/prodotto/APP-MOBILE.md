@@ -462,7 +462,7 @@ override to remove the vulnerable legacy version; its UUID generation is covered
 2026-11-02 `glob` 14.0.3 and `minimatch` 11.0.4 are overridden too: `@capacitor/cli` 8.5.2 pulls them through `rimraf`
 6.1.3 at versions with two moderate advisories (GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249), and `npm audit` stopped the
 workflow before any build; `npm audit fix --force` would have downgraded the CLI to 4.8.2. Checked: the audit is clean, the
-JS tests pass and `rimraf` still deletes by pattern. When `rimraf` itself moves to glob 14 the two overrides go.
+JS tests pass and `rimraf` still deletes by pattern. When the locked `rimraf` moves to a glob without advisories the two overrides go.
 **2026-12-01**: the same stop again (run 128), on two new advisories: `glob` up to 14.0.5 (GHSA-qxr8-q827-836c, moderate)
 and `cross-spawn` 7.0.0-7.0.6 (GHSA-ghv9-86vm-4v8m, critical, command injection on Windows only), which `@capacitor/cli`
 pulls through `@ionic/utils-subprocess`. Overrides moved to `glob` 14.0.6 and `cross-spawn` 7.1.2 (same repository and
@@ -478,7 +478,11 @@ Android and iOS, the 194 JS tests pass. When `@capacitor/cli` itself moves to `t
 **2026-12-30**: stopped again (PR #508, Android job), on new advisories for `tar` up to 8.2.0 (high, among them
 GHSA-2h56-6pjq-xv8m and GHSA-qxp6-2fh7-hvwj) and `minimatch` 11.0.0-11.0.24 (moderate). Overrides moved to `tar` 8.2.3 and
 `minimatch` 11.0.31. Checked the same way: audit clean, the five CLI templates extract, `native:prepare` generates Android
-and iOS, the 368 JS tests pass. Third-
+and iOS, the 368 JS tests pass.
+**2026-12-31**: stopped again (PR #516, both jobs), on new moderate advisories for `glob` 9.2.0-15.0.13 (among them
+GHSA-c2rc-mfgr-7g6v and GHSA-w4g8-mp59-hhc3), which have no fix in 14.x. The override moved to **`glob` 15.0.20, two majors
+above the `^13.0.3` of `rimraf` 6.1.3**; `rimraf` 6.1.7 asks for glob 15 itself. Checked: audit clean, `rimraf` still deletes by
+pattern, `native:prepare` generates Android and iOS, the 373 JS tests pass. Third-
 party workflow actions use full commit SHAs (annotated with their release tag) rather than mutable
 tags.
 
