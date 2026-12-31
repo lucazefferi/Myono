@@ -10,14 +10,22 @@ package app.myono.dto;
  *
  * @param success    whether the visitor is told the account was created
  * @param messageKey i18n key of the message to display, {@code null} when successful
+ * @param opened     whether a new account was created and is already active: only then the visitor is signed in (31/12). An
+ *                   address already here never is, so whoever writes somebody else's learns that it has an account; accepted, and
+ *                   written in docs/DECISIONI.md 2026-12-31 (3)
  */
-public record RegistrationResult(boolean success, String messageKey) {
+public record RegistrationResult(boolean success, String messageKey, boolean opened) {
 
     public static RegistrationResult ok() {
-        return new RegistrationResult(true, null);
+        return new RegistrationResult(true, null, false);
+    }
+
+    /** A new account, already active. */
+    public static RegistrationResult entered() {
+        return new RegistrationResult(true, null, true);
     }
 
     public static RegistrationResult failed(String messageKey) {
-        return new RegistrationResult(false, messageKey);
+        return new RegistrationResult(false, messageKey, false);
     }
 }

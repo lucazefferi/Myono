@@ -12,7 +12,6 @@ import org.springframework.security.web.session.InvalidSessionStrategy;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import app.myono.dto.TextLimits;
-import app.myono.model.Accent;
 import app.myono.security.SessionTerminator;
 
 /**
@@ -79,6 +78,10 @@ public final class StaleVisit implements InvalidSessionStrategy {
 
     /** A date as the form sends it, {@code 1990-01-01}. */
     private static final int A_DATE = 10;
+
+    /** The phone's name, and the ten sports with their commas. */
+    private static final int A_WORD = 10;
+    private static final int A_LIST = 120;
 
     private final RequestMatcher publicPages;
     /** The origins of {@code app.public-base-url}, lower case: one or more addresses the site is reached through. */
@@ -227,8 +230,13 @@ public final class StaleVisit implements InvalidSessionStrategy {
         keep(kept, "displayName", request.getParameter("displayName"), TextLimits.DISPLAY_NAME);
         keep(kept, "email", request.getParameter("email"), TextLimits.EMAIL);
         keep(kept, "birthDate", request.getParameter("birthDate"), A_DATE);
-        Accent.fromId(request.getParameter("preferredAccent"))
-                .ifPresent(accent -> kept.put("preferredAccent", accent.id()));
+        keep(kept, "confirmEmail", request.getParameter("confirmEmail"), TextLimits.EMAIL);
+        keep(kept, "otherSport", request.getParameter("otherSport"), TextLimits.OTHER_SPORT_NAME);
+        keep(kept, "phone", request.getParameter("phone"), A_WORD);
+        String[] sports = request.getParameterValues("sports");
+        if (sports != null) {
+            keep(kept, "sports", String.join(",", sports), A_LIST);
+        }
         return kept;
     }
 

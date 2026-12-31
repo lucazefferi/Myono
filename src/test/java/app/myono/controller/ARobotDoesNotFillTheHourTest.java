@@ -63,12 +63,12 @@ class ARobotDoesNotFillTheHourTest {
     }
 
     @AfterEach
-    void stop() {
+    void stop() throws Exception {
         cloudflare.stop(0);
     }
 
     private AuthController controller(Turnstile turnstile) {
-        return new AuthController(registrations, mock(PasswordPolicy.class), new RateLimiter(), ips, 3, 20, turnstile, new app.myono.security.CurrentUserProvider(), new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
+        return new AuthController(registrations, mock(PasswordPolicy.class), new RateLimiter(), ips, 3, 20, turnstile, new app.myono.security.CurrentUserProvider(), new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()), org.mockito.Mockito.mock(app.myono.security.SignInAtSignUp.class));
     }
 
     private Turnstile on() {
@@ -76,20 +76,20 @@ class ARobotDoesNotFillTheHourTest {
                 Duration.ofMillis(500));
     }
 
-    private static ExtendedModelMap send(AuthController controller, String token) {
+    private static ExtendedModelMap send(AuthController controller, String token) throws Exception {
         ExtendedModelMap model = new ExtendedModelMap();
         RegistrationForm form = new RegistrationForm();
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/register");
         if (token != null) {
             request.setParameter(Turnstile.FIELD, token);
         }
-        controller.register(form, new BeanPropertyBindingResult(form, "form"), request, model);
+        controller.register(form, new BeanPropertyBindingResult(form, "form"), request, new org.springframework.mock.web.MockHttpServletResponse(), model);
         return model;
     }
 
     @Test
     @DisplayName("senza il gettone, o con uno falso, la registrazione non passa e non spende i tre posti della rete")
-    void aRobotSpendsNothing() {
+    void aRobotSpendsNothing() throws Exception {
         AuthController controller = controller(on());
 
         assertThat(send(controller, null).getAttribute("errorKey")).isEqualTo("registration.failed.check");
@@ -107,7 +107,7 @@ class ARobotDoesNotFillTheHourTest {
 
     @Test
     @DisplayName("le verifiche di una rete hanno il tetto dei rifiuti: venti all'ora, poi non si chiede più a Cloudflare")
-    void theChecksHaveACeiling() {
+    void theChecksHaveACeiling() throws Exception {
         AuthController controller = controller(on());
         for (int i = 0; i < 20; i++) {
             assertThat(send(controller, "gettone-falso").getAttribute("errorKey")).isEqualTo("registration.failed.check");
@@ -119,7 +119,7 @@ class ARobotDoesNotFillTheHourTest {
 
     @Test
     @DisplayName("una verifica passata restituisce il suo posto: il tetto dei rifiuti conta i rifiuti")
-    void aPassedCheckGivesItsPlaceBack() {
+    void aPassedCheckGivesItsPlaceBack() throws Exception {
         AuthController controller = controller(on());
         for (int i = 0; i < 19; i++) {
             send(controller, "gettone-falso");
@@ -135,7 +135,7 @@ class ARobotDoesNotFillTheHourTest {
 
     @Test
     @DisplayName("spenta, la registrazione è quella di prima: nessun gettone chiesto, nessun widget")
-    void offIsAsBefore() {
+    void offIsAsBefore() throws Exception {
         ExtendedModelMap model = send(controller(Turnstiles.off()), null);
 
         assertThat(model.getAttribute("errorKey")).isNull();

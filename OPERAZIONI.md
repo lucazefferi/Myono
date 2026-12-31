@@ -37,7 +37,11 @@ created `PENDING` and cannot sign in until somebody sets `users.account_status` 
 activates them and writes by hand. **The new accounts show themselves to every admin**: a red dot on «Admin» in the side menu, a
 notice in the chat, and «Nuovi utenti» first in «Utenti» until that admin presses «OK, li ho visti» (`users.users_seen_until`,
 one per admin). The email is not verified: ten strangers can fill the day, and each one starts a trial with its own AI ceiling -
-at most ten trials a day. **Since V246 an admin does it from the app**: menu «Admin» → «Utenti», the row under «In
+at most ten trials a day. **The app for the phone is sent by hand** (since 31/12 the sign-up promises it, DECISIONI 2026-12-31 (3)): «Utenti» says
+iPhone or Android beside each new account. For an iPhone invite the address from App Store Connect → TestFlight, and Apple writes the
+email with the code; for Android write an email with the link to the APK of the pilot release. Whoever ticked the news of the beta is
+`SELECT email FROM users WHERE news_consent_at IS NOT NULL` (V312, one empty column: nothing to watch); only they may be written to
+for that. **Since V246 an admin does it from the app**: menu «Admin» → «Utenti», the row under «In
 attesa», «Attiva» (`/admin/utenti`, only for `ADMIN_ACCOUNTS`; DECISIONI 2026-11-21 (8), regola 9). It writes one line in
 `account_changes` (who, to whom, `STATUS`, `PENDING` → `ACTIVE`, when; ids only) and one `SECURITY` line
 `Account activated by admin <id>: user <id>`. **«Attiva» refuses an account whose email is in `ADMIN_ACCOUNTS`** (Luca,

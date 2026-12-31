@@ -61,11 +61,17 @@ class SixteenIsCountedInRomeTest {
                 mock(PasswordEncoder.class), new PasswordPolicy(), clock, 1_000);
 
         RegistrationForm form = new RegistrationForm();
+        form.setEmail("giulia@example.com");
+        form.setConfirmEmail("giulia@example.com");
         form.setPassword("una frase lunga che nessuno indovina");
         form.setConfirmPassword("una frase lunga che nessuno indovina");
         form.setBirthDate(BORN);
 
         assertThat(registration.refusal(form)).isNull();
+        form.setConfirmEmail(" Giulia@Example.com ");
+        assertThat(registration.refusal(form)).as("la stessa email, scritta con altre maiuscole").isNull();
+        form.setConfirmEmail("giulla@example.com");
+        assertThat(registration.refusal(form)).as("due email diverse, senza script").isEqualTo("registration.failed.email-mismatch");
         assertThat(registration.latestBirthDate())
                 .as("il max del campo: la data più recente che il server accetta")
                 .isEqualTo(BORN);

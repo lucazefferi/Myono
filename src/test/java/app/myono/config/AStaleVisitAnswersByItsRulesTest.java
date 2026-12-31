@@ -69,7 +69,13 @@ class AStaleVisitAnswersByItsRulesTest {
         huge.addHeader("Sec-Fetch-Site", "same-origin");
         huge.setParameter("email", "a".repeat(100_000));
         huge.setParameter("displayName", "b".repeat(100_000));
+        huge.setParameter("otherSport", "c".repeat(100_000));
+        huge.setParameter("sports", "RUNNING", "OTHER");
+        huge.setParameter("phone", "ANDROID");
         Answer answer = answer(huge);
+        assertThat(answer.kept.get("otherSport")).hasSize(TextLimits.OTHER_SPORT_NAME);
+        assertThat(answer.kept).containsEntry("sports", "RUNNING,OTHER").containsEntry("phone", "ANDROID")
+                .doesNotContainKey("password");
         assertThat(answer.kept.get("email")).hasSize(TextLimits.EMAIL);
         assertThat(answer.kept.get("displayName")).hasSize(TextLimits.DISPLAY_NAME);
         assertThat(answer.forwarded).isEqualTo(StaleVisit.SIGN_UP_AGAIN);

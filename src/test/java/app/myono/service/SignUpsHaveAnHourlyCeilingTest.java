@@ -41,6 +41,7 @@ class SignUpsHaveAnHourlyCeilingTest {
 
         RegistrationForm form = new RegistrationForm();
         form.setEmail("someone@example.com");
+        form.setConfirmEmail("someone@example.com");
         form.setDisplayName("Athlete");
         form.setPassword("correct horse battery staple");
         form.setConfirmPassword("correct horse battery staple");
@@ -50,6 +51,6 @@ class SignUpsHaveAnHourlyCeilingTest {
 
         assertThat(result).isEqualTo(RegistrationResult.failed("registration.failed.busy"));
         verify(encoder, never()).encode(anyString());
-        verify(users, never()).createAccount(any(), any(), any(), any(), any(), any());
+        verify(users, never()).createAccount(any(), any(), any(), any(), any());
     }
 }

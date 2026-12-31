@@ -82,7 +82,7 @@ class LandingPageTest {
         assertThat(page.split("@\\{/login}", -1).length - 1)
                 .as("sign in: the bar, the closing block, the footer")
                 .isGreaterThanOrEqualTo(3);
-        assertThat(page.split("@\\{/register}", -1).length - 1)
+        assertThat(page.split("@\\{/register\\(", -1).length - 1)
                 .as("create an account: the bar, the hero, both plans, the closing block, the footer")
                 .isGreaterThanOrEqualTo(3);
     }
@@ -200,9 +200,8 @@ class LandingPageTest {
      *
      * <p>From 15/09 to 08/11 the bar carried the row of colour dots, so that a visitor could see the
      * application lets you choose. Luca, 08/11: <i>«Landing limitata ai colori base ciano magenta»</i>. The
-     * palettes in app.css switch on {@code :root:has(.accent-pick[value=…]:checked)}, so a page with no
-     * dot to tick stays on the base one - for everybody, including an athlete who picked another colour
-     * in the app and the cookie that remembers it. The choice is still made, once, on the sign-up form.
+     * colour is chosen inside the app only (31/12: the sign-up form had its dots until then), and the page stays on the base
+     * one for everybody, including an athlete who picked another colour in the app and the cookie that remembers it.
      *
      * <p>The two doors stay inside the menu panel on a phone, where they went to make room for the dots.
      */
@@ -212,7 +211,7 @@ class LandingPageTest {
         String page = read(PAGE).replaceAll("(?s)<!--.*?-->", "");
 
         assertThat(page)
-                .as("no dot to tick, so no :has() in app.css swaps the palette")
+                .as("nothing on the page swaps the palette")
                 .doesNotContain("accent-choice")
                 .doesNotContain("accent-pick")
                 .doesNotContain("data-accent");
@@ -374,7 +373,7 @@ class LandingPageTest {
         String page = read(PAGE).replaceAll("(?s)<!--.*?-->", "");
         for (String id : List.of("inizio", "perche", "prodotto", "come-funziona", "piani", "accedi")) {
             int from = page.indexOf("id=\"" + id + "\"");
-            assertThat(page.substring(from, page.indexOf("</section>", from))).as(id).contains("th:href=\"@{/register}\"");
+            assertThat(page.substring(from, page.indexOf("</section>", from))).as(id).contains("th:href=\"@{/register(passo='sport')}\"");
         }
         for (String moment : page.substring(page.indexOf("id=\"prodotto\""), page.indexOf("id=\"sport\"")).split("<article class=\"lp-moment\">", -1)) {
             if (moment.contains("lp-scene__app")) {

@@ -51,7 +51,7 @@ class ATakenEmailLooksLikeANewOneTest {
         RegistrationResult result = registration.register(form());
 
         assertThat(result).isEqualTo(RegistrationResult.ok());
-        verify(users, never()).createAccount(any(), any(), any(), any(), any(), any());
+        verify(users, never()).createAccount(any(), any(), any(), any(), any());
         // Lo stesso lavoro del ramo che crea l'account: senza, la risposta arriva 250 ms prima.
         verify(encoder).encode("correct horse battery staple");
     }
@@ -60,7 +60,7 @@ class ATakenEmailLooksLikeANewOneTest {
     @DisplayName("two signups racing for one address both read as done")
     void theRaceAnswersLikeNew() {
         when(users.emailInUse(anyString())).thenReturn(false);
-        when(users.createAccount(anyString(), anyString(), anyString(), any(), any(), any()))
+        when(users.createAccount(anyString(), anyString(), anyString(), any(), any()))
                 .thenThrow(new DataIntegrityViolationException("uq_users_email"));
 
         assertThat(registration.register(form())).isEqualTo(RegistrationResult.ok());
@@ -70,16 +70,17 @@ class ATakenEmailLooksLikeANewOneTest {
     @DisplayName("a new address still creates the account")
     void newIsCreated() {
         when(users.emailInUse(anyString())).thenReturn(false);
-        when(users.createAccount(anyString(), anyString(), anyString(), any(), any(), any()))
+        when(users.createAccount(anyString(), anyString(), anyString(), any(), any()))
                 .thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
 
         assertThat(registration.register(form())).isEqualTo(RegistrationResult.ok());
-        verify(users).createAccount(anyString(), anyString(), anyString(), any(), any(), any());
+        verify(users).createAccount(anyString(), anyString(), anyString(), any(), any());
     }
 
     private static RegistrationForm form() {
         RegistrationForm form = new RegistrationForm();
         form.setEmail("someone@example.com");
+        form.setConfirmEmail("someone@example.com");
         form.setDisplayName("Athlete");
         form.setPassword("correct horse battery staple");
         form.setConfirmPassword("correct horse battery staple");

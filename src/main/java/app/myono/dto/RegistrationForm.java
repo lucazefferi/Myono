@@ -1,9 +1,14 @@
 package app.myono.dto;
 
 
-
+import app.myono.model.SignupPhone;
+import app.myono.model.SignupSport;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -29,6 +34,10 @@ public class RegistrationForm {
     @Email(message = "{validation.email.invalid}")
     @Size(max = TextLimits.EMAIL)
     private String email;
+
+    /** Written twice (31/12): no confirmation email is sent, and a typing mistake would lock the athlete out. */
+    @Size(max = TextLimits.EMAIL)
+    private String confirmEmail;
 
     @NotBlank(message = "{validation.password.required}")
     private String password;
@@ -66,21 +75,34 @@ public class RegistrationForm {
     @AssertTrue(message = "{validation.healthConsent.required}")
     private boolean healthConsent;
 
-    /**
-     * The accent the athlete picked while signing up, as an {@link app.myono.model.Accent} id.
-     *
-     * <p>So the first screen after signing in is already the colour they chose, instead of everybody
-     * arriving in the same pink and having to go and find the selector. It is the one preference
-     * worth asking for at this point: it costs a tap, it is visible immediately, and unlike a weight
-     * or a goal it cannot be wrong.
-     *
-     * <p>A plain String with no validation annotation on purpose. The value is read through
-     * {@code Accent.fromIdOrDefault}, so anything unrecognised becomes the default rather than
-     * failing the form — this is a colour, and refusing an account over one would be absurd. That is
-     * also what keeps a hand-made value from ever reaching the page: it is matched against the enum
-     * before it is stored.
-     */
-    private String preferredAccent;
+    /** The tiles ticked; a word that is none of them is left out, never a refusal. */
+    private List<String> sports = new ArrayList<>();
+
+    /** The name beside «Altro». */
+    @Size(max = TextLimits.OTHER_SPORT_NAME)
+    private String otherSport;
+
+    /** {@link SignupPhone} as written by the page; in the app the server says it. */
+    private String phone;
+
+    /** «Voglio ricevere novità e domande sulla beta»: optional, and never ticked for the athlete. */
+    private boolean newsConsent;
+
+    /** The same address twice, whatever the capitals. */
+    public boolean isEmailConfirmed() {
+        return email != null && confirmEmail != null && email.strip().equalsIgnoreCase(confirmEmail.strip());
+    }
+
+    /** What the account keeps of the rest. */
+    public SignUpAnswers answers() {
+        Set<SignupSport> ticked = EnumSet.noneOf(SignupSport.class);
+        for (SignupSport one : SignupSport.values()) {
+            if (sports.contains(one.name())) {
+                ticked.add(one);
+            }
+        }
+        return new SignUpAnswers(ticked, otherSport, SignupPhone.fromForm(phone), newsConsent);
+    }
 
     public boolean isPasswordConfirmed() {
         return password != null && password.equals(confirmPassword);
@@ -142,11 +164,44 @@ public class RegistrationForm {
         this.healthConsent = healthConsent;
     }
 
-    public String getPreferredAccent() {
-        return preferredAccent;
+    public String getConfirmEmail() {
+        return confirmEmail;
     }
 
-    public void setPreferredAccent(String preferredAccent) {
-        this.preferredAccent = preferredAccent;
+    public void setConfirmEmail(String confirmEmail) {
+        this.confirmEmail = confirmEmail;
+    }
+
+    public List<String> getSports() {
+        return new ArrayList<>(sports);
+    }
+
+    public void setSports(List<String> sports) {
+        // A copy here and in the getter (SpotBugs EI_EXPOSE_REP).
+        this.sports = sports == null ? new ArrayList<>() : new ArrayList<>(sports);
+    }
+
+    public String getOtherSport() {
+        return otherSport;
+    }
+
+    public void setOtherSport(String otherSport) {
+        this.otherSport = otherSport;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public boolean isNewsConsent() {
+        return newsConsent;
+    }
+
+    public void setNewsConsent(boolean newsConsent) {
+        this.newsConsent = newsConsent;
     }
 }

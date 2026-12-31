@@ -166,6 +166,17 @@ public class ConsentsController {
         return "redirect:/consensi#consensi-ricerca";
     }
 
+    /** The news of the beta (31/12), on or off. Anything but {@code true} or {@code false} is a 400. */
+    @PostMapping("/consensi/novita")
+    public String news(@RequestParam("acceso") String on, RedirectAttributes redirect) {
+        if (!"true".equals(on) && !"false".equals(on)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        users.answerNews(currentUser.get().id(), Boolean.parseBoolean(on));
+        redirect.addFlashAttribute("newsChanged", Boolean.TRUE);
+        return "redirect:/consensi#consensi-novita";
+    }
+
     /**
      * Le righe di «Dal telefono», e se i passi sono ancora da concedere: allora il pop-up delle calorie chiede anche loro,
      * perché viaggiano insieme ({@code consents.ask.energyWithSteps}).

@@ -47,7 +47,8 @@ public final class AuthPages {
         ClientIpResolver ips = mock(ClientIpResolver.class);
         when(ips.resolve(any())).thenReturn("203.0.113.9");
         mvc = MockMvcBuilders.standaloneSetup(new AuthController(registration, new PasswordPolicy(),
-                new RateLimiter(), ips, 3, 20, turnstile, new app.myono.security.CurrentUserProvider(), signInCheck)).setValidator(TestValidators.withTheMessages()).build();
+                new RateLimiter(), ips, 3, 20, turnstile, new app.myono.security.CurrentUserProvider(), signInCheck,
+                org.mockito.Mockito.mock(app.myono.security.SignInAtSignUp.class))).setValidator(TestValidators.withTheMessages()).build();
     }
 
     /** {@code /login} con questi parametri a coppie e questo flash, resa intera. */
@@ -102,6 +103,11 @@ public final class AuthPages {
         return fetch("/register", Map.of(), accent, Map.of());
     }
 
+    /** {@code /register} inside the native app. */
+    public String registerInTheApp() {
+        return fetch("/register", Map.of(), null, Map.of("nativeApp", true));
+    }
+
     /** {@code /login} per chi porta già questa tavolozza, come {@link #registerWearing}. */
     public String loginWearing(String accent) {
         return fetch("/login", Map.of(), accent, Map.of());
@@ -126,7 +132,7 @@ public final class AuthPages {
         try {
             ModelAndView view = mvc.perform(get).andReturn().getModelAndView();
             Map<String, Object> model = new HashMap<>(view.getModel());
-            // Quello che ThemeAdvice mette su ogni pagina: i pallini del colore della registrazione.
+            // Quello che ThemeAdvice mette su ogni pagina.
             model.putIfAbsent("accents", java.util.List.of(app.myono.model.Accent.values()));
             // E il percorso della pagina (ThemeAdvice.currentPath): il piè di pagina non ripete la lingua su /login.
             model.putIfAbsent("currentPath", path);
@@ -168,7 +174,10 @@ public final class AuthPages {
         Map<String, String> fields = new java.util.LinkedHashMap<>();
         fields.put("displayName", "Giulia Rossi");
         fields.put("email", "giulia@example.com");
+        fields.put("confirmEmail", "Giulia@example.com ");
         fields.put("birthDate", "1993-04-12");
+        fields.put("sports", "RUNNING");
+        fields.put("phone", "IPHONE");
         fields.put("password", "una frase lunga che nessuno indovina");
         fields.put("confirmPassword", "una frase lunga che nessuno indovina");
         fields.put("privacyAccepted", "true");

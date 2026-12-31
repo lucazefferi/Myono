@@ -131,7 +131,7 @@ public class SecurityConfig {
     public static final List<String> PUBLIC_PAGES = java.util.stream.Stream.concat(
             java.util.stream.Stream.of("/", "/login", "/login/throttled",
                     app.myono.security.FailedLoginHandler.REFUSED_VIEW, "/register", StaleVisit.SIGN_UP_AGAIN,
-                    "/privacy-policy", "/terms", "/error/**", "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness",
+                    "/privacy-policy", "/terms", "/guida/iphone", "/guida/android", "/error/**", "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness",
                     "/.well-known/apple-app-site-association"),
             staticFiles().stream()).toList();
 
@@ -166,12 +166,13 @@ public class SecurityConfig {
             SessionRegistry sessionRegistry,
             app.myono.util.ClientIpResolver clientIp,
             app.myono.security.PushLogout pushLogout,
+            app.myono.security.SignInAtSignUp signUp,
             @Value("${app.public-base-url:}") String publicBaseUrl)
             throws Exception {
         StaleVisit staleVisit = new StaleVisit(publicPages(), publicBaseUrl);
         // The token in a cookie, and none written to a form from another site: the same question StaleVisit asks.
         app.myono.security.FormTokens tokens = new app.myono.security.FormTokens(staleVisit::fromElsewhere);
-        return http
+        SecurityFilterChain chain = http
                 .authorizeHttpRequests(auth -> auth
                         // Static assets are public because the sign-in page needs them. Fonts are
                         // on this list for a reason worth stating: a font request that gets
@@ -195,6 +196,7 @@ public class SecurityConfig {
                         // password non e' un consenso informato - le condizioni lette solo dopo essersi
                         // registrati sono condizioni accettate alla cieca. Da non confondere con "/privacy",
                         // i dati dell'atleta, che resta autenticata.
+                        // "/guida/iphone" e "/guida/android" (31/12): come si installa l'app, letta anche prima di iscriversi.
                         // "/manifest*.json" e' cio' che rende il sito installabile: il browser lo chiede senza
                         // credenziali, e dietro l'accesso tornerebbe la pagina di accesso al posto del JSON. Con
                         // l'asterisco dal 09/11: la pagina lo nomina con l'impronta, /manifest-<hash>.json.
@@ -340,6 +342,12 @@ public class SecurityConfig {
                 .addFilterAfter(requestBudget,
                         org.springframework.security.web.authentication.AnonymousAuthenticationFilter.class)
                 .build();
+        // The sign-up signs in through this chain's own session rules (31/12).
+        signUp.through(http.getSharedObject(
+                        org.springframework.security.web.authentication.session.SessionAuthenticationStrategy.class),
+                http.getSharedObject(org.springframework.security.web.context.SecurityContextRepository.class),
+                http.getSharedObject(org.springframework.security.web.authentication.RememberMeServices.class));
+        return chain;
     }
 
     /**

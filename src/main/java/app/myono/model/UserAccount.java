@@ -172,7 +172,7 @@ public class UserAccount {
      * che le due pagine scrivono in cima ({@code TheConsentNamesTheTextItWasGivenToTest} le tiene
      * uguali). Chi cambia il testo la alza.
      */
-    public static final String POLICY_VERSION = "1.48";
+    public static final String POLICY_VERSION = "1.49";
 
     /**
      * The set of phone readings the application has (V279): 1 until 09/12, 2 with resting heart rate and HRV. Raise it
@@ -250,6 +250,15 @@ public class UserAccount {
      */
     @Column(name = "research_consent_at")
     private Instant researchConsentAt;
+
+    /** The phone said at sign-up, to send the right app (V311); null for who was here before. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "signup_phone")
+    private SignupPhone signupPhone;
+
+    /** When the athlete asked for the news of the beta (V312); null if never, or taken back. */
+    @Column(name = "news_consent_at")
+    private Instant newsConsentAt;
 
     /** The last answer to the research question, from the home's pop-up or the switch; null until then (V305). */
     @Column(name = "research_answered_at")
@@ -743,6 +752,23 @@ public class UserAccount {
     public void answerResearch(boolean yes, Instant when) {
         researchAnsweredAt = when;
         researchConsentAt = !yes ? null : researchConsentAt == null ? when : researchConsentAt;
+    }
+
+    /** The news: yes keeps the first date it was given on, no takes it away. */
+    public void answerNews(boolean yes, Instant when) {
+        newsConsentAt = !yes ? null : newsConsentAt == null ? when : newsConsentAt;
+    }
+
+    public Instant getNewsConsentAt() {
+        return newsConsentAt;
+    }
+
+    public SignupPhone getSignupPhone() {
+        return signupPhone;
+    }
+
+    public void setSignupPhone(SignupPhone signupPhone) {
+        this.signupPhone = signupPhone;
     }
 
     public Instant getResearchConsentAt() {

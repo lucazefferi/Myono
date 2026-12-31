@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!--
+  «Myono su iPhone», «Myono su Android» (31/12): the public page of the installation guide, for the link of the sign-up without a
+  script, for «Sei dentro.» and for whoever opens it from the invitation.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{'guide.' + ${phone} + '.heading'}">Myono on iPhone</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back('/')}"></div>
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{'guide.' + ${phone} + '.heading'}">Myono on iPhone</h1>
+        <p class="page-top-meta" th:text="#{guide.line}">Five steps, a few minutes.</p>
+    </header>
+    <div th:replace="~{fragments/install-guide :: steps(${phone})}"></div>
+</main>
+</body>
+</html>

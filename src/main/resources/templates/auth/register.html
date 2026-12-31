@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <!--
-  La registrazione, la schermata 51 del mock (taglio 10, 27/09).
+  The sign-up (31/12, the mock of the light entrance approved by Davide): one form, one screen at a time - the promise, the
+  sports, the account, the phone, the conditions - and at the end one is in.
 
-  La nota della beta PRIMA dei campi (T10-D16, con le parole che la pagina dice gia' dopo l'invio): la
-  risposta a «perche' mi registro ma non entro?» detta a chi sta per registrarsi, e non solo a chi l'ha appena
-  fatto. I campi di oggi, le password una sotto l'altra (a 360 «CONFERMA PASSWORD» in mezza riga andava a capo),
-  il colore, i due consensi separati. Niente tessera intorno al modulo (T10-D10). Tutto il disegno sotto .auth.
+  ONE FORM AND ONE PAGE: nothing is written until «Attiva il mio account», and nothing typed is kept anywhere. steps.js would keep
+  the answers in the browser, the passwords with them, so the screens are moved by signup.js, which keeps nothing.
 
-  Dopo un rifiuto torna tutto com'era scritto tranne le password (il tipo e' scritto letterale nel tag: e' lui
-  che fa rimandare il campo vuoto), con la frase in vista (data-arrive-here). I consensi tornano come li ha
-  lasciati la persona in questo invio (T10-D12), mai dopo un rifiuto del gettone (StaleVisit).
+  The server says which screen is open (openStep) and the stylesheet hides the others before any script runs (scripting: enabled).
+  Without a script every question is on the page, one under the other, and the form is sent as always.
+
+  After a refusal everything comes back but the passwords (the type is written in the tag: that is what makes Thymeleaf send the
+  field back empty), and the page opens on the account, where they have to be typed again. In the app the phone is not asked.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}"
@@ -18,133 +19,273 @@
     <title th:text="#{register.title}">Create account</title>
 </head>
 <body>
-<main class="app-shell auth">
-    <div class="brand auth-mark">
-        <a th:href="@{/}" th:attr="aria-label=#{auth.markLabel}">
-            <span th:replace="~{fragments/brand :: mark}"></span>
-        </a>
-    </div>
+<main class="app-shell auth signup" data-starts-at-top>
+    <form class="auth-form" th:action="@{/register}" th:object="${form}" method="post" data-send-once data-signup
+          th:attr="data-email-differs=#{registration.failed.email-mismatch},
+                   data-password-differs=#{registration.failed.password-mismatch},
+                   data-no-sport=#{onboarding.sports.error.none}"
+          th:with="asksPhone=${nativeApp != true}, steps=${nativeApp == true ? 4 : 5}">
 
-    <header class="page-top">
-        <h1 class="page-title" th:text="#{register.heading}">Create your account</h1>
-    </header>
+        <!--/* 1. What Myono does, tried: the week moves when it is told yes. */-->
+        <section class="signup-step onboarding" data-signup-step="promessa" data-quiet
+                 th:classappend="${openStep == 'promessa'} ? 'is-open'">
+            <div class="brand auth-mark">
+                <a th:href="@{/}" th:attr="aria-label=#{auth.markLabel}"><span th:replace="~{fragments/brand :: mark}"></span></a>
+            </div>
+            <header class="page-top">
+                <h1 class="page-title" th:text="#{signup.promise.heading}">Can't make Thursday? The week rearranges itself.</h1>
+                <p class="page-top-meta" th:text="#{signup.promise.line}">All your sports in one plan.</p>
+            </header>
+            <div class="step-body">
+                <div class="signup-photo" role="img" th:attr="aria-label=#{signup.promise.photo}"></div>
+                <div class="signup-chat" data-signup-demo>
+                    <div class="bubble bubble-athlete"><div class="bubble-text" th:text="#{signup.promise.said}">Something came up on Thursday.</div></div>
+                    <div class="bubble bubble-coach">
+                        <p class="bubble-who">Myono</p>
+                        <div class="bubble-text"><p th:text="#{signup.promise.answer}">I move the gym to Friday. All right?</p></div>
+                        <div class="adapt-card proposal-week signup-week" data-signup-week hidden role="img"
+                             th:attr="aria-label=#{signup.week.label}" th:with="letters=#{signup.week.letters}">
+                            <p class="adapt-row-name" th:text="#{signup.week.before}">Before</p>
+                            <div class="adapt-week adapt-week-letters"><span class="adapt-l" th:each="d : ${#numbers.sequence(0, 6)}"
+                                    th:text="${#strings.substring(letters, d, d + 1)}">M</span></div>
+                            <div class="adapt-week adapt-week-plan">
+                                <span class="adapt-mini is-set"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                                <span class="adapt-mini is-set"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                                <span class="adapt-mini"></span>
+                                <span class="adapt-mini is-set is-left is-c0"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                                <span class="adapt-mini"></span>
+                                <span class="adapt-mini is-set is-left is-c1"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                                <span class="adapt-mini"></span>
+                            </div>
+                            <div class="adapt-links"><svg class="adapt-svg" viewBox="0 0 700 48" preserveAspectRatio="none" focusable="false">
+                                <path class="adapt-arc is-c0" d="M350 2 C 350 30, 450 18, 450 48"/>
+                                <path class="adapt-arc is-c1" d="M550 2 C 550 30, 650 18, 650 48"/>
+                            </svg></div>
+                            <div class="adapt-week">
+                                <span class="adapt-day is-set"><span class="adapt-l" th:text="${#strings.substring(letters, 0, 1)}">M</span><span class="adapt-ico"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span><span class="adapt-t">1h</span></span>
+                                <span class="adapt-day is-set"><span class="adapt-l" th:text="${#strings.substring(letters, 1, 2)}">T</span><span class="adapt-ico"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span><span class="adapt-t">6 km</span></span>
+                                <span class="adapt-day"><span class="adapt-l" th:text="${#strings.substring(letters, 2, 3)}">W</span><span class="adapt-ico"><span class="adapt-off" th:text="#{availability.rest}">rest</span></span></span>
+                                <span class="adapt-day"><span class="adapt-l" th:text="${#strings.substring(letters, 3, 4)}">T</span><span class="adapt-ico"><span class="adapt-off" th:text="#{availability.rest}">rest</span></span></span>
+                                <span class="adapt-day is-set is-landed is-c0"><span class="adapt-l" th:text="${#strings.substring(letters, 4, 5)}">F</span><span class="adapt-ico"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span><span class="adapt-t">1h</span></span>
+                                <span class="adapt-day"><span class="adapt-l" th:text="${#strings.substring(letters, 5, 6)}">S</span><span class="adapt-ico"><span class="adapt-off" th:text="#{availability.rest}">rest</span></span></span>
+                                <span class="adapt-day is-set is-landed is-c1"><span class="adapt-l" th:text="${#strings.substring(letters, 6, 7)}">S</span><span class="adapt-ico"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span><span class="adapt-t">10 km</span></span>
+                            </div>
+                        </div>
+                        <div class="signup-two">
+                            <button type="button" class="btn btn-primary" data-signup-say="yes"
+                                    th:attr="data-said=#{signup.promise.yes.said}"><span th:text="#{signup.promise.yes}">Apply</span><span
+                                    class="signup-hand" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path
+                                    d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0z"/><path
+                                    d="M10 9v2M14 10v1.5M18 11v1.5"/></svg></span></button>
+                            <button type="button" class="btn btn-secondary" data-signup-say="no"
+                                    th:attr="data-said=#{signup.promise.no.said}" th:text="#{signup.promise.no}">Leave it</button>
+                        </div>
+                        <p class="signup-said" role="status" data-signup-said></p>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-block onboarding-go" data-signup-next
+                        th:text="#{signup.promise.go}">Join the beta</button>
+                <p class="auth-other"><span th:text="#{signup.free}">Free, no card.</span>
+                    <span th:text="#{register.haveAccount}">Already registered?</span>
+                    <a th:href="@{/login}" th:text="#{register.loginLink}">Sign in</a></p>
+            </div>
+        </section>
 
-    <!--/* La beta, detta prima: si entra subito, e oltre i posti del giorno l'account nasce in attesa (31/12). */-->
-    <div class="auth-beta">
-        <span class="auth-beta-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('clock')}"></span></span>
-        <p>
-            <strong th:text="#{register.beta.title}">We are in beta</strong>
-            <span th:text="#{register.beta.text}">You are in at once.</span>
-        </p>
-    </div>
+        <!--/* 2. The sports. «Altro» asks its name: without one it would say nothing, and is not kept. */-->
+        <section class="signup-step onboarding" data-signup-step="sport" data-quiet
+                 th:classappend="${openStep == 'sport'} ? 'is-open'">
+            <div th:replace="~{auth/register :: stepHead(1, ${steps})}"></div>
+            <header class="page-top">
+                <h2 class="page-title" id="signup-sport-h" th:text="#{onboarding.sports.heading}">Which sports do you do, or want to start?</h2>
+                <p class="page-top-meta" th:text="#{onboarding.sports.line}">More than one is fine.</p>
+            </header>
+            <div class="step-body plan-sports">
+                <div class="plan-tiles signup-sports" role="group" aria-labelledby="signup-sport-h" data-invalid-above>
+                    <div class="plan-tile-cell" th:each="one : ${signupSports}">
+                        <label class="plan-tile" th:attr="data-sport=${one.key()}">
+                            <input type="checkbox" name="sports" th:value="${one.name()}" data-signup-sport
+                                   th:checked="${#lists.contains(form.sports, one.name())}">
+                            <span class="plan-tile-name" th:text="${one.name() == 'OCR'} ? #{sport.short.ocr} : #{'sport.' + ${one.key()}}">Running</span>
+                            <span class="plan-tile-check" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                </div>
+                <label class="plan-other-name"><span th:text="#{goals.other.name}">Which one?</span>
+                    <input type="text" id="otherSport" autocomplete="off" th:field="*{otherSport}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).OTHER_SPORT_NAME}" th:placeholder="#{goals.other.placeholder}">
+                </label>
+                <th:block th:replace="~{auth/register :: stepNext}"></th:block>
+            </div>
+        </section>
 
-    <!--/* Un rifiuto del server si porta in vista (data-arrive-here): la pagina a 360 e' alta 1600 punti, e un
-         rifiuto tornava in cima con la frase in fondo (taglio 10, D7). Anche le frasi dei campi. */-->
-    <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}" data-arrive-here>
-        Registration failed.
-    </div>
+        <!--/* 3. The account: the address and the password twice, and no confirmation email. A refusal of the server is read here. */-->
+        <section class="signup-step onboarding" data-signup-step="account" data-quiet
+                 th:classappend="${openStep == 'account'} ? 'is-open'">
+            <div th:replace="~{auth/register :: stepHead(2, ${steps})}"></div>
+            <header class="page-top">
+                <h2 class="page-title" th:text="#{register.heading}">Create your account</h2>
+            </header>
+            <div class="step-body">
+                <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}" data-arrive-here>
+                    Registration failed.
+                </div>
 
-    <!--/* Parte una volta: con il limite della rete contato sui moduli che arrivano al database, un doppio
-         tocco spendeva due posti su tre (taglio 10, critica della pagina E16). */-->
-    <form class="auth-form" th:action="@{/register}" th:object="${form}" method="post" data-send-once>
-        <label for="displayName" th:text="#{field.displayName}">Display name</label>
-        <input th:maxlength="${T(app.myono.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName" th:field="*{displayName}" autocomplete="nickname" required>
-        <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}" data-arrive-here></div>
+                <label for="displayName" th:text="#{register.name}">First name</label>
+                <input th:maxlength="${T(app.myono.dto.TextLimits).DISPLAY_NAME}" type="text" id="displayName" th:field="*{displayName}" autocomplete="given-name" required>
+                <div class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}" data-arrive-here></div>
 
-        <label for="email" th:text="#{field.email}">Email</label>
-        <input th:maxlength="${T(app.myono.dto.TextLimits).EMAIL}" type="email" id="email" th:field="*{email}" autocomplete="email" required>
-        <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" data-arrive-here></div>
+                <label for="email" th:text="#{field.email}">Email</label>
+                <input th:maxlength="${T(app.myono.dto.TextLimits).EMAIL}" type="email" id="email" th:field="*{email}" autocomplete="email" required>
+                <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" data-arrive-here></div>
 
-        <!--/* La data di nascita, chiesta qui e non dopo. Serve per due cose diverse: sotto i sedici anni non si
-             apre un account (art. 8 GDPR - l'applicazione chiede dati sulla salute alla prima schermata e non
-             c'e' nessun genitore in mezzo a cui chiedere), e senza un'eta' zone di frequenza, fabbisogno e
-             punteggio di condizione sono calcolati su un valore di riserva che nessuno ha scelto. Il max e' la
-             data piu' recente che il server accetta, nel fuso del servizio (taglio 10, D14); le frasi sono quelle
-             del server anche con lo script, una per caso: vuota la data serve (data-missing-message), oltre il max
-             i sedici anni (data-range-message). Con una frase sola, la data vuota diceva «almeno 16 anni». */-->
-        <label for="birthDate" th:text="#{field.birthDate}">Date of birth</label>
-        <input type="date" id="birthDate" th:field="*{birthDate}" autocomplete="bday" required
-               th:max="${latestBirthDate}"
-               th:attr="data-missing-message=#{validation.birthDate.required},
-                        data-range-message=#{registration.failed.tooYoung}">
-        <p class="muted" th:text="#{register.birthDateHint}">You must be at least 16.</p>
-        <div class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}" data-arrive-here></div>
+                <label for="confirmEmail" th:text="#{register.confirmEmail}">Email again</label>
+                <input th:maxlength="${T(app.myono.dto.TextLimits).EMAIL}" type="email" id="confirmEmail" th:field="*{confirmEmail}" autocomplete="off" required>
 
-        <label for="password" th:text="#{field.password}">Password</label>
-        <input th:minlength="${T(app.myono.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}" type="password" id="password" th:field="*{password}" autocomplete="new-password" required>
-        <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}" data-arrive-here></div>
+                <!--/* The eye (31/12) is a button beside the field: the type in the tag stays password, and only the script changes
+                     it on this page. Without the script it is not there. */-->
+                <label for="password" th:text="#{field.password}">Password</label>
+                <div class="signup-pw" data-invalid-below>
+                    <input th:minlength="${T(app.myono.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}" type="password" id="password" th:field="*{password}" autocomplete="new-password" required>
+                    <th:block th:replace="~{auth/register :: stepEye('password')}"></th:block>
+                </div>
+                <p class="muted" th:text="#{register.passwordHint(${passwordMinLength})}">At least 10 characters.</p>
+                <div class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}" data-arrive-here></div>
 
-        <label for="confirmPassword" th:text="#{field.confirmPassword}">Confirm password</label>
-        <input th:minlength="${T(app.myono.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}" type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
-        <p class="muted" th:text="#{register.passwordHint(${passwordMinLength})}">
-            At least 10 characters.
-        </p>
-        <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" data-arrive-here></div>
+                <label for="confirmPassword" th:text="#{register.confirmPassword}">Password again</label>
+                <div class="signup-pw" data-invalid-below>
+                    <input th:minlength="${T(app.myono.dto.TextLimits).PASSWORD_MIN}" th:maxlength="${T(app.myono.dto.TextLimits).PASSWORD}" type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                    <th:block th:replace="~{auth/register :: stepEye('confirmPassword')}"></th:block>
+                </div>
+                <div class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" data-arrive-here></div>
 
-        <!--/*
-          Il colore, chiesto qui e non dopo: costa un tocco, si vede subito, e a differenza di un peso o di un
-          obiettivo non puo' essere sbagliato. La pagina cambia colore mentre si sceglie, senza inviare niente: i
-          radio piu' la regola :has() in app.css. Il valore preselezionato e' quello gia' in uso su questa pagina
-          (ThemeAdvice), cosi' il predefinito sta scritto nell'enum e non anche qui. Il frammento e' quello della
-          vetrina; le misure dei pallini (34, e un bersaglio da 44) stanno sotto .auth.
-        */-->
-        <label th:text="#{register.accent}">Your colour</label>
-        <div class="pick-row accent-choice" role="group" th:attr="aria-label=#{register.accent}">
-            <th:block th:replace="~{fragments/accent-choice ::
-                    picker('preferredAccent', *{preferredAccent} ?: ${accent})}"></th:block>
-        </div>
-        <p class="muted" th:text="#{register.accentHint}">
-            You can change it at any time from the top bar.
-        </p>
+                <!--/* Under sixteen there is no account (art. 8 GDPR), and every zone, need and score reads the age. The max is the
+                     newest date the server accepts, and the sentences are the server's, one per case (taglio 10, D14). */-->
+                <label for="birthDate" th:text="#{field.birthDate}">Date of birth</label>
+                <input type="date" id="birthDate" th:field="*{birthDate}" autocomplete="bday" required
+                       th:max="${latestBirthDate}"
+                       th:attr="data-missing-message=#{validation.birthDate.required},
+                                data-range-message=#{registration.failed.tooYoung}">
+                <p class="muted" th:text="#{register.birthDateHint}">You must be at least 16.</p>
+                <div class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}" data-arrive-here></div>
 
-        <!--/*
-          Due caselle separate e non spuntate: i dati sulla salute sono una categoria particolare (art. 9 GDPR),
-          e il loro consenso non si lega all'informativa. required, lo specchio dell'@AssertTrue, con la frase
-          del server anche con lo script (data-missing-message; taglio 10, D7 e critica della pagina E10).
+                <th:block th:replace="~{auth/register :: stepNext}"></th:block>
+            </div>
+        </section>
 
-          I documenti si leggono prima di spuntare, e i collegamenti sono FUORI dall'etichetta: dentro, toccarli
-          spunterebbe la casella invece di aprire il documento. In una scheda nuova, cosi' chi va a leggere non
-          perde quello che ha scritto. Due collegamenti con uno spazio vero fra loro, 44 punti ciascuno.
-        */-->
-        <div class="checkbox-row">
-            <input type="checkbox" id="privacyAccepted" th:field="*{privacyAccepted}" required
-                   th:attr="data-missing-message=#{validation.privacy.required}">
-            <label for="privacyAccepted" th:text="#{register.privacyConsent}">I accept the privacy policy.</label>
-        </div>
-        <p class="auth-consent-links">
-            <a th:href="@{/privacy-policy}" target="_blank" rel="noopener"
-               th:text="#{legal.privacy.read}">Read the privacy notice</a>
-            <a th:href="@{/terms}" target="_blank" rel="noopener"
-               th:text="#{legal.terms.read}">Read the terms</a>
-        </p>
-        <div class="field-error" th:if="${#fields.hasErrors('privacyAccepted')}" th:errors="*{privacyAccepted}" data-arrive-here></div>
+        <!--/* 4. The phone, to send the right app. The one in hand is already chosen (AuthController.phoneOf). */-->
+        <section class="signup-step onboarding" data-signup-step="telefono" data-quiet th:if="${asksPhone}"
+                 th:classappend="${openStep == 'telefono'} ? 'is-open'">
+            <div th:replace="~{auth/register :: stepHead(3, ${steps})}"></div>
+            <header class="page-top">
+                <h2 class="page-title" id="signup-phone-h" th:text="#{signup.phone.heading}">Which phone do you use?</h2>
+                <p class="page-top-meta" th:text="#{signup.phone.line}">So we send you the right app.</p>
+            </header>
+            <div class="step-body signup-phone">
+                <div class="programme-kinds signup-phones" role="radiogroup" aria-labelledby="signup-phone-h" data-invalid-above>
+                    <label class="programme-pill" th:each="one : ${T(app.myono.model.SignupPhone).values()}">
+                        <input type="radio" name="phone" th:value="${one.name()}" th:checked="${form.phone == one.name()}" required
+                               th:attr="data-missing-message=#{signup.phone.required}">
+                        <span th:text="#{'signup.phone.' + ${#strings.toLowerCase(one.name())}}">iPhone</span>
+                    </label>
+                </div>
+                <div class="signup-app" data-signup-app="iphone"><div th:replace="~{fragments/install-guide :: arrives('iphone')}"></div></div>
+                <div class="signup-app" data-signup-app="android"><div th:replace="~{fragments/install-guide :: arrives('android')}"></div></div>
+                <th:block th:replace="~{auth/register :: stepNext}"></th:block>
+            </div>
+        </section>
 
-        <div class="checkbox-row">
-            <input type="checkbox" id="healthConsent" th:field="*{healthConsent}" required
-                   th:attr="data-missing-message=#{validation.healthConsent.required}">
-            <label for="healthConsent" th:text="#{register.healthConsent}">
-                I explicitly consent to the processing of my health and biometric data.
-            </label>
-        </div>
-        <div class="field-error" th:if="${#fields.hasErrors('healthConsent')}" th:errors="*{healthConsent}" data-arrive-here></div>
+        <!--/* 5. The conditions. The health consent is a tick of its own, never bound to the others (GDPR, art. 9), and the news
+             are optional. The documents open in a new tab, from links outside the labels: inside, reading would tick the box. */-->
+        <section class="signup-step onboarding" data-signup-step="condizioni" data-quiet
+                 th:classappend="${openStep == 'condizioni'} ? 'is-open'">
+            <div th:replace="~{auth/register :: stepHead(${steps - 1}, ${steps})}"></div>
+            <header class="page-top">
+                <h2 class="page-title" th:text="#{signup.terms.heading}">Before you go in</h2>
+            </header>
+            <div class="step-body">
+                <ul class="signup-lines">
+                    <li><b th:text="#{signup.terms.beta}">It is a beta.</b> <span th:text="#{signup.terms.beta.text}">Something may break.</span></li>
+                    <li><b th:text="#{signup.terms.doctor}">It is not a doctor.</b> <span th:text="#{signup.terms.doctor.text}">Myono makes no diagnosis.</span></li>
+                    <li><b th:text="#{signup.terms.share}">You can share.</b> <span th:text="#{signup.terms.share.text}">Post your workouts and tag us.</span></li>
+                </ul>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="privacyAccepted" th:field="*{privacyAccepted}" required
+                           th:attr="data-missing-message=#{validation.privacy.required}">
+                    <label for="privacyAccepted" th:text="#{register.privacyConsent}">I accept the terms and the privacy policy.</label>
+                </div>
+                <p class="auth-consent-links">
+                    <a th:href="@{/terms}" target="_blank" rel="noopener" th:text="#{legal.terms.read}">Read the terms</a>
+                    <a th:href="@{/privacy-policy}" target="_blank" rel="noopener"
+                       th:text="#{legal.privacy.read}">Read the privacy notice</a>
+                </p>
+                <div class="field-error" th:if="${#fields.hasErrors('privacyAccepted')}" th:errors="*{privacyAccepted}" data-arrive-here></div>
 
-        <!--/* La verifica di Cloudflare (21/11, Turnstile), solo quando è accesa: il server lascia vuota la chiave quando
-             manca il segreto, e allora qui non c'è niente. Managed: di solito non chiede niente all'atleta, e il riquadro
-             si spunta da solo. Scuro sempre, come Myono: «auto» segue il tema del telefono, e su un telefono chiaro era un
-             riquadro bianco sulla pagina scura. Il gettone entra nel modulo come campo nascosto, e il server lo chiede a Cloudflare. */-->
-        <th:block th:if="${turnstileSiteKey != null and !#strings.isEmpty(turnstileSiteKey)}">
-            <div class="cf-turnstile auth-check" th:attr="data-sitekey=${turnstileSiteKey},data-language=${#locale.language}"
-                 data-theme="dark" data-size="flexible"></div>
-            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-        </th:block>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="healthConsent" th:field="*{healthConsent}" required
+                           th:attr="data-missing-message=#{validation.healthConsent.required}">
+                    <label for="healthConsent" th:text="#{register.healthConsent}">
+                        I explicitly consent to the processing of my health and biometric data.
+                    </label>
+                </div>
+                <div class="field-error" th:if="${#fields.hasErrors('healthConsent')}" th:errors="*{healthConsent}" data-arrive-here></div>
 
-        <button class="btn btn-primary auth-go" type="submit" th:text="#{register.submit}">Create account</button>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="newsConsent" th:field="*{newsConsent}">
+                    <label for="newsConsent" th:text="#{register.newsConsent}">I want news and questions about the beta. Optional.</label>
+                </div>
+
+                <!--/* In the app the phone is the athlete's, and it stays in, as the sign-in there starts ticked (13/11). */-->
+                <input type="hidden" name="remember-me" value="on" th:if="${nativeApp == true}">
+
+                <!--/* Cloudflare's check (21/11, Turnstile), only when it is on: the server leaves the key empty when the secret is
+                     missing. Always dark, like Myono. The token enters the form as a hidden field, and the server asks Cloudflare. */-->
+                <th:block th:if="${turnstileSiteKey != null and !#strings.isEmpty(turnstileSiteKey)}">
+                    <div class="cf-turnstile auth-check" th:attr="data-sitekey=${turnstileSiteKey},data-language=${#locale.language}"
+                         data-theme="dark" data-size="flexible"></div>
+                    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                </th:block>
+
+                <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{register.submit}">Activate my account</button>
+            </div>
+        </section>
     </form>
 
-    <p class="auth-other">
-        <span th:text="#{register.haveAccount}">Already registered?</span>
-        <a th:href="@{/login}" th:text="#{register.loginLink}">Sign in</a>
-    </p>
+    <!--/* The two guides, read here so that nobody leaves the form: signup.js opens them. Without it the link opens their page. */-->
+    <th:block th:if="${nativeApp != true}">
+        <section class="signup-guide onboarding" th:each="one : ${ {'iphone', 'android'} }" hidden
+                 th:attr="data-signup-guide=${one}">
+            <div class="onboarding-head">
+                <a href="#" class="onboarding-top-back" data-signup-guide-back th:attr="aria-label=#{onboarding.back}"><span
+                        th:replace="~{fragments/icons :: icon('chev-left')}"></span></a>
+            </div>
+            <header class="page-top">
+                <h2 class="page-title" th:text="#{'guide.' + ${one} + '.heading'}">Myono on iPhone</h2>
+                <p class="page-top-meta" th:text="#{guide.line}">Five steps, a few minutes.</p>
+            </header>
+            <div class="step-body"><div th:replace="~{fragments/install-guide :: steps(${one})}"></div></div>
+        </section>
+    </th:block>
+    <script th:src="@{/js/signup.js}" defer></script>
 </main>
+
+<!--/* The way back and where one is: the first screen shown goes back to the page of before (signup.js). */-->
+<div class="onboarding-head" th:fragment="stepHead(at, count)">
+    <a class="onboarding-top-back" data-signup-back data-back-exact="true" th:href="@{/}" th:attr="aria-label=#{onboarding.back}"><span
+            th:replace="~{fragments/icons :: icon('chev-left')}"></span></a>
+    <p class="sr-only" th:text="#{onboarding.progress(${at + 1}, ${count})}">Step 2 of 5</p>
+    <ol class="dash-progress" aria-hidden="true">
+        <li th:each="n : ${#numbers.sequence(0, count - 1)}"
+            th:classappend="${n < at} ? 'is-done' : (${n == at} ? 'is-current' : '')"></li>
+    </ol>
+</div>
+
+<button th:fragment="stepNext" type="button" class="btn btn-primary btn-block onboarding-go" data-signup-next
+        th:text="#{signup.next}">Continue</button>
+
+<button th:fragment="stepEye(field)" type="button" class="signup-eye" aria-pressed="false" hidden
+        th:attr="data-signup-eye=${field}, aria-label=#{signup.password.show}, aria-controls=${field}">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle
+            cx="12" cy="12" r="3"/><path class="signup-eye-slash" d="M4 4l16 16"/></svg>
+</button>
 </body>
 </html>

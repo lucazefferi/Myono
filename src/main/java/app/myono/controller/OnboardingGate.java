@@ -56,7 +56,7 @@ public class OnboardingGate implements HandlerInterceptor {
      * black text on white. A gate that breaks the page it sends people to is not a gate.
      */
     private static final List<String> ALWAYS_OPEN = List.of(
-            "/welcome", "/logout", "/privacy", "/privacy-policy", "/terms", "/legal", "/error",
+            "/welcome", "/logout", "/privacy", "/privacy-policy", "/terms", "/legal", "/guida", "/error",
             "/css", "/js", "/fonts", "/img", "/vendor", "/favicon.ico");
 
     private static final Logger log = LoggerFactory.getLogger(OnboardingGate.class);

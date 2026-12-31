@@ -32,7 +32,7 @@ class NothingIsBoldButTitlesTest {
             ".card h3", ".page-top .page-title", ".plan-exercise-list-head h2", ".menu-title", ".menu-install-title",
             ".plan-line-name-input", ".nutrition-title", ".card-title-row h2, .card-title-row h3",
             ".agenda-sheet .agenda-sheet-title", ".plan-create-choice-title", ".plan-create-step-title",
-            ".plan-create-exercise-summary-name", ".import-drop-title", ".hurt-choice-title", ".error-page h1, .error-page h2",
+            ".plan-create-exercise-summary-name", ".import-drop-title", ".hurt-choice-title", ".error-page h1, .error-page h2", ".install-arrives .install-arrives-h",
             ".week-plan .next-planned-title", ".today-slide-name", ".plan-card-preview-title",
             // What is on today in Bento's condition card (15/12 night, Luca chose «normale, peso 500» over 400).
             ":root[data-style=\"bento\"] .readiness-today .today-slide-name",

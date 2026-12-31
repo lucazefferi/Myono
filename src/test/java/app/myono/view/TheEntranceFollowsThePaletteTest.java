@@ -53,7 +53,7 @@ class TheEntranceFollowsThePaletteTest {
         assertThat(problem(".onboarding .onboarding-progress li.is-done { background: var(--accent); }")).isNotNull();
         assertThat(problem(".auth .auth-other a { color: var(--accent, currentColor); }")).isNotNull();
         assertThat(problem(".onboarding-route .ico { color: var(--accent-2); }")).isNotNull();
-        assertThat(problem(".auth .auth-beta { border: 1px solid #ff009f; }")).isNotNull();
+        assertThat(problem(".auth .signup-lines { border: 1px solid #ff009f; }")).isNotNull();
         assertThat(problem(".onboarding .x { background: color-mix(in srgb, var(--accent) 60%, transparent); }")).isNotNull();
         assertThat(problem(".onboarding .x { box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }")).isNull();
         assertThat(problem(".onboarding .x { background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }")).isNull();

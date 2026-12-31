@@ -52,41 +52,41 @@ class ATypoDoesNotSpendTheHourTest {
     private final RegistrationService registration = new RegistrationService(users, encoder,
             new PasswordPolicy(), AthleteClockForTests.rome(), 1_000);
     private final AuthController controller = new AuthController(registration, new PasswordPolicy(),
-            new RateLimiter(), sameNetwork(), 3, 20, app.myono.security.Turnstiles.off(), new app.myono.security.CurrentUserProvider(), new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
+            new RateLimiter(), sameNetwork(), 3, 20, app.myono.security.Turnstiles.off(), new app.myono.security.CurrentUserProvider(), new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()), org.mockito.Mockito.mock(app.myono.security.SignInAtSignUp.class));
 
     @Test
     @DisplayName("tre moduli rifiutati e poi quello giusto: l'account nasce, niente «troppi tentativi»")
-    void threeTyposThenTheRightForm() {
+    void threeTyposThenTheRightForm() throws Exception {
         when(encoder.encode(any())).thenReturn("{bcrypt}x");
-        when(users.createAccount(any(), any(), any(), any(), any(), any())).thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
+        when(users.createAccount(any(), any(), any(), any(), any())).thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
 
         assertThat(send(form(GOOD, "un'altra frase lunga", adult()))).isEqualTo("registration.failed.password-mismatch");
         assertThat(send(form(GOOD, GOOD, fifteen()))).isEqualTo("registration.failed.tooYoung");
         assertThat(send(form("password123", "password123", adult()))).isEqualTo("password.too-common");
 
         assertThat(send(form(GOOD, GOOD, adult()))).as("il quarto, quello giusto, passa").isNull();
-        verify(users, times(1)).createAccount(any(), any(), any(), any(), any(), any());
+        verify(users, times(1)).createAccount(any(), any(), any(), any(), any());
     }
 
     /** Un errore di binding (un consenso non spuntato) non spende nemmeno lui un posto dell'ora. */
     @Test
     @DisplayName("un consenso non spuntato non spende il posto")
-    void aMissingConsentDoesNotSpendIt() {
+    void aMissingConsentDoesNotSpendIt() throws Exception {
         when(encoder.encode(any())).thenReturn("{bcrypt}x");
         for (int i = 0; i < 3; i++) {
             RegistrationForm unticked = form(GOOD, GOOD, adult());
             BeanPropertyBindingResult binding = new BeanPropertyBindingResult(unticked, "form");
             binding.rejectValue("healthConsent", "validation.healthConsent.required");
-            controller.register(unticked, binding, new MockHttpServletRequest(), new ExtendedModelMap());
+            controller.register(unticked, binding, new MockHttpServletRequest(), new org.springframework.mock.web.MockHttpServletResponse(), new ExtendedModelMap());
         }
-        when(users.createAccount(any(), any(), any(), any(), any(), any())).thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
+        when(users.createAccount(any(), any(), any(), any(), any())).thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
         assertThat(send(form(GOOD, GOOD, adult()))).isNull();
     }
 
     /** Il tetto dei rifiuti: venti all'ora per rete, poi la stessa frase del limite. */
     @Test
     @DisplayName("i rifiuti hanno un tetto loro, più largo")
-    void theRefusalsHaveACeilingOfTheirOwn() {
+    void theRefusalsHaveACeilingOfTheirOwn() throws Exception {
         String last = null;
         for (int i = 0; i < 21; i++) {
             last = send(form(GOOD, "diversa " + i, adult()));
@@ -103,7 +103,7 @@ class ATypoDoesNotSpendTheHourTest {
      */
     @Test
     @DisplayName("cento «troppo giovane» dalla stessa rete: venti righe nel registro, non cento")
-    void theLogHasTheCeilingToo() {
+    void theLogHasTheCeilingToo() throws Exception {
         Logger security = (Logger) LoggerFactory.getLogger("SECURITY");
         ListAppender<ILoggingEvent> lines = new ListAppender<>();
         lines.start();
@@ -127,12 +127,12 @@ class ATypoDoesNotSpendTheHourTest {
      */
     @Test
     @DisplayName("tre registrazioni «occupato» e poi quella giusta: l'ora non è spesa")
-    void aBusyServerDoesNotSpendIt() {
+    void aBusyServerDoesNotSpendIt() throws Exception {
         when(encoder.encode(any())).thenThrow(new app.myono.exception.ServerBusyException("occupato"))
                 .thenThrow(new app.myono.exception.ServerBusyException("occupato"))
                 .thenThrow(new app.myono.exception.ServerBusyException("occupato"))
                 .thenReturn("{bcrypt}x");
-        when(users.createAccount(any(), any(), any(), any(), any(), any())).thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
+        when(users.createAccount(any(), any(), any(), any(), any())).thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
         for (int i = 0; i < 3; i++) {
             org.assertj.core.api.Assertions.assertThatThrownBy(() -> send(form(GOOD, GOOD, adult())))
                     .isInstanceOf(app.myono.exception.ServerBusyException.class);
@@ -140,16 +140,17 @@ class ATypoDoesNotSpendTheHourTest {
         assertThat(send(form(GOOD, GOOD, adult()))).as("il quarto passa").isNull();
     }
 
-    private String send(RegistrationForm form) {
+    private String send(RegistrationForm form) throws Exception {
         ExtendedModelMap model = new ExtendedModelMap();
         String view = controller.register(form, new BeanPropertyBindingResult(form, "form"),
-                new MockHttpServletRequest(), model);
+                new MockHttpServletRequest(), new org.springframework.mock.web.MockHttpServletResponse(), model);
         return view.startsWith("redirect:") ? null : (String) model.getAttribute("errorKey");
     }
 
     private static RegistrationForm form(String password, String confirm, LocalDate born) {
         RegistrationForm form = new RegistrationForm();
         form.setEmail("giulia@example.com");
+        form.setConfirmEmail("giulia@example.com");
         form.setDisplayName("Giulia");
         form.setPassword(password);
         form.setConfirmPassword(confirm);

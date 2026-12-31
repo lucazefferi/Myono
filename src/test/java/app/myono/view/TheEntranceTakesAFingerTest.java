@@ -14,7 +14,7 @@ import app.myono.view.Cascade.El;
 
 /**
  * <b>L'ingresso prende il dito</b> (taglio 10, 27/09): la riga di «Mantieni l'accesso», i collegamenti ai documenti
- * e all'altra porta, la lingua, i pallini del colore, la penna della riga del nome, «Dal profilo» e «dagli
+ * e all'altra porta, la lingua, l'occhio delle password, la penna della riga del nome, «Dal profilo» e «dagli
  * obiettivi», la riga della settimana e il comando che porta avanti - chiesti alla cascata ({@link Cascade}), con lo
  * script e senza. La tessera delle discipline la chiede alla cascata {@link TheDisciplineTileIs64Test}; le sue regole
  * con {@code :has()}, che la cascata non valuta, le misura il controllo col dito (skill {@code controllo-ui}).
@@ -41,12 +41,11 @@ class TheEntranceTakesAFingerTest {
             assertThat(height(css, with(with(auth, "p.auth-other"), "a"), context)).isGreaterThanOrEqualTo(44);
             assertThat(height(css, with(with(auth, "p.lang-switch.auth-lang"), "a"), context)).isGreaterThanOrEqualTo(44);
             assertThat(height(css, with(with(form, "p.auth-consent-links"), "a"), context)).isGreaterThanOrEqualTo(44);
-            // Il pallino da 34 e il suo bersaglio da 44: la misura più il margine interno, per lato.
-            List<El> swatch = with(with(form, "div.pick-row.accent-choice"), "label.swatch.swatch-pink");
-            int side = size(css, swatch, "width", context) + size(css, swatch, "padding-left", context)
-                    + size(css, swatch, "padding-right", context);
-            assertThat(size(css, swatch, "width", context)).isEqualTo(34);
-            assertThat(side).isGreaterThanOrEqualTo(44);
+            // L'occhio che mostra la password (31/12): 44 per lato, e il campo gli lascia il posto.
+            List<El> eye = with(with(form, "div.signup-pw"), "button.signup-eye");
+            assertThat(size(css, eye, "width", context)).isGreaterThanOrEqualTo(44);
+            assertThat(height(css, eye, context)).isGreaterThanOrEqualTo(44);
+            assertThat(size(css, with(with(form, "div.signup-pw"), "input"), "padding-right", context)).isGreaterThanOrEqualTo(48);
 
             // I due consensi (D-4): l'etichetta è la riga - alta 44 almeno, senza aria della riga attorno, dal bordo
             // sinistro con la casella sopra, nel suo rientro. Non uno pseudo-elemento: col dito vero di Chromium il
@@ -132,7 +131,7 @@ class TheEntranceTakesAFingerTest {
         assertThat(".onboarding-or").doesNotMatch(SCOPED);
         assertThat("main .onboarding .x").doesNotMatch(SCOPED);
         assertThat(".onboarding .goal-text textarea").matches(SCOPED);
-        assertThat(".auth .accent-pick:checked + .swatch::after").matches(SCOPED);
+        assertThat(".auth .signup-eye[aria-pressed=true] .signup-eye-slash").matches(SCOPED);
         assertThat(".onboarding").matches(SCOPED);
         assertThat(selectors(".a, .b > .c { x: 1 } .d { y: 2 }")).containsExactly(".a", ".b > .c", ".d");
     }

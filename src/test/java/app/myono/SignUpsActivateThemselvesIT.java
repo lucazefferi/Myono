@@ -28,7 +28,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
-import app.myono.model.Accent;
 import app.myono.model.AccountStatus;
 import app.myono.model.Role;
 import app.myono.security.CurrentUser;
@@ -50,6 +49,7 @@ class SignUpsActivateThemselvesIT extends DatabaseIntegrationTestBase {
     @Autowired private MockMvc mvc;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private UserService users;
+    @Autowired private org.springframework.security.core.session.SessionRegistry sessions;
 
     @BeforeEach
     @AfterEach
@@ -59,7 +59,81 @@ class SignUpsActivateThemselvesIT extends DatabaseIntegrationTestBase {
     }
 
     private UserService.Created signUp(String email) {
-        return users.createAccount(email, "{noop}x", "Giulia R.", Instant.now(), Accent.DEFAULT, LocalDate.of(1990, 1, 1));
+        return users.createAccount(email, "{noop}x", "Giulia R.", Instant.now(), LocalDate.of(1990, 1, 1));
+    }
+
+    /** The form of the page, sent by a browser that is not signed in. */
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder form(String email, String... sports) {
+        return post("/register").with(csrf()).param("email", email).param("confirmEmail", email.toUpperCase(java.util.Locale.ROOT))
+                .param("displayName", "Giulia R.").param("password", "correct horse battery staple")
+                .param("confirmPassword", "correct horse battery staple").param("birthDate", "1990-01-01")
+                .param("sports", sports).param("otherSport", "Padel").param("phone", "IPHONE").param("newsConsent", "true")
+                .param("privacyAccepted", "true").param("healthConsent", "true");
+    }
+
+    @Test
+    @DisplayName("finita l'iscrizione si è dentro, con gli sport, il telefono e il consenso alle novità; un'email già presa e chi resta in attesa no")
+    void theNewAccountIsIn() throws Exception {
+        String email = "dentro" + TAG;
+        var in = mvc.perform(form(email, "CALISTHENICS", "TRAIL", "OTHER", "inventato"))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/welcome")).andReturn();
+        var session = (org.springframework.mock.web.MockHttpSession) in.getRequest().getSession(false);
+        UUID id = jdbc.queryForObject("SELECT id FROM users WHERE email = ?", UUID.class, email);
+        assertThat(sessions.getSessionInformation(session.getId())).as("contata fra le tre dell'account").isNotNull();
+        mvc.perform(get("/welcome").session(session)).andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/welcome/body"));
+
+        assertThat(jdbc.queryForList("SELECT discipline || COALESCE(':' || sport_name, '') FROM user_disciplines WHERE user_id = ?",
+                String.class, id)).containsExactlyInAnyOrder("TRAIL", "STRENGTH", "OTHER:Padel");
+        assertThat(jdbc.queryForMap("SELECT signup_phone, training_place, news_consent_at IS NOT NULL AS news FROM users WHERE id = ?", id))
+                .containsEntry("signup_phone", "IPHONE").containsEntry("training_place", "CALISTHENICS").containsEntry("news", true);
+
+        assertThat(in.getResponse().getCookies()).as("nel browser non resta ricordato").noneMatch(c -> c.getName().contains("remember")
+                && c.getMaxAge() != 0);
+
+        var taken = mvc.perform(form(email, "RUNNING")).andExpect(redirectedUrl("/login?registered")).andReturn();
+        assertThat(taken.getRequest().getSession(false) == null
+                || taken.getRequest().getSession(false).getAttribute("SPRING_SECURITY_CONTEXT") == null)
+                .as("l'indirizzo di un altro non apre il suo account").isTrue();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_disciplines WHERE user_id = ?", Integer.class, id))
+                .as("né gli cambia gli sport").isEqualTo(3);
+
+        signUp("due" + TAG);
+        mvc.perform(form("tre" + TAG, "RUNNING")).andExpect(redirectedUrl("/login?registered"));
+        assertThat(jdbc.queryForObject("SELECT account_status FROM users WHERE email = ?", String.class, "tre" + TAG)).isEqualTo("PENDING");
+    }
+
+    @Test
+    @DisplayName("nell'app chi si iscrive resta dentro, e il telefono lo dice lei")
+    void inTheAppOneStaysIn() throws Exception {
+        var in = mvc.perform(form("app" + TAG, "RUNNING").param("remember-me", "on")
+                        .header("User-Agent", "Mozilla/5.0 (Linux; Android 15) wv MyonoApp/12")
+                        // A network of its own: the others of this class spend the three sign-ups an hour of the usual one.
+                        .with(request -> {
+                            request.setRemoteAddr("198.51.100.7");
+                            return request;
+                        }))
+                .andExpect(redirectedUrl("/welcome")).andReturn();
+        assertThat(in.getResponse().getCookie(app.myono.security.GracefulRememberMeServices.COOKIE)).isNotNull();
+        assertThat(jdbc.queryForObject("SELECT signup_phone FROM users WHERE email = ?", String.class, "app" + TAG)).isEqualTo("ANDROID");
+    }
+
+    @Test
+    @DisplayName("le novità si spengono e si riaccendono dai consensi, ognuno le sue")
+    void theNewsAreSwitched() throws Exception {
+        CurrentUserPrincipal me = admin("novita" + TAG);
+        mvc.perform(post("/consensi/novita").param("acceso", "true").with(user(me)).with(csrf()))
+                .andExpect(redirectedUrl("/consensi#consensi-novita"));
+        assertThat(news(me)).isTrue();
+        assertThat(page("/consensi", me)).contains("consensi-novita");
+        mvc.perform(post("/consensi/novita").param("acceso", "false").with(user(me)).with(csrf()));
+        assertThat(news(me)).isFalse();
+        mvc.perform(post("/consensi/novita").param("acceso", "forse").with(user(me)).with(csrf()))
+                .andExpect(status().isBadRequest());
+    }
+
+    private boolean news(CurrentUserPrincipal who) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT news_consent_at IS NOT NULL FROM users WHERE id = ?", Boolean.class, who.userId()));
     }
 
     private int taken() {

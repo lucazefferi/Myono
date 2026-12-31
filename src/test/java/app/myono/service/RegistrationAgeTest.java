@@ -51,6 +51,7 @@ class RegistrationAgeTest {
     private RegistrationForm formBornOn(LocalDate birthDate) {
         RegistrationForm form = new RegistrationForm();
         form.setEmail("athlete@myono.app");
+        form.setConfirmEmail("athlete@myono.app");
         form.setDisplayName("Athlete");
         form.setPassword("correct horse battery staple");
         form.setConfirmPassword("correct horse battery staple");
@@ -67,7 +68,7 @@ class RegistrationAgeTest {
 
         assertThat(result.success()).isFalse();
         assertThat(result.messageKey()).isEqualTo("registration.failed.tooYoung");
-        verify(users, never()).createAccount(any(), any(), any(), any(), any(), any());
+        verify(users, never()).createAccount(any(), any(), any(), any(), any());
         // Ne' la password ne' l'indirizzo vengono guardati: la risposta non deve poter dire se
         // un'email e' gia' registrata a chi non puo' comunque iscriversi.
         verifyNoInteractions(policy, encoder);
@@ -81,14 +82,14 @@ class RegistrationAgeTest {
                 .thenReturn(new PasswordPolicy.ValidationResult(true, null));
         when(encoder.encode(anyString())).thenReturn("hashed");
         when(users.emailInUse(anyString())).thenReturn(false);
-        when(users.createAccount(anyString(), anyString(), anyString(), any(), any(), any()))
+        when(users.createAccount(anyString(), anyString(), anyString(), any(), any()))
                 .thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
 
         LocalDate sixteenExactly = clock.serviceToday().minusYears(16);
         assertThat(registration.register(formBornOn(sixteenExactly)).success()).isTrue();
 
         // E la data finisce sull'account: chiederla due volte sarebbe la stessa domanda due volte.
-        verify(users).createAccount(anyString(), anyString(), anyString(), any(), any(),
+        verify(users).createAccount(anyString(), anyString(), anyString(), any(),
                 org.mockito.ArgumentMatchers.eq(sixteenExactly));
     }
 
@@ -99,6 +100,6 @@ class RegistrationAgeTest {
 
         assertThat(result.success()).isFalse();
         assertThat(result.messageKey()).isEqualTo("registration.failed.tooYoung");
-        verify(users, never()).createAccount(any(), any(), any(), any(), any(), any());
+        verify(users, never()).createAccount(any(), any(), any(), any(), any());
     }
 }
