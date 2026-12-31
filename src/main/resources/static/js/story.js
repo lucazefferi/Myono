@@ -1185,7 +1185,7 @@
 
   /*
    * A number with its unit, at most `room` wide: both shrink together until they fit. In the letters given, or the app's. It
-   * starts at x, or ends there when `endsAtX`.
+   * starts at x; with `endsAtX` it ends there, the unit first and the number on the edge («km 7,00»).
    */
   function numberWithUnit(value, x, y, size, room, colour, unitColour, weight, letters, endsAtX) {
     var parts = splitUnit(value);
@@ -1210,6 +1210,17 @@
       s -= 1;
     }
     var at = endsAtX ? x - unitWidth() : x;
+    if (endsAtX && parts.u) {
+      // Ending on the edge, the unit comes first and the number touches the edge (31/12: «allineati a dx metti km e poi il numero»).
+      setUnit();
+      ctx.fillStyle = unitColour;
+      ctx.fillText(parts.u, at, y);
+      var uw = ctx.measureText(parts.u).width;
+      setNumber();
+      ctx.fillStyle = colour;
+      ctx.fillText(parts.n, at + uw + s * 0.1, y);
+      return s;
+    }
     setNumber();
     ctx.fillStyle = colour;
     ctx.fillText(parts.n, at, y);

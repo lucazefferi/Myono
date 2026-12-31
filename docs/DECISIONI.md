@@ -67372,6 +67372,8 @@ nell'allineamento a sx e viceversa. Solo il testo»*, e per la distanza *«7,00�
 - l'icona sta dal lato interno del titolo, dopo «CORSA» allineata a sinistra e prima allineata a destra;
 - sopra i km non c'è più «Distanza»;
 - a destra le cifre finiscono qualche pixel dentro (`RACING_SLANT`), perché le lettere inclinate sporgevano oltre il bordo.
+- allineata a destra l'unità va prima del numero, «km 7,00» e «/km 6:15», così è il numero a toccare il bordo (*«allineati a dx metti
+  km e poi il numero»*).
 
 **Senza la linea del battito** (un allenamento senza battito, o la palestra con i muscoli) la riga sotto il numero grande resta com'era.
 

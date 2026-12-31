@@ -899,7 +899,7 @@ informativo senza vendor lock-in.
   > - **Nella carta Racing con il battito, tempo e passo stanno uno sopra l'altro accanto alla linea**, sul bordo della carta. La
   >   riga sotto i km, le calorie e la media del battito non ci sono più. La scritta «Battito» sta sul bordo opposto.
   > - **Ogni parola e ogni numero partono dal bordo scelto**: l'icona sta dal lato interno del titolo e sopra i km non c'è più
-  >   «Distanza».
+  >   «Distanza». Allineata a destra l'unità va prima del numero: «km 7,00».
   > - **Le carte in bianco e nero «In riga» non escono più dalla carta**: ogni casella è larga quanto serve e, se non basta, tutto
   >   si rimpicciolisce insieme.
   > - **La distanza ha due decimali in ogni carta della cartolina** («7,00 km»).
