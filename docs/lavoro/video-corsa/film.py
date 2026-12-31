@@ -103,9 +103,10 @@ def gambainfo(f,P,x,te,sc,c,a):  # stinco: quanto e' inclinato rispetto alla ver
     if a<=0: return
     (kx,ky),(cx,cy)=P['gin'],P['cav']; kx-=8*sc; ex,ey=kx+(cx-kx)*a,ky+(cy-ky)*a; linea(f,[(kx,ky),(ex,ey)],BI,20*sc,1,False); linea(f,[(kx,ky),(ex,ey)],c,12*sc,1,False)
     for X,Y in ((kx,ky),(ex,ey)): pill(f,X,Y,34*sc,34*sc,BI); pill(f,X,Y,22*sc,22*sc,c)
-def quota(f,x0,x1,y,c,a,sp=9):  # distanza fra corpo e piede
+def quota(f,x0,x1,y,c,a,sp=5):  # distanza fra corpo e piede: linea sottile, estremi squadrati (Davide)
     if a<=0: return
-    x1=x0+(x1-x0)*a; linea(f,[(x0,y),(x1,y)],c,sp,1,False); linea(f,[(x0,y-15),(x0,y+15)],c,sp,1,False); linea(f,[(x1,y-15),(x1,y+15)],c,sp,1,False)
+    x1=x0+(x1-x0)*a; rett=lambda xa,xb,ya,yb: met(f,np.array(c,np.float32),np.clip(np.minimum(xx-xa,xb-xx)*K+.5,0,1)*np.clip(np.minimum(yy-ya,yb-yy)*K+.5,0,1))
+    rett(x0-sp/2,x1+sp/2,y-sp/2,y+sp/2); rett(x0-sp/2,x0+sp/2,y-15,y+15); rett(x1-sp/2,x1+sp/2,y-15,y+15)
 def tratt(f,x,y0,y1): [linea(f,[(x,y),(x,min(y+14,y1))],INK,7,1,False) for y in np.arange(y0,y1,27)]
 CAD=30/26
 FER=1/26                         # a corsa ferma: un disegno originale esatto, immobile
