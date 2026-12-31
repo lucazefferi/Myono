@@ -67365,6 +67365,8 @@ nell'allineamento a sx e viceversa. Solo il testo»*, e per la distanza *«7,00�
 - tempo sopra passo stanno sul bordo della carta, la linea occupa il resto;
 - fra i numeri e la linea c'è lo stesso spazio che sotto di loro (`RACING_GAP`);
 - la scritta «Battito» sta sul bordo opposto, mentre la linea corre sempre da sinistra a destra.
+- la riga sta 64 pixel sotto i km e la parte sotto comincia 56 pixel dopo; sotto i numeri non resta margine (*«la linea è attaccata
+  a km e c'è troppo margine sotto»*).
 
 **Tolte le calorie e la media del battito**. La media non arriva più nemmeno alla pagina (`data-average`, il messaggio `story.heart.avg`).
 
