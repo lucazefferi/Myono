@@ -157,7 +157,9 @@ class TheRacingCardTest {
                 .contains("ctx.textAlign = right ? \"left\" : \"right\";")
                 .contains("racingWords(heart.label, right ? lineX : lineX + lineW,")
                 .contains("heartLine(heart, lineX, y + 48, lineW, tall - 48, accent);");
-        assertThat(card).as("e sotto la linea lo stesso margine").contains("34 + 2 * RACING_GAP +");
+        assertThat(card).as("«la linea è attaccata a km e c'è troppo margine sotto»: la riga staccata dai km, niente sotto")
+                .contains("RACING_RULE + 2 + RACING_UNDER_RULE + Math.max(").contains("top + (heart ? RACING_RULE : 32)");
+        assertThat(number(script, "var RACING_RULE = ([0-9]+);")).isGreaterThan(32);
     }
 
     @Test

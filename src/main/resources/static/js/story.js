@@ -1014,8 +1014,14 @@
    */
   /** The height of the Racing card's heart line, in canvas pixels: 80 until 26/12, when it read as a straight line. */
   var RACING_HEART_H = 128;
-  /* The room between time and pace and the heart line, and under them (31/12: «stessi margini»). */
+  /* The room between time and pace and the heart line (31/12: «stessi margini»). */
   var RACING_GAP = 72;
+  /*
+   * With the heart line, the rule sits this far under the big figure, and the foot starts this far under the rule; nothing is left
+   * under the foot (31/12: «la linea è attaccata a km e c'è troppo margine sotto»).
+   */
+  var RACING_RULE = 64;
+  var RACING_UNDER_RULE = 56;
   /* How far the slanted letters lean past their box: on the right edge a figure ends this much inside, so «km» does not stick out. */
   var RACING_SLANT = 8;
 
@@ -1031,7 +1037,7 @@
     var row = heart ? [] : faccia.racing.slice(1, 4);
     var stackW = racingStackWidth(aside);
     var footH = muscles.length ? 48 + Math.ceil(muscles.length / 2) * 80
-      : (heart ? 34 + 2 * RACING_GAP + Math.max(RACING_HEART_H + 48, aside.length * 128 - 16) : 0);
+      : (heart ? RACING_RULE + 2 + RACING_UNDER_RULE + Math.max(RACING_HEART_H + 48, aside.length * 128 - 16) : 0);
     var w = G.W - 2 * G.MARGIN;
     var h = 88 + (hero ? 200 : 0) + (row.length ? 168 : 0) + footH;
     var x = G.MARGIN;
@@ -1062,12 +1068,12 @@
     top += row.length ? 168 : 0;
     if (footH) {
       ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
-      ctx.fillRect(x, top + 32, w, 2);
+      ctx.fillRect(x, top + (heart ? RACING_RULE : 32), w, 2);
     }
     if (muscles.length) {
       racingMuscles(muscles, x, top + 48, w, accent, white, soft);
     } else if (heart) {
-      racingHeart(heart, aside, stackW, x, top + 34 + RACING_GAP, w, right, accent, white, soft);
+      racingHeart(heart, aside, stackW, x, top + RACING_RULE + 2 + RACING_UNDER_RULE, w, right, accent, white, soft);
     }
     ctx.textAlign = "left";
     ctx.restore();
