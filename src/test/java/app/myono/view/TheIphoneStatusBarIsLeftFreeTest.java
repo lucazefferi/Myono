@@ -43,6 +43,24 @@ class TheIphoneStatusBarIsLeftFreeTest {
                 .contains("--safe-top: env(safe-area-inset-top, 0px)");
     }
 
+    /** The landing and the legal pages have a bar of their own (31/12, Davide: «Accedi» was under the battery). */
+    @Test
+    @DisplayName("la vetrina e le pagine legali lasciano libera l'ora, e il menu non allunga la barra")
+    void theLandingBarClearsTheStatusBar() throws IOException {
+        for (String page : List.of("landing", "legal/terms-it", "legal/terms-en", "legal/privacy-policy-it",
+                "legal/privacy-policy-en")) {
+            assertThat(Files.readString(Path.of("src/main/resources/templates", page + ".html"), StandardCharsets.UTF_8))
+                    .as(page).contains("viewport-fit=cover").contains("class=\"lp-nav\"");
+        }
+        Cascade css = Cascade.ofText(Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8)
+                + Files.readString(Path.of("src/main/resources/static/css/landing.css"), StandardCharsets.UTF_8));
+        List<Cascade.El> bar = Cascade.chain("html", "body.lp", "header.lp-nav");
+        assertThat(css.winner(bar, "padding-top", Cascade.Context.PHONE).value()).contains("--safe-top");
+        assertThat(css.winner(Cascade.chain("html", "body.lp", "header.lp-nav", "div.lp-nav__inner", "div.lp-nav__cta",
+                "label.lp-burger"), "margin-top", Cascade.Context.PHONE).value())
+                .as("l'icona del menu è una label, e i margini dei moduli non sono suoi").isEqualTo("0");
+    }
+
     /**
      * The head of the drawer (30/12, Davide: the photo and the X under the clock). In Bento the band climbs behind the
      * status bar and gives the room back in its padding; in Vetro it is a tile, and must not climb at all.

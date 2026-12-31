@@ -1539,6 +1539,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
 - 2026-12-31 (2) — Chi si iscrive entra subito, fino a dieci al giorno, e gli admin lo vedono finché non dicono «OK»
 - 2026-12-31 (3) — L'iscrizione è una schermata alla volta, senza conferma dell'email, e finisce dentro l'app
+- 2026-12-31 (4) — La barra della vetrina e delle pagine legali non finisce sotto l'ora
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -67316,3 +67317,16 @@ Informativa 1.49, termini 1.5.
 **Tolto**: il colore scelto alla registrazione, con il suo campo e le sue regole; si sceglie dentro, e la pagina è sempre nei colori del marchio.
 
 Prove: `SignUpsActivateThemselvesIT`, `TheSignUpReadsLikeTheMockTest`, `TheEntranceEndsInsideTest`, `signup.test.mjs`.
+
+## 2026-12-31 (4) — La barra della vetrina e delle pagine legali non finisce sotto l'ora
+
+Davide, 31/12, con la cattura dell'app su iPhone: *«Sistema»*. «Accedi» stava sotto la batteria, e il titolo attaccato al filo della barra.
+
+Erano due cose. La vetrina ha una testata sua, non quella di `layout.html`: senza `viewport-fit=cover` WebKit dà zero allo spazio dell'ora, e
+nessuno lo lasciava; lo stesso nelle quattro pagine legali. E l'icona del menu è una `label`: prendeva i margini delle etichette dei
+moduli (16 sopra, 8 sotto), la barra era alta 101 punti invece di 77 e le tre righe stavano più in basso di «Accedi».
+
+Ora la barra parte quattro punti sotto l'ora, come `nav.top`, e il titolo ha 24 punti sopra. In un browser, dove l'ora non copre niente, i 16 di
+prima. In orizzontale la colonna lascia il posto alla tacca.
+
+Prova: `TheIphoneStatusBarIsLeftFreeTest.theLandingBarClearsTheStatusBar`. Guardata con lo spazio dell'iPhone simulato, a 360, 393 e 430.

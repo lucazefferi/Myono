@@ -57,8 +57,8 @@ class FixedZoomTest {
                 "legal/terms-it.html", "legal/terms-en.html"}) {
             assertThat(read(TEMPLATES.resolve(page)))
                     .as(page + " e' un documento da leggere, non l'interfaccia")
-                    .contains("content=\"width=device-width, initial-scale=1\"")
-                    .doesNotContain("user-scalable=no");
+                    .contains("content=\"width=device-width, initial-scale=1, viewport-fit=cover\"")
+                    .doesNotContain("user-scalable=no").doesNotContain("maximum-scale");
         }
     }
 
