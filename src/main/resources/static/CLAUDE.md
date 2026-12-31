@@ -665,3 +665,6 @@ sta mai da solo**: prima l'ora, cosa succede e cosa fa Myono (Luca, 27/12: *«de
 `LandingPageTest.theWayInIsAlongTheStory`). Un'immagine che la pagina non usa più esce dalla cartella
 (`LandingPageTest.thePicturesAreTheOnesOfThePage`). Quello che la carta risponde non si scrive nella pagina né nello script: lo conta
 `LandingTryout` con le regole dell'app.
+
+**La vetrina e le pagine legali non passano da `layout.html`** (31/12): `viewport-fit=cover` e lo spazio dell'ora (`--safe-top`) lì vanno
+scritti a parte, e una `<label>` che non è di un modulo azzera i margini di `label` di `app.css` (16 e 8).

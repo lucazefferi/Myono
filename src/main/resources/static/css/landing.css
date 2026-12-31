@@ -30,7 +30,8 @@
   width: 100%;
   max-width: 1120px;
   margin-inline: auto;
-  padding-inline: 24px;
+  /* On its side the notch of an iPhone takes more than the margin. */
+  padding-inline: max(24px, var(--safe-left)) max(24px, var(--safe-right));
 }
 section[id], article[id] { scroll-margin-top: 24px; }
 
@@ -101,11 +102,12 @@ section[id], article[id] { scroll-margin-top: 24px; }
 
 /* ---------- the bar on top ---------- */
 
-/* Part of the page, and it goes away with it. */
+/* Part of the page, and it goes away with it. In the app it clears the clock (31/12), as nav.top does: the pages with this bar
+   ask for viewport-fit=cover, or --safe-top is zero and the bar sits under it. */
 .lp-nav {
   position: relative;
   z-index: 90;
-  padding: 16px 0;
+  padding: max(16px, calc(4px + var(--safe-top))) 0 16px;
   border-bottom: 1px solid var(--glass-rim);
 }
 .lp-nav__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
@@ -122,7 +124,8 @@ section[id], article[id] { scroll-margin-top: 24px; }
 /* The box that opens the menu without JavaScript is off the screen and not hidden: hidden, it would leave the tab order, and
    the menu with it. */
 .lp-menu-toggle { position: absolute; left: -9999px; }
-.lp-burger { display: none; box-sizing: border-box; width: 44px; height: 44px; padding: 16px 8px; border-radius: 12px; cursor: pointer; }
+/* margin: it is a label, and app.css gives every label of a form 16 above and 8 below: the bar was 24 taller, the lines lower. */
+.lp-burger { display: none; box-sizing: border-box; width: 44px; height: 44px; margin: 0; padding: 16px 8px; border-radius: 12px; cursor: pointer; }
 .lp-burger span { display: block; height: 2px; border-radius: 2px; background: var(--ink); }
 .lp-burger span + span { margin-top: 4px; }
 .lp-menu-toggle:focus-visible ~ .lp-nav .lp-burger { outline: 2px solid var(--accent); }
@@ -158,7 +161,7 @@ section[id], article[id] { scroll-margin-top: 24px; }
 /* On a phone the title, the card, what Myono says, the two questions and the button, in the order they are read. From 1104 the
    words and the questions stand on the left, and the card on the right a third bigger than on a phone. */
 .lp-hero { position: relative; overflow: clip; }
-.lp-try { display: grid; gap: 8px; max-width: 508px; padding-block: 8px 24px; }
+.lp-try { display: grid; gap: 8px; max-width: 508px; padding-block: 24px; }
 .lp-try h1 { margin: 0; font-size: 36px; line-height: 39px; }
 .lp .lp-try__what { margin: 8px 0; font-size: 17px; line-height: 24px; }
 .lp-try__lead { display: none; }
