@@ -14,11 +14,16 @@ nv=int((T['f2'][1]+1.0-g('f1'))*SR); met(E,fl(rg.normal(0,1,nv),180,900)*np.sin(
 [(met(E,tac(900+150*i),w('s1',3+i),-17),met(E,sub(100,60,.2),w('s1',3+i),-18)) for i in range(3)]
 for k in ('s1','a1','a2','x1','b1','c1','c2','f1'): passa(g(k)-.12)
 P=lambda a,b,p,l:[met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),a+i*p,l) for i in range(int((b-a)/p))]
-P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); P(g('c1')-.1,g('c2')-.2,.42,-15); met(E,sof(.7,600,5000),w('x1',0)+.35,-17); male(w('a2',3)); male(w('a2',8)); bene(g('x1')-.12-2.95+.25)
-kb=w('b3',3); b_=g('b1')-.12   # il metronomo: lento, poi fitto
-for h in range(1,80):
-    uh=h*.5; kf=.12+(kb-b_)*28/26; tk=b_+(uh-.12)*26/28 if uh<=kf else kb+(uh-kf)*26/30.8
-    if b_<tk<g('c1')-.2: met(E,tac(1050 if uh<=kf else 1500),tk,-19); met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),tk,-19)
+P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); met(E,sof(.7,600,5000),w('x1',0)+.35,-17); male(w('a2',3)); male(w('a2',8)); bene(g('x1')-.12-2.95+.25)
+M=np.zeros(N); colpi=[]; legno=lambda f:(lambda t:(np.sin(2*np.pi*f*t)+.45*np.sin(2*np.pi*2.71*f*t)*np.exp(-t*90))*np.exp(-t*75)*np.minimum(1,t/.0008)+fl(rg.normal(0,1,len(t)),2000,7000)*np.exp(-t*500)*.35)(ts(.09))
+kb=w('b3',3); b_=g('b1')-.12; u0=(b_-(g('x1')-.52))*30/26   # u0: la fase con cui film.py entra nel punto 2; il metronomo: lento, poi fitto
+for h in range(int(u0*2),int(u0*2)+80):
+    uh=h*.5; kf=u0+(kb-b_)*28/26; tk=b_+(uh-u0)*26/28 if uh<=kf else kb+(uh-kf)*26/31.5
+    if b_-.01<tk<g('c1')-.2: met(M,legno(950 if uh<kf-.01 else 1200),tk,-12); colpi.append(tk)      # solo il click, niente rumore di passi (Davide): si sente la frequenza salire
+c_=g('c1')-.12; uc=u0+(kb-b_)*28/26+(c_-kb)*31.5/26   # punto 3: un passo a ogni appoggio
+for h in range(int(uc*2)+1,int(uc*2)+20):
+    tk=c_+(h*.5-uc)*26/30
+    if tk<g('c2')-.2: met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),tk,-15)
 male(w('b2',3)); male(w('b2',9)); met(E,sof(.6,500,4500),kb+.1,-17); [bene(w('b3',q)) for q in (4,9,12)]; met(E,sof(.8,400,5200),w('b4',7)-.6,-16); bene(w('b4',7)); met(E,sub(80,150,.35),w('b4',7),-13)
 
 met(E,sub(60,34,1.1),w('c1',3),-10); met(E,tac(700),g('c2'),-18); met(E,sub(80,150,.35),w('c2',3),-13); bene(w('c2',4)); tp=g('f1')-.12; met(E,sof(.35,400,5200),tp-.05,-13); met(E,sub(150,60,.35),tp+.42,-9); [met(E,nota(v),tp+.44+.05*i,-19) for i,v in enumerate((880,1174.7,1568))]; met(E,sof(.6,300,5000),fine-.42,-11); met(E,sub(100,36,.9),fine+.1,-8); bene(fine+.16)
@@ -28,10 +33,11 @@ for i in range(n):
     t=i*bt; m=(i//8)%4; f0,ch=ac[m]
     if i%8==0:
         d=8*bt+.6; u=ts(d); pad=sum(sg.sawtooth(2*np.pi*f*u*(1+k)) for f in ch for k in (-.0025,.0025)); met(B,lp(pad,700)*np.minimum(1,u/.8)*np.minimum(1,(d-u)/.8),t,-25)
+    if b_-.1<t<g('c1')-.2: continue      # nel punto 2 resta il tappeto: il tempo lo da' il metronomo
     met(B,sub(120,44,.30),t,-14 if i%2==0 else -30); u=ts(bt*.9); met(B,lp(np.sin(2*np.pi*f0/2*u)+.4*sg.square(2*np.pi*f0/2*u),260)*np.exp(-u*2.2)*np.minimum(1,u/.01),t,-19)
     if i%2: met(B,fl(rg.normal(0,1,int(.09*SR)),1200,5200)*np.exp(-ts(.09)*45),t,-27)
     for h in (.5,): met(B,fl(rg.normal(0,1,int(.03*SR)),6500,12000)*np.exp(-ts(.03)*160),t+h*bt,-33)
 V=np.zeros(N)
 for k in T: f=wave.open(f'voci/{k}.wav'); v=np.frombuffer(f.readframes(f.getnframes()),np.int16)/32768; v=v if f.getframerate()==SR else sg.resample_poly(v,SR,f.getframerate()); i=int((g(k)-.05)*SR); v=v[max(0,-i):]; i=max(0,i); m=min(len(v),N-i); V[i:i+m]+=v[:m]   # Giulio entra com'e'
-d=np.clip(np.sqrt(sg.fftconvolve(V**2,np.ones(2400)/2400,'same').clip(0))/.05,0,1); d=sg.fftconvolve(d,np.hanning(9600)/np.hanning(9600).sum(),'same').clip(0,1); k=(np.sqrt((V[np.abs(V)>.02]**2).mean()),np.sqrt((B**2).mean()),np.sqrt((E**2).mean())); print('voce %.3f musica %.3f effetti %.3f'%k); tm=np.arange(len(B))/SR; bg=1-.72*np.clip((tm-g0+.1)/.15,0,1)*np.clip((2.9-tm)/.5,0,1); B=(B.T*bg).T; x=V/k[0]*.17+B/k[1]*.05*10**(-9*d/20)+E*10**(-10*d/20)*.6; x=np.tanh(x*1.2)/1.2; a=int(.6*SR); x[-a:]*=np.linspace(1,0,a)
-o=wave.open('col.wav','wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((np.clip(x*.5,-1,1)*32767).astype(np.int16).tobytes()); o.close(); print('suono',round(F,1))
+d=np.clip(np.sqrt(sg.fftconvolve(V**2,np.ones(2400)/2400,'same').clip(0))/.05,0,1); d=sg.fftconvolve(d,np.hanning(9600)/np.hanning(9600).sum(),'same').clip(0,1); k=(np.sqrt((V[np.abs(V)>.02]**2).mean()),np.sqrt((B**2).mean()),np.sqrt((E**2).mean())); print('voce %.3f musica %.3f effetti %.3f'%k); tm=np.arange(len(B))/SR; bg=1-.72*np.clip((tm-g0+.1)/.15,0,1)*np.clip((2.9-tm)/.5,0,1); B=(B.T*bg).T; x=V/k[0]*.17+B/k[1]*.05*10**(-9*d/20)+E*10**(-10*d/20)*.6+M*10**(-4*d/20)*.8; x=np.tanh(x*1.2)/1.2; a=int(.6*SR); x[-a:]*=np.linspace(1,0,a)
+o=wave.open('col.wav','wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((np.clip(x*.5,-1,1)*32767).astype(np.int16).tobytes()); o.close(); print('suono',round(F,1),'click/min prima e dopo:',[round(60/np.median(np.diff([c for c in colpi if (c<kb)==p]))) for p in (True,False)])
