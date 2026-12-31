@@ -1017,11 +1017,13 @@
   /* The room between time and pace and the heart line (31/12: «stessi margini»). */
   var RACING_GAP = 72;
   /*
-   * With the heart line, the rule sits this far under the big figure, and the foot starts this far under the rule; nothing is left
-   * under the foot (31/12: «la linea è attaccata a km e c'è troppo margine sotto»).
+   * Where the big figure stands under the sport's name, and, with the heart line, how far the rule sits under it and the foot under
+   * the rule; nothing is left under the foot (31/12: «la linea è attaccata a km e c'è troppo margine sotto», then «abbassa i km e
+   * metti meno margine sopra e sotto linea»).
    */
-  var RACING_RULE = 64;
-  var RACING_UNDER_RULE = 56;
+  var RACING_HERO = 228;
+  var RACING_RULE = 40;
+  var RACING_UNDER_RULE = 40;
   /* How far the slanted letters lean past their box: on the right edge a figure ends this much inside, so «km» does not stick out. */
   var RACING_SLANT = 8;
 
@@ -1039,7 +1041,7 @@
     var footH = muscles.length ? 48 + Math.ceil(muscles.length / 2) * 80
       : (heart ? RACING_RULE + 2 + RACING_UNDER_RULE + Math.max(RACING_HEART_H + 48, aside.length * 128 - 16) : 0);
     var w = G.W - 2 * G.MARGIN;
-    var h = 88 + (hero ? 200 : 0) + (row.length ? 168 : 0) + footH;
+    var h = 88 + (hero ? RACING_HERO : 0) + (row.length ? 168 : 0) + footH;
     var x = G.MARGIN;
     var y = q.value + 16 - h;
     scatole.info = { x: x, y: y, w: w, h: h };
@@ -1055,8 +1057,8 @@
     if (hero) {
       // No label over the big figure since 31/12 («togli distanza»): its unit says what it is.
       ctx.textAlign = "left";
-      numberWithUnit(hero.value, right ? edge - RACING_SLANT : x - 4, top + 200, 240, w, white, white, 800, RACING, right);
-      top += 200;
+      numberWithUnit(hero.value, right ? edge - RACING_SLANT : x - 4, top + RACING_HERO, 240, w, white, white, 800, RACING, right);
+      top += RACING_HERO;
     }
     row.forEach(function (figure, i) {
       var cx = right ? x + (i + 1) * w / 3 : x + i * w / 3;
