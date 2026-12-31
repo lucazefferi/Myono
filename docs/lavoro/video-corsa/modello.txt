@@ -20,6 +20,7 @@ MOVIMENTO
 Nessuno stacco: un runner solo che non smette di correre, e la camera che si avvicina o si allontana (scatti.py misura i salti).
 Il fermo immagine si usa solo per spiegare un appoggio, e quello giusto dura quanto quello sbagliato.
 Se si parla di cadenza, il passo e il metronomo hanno la cadenza vera e lo scatto e' secco, su un appoggio (cadenza.py).
+Quando un suono e' la spiegazione, la voce tace e nessun altro effetto gli va sopra: qui un secondo e mezzo dopo «cadenza».
 Nel punto con il metronomo la batteria della musica tace.
 
 VOCE E PAROLE

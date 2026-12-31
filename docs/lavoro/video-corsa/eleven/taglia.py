@@ -19,7 +19,7 @@ for k,t in RIFATTE.items():                 # una frase rifatta: stessa regia, v
     g=wave.open(Q+f'../voci/{k}.wav','wb'); g.setnchannels(1); g.setsampwidth(2); g.setframerate(SR); g.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes()); g.close(); s2=''.join(T2['c']); c=s2.index(t); w=[]
     for p in t.split(): c=s2.index(p,c); w.append(round(float(max(0,T2['a'][c]-a0/SR)),3)); c+=len(p)
     w[0]=0.; D[k]=dict(testo=t,dur=round(len(y)/SR,3)); W[k]=w; print('rifatta',k,D[k],'crediti',cr,w)
-PAUSE={}                        # respiro dentro una frase, davanti alla parola indicata: tempo per il fermo immagine
+PAUSE={('b3',6):1.2}                   # respiro dentro una frase, davanti alla parola indicata: tempo per il fermo immagine
 for (k,n),d in PAUSE.items():
     g=wave.open(Q+f'../voci/{k}.wav'); y=np.frombuffer(g.readframes(g.getnframes()),np.int16); g.close(); e=np.convolve(np.abs(y/32768.),np.ones(480)/480,'same'); a,b=int((W[k][n]-.12)*SR),int((W[k][n]+.06)*SR); c=a+int(np.argmin(e[a:b])); print('pausa',k,'a %.3f'%(c/SR),'livello %.4f'%e[c],'massimo %.3f'%e.max())
     u=y[:c].astype(float); v=y[c:].astype(float); r=int(.01*SR); u[-r:]*=np.linspace(1,0,r); v[:r]*=np.linspace(0,1,r); y=np.r_[u,np.zeros(int(d*SR)),v].astype(np.int16); g=wave.open(Q+f'../voci/{k}.wav','wb'); g.setnchannels(1); g.setsampwidth(2); g.setframerate(SR); g.writeframes(y.tobytes()); g.close(); W[k]=[w if i<n else round(float(w)+d,3) for i,w in enumerate(W[k])]; D[k]['dur']=round(len(y)/SR,3)
