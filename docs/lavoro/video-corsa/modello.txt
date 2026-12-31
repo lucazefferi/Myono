@@ -11,6 +11,7 @@ STRUTTURA, 45 secondi al massimo
 COLORI
 magenta #FF009F = errore; ciano #39CDFE = corretto, piu' scuro (#0084C4) per le scritte su fondo chiaro.
 Rosso solo per la parte che fa male. Fondo grigio chiarissimo; notturno solo in chiusura. Bottone finale magenta.
+Logo sempre pulito, senza bagliore (logo-pulito.png), anche in copertina. Copertina sullo stesso fondo chiaro del video.
 
 PASTIGLIE IN ALTO
 Tre, a sinistra, in riga con il logo. Partono magenta, il ciano le riempie da sinistra a destra col tempo del punto, lampo quando

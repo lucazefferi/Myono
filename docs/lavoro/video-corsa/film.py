@@ -8,9 +8,12 @@ R='/tmp/claude-0/s/063697067104/scratchpad/ramo/docs/lavoro/video-corsa/referenc
 RO=(159,0,255); BI=(255,255,255); GI=(40,235,215); INK=(38,34,34); RT=(140,0,214); VT=(196,132,0); V=(254,205,57)   # BGR: magenta = errore, ciano = giusto (colori Myono); il ginocchio che fa male resta rosso
 cl=lambda x,a=0,b=1:max(a,min(b,x)); ez=lambda x:1-(1-cl(x))**3; mo=lambda x:cl(x)**2*(3-2*cl(x)); el=lambda x:0 if x<=0 else 1+math.exp(-7*x)*-math.cos(11*x) if x<1.2 else 1
 I={n:cv2.imread(R+f) for n,f in (('due','runner-2-scarpe-accese.webp'),('vie','runner-3-due-strade.webp'),('oro','runner-4-orologio.webp'))}
-SP={n:cv2.imread('a/'+n+'.png',-1) for n in ['ginocchio','scarpa','gara']+[q+str(i) for q in ('lungo','corto') for i in range(1,7)]}; FO=cv2.imread('fondo.png'); LG=cv2.imread('logo-c.png',-1); LG=LG if LG.shape[2]==4 else np.dstack([LG,np.full(LG.shape[:2],255,np.uint8)])
+SP={n:cv2.imread('a/'+n+'.png',-1) for n in ['ginocchio','scarpa','gara']+[q+str(i) for q in ('lungo','corto') for i in range(1,7)]}; FO=cv2.imread('fondo.png'); LG=cv2.imread('logo-pulito.png',-1); LG=LG if LG.shape[2]==4 else np.dstack([LG,np.full(LG.shape[:2],255,np.uint8)])
 yy,xx=np.mgrid[0:HH,0:WW].astype(np.float32)/K
 def met(f,rgb,al): f[:]=np.clip(f*(1-al[...,None])+rgb*al[...,None],0,255)
+def logo(f,x,y,l,s=1,destra=False):      # il logo senza bagliore (Davide): largo l, ridotto una volta sola perche' resti nitido
+    n=max(2,round(l*K)); z=_LO.get(n); z=_LO.setdefault(n,cv2.resize(LG,(n,round(n*LG.shape[0]/LG.shape[1])),interpolation=cv2.INTER_AREA)) if z is None else z; spr(f,z,z.shape[1] if destra else z.shape[1]/2,z.shape[0]/2,x,y,s/K)
+_LO={}
 def spr(f,s,ax,ay,x,y,sc,rot=0,al=1,sy=1,tin=None):    # il punto (ax,ay) del ritaglio va in (x,y)
     s=SP[s] if isinstance(s,str) else s; c,n=math.cos(math.radians(rot)),math.sin(math.radians(rot)); M=np.array([[c*sc,-n*sc*sy,0],[n*sc,c*sc*sy,0]],np.float32)*K; M[0,2]=x*K-M[0,0]*ax-M[0,1]*ay; M[1,2]=y*K-M[1,0]*ax-M[1,1]*ay
     if sc*K<.6: k=.5; s=cv2.resize(s,None,fx=k,fy=k,interpolation=cv2.INTER_AREA); M[:,:2]/=k
@@ -243,7 +246,7 @@ def scena(t,graf=False):
         testo(f,[('LA PIÙ LUNGA',BI)],X1,base+48,42,a=ae); testo(f,[('DEL MESE',BI)],X1,base+98,42,a=ae); testo(f,[('LA PROSSIMA,',V)],X2,base+48,42,a=e); testo(f,[('AL MASSIMO',V)],X2,base+98,42,a=e); testo(f,[('Frandsen 2025, 5.205 runner',(255,255,255))],540,base+165,30,bordo=4,a=ae); return runner3(f,t) if q<.42 else f*(1-ag)+fondo*ag if ag>0 else f
     tp=f1          # chiusura: solo il runner a mezzo busto
     f=scena_pollice(t-tp,fine-.30-tp,WW,HH,t); e=t-fine-.08
-    if e>0: s=el(e); k=520/LG.shape[1]; spr(f,LG,LG.shape[1]/2,LG.shape[0]/2,540,1270,k*max(.05,s)); b=1+.03*math.sin(e*8); alone(f,540,1450,240,RO,.4); pill(f,540,1450,860*s*b,170*s*b,RO,1,BI); testo(f,[('COMMENTA BETA',BI)],540,1444,78,sc=max(.1,s*b),bordo=0); a=mo((t-w('f2',2)+.05)/.2); testo(f,[('PER AVERE L’APP',BI)],540,1592,50,a=a,bordo=8)
+    if e>0: s=el(e); logo(f,540,1270,460,max(.05,s)); b=1+.03*math.sin(e*8); alone(f,540,1450,240,RO,.4); pill(f,540,1450,860*s*b,170*s*b,RO,1,BI); testo(f,[('COMMENTA BETA',BI)],540,1444,78,sc=max(.1,s*b),bordo=0); a=mo((t-w('f2',2)+.05)/.2); testo(f,[('PER AVERE L’APP',BI)],540,1592,50,a=a,bordo=8)
     return f
 C=dict(h1='TI SPIEGO *PERCHÉ*@3|TI FANNO *MALE*@3|LE *GINOCCHIA*@2|DOPO LA *CORSA*@3',s1='SPESSO È PER@3|QUESTI *TRE ERRORI*@3',a1='L’*OVERSTRIDING*@2|CIOÈ IL *PASSO*@3|*TROPPO LUNGO*@2',x1='*MANDALO*@1|AL TUO *AMICO*@3|CHE CORRE *COSÌ*@3',a2='IL PIEDE *CADE*@3|*LONTANO* DAL CORPO@3|E IL *GINOCCHIO*@3|*FRENA*@1',a3='*ACCORCIA* IL PASSO@3|E APPOGGIA@2|SOTTO AL *BARICENTRO*@3|COSÌ *FRENI MENO*@3|E IL *GINOCCHIO*@3|*LAVORA MEGLIO*@2',b1='*CADENZA BASSA*@3',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA STESSA *VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3|*MENO CARICO*@2',c1='*TROPPI CHILOMETRI*@3|*DI COLPO*@2',c2='AL *MASSIMO*@2|IL *10% IN PIÙ*@6|DELLA CORSA@2|*PIÙ LUNGA* DEL MESE@4',f1='*MYONO* TI AVVISA@3|QUANDO STAI ESAGERANDO@3')
 CA=[]
@@ -278,7 +281,7 @@ def frame(t):
         if k!='f1' and t>=g('f1')-.12: return np.clip(f,0,255).astype(np.uint8)
         testo(f,parti,cx_,cy_,n,a=cl(e*12+.2)*(1-mo((t-g('s1')+.34)/.16) if k=='h1' else 1),sc=1 if j==0 else .86+.14*ez(e*7),bordo=11)
         barrette(f,t)
-        spr(f,LG,LG.shape[1],LG.shape[0]/2,990,240,150/LG.shape[1])
+        logo(f,990,241,140,destra=True)
     return np.clip(f,0,255).astype(np.uint8)
 if __name__=='__main__':
     if OUT.endswith('.png'): cv2.imwrite(OUT,np.hstack([np.vstack([frame(float(t)) for t in c.split(',')]) for c in sys.argv[6].split('/')])); sys.exit()
