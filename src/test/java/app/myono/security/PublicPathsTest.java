@@ -61,6 +61,9 @@ class PublicPathsTest {
      * The iOS one came back on 22/11 for the passwords only ({@code AppAssociationController}, §92): Apple fetches it
      * without credentials, by specification, and it names the app, which is printed on any copy of it.
      *
+     * <p>{@code /guida/iphone} and {@code /guida/android} since 31/12: how the app is installed, read from the invitation and
+     * from the sign-up, by whoever has not signed in. Two fixed pages, with nothing of anybody.
+     *
      * <p>{@code /login/refused} and {@code /register/expired} since 14/11: where a refused sign-in and a refused
      * sign-up are drawn again, from a forward of the refused request - no redirect and no session. Both answer a
      * {@code POST} only, and a {@code POST} that is not a forward still needs its token.
@@ -73,7 +76,7 @@ class PublicPathsTest {
      */
     private static final List<String> EXPECTED = List.of(
             "/", "/login", "/login/throttled", "/login/refused", "/register", "/register/expired", "/privacy-policy",
-            "/terms",
+            "/terms", "/guida/iphone", "/guida/android",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**", "/audio/**",
             "/manifest*.json", "/favicon.ico", "/error/**",
             "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness",

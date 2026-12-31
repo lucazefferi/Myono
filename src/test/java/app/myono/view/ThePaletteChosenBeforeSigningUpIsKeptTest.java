@@ -30,13 +30,13 @@ import app.myono.util.LookCookie;
  * prova: la tavolozza che il browser porta (il cookie dell'aspetto) è quella che {@link ThemeAdvice} dà alla pagina
  * di chi non ha fatto l'accesso; sulla registrazione è il pallino già scelto, cioè il campo che il modulo manda;
  * e l'account creato con quella tavolozza ha il suo tema. Che il campo arrivi all'account lo prova
- * {@code RegistrationAccentTest}.
+ * {@code RegistrationAccentTest}, finché il campo c'era: dal 31/12 il colore si sceglie dentro.
  */
 class ThePaletteChosenBeforeSigningUpIsKeptTest {
 
     @Test
-    @DisplayName("da anonimi la pagina porta la tavolozza del browser, e la registrazione la ha già scelta")
-    void theSignUpStartsFromThePaletteWorn() {
+    @DisplayName("da anonimi la pagina porta la tavolozza del browser")
+    void theBrowserRemembersThePaletteWorn() {
         CurrentAthlete nobody = mock(CurrentAthlete.class);
         when(nobody.profile()).thenReturn(Optional.empty());
         ThemeAdvice advice = new ThemeAdvice(nobody, mock(AthleteClock.class));
@@ -48,9 +48,6 @@ class ThePaletteChosenBeforeSigningUpIsKeptTest {
         request.setCookies(new jakarta.servlet.http.Cookie(LookCookie.NAME, "light.chrome"));
         assertThat(advice.currentAccent(request)).isEqualTo("chrome");
 
-        String form = LayoutPages.main(new AuthPages().registerWearing("chrome"));
-        assertThat(OnboardingPages.field(form, "preferredAccent-chrome")).contains("checked");
-        assertThat(OnboardingPages.field(form, "preferredAccent-pink")).doesNotContain("checked");
     }
 
     /**
@@ -58,12 +55,16 @@ class ThePaletteChosenBeforeSigningUpIsKeptTest {
      * vetrina, e' sempre nella tavolozza del marchio, qualunque sia quella che il browser ricorda.
      */
     @Test
-    @DisplayName("l'accesso e' sempre magenta e ciano, anche per chi porta un'altra tavolozza")
+    @DisplayName("l'accesso e l'iscrizione sono sempre magenta e ciano, anche per chi porta un'altra tavolozza")
     void theSignInIsAlwaysTheBrandsPalette() {
         for (Accent worn : Accent.values()) {
             assertThat(new AuthPages().loginWearing(worn.id()))
                     .as(worn.id())
                     .contains("data-accent=\"" + Accent.DEFAULT.id() + "\"");
+            assertThat(new AuthPages().registerWearing(worn.id()))
+                    .as(worn.id())
+                    .contains("data-accent=\"" + Accent.DEFAULT.id() + "\"")
+                    .doesNotContain("preferredAccent");
         }
     }
 

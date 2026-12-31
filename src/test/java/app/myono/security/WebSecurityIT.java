@@ -364,7 +364,7 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
         // ASessionOpensOnlyWhereItIsCountedIT.
         var kept = refused.getRequest().getAttribute(app.myono.config.StaleVisit.KEPT);
         assertThat(String.valueOf(kept)).as("mai la password e mai i consensi")
-                .contains("csrf-rejected@example.com").contains("Giulia Rossi").contains("atomic")
+                .contains("csrf-rejected@example.com").contains("Giulia Rossi").contains("ANDROID").contains("RUNNING")
                 .doesNotContain("correct horse battery").doesNotContain("Consent").doesNotContain("Accepted");
     }
 
@@ -469,14 +469,13 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
             String email) {
         return post("/register")
                 .param("email", email)
+                .param("confirmEmail", email)
                 .param("password", "correct horse battery")
                 .param("confirmPassword", "correct horse battery")
                 .param("displayName", "Giulia Rossi")
                 .param("birthDate", ADULT_BIRTH_DATE)
-                // Un colore che c'è e non è quello predefinito: «volt» se n'è andato con le tavolozze di main, e
-                // un id sconosciuto non si tiene, e la pagina segna il rosa predefinito: il colore non tornava, e la
-                // prova era rossa dopo il rebase per un nome, non per un difetto.
-                .param("preferredAccent", "atomic")
+                .param("sports", "RUNNING")
+                .param("phone", "ANDROID")
                 .param("privacyAccepted", "true")
                 .param("healthConsent", "true");
     }
@@ -495,6 +494,7 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
     void acceptsPostWithCsrfToken() throws Exception {
         mockMvc.perform(post("/register").with(csrf())
                         .param("email", "csrf-check@example.com")
+                        .param("confirmEmail", "csrf-check@example.com")
                         .param("password", "correct horse battery")
                         .param("confirmPassword", "correct horse battery")
                         .param("displayName", "Athlete")

@@ -715,6 +715,8 @@ di GitHub Actions (S-002) e il conto del fornitore del modello (S-239).
   tutti.
 - **Correzione proposta**: da decidere. La forma pulita è la conferma via email: la stessa risposta
   in tutti e due i casi, e un messaggio nella casella. Oggi non c'è l'invio di email.
+- **Dal 31/12 la differenza si vede di nuovo, accettata**: un account nuovo e attivo entra subito, un indirizzo già iscritto va
+  all'accesso (DECISIONI 2026-12-31 (3)). La riga e l'hash del proprietario restano intatti; la chiude la conferma via email.
 - **Sforzo**: grande, se si fa bene; niente, se si accetta.
 
 ### S-027 — Le verifiche della password a sessione aperta non hanno limite

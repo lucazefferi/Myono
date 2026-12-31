@@ -129,7 +129,7 @@ public class UserService {
      */
     @Transactional
     public Created createAccount(String email, String passwordHash, String displayName,
-            Instant healthConsentAt, Accent accent, LocalDate birthDate) {
+            Instant healthConsentAt, LocalDate birthDate) {
         UserAccount account = new UserAccount(
                 idGenerator.newId(), normalizeEmail(email), passwordHash, displayName.trim(), healthConsentAt);
         // La data di nascita arriva dalla registrazione: le zone di frequenza, il fabbisogno
@@ -137,15 +137,43 @@ public class UserService {
         // subito e' quello che fa funzionare la prima schermata invece di mostrarne una calcolata
         // su un valore di riserva.
         account.setBirthDate(birthDate);
-        // Il colore scelto in registrazione, cosi' la prima schermata dopo l'accesso e' gia' quella
-        // giusta. Arriva sempre valido: chi chiama lo passa attraverso l'enum, e senza scelta e'
-        // Accent.DEFAULT - lo stesso valore che la colonna avrebbe messo da sola.
-        account.setPreferredAccent(accent);
         AccountStatus status = selfActivation == null ? AccountStatus.PENDING
                 : selfActivation.statusFor(account.getEmail());
         account.setAccountStatus(status);
         users.save(account);
         return new Created(account.getId(), status);
+    }
+
+    /**
+     * What the sign-up asked besides the account (31/12): the disciplines, without a level, which the setup then does not ask
+     * again; calisthenics alone is the gym with its place; the phone the app is sent for; the news, only when ticked.
+     */
+    @Transactional
+    public void keepSignUpAnswers(UUID userId, app.myono.dto.SignUpAnswers said) {
+        UserAccount account = require(userId);
+        account.setSignupPhone(said.phone());
+        account.answerNews(said.news(), Instant.now());
+        java.util.Set<app.myono.model.SignupSport> sports = said.sports();
+        if (sports.contains(app.myono.model.SignupSport.CALISTHENICS)
+                && !sports.contains(app.myono.model.SignupSport.STRENGTH)) {
+            account.setTrainingPlace(app.myono.model.GymPlace.CALISTHENICS);
+        }
+        String other = app.myono.model.PlannedSession.cleanSportName(said.otherSport());
+        List<AthleteDiscipline> chosen = java.util.Arrays.stream(app.myono.model.SignupSport.values()).filter(sports::contains)
+                .map(app.myono.model.SignupSport::discipline).distinct()
+                .filter(sport -> sport != app.myono.model.SportType.OTHER || other != null)
+                .map(sport -> new AthleteDiscipline(sport, null, null, AthleteDiscipline.Level.NOTHING_DECLARED,
+                        sport == app.myono.model.SportType.OTHER ? other : null))
+                .toList();
+        if (!chosen.isEmpty()) {
+            disciplines.replaceAll(userId, chosen, thisMonday(userId), AthleteDiscipline.Asked.NOTHING);
+        }
+    }
+
+    /** The phone said at sign-up, or null. */
+    @Transactional(readOnly = true)
+    public app.myono.model.SignupPhone signupPhoneOf(UUID userId) {
+        return users.findById(userId).map(UserAccount::getSignupPhone).orElse(null);
     }
 
     /** A new account: its id, and the status it was born with (31/12). */
@@ -196,10 +224,10 @@ public class UserService {
      * l'account.
      */
     public record AccountConsent(Instant healthConsentAt, String policyVersion, Instant researchConsentAt,
-            Instant researchAnsweredAt) {
+            Instant researchAnsweredAt, Instant newsConsentAt) {
 
         public AccountConsent(Instant healthConsentAt, String policyVersion) {
-            this(healthConsentAt, policyVersion, null, null);
+            this(healthConsentAt, policyVersion, null, null, null);
         }
 
         /** The research consent is on (25/12). */
@@ -211,13 +239,20 @@ public class UserService {
     @Transactional(readOnly = true)
     public java.util.Optional<AccountConsent> accountConsentOf(UUID userId) {
         return users.findById(userId).map(account -> new AccountConsent(account.getHealthConsentAt(),
-                account.getConsentedPolicyVersion(), account.getResearchConsentAt(), account.getResearchAnsweredAt()));
+                account.getConsentedPolicyVersion(), account.getResearchConsentAt(), account.getResearchAnsweredAt(),
+                account.getNewsConsentAt()));
     }
 
     /** The research answer, from the home's pop-up or the switch of «I tuoi consensi» (25/12). */
     @Transactional
     public void answerResearch(UUID userId, boolean yes) {
         users.findById(userId).ifPresent(account -> account.answerResearch(yes, Instant.now()));
+    }
+
+    /** The news of the beta, on or off, from the switch of «I tuoi consensi» (31/12). */
+    @Transactional
+    public void answerNews(UUID userId, boolean yes) {
+        users.findById(userId).ifPresent(account -> account.answerNews(yes, Instant.now()));
     }
 
     /**

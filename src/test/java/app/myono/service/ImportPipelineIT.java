@@ -1,6 +1,5 @@
 package app.myono.service;
 
-import app.myono.model.Accent;
 import app.myono.DatabaseIntegrationTestBase;
 import app.myono.RequiresDocker;
 import app.myono.dto.ImportJobView;
@@ -73,7 +72,6 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
                 passwordEncoder.encode("correct horse battery staple"),
                 "Test Athlete",
                 Instant.now(),
-                Accent.DEFAULT,
                 LocalDate.of(1990, 4, 2)).id();
     }
 
@@ -266,7 +264,7 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
     @DisplayName("un id che non e' dell'atleta non lega il file a niente")
     void aStrangersWorkoutTakesNothing() throws IOException {
         UUID stranger = users.createAccount("other-" + UUID.randomUUID() + "@example.com",
-                passwordEncoder.encode("correct horse battery staple"), "Other", Instant.now(), Accent.DEFAULT,
+                passwordEncoder.encode("correct horse battery staple"), "Other", Instant.now(),
                 LocalDate.of(1990, 4, 2)).id();
         UUID theirs = UUID.randomUUID();
         jdbc.update("INSERT INTO activities (id, user_id, source, start_time, sport_type, duration_s)"

@@ -8,47 +8,70 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * La registrazione, il mock 51 (taglio 10, 27/09), resa dal controller vero da anonimi ({@link AuthPages}).
- *
- * <p><b>Prima</b> che l'account nasce in attesa e lo si attiva a mano lo si scopriva dopo l'invio - «perché mi
- * registro ma non entro?», la domanda del primo contatto (README). Ora la beta chiusa si dice prima dei campi
- * (T10-D16). Le password stanno una sotto l'altra: il mock le affianca, e a 360 «CONFERMA PASSWORD» in mezza riga
- * va a capo. I documenti si leggono da due collegamenti fuori dall'etichetta del consenso: dentro, toccarli
- * spunterebbe la casella. Niente tessera intorno al modulo (T10-D10).
+ * L'iscrizione a passi (31/12, il mock dell'ingresso leggero approvato da Davide), resa dal controller vero da anonimi
+ * ({@link AuthPages}): una pagina e un modulo solo, la schermata aperta la dice il server. I passaggi li prova
+ * {@code mobile/tests/signup.test.mjs}, la pagina intera il controllo col dito.
  */
 class TheSignUpReadsLikeTheMockTest {
 
-    @Test
-    @DisplayName("la beta detta prima dei campi, il titolo del mock, nessuna tessera")
-    void theBetaComesFirst() {
-        String main = LayoutPages.main(new AuthPages().register(Map.of()));
-        int beta = main.indexOf("<div class=\"auth-beta\">");
-        assertThat(beta).isNotNegative().isLessThan(main.indexOf("<form"));
-        assertThat(main.substring(beta)).contains("Siamo in beta.").contains("Entri subito").contains("resta in attesa");
-        assertThat(main).containsPattern("<h1 class=\"page-title\">\\s*Crea il tuo account\\s*</h1>")
-                .doesNotContain("class=\"card\"");
+    private static final java.util.List<String> STEPS = java.util.List.of("promessa", "sport", "account", "telefono", "condizioni");
+
+    private static java.util.List<String> steps(String main) {
+        return java.util.regex.Pattern.compile("data-signup-step=\"(\\w+)\"").matcher(main).results().map(m -> m.group(1)).toList();
+    }
+
+    private static String open(String main) {
+        var open = java.util.regex.Pattern.compile("<section class=\"[^\"]*is-open\"[^>]*data-signup-step=\"(\\w+)\"|"
+                + "<section[^>]*data-signup-step=\"(\\w+)\"[^>]*class=\"[^\"]*is-open\"").matcher(main).results()
+                .map(m -> m.group(1) != null ? m.group(1) : m.group(2)).toList();
+        assertThat(open).as("una schermata aperta sola").hasSize(1);
+        return open.getFirst();
     }
 
     @Test
-    @DisplayName("le password una sotto l'altra, i documenti fuori dalle etichette, tutti i colori")
-    void theFieldsAreTheMocksWhereTheyFit() {
+    @DisplayName("cinque schermate in un modulo; dalla vetrina si comincia dagli sport, dopo un rifiuto dall'account")
+    void theServerSaysWhichScreenIsOpen() {
+        String main = LayoutPages.main(new AuthPages().register(Map.of()));
+        assertThat(steps(main)).isEqualTo(STEPS);
+        assertThat(open(main)).isEqualTo("promessa");
+        assertThat(main.split("<form", -1)).hasSize(2);
+        assertThat(open(LayoutPages.main(new AuthPages().register(Map.of(), "passo", "sport")))).isEqualTo("sport");
+        assertThat(open(LayoutPages.main(new AuthPages().register(Map.of(), "passo", "<b>")))).isEqualTo("promessa");
+
+        AuthPages refusing = new AuthPages();
+        org.mockito.Mockito.when(refusing.registration.refusal(org.mockito.ArgumentMatchers.any()))
+                .thenReturn("registration.failed.email-mismatch");
+        String refused = LayoutPages.main(AuthPages.render(refusing.post("/register", AuthPages.signUp("confirmEmail", "altra@example.com"))));
+        assertThat(open(refused)).isEqualTo("account");
+        assertThat(refused).contains("Le due email non sono uguali.");
+        assertThat(refused).as("quello che era già scelto torna").containsPattern("value=\"RUNNING\"[^>]*checked")
+                .containsPattern("value=\"IPHONE\"[^>]*checked");
+    }
+
+    @Test
+    @DisplayName("nell'app il telefono non si chiede, e le guide non ci sono")
+    void inTheAppThePhoneIsKnown() {
+        String main = LayoutPages.main(new AuthPages().registerInTheApp());
+        assertThat(steps(main)).containsExactly("promessa", "sport", "account", "condizioni");
+        assertThat(main).doesNotContain("data-signup-guide", "name=\"phone\"").contains("name=\"remember-me\"");
+    }
+
+    @Test
+    @DisplayName("email e password due volte, i dieci sport del mock nel loro ordine, i documenti fuori dalle etichette")
+    void theFieldsAreTheMocks() {
         String main = LayoutPages.main(new AuthPages().register(Map.of()));
         String form = main.substring(main.indexOf("<form"), main.indexOf("</form>"));
-        // Una sotto l'altra: nessun contenitore a due colonne fra le due.
-        String between = form.substring(form.indexOf("id=\"password\""), form.indexOf("id=\"confirmPassword\""));
-        assertThat(between).doesNotContain("<div");
-        // I collegamenti ai documenti non stanno dentro a nessuna etichetta.
+        assertThat(form).containsSubsequence("id=\"email\"", "id=\"confirmEmail\"", "id=\"password\"", "id=\"confirmPassword\"", "id=\"birthDate\"")
+                .contains("data-signup-eye=\"password\"", "data-signup-eye=\"confirmPassword\"", "Attiva il mio account")
+                .doesNotContain("preferredAccent");
+        assertThat(java.util.regex.Pattern.compile("data-sport=\"(\\w+)\"").matcher(form).results().map(m -> m.group(1)).toList())
+                .containsExactly("running", "strength", "trail", "calisthenics", "hyrox", "crossfit", "ocr", "hiking", "walking", "other");
+        assertThat(OnboardingPages.field(form, "newsConsent")).as("le novità mai spuntate da noi").doesNotContain("checked", "required");
         for (String doc : new String[] {"href=\"/privacy-policy\"", "href=\"/terms\""}) {
             int at = form.indexOf(doc);
             assertThat(at).isNotNegative();
             assertThat(form.lastIndexOf("<label", at)).as("%s fuori dall'etichetta", doc)
                     .isLessThan(form.lastIndexOf("</label>", at));
-            assertThat(form.substring(form.lastIndexOf("<", at), at)).contains("<a ");
         }
-        assertThat(form.split("class=\"swatch ", -1).length - 1).as("tutti i colori")
-                .isEqualTo(app.myono.model.Accent.values().length);
-        assertThat(form).contains("class=\"btn btn-primary auth-go\"");
-        assertThat(main.substring(main.indexOf("</form>"))).contains("<p class=\"auth-other\">")
-                .contains("href=\"/login\"");
     }
 }

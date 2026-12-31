@@ -26,7 +26,7 @@ import app.myono.util.RateLimiter;
 class WhoIsInIsSentHomeTest {
 
     private final AuthController controller = new AuthController(mock(RegistrationService.class), new PasswordPolicy(),
-            new RateLimiter(), new ClientIpResolver(), 3, 20, Turnstiles.off(), new app.myono.security.CurrentUserProvider(), new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()));
+            new RateLimiter(), new ClientIpResolver(), 3, 20, Turnstiles.off(), new app.myono.security.CurrentUserProvider(), new app.myono.security.SignInCheck(new app.myono.util.RateLimiter(), app.myono.security.Turnstiles.off()), org.mockito.Mockito.mock(app.myono.security.SignInAtSignUp.class));
 
     @AfterEach
     void forget() {
@@ -43,18 +43,18 @@ class WhoIsInIsSentHomeTest {
                 athlete, null, athlete.getAuthorities()));
 
         assertThat(controller.loginPage(new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("redirect:/dashboard");
-        assertThat(controller.registerPage(new ExtendedModelMap())).isEqualTo("redirect:/dashboard");
+        assertThat(controller.registerPage(null, new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("redirect:/dashboard");
     }
 
     @Test
     @DisplayName("non collegato, o anonimo per Spring: le due pagine come prima")
     void strangersSeeThePages() {
         assertThat(controller.loginPage(new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("auth/login");
-        assertThat(controller.registerPage(new ExtendedModelMap())).isEqualTo("auth/register");
+        assertThat(controller.registerPage(null, new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("auth/register");
 
         SecurityContextHolder.getContext().setAuthentication(new AnonymousAuthenticationToken("chiave", "anonymousUser",
                 AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS")));
         assertThat(controller.loginPage(new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("auth/login");
-        assertThat(controller.registerPage(new ExtendedModelMap())).isEqualTo("auth/register");
+        assertThat(controller.registerPage(null, new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("auth/register");
     }
 }

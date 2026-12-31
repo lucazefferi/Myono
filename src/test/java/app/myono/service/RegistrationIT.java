@@ -105,6 +105,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
     void rejectsCommonPassword() throws Exception {
         mockMvc.perform(post("/register").with(csrf())
                         .param("email", "weak@example.com")
+                        .param("confirmEmail", "weak@example.com")
                         .param("password", "password123")
                         .param("confirmPassword", "password123")
                         .param("displayName", "Athlete")
@@ -122,6 +123,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
         // GDPR art. 9: no explicit consent, no processing - so no account either.
         mockMvc.perform(post("/register").with(csrf())
                         .param("email", "noconsent@example.com")
+                        .param("confirmEmail", "noconsent@example.com")
                         .param("password", GOOD_PASSWORD)
                         .param("confirmPassword", GOOD_PASSWORD)
                         .param("displayName", "Athlete")
@@ -201,6 +203,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
     private AbstractMockHttpServletRequestBuilder<?> registration(String email) {
         return post("/register").with(csrf())
                 .param("email", email)
+                .param("confirmEmail", email)
                 .param("password", GOOD_PASSWORD)
                 .param("confirmPassword", GOOD_PASSWORD)
                 .param("displayName", "Test Athlete")

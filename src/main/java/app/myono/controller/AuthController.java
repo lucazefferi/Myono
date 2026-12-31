@@ -5,16 +5,22 @@ package app.myono.controller;
 import app.myono.dto.RegistrationForm;
 import app.myono.dto.RegistrationResult;
 import app.myono.model.Accent;
+import app.myono.model.SignupPhone;
+import app.myono.model.SignupSport;
 import app.myono.security.PasswordPolicy;
 import app.myono.service.RegistrationService;
 import app.myono.util.ClientIpResolver;
 import app.myono.util.RateLimiter;
 
+import java.io.IOException;
 import java.time.Duration;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -47,6 +53,7 @@ public class AuthController {
     private final app.myono.security.Turnstile turnstile;
     private final app.myono.security.CurrentUserProvider currentUserProvider;
     private final app.myono.security.SignInCheck signInCheck;
+    private final app.myono.security.SignInAtSignUp signInAtSignUp;
 
     /**
      * Chi è già entrato e apre l'accesso o la registrazione va alla Home (21/11, Luca: *«riesca a raggiungere register anche
@@ -67,7 +74,8 @@ public class AuthController {
             @Value("${app.ratelimit.registration-refusals-per-hour-per-ip:20}") long refusalsPerHour,
             app.myono.security.Turnstile turnstile,
             app.myono.security.CurrentUserProvider currentUserProvider,
-            app.myono.security.SignInCheck signInCheck) {
+            app.myono.security.SignInCheck signInCheck,
+            app.myono.security.SignInAtSignUp signInAtSignUp) {
         this.registrationService = registrationService;
         this.passwordPolicy = passwordPolicy;
         this.rateLimiter = rateLimiter;
@@ -77,6 +85,7 @@ public class AuthController {
         this.turnstile = turnstile;
         this.currentUserProvider = currentUserProvider;
         this.signInCheck = signInCheck;
+        this.signInAtSignUp = signInAtSignUp;
     }
 
     /**
@@ -208,21 +217,38 @@ public class AuthController {
         return "auth/login";
     }
 
-    /** The registration page. */
+    /**
+     * The registration page, one form asked a screen at a time (31/12). {@code passo=sport}, from the buttons of the landing
+     * page, starts past the promise: the landing has just told it. The phone starts from the one in hand, when it says so.
+     */
     @GetMapping("/register")
-    public String registerPage(Model model) {
+    public String registerPage(@RequestParam(name = "passo", required = false) String step, HttpServletRequest request,
+            Model model) {
         if (currentUserProvider.find().isPresent()) {
             return ALREADY_IN;
         }
-        model.addAttribute("form", new RegistrationForm());
-        addFormLimits(model);
+        RegistrationForm form = new RegistrationForm();
+        SignupPhone inHand = phoneOf(request);
+        form.setPhone(inHand == null ? null : inHand.name());
+        model.addAttribute("form", form);
+        prepare("sport".equals(step) ? "sport" : "promessa", model);
         return "auth/register";
+    }
+
+    /** The phone this request comes from, or null on a computer. */
+    private static SignupPhone phoneOf(HttpServletRequest request) {
+        String agent = request.getHeader("User-Agent");
+        if (agent == null) {
+            return null;
+        }
+        return agent.contains("Android") ? SignupPhone.ANDROID
+                : agent.contains("iPhone") || agent.contains("iPad") ? SignupPhone.IPHONE : null;
     }
 
     /**
      * The registration page after a submission refused for its token - the page left open while the browser was
      * closed, the cookies cleared - drawn from the refused POST, forwarded here by {@code StaleVisit} (taglio 10, D1;
-     * without a session since 14/11): the name, the address, the date and the colour as they were typed, never the
+     * without a session since 14/11): the name, the addresses, the date, the sports and the phone as they were, never the
      * passwords and never the consents, and the sentence that says what happened. The fields come in a request
      * attribute, which only {@code StaleVisit} writes, and only for a request that says it comes from here. The date is
      * read from text a request can write by hand, so what is not a date is an empty field, not an error page.
@@ -233,7 +259,10 @@ public class AuthController {
         if (request.getAttribute(app.myono.config.StaleVisit.KEPT) instanceof java.util.Map<?, ?> kept) {
             form.setDisplayName((String) kept.get("displayName"));
             form.setEmail((String) kept.get("email"));
-            form.setPreferredAccent((String) kept.get("preferredAccent"));
+            form.setConfirmEmail((String) kept.get("confirmEmail"));
+            form.setOtherSport((String) kept.get("otherSport"));
+            form.setPhone((String) kept.get("phone"));
+            form.setSports(kept.get("sports") instanceof String sports ? java.util.List.of(sports.split(",")) : null);
             try {
                 form.setBirthDate(kept.get("birthDate") == null ? null
                         : java.time.LocalDate.parse((String) kept.get("birthDate")));
@@ -243,12 +272,21 @@ public class AuthController {
         }
         model.addAttribute("errorKey", "register.expired");
         model.addAttribute("form", form);
-        addFormLimits(model);
+        prepare(ACCOUNT_STEP, model);
         return "auth/register";
     }
 
-    /** What the form's fields say before they are sent: the password's length, the newest birth date (D14). */
-    private void addFormLimits(Model model) {
+    /** Where a refused form opens again: the passwords come back empty, so this screen has to be filled whatever was wrong. */
+    private static final String ACCOUNT_STEP = "account";
+
+    /**
+     * What the page needs besides the form: the screen it opens on, the ten sports, the password's length, the newest birth
+     * date (D14). Always in the brand's colours, like the sign-in (31/12: the colour is chosen inside, no longer here).
+     */
+    private void prepare(String openStep, Model model) {
+        model.addAttribute("openStep", openStep);
+        model.addAttribute("signupSports", SignupSport.values());
+        model.addAttribute("accent", Accent.DEFAULT.id());
         model.addAttribute("passwordMinLength", passwordPolicy.minLength());
         model.addAttribute("latestBirthDate", registrationService.latestBirthDate());
         // La chiave pubblica del widget di Cloudflare, vuota quando la verifica è spenta: allora la pagina non lo mostra.
@@ -268,18 +306,25 @@ public class AuthController {
 
     /**
      * A submitted registration. A refused one is drawn again from the POST itself, with what was typed and never the
-     * passwords (the form's password fields carry no value): no redirect, no session. The one that passes goes to the
-     * sign-in page with {@code ?registered}, not a flash: since 14/11 no request of somebody who has not signed in keeps
-     * anything on the server.
+     * passwords (the form's password fields carry no value): no redirect, no session. A new account that is active is signed
+     * in here and goes on to its setup (31/12, {@link app.myono.security.SignInAtSignUp}); one that waits goes to the sign-in
+     * page with {@code ?registered}, not a flash: no request of somebody who has not signed in keeps anything on the server.
+     * Who is already in with another account is not switched to the new one.
      */
     @PostMapping("/register")
     public String register(
             @Valid @ModelAttribute("form") RegistrationForm form,
             BindingResult bindingResult,
             HttpServletRequest request,
-            Model model) {
+            HttpServletResponse response,
+            Model model) throws IOException, ServletException {
 
-        addFormLimits(model);
+        prepare(ACCOUNT_STEP, model);
+        if (NativeAppAdvice.isNative(request.getHeader("User-Agent"))) {
+            // In the app nobody is asked which phone they use.
+            SignupPhone inHand = phoneOf(request);
+            form.setPhone(inHand == null ? null : inHand.name());
+        }
         String ip = clientIpResolver.resolve(request);
         String network = ClientIpResolver.networkOf(ip);
         String site = ClientIpResolver.siteOf(ip);
@@ -354,11 +399,16 @@ public class AuthController {
             return "auth/register";
         }
 
-        // The user is intentionally not logged in automatically: they land on the login page and
-        // authenticate once, which also confirms the password they just chose actually works.
-        //
-        // The message covers the three cases that must read alike: active, waiting past the day's places, and an address that
-        // already had an account (scan S-026).
+        if (result.opened() && currentUserProvider.find().isEmpty()) {
+            try {
+                signInAtSignUp.enter(form.getEmail().strip(), request, response);
+                return null;
+            } catch (AuthenticationException notIn) {
+                // The account is there: the sign-in page lets them in with what they have just written.
+                return "redirect:/login?registered";
+            }
+        }
+        // One sentence for a new account that waits and for an address that already had one (scan S-026).
         return "redirect:/login?registered";
     }
 }

@@ -110,7 +110,7 @@ class TheStoryColoursAreTheAppsTest {
     /** Il blocco di una tavolozza: il rosa sta in :root, le altre in :root[data-accent="…"]. */
     private static String blocco(String css, Accent tavolozza) {
         int inizio = tavolozza == Accent.PINK ? css.indexOf(":root {")
-                : css.indexOf(":root[data-accent=\"" + tavolozza.id() + "\"],\n");
+                : css.indexOf(":root[data-accent=\"" + tavolozza.id() + "\"] {\n");
         assertThat(inizio).as("il blocco di " + tavolozza.id()).isNotNegative();
         return css.substring(inizio, css.indexOf("\n}", inizio));
     }

@@ -30,6 +30,7 @@ import app.myono.dto.ProfileForm;
 import app.myono.model.Experience;
 import app.myono.model.OnboardingStep;
 import app.myono.model.Sex;
+import app.myono.model.SignupPhone;
 import app.myono.model.SportType;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
@@ -148,7 +149,34 @@ public class OnboardingController {
         }
         // The stored language, applied: the rest of the setup answers in the language of the account.
         locales.setLocale(request, response, users.getPreferredLanguage(user.id()).toLocale());
+        // The sports said at sign-up are not asked again: the setup ends here (31/12).
+        if (onboarding.isAnswered(user.id(), OnboardingStep.SPORTS)) {
+            return onboarding.close(user.id()) ? INSIDE : "redirect:/welcome";
+        }
         return forward(user.id(), OnboardingStep.BODY);
+    }
+
+    /** «Sei dentro.», the page after the setup of who signed up in the browser. */
+    private static final String INSIDE = "redirect:/welcome/dentro";
+
+    /**
+     * «Sei dentro.» (31/12): how the app for their phone arrives, and the first thing to do meanwhile. In the app itself, and
+     * for who never said a phone, there is nothing to announce: the Home.
+     */
+    @GetMapping("/welcome/dentro")
+    public String inside(HttpServletRequest request, Model model) {
+        UUID userId = currentUser.get().id();
+        if (onboarding.isOpen(userId)) {
+            return "redirect:/welcome";
+        }
+        SignupPhone phone = users.signupPhoneOf(userId);
+        if (phone == null || NativeAppAdvice.isNative(request.getHeader("User-Agent"))) {
+            return "redirect:/dashboard";
+        }
+        model.addAttribute("phone", phone.name().toLowerCase(java.util.Locale.ROOT));
+        model.addAttribute("duringSetup", true);
+        model.addAttribute("footerHidden", true);
+        return "onboarding/dentro";
     }
 
     /**
@@ -220,8 +248,11 @@ public class OnboardingController {
 
     /** Everything a screen needs to draw itself. The two forms are already in the model, seeded or as they were typed. */
     private String render(OnboardingStep step, Model model) {
-        model.addAttribute("stepNumber", step.ordinal() + 1);
-        model.addAttribute("stepCount", OnboardingStep.values().length);
+        // One screen is all that is left when the sports were said at the sign-up (31/12): no bars to count.
+        if (step != OnboardingStep.BODY || !onboarding.isAnswered(currentUser.get().id(), OnboardingStep.SPORTS)) {
+            model.addAttribute("stepNumber", step.ordinal() + 1);
+            model.addAttribute("stepCount", OnboardingStep.values().length);
+        }
         model.addAttribute("backTo", step.previous().map(before -> "/welcome/" + before.id()).orElse(null));
         // The shell draws neither the bottom bar nor the footer: the setup is one road, with its command at the end of it.
         model.addAttribute("duringSetup", true);

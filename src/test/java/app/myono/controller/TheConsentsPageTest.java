@@ -111,9 +111,9 @@ class TheConsentsPageTest {
     @DisplayName("con la novità del battito, la frase in cima e nessun «Fatto» da toccare; senza, niente")
     void theNewsIsSaidAtTheTop() {
         String withNews = page(Set.of("main"), model -> model.setVariable("phoneReadsNews", true));
-        assertThat(withNews).contains("c&#39;è la riga «Battito a riposo e HRV»").doesNotContain("consensi/novita");
+        assertThat(withNews).contains("c&#39;è la riga «Battito a riposo e HRV»").doesNotContain("href=\"/consensi/novita");
         String without = page(Set.of("main"), model -> { });
-        assertThat(without).doesNotContain("consensi/novita").doesNotContain("Battito a riposo e HRV»");
+        assertThat(without).doesNotContain("href=\"/consensi/novita").doesNotContain("Battito a riposo e HRV»");
     }
 
     /**
@@ -336,7 +336,7 @@ class TheConsentsPageTest {
         return render("user/consents", Set.of("main"), model -> {
             model.setVariable("rows", List.of());
             model.setVariable("back", "/connections#salute");
-            model.setVariable("account", new UserService.AccountConsent(GIVEN, "1.47", consentAt, answeredAt));
+            model.setVariable("account", new UserService.AccountConsent(GIVEN, "1.47", consentAt, answeredAt, null));
             model.setVariable("policyVersion", "1.47");
             model.setVariable("nativeApp", false);
             model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));

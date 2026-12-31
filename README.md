@@ -18,7 +18,7 @@ production deployment configuration.
 
 Myono is in beta: anyone of 16 or older can register, and the first ten accounts of the day are in at once (since 31/12,
 `SIGNUP_DAILY_LIMIT`). Past them a new account is created `PENDING` and cannot sign in until `users.account_status` is set to
-`ACTIVE`. The sign-up page says so before the form, and a pending account that signs in with the right password is told it is
+`ACTIVE`. The page after the sign-up says so, and a pending account that signs in with the right password is told it is
 waiting. An admin (`ADMIN_ACCOUNTS`) lets it in from the «Utenti» page of the side menu, which
 also sets the plan of each account (since 22/11); see [`OPERAZIONI.md` §1.1](OPERAZIONI.md) for that and the SQL fallback.
 

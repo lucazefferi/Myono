@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--
+  «Sei dentro.» (31/12): the end of the entrance for who signed up in the browser. How the app for their phone arrives, and the
+  first thing to do while waiting. In the app itself the setup ends on the Home (OnboardingController.inside).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{inside.heading}">You are in.</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" th:text="#{inside.heading}">You are in.</h1>
+        </th:block>
+        <div class="step-body inside">
+            <div th:replace="~{fragments/install-guide :: arrives(${phone})}"></div>
+            <p class="inside-line" th:text="#{inside.line}">Meanwhile you can start from here, in the browser.</p>
+            <a class="btn btn-primary btn-block inside-go" th:href="@{/piani/nuovo}" th:text="#{inside.plan}">Create a plan</a>
+            <a class="btn btn-secondary btn-block inside-go" th:href="@{/plans/new(strada='foto')} + '#foto'"
+               th:text="#{inside.photo}">I already have a schedule: I photograph it</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

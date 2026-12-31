@@ -163,7 +163,7 @@ class ASessionOpensOnlyWhereItIsCountedIT extends DatabaseIntegrationTestBase {
     @DisplayName("una registrazione senza gettone torna con i campi, senza sessione, e il secondo invio passa il gettone")
     void aStaleSignUpComesBackAndTheSecondTryPasses() throws Exception {
         HttpResponse<String> refused = send(form("/register", null, "email", "giulia@example.com",
-                "displayName", "Giulia Rossi", "birthDate", "1990-01-01", "preferredAccent", "atomic",
+                "displayName", "Giulia Rossi", "birthDate", "1990-01-01", "confirmEmail", "giulia@example.com",
                 "password", PASSWORD, "confirmPassword", PASSWORD, "privacyAccepted", "true", "healthConsent", "true")
                 .header("Sec-Fetch-Site", "same-origin").header("Accept-Language", "it"));
 

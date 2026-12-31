@@ -54,7 +54,7 @@ class ContrastTest {
     private static Map<String, String> palette(Accent accent) throws IOException {
         Map<String, String> tokens = new LinkedHashMap<>(tokens(":root {"));
         if (accent != Accent.DEFAULT) {
-            tokens.putAll(tokens(":root[data-accent=\"" + accent.id() + "\"],"));
+            tokens.putAll(tokens(":root[data-accent=\"" + accent.id() + "\"] {"));
         }
         return tokens;
     }

@@ -4,7 +4,6 @@ package app.myono.service;
 
 import app.myono.dto.RegistrationForm;
 import app.myono.model.AccountAge;
-import app.myono.model.Accent;
 import app.myono.dto.RegistrationResult;
 import app.myono.security.PasswordPolicy;
 
@@ -34,15 +33,14 @@ import org.springframework.stereotype.Service;
  * generic failure, which was generic only in its wording: a failure after a valid form can only mean
  * one thing. The operator still sees it in the security log.
  *
- * <p>No email verification in the MVP: it would need an SMTP provider, templates and recovery flows
- * for little value with a small invite-only user base. Every account starts {@code PENDING}
- * ({@code users.account_status}, V70) and is activated by hand; the link in a confirmation email would
- * write the same column, so adding it later will not touch the schema.
+ * <p>No confirmation email (31/12, Davide): the address is asked twice instead. A new account opens by itself up to the day's
+ * places ({@link SelfActivation}); past them it is {@code PENDING} and an admin activates it.
  */
 @Service
 public class RegistrationService {
 
     private static final Logger securityLog = LoggerFactory.getLogger("SECURITY");
+    private static final Logger log = LoggerFactory.getLogger(RegistrationService.class);
 
 
     private final UserService users;
@@ -62,7 +60,7 @@ public class RegistrationService {
     }
 
     /**
-     * Why this form cannot become an account, or null: the passwords that differ, an age under sixteen, a
+     * Why this form cannot become an account, or null: the addresses or the passwords that differ, an age under sixteen, a
      * password the policy refuses. Nothing here reads the database, computes a hash or says anything about
      * any address, which is why the controller asks it <b>before</b> the network's hourly bucket (taglio 10,
      * D4, 27/09): three typing mistakes spent the hour of a whole family's network, and the fourth form - the
@@ -73,6 +71,9 @@ public class RegistrationService {
      * the refusal is counted.
      */
     public String refusal(RegistrationForm form) {
+        if (!form.isEmailConfirmed()) {
+            return "registration.failed.email-mismatch";
+        }
         if (!form.isPasswordConfirmed()) {
             return "registration.failed.password-mismatch";
         }
@@ -155,14 +156,10 @@ public class RegistrationService {
                     hash,
                     form.getDisplayName(),
                     Instant.now(),
-                    // Il colore scelto sul form, convalidato contro l'enum: un valore inventato a
-                    // mano diventa il rosa e non un account rifiutato. Non e' una preferenza che
-                    // possa essere sbagliata, e non e' il caso di far fallire una registrazione
-                    // per un colore.
-                    Accent.fromIdOrDefault(form.getPreferredAccent()),
                     form.getBirthDate());
             securityLog.info("New account registered userId={} status={}", created.id(), created.status());
-            return RegistrationResult.ok();
+            keepTheAnswers(created.id(), form);
+            return created.status().canSignIn() ? RegistrationResult.entered() : RegistrationResult.ok();
 
         } catch (DataIntegrityViolationException e) {
             // Two signups for the same email raced each other. The unique index is the only place
@@ -170,6 +167,18 @@ public class RegistrationService {
             // gets the same answer.
             securityLog.info("Registration lost a race against a concurrent signup");
             return RegistrationResult.ok();
+        }
+    }
+
+    /**
+     * The sports, the phone and the news, after the account: the setup asks the sports again when they are not there, so losing
+     * them is never a reason to refuse an account that exists.
+     */
+    private void keepTheAnswers(UUID userId, RegistrationForm form) {
+        try {
+            users.keepSignUpAnswers(userId, form.answers());
+        } catch (RuntimeException notKept) {
+            log.warn("The answers of the sign-up were not kept, userId={}", userId, notKept);
         }
     }
 }

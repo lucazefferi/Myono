@@ -255,7 +255,14 @@ informativo senza vendor lock-in.
   dice il server sotto il campo.
   > **[v4.941] (2026-12-31)** **Chi si iscrive entra subito**, fino a dieci account al giorno (`SelfActivation`, V311): il posto
   > si prende insieme all'account, e gli altri restano in attesa di «Attiva». L'email di un admin non si attiva mai da sola. La
-  > pagina lo dice prima dei campi (*fino alla v4.940 «attiviamo gli account a mano»*). DECISIONI 2026-12-31 (2).
+  > pagina lo dice prima dei campi (*fino alla v4.940 «attiviamo gli account a mano»*; **[v4.942]** lo dicono le condizioni e l'avviso dopo l'invio). DECISIONI 2026-12-31 (2).
+  > **[v4.942] (2026-12-31)** **L'iscrizione è una schermata alla volta** (`auth/register.html`, `signup.js`), un modulo solo: la
+  > promessa con la settimana che si sposta (saltata dalla vetrina, `?passo=sport`), gli sport, l'account con email e password
+  > scritte due volte e l'occhio, il telefono (non chiesto nell'app), le condizioni. Nessuna email di conferma. Un account nuovo e
+  > attivo **è dentro subito** (`SignInAtSignUp`, *fino alla v4.941 si andava all'accesso*); gli sport già detti non si chiedono di
+  > nuovo, e dopo «Chi sei?» c'è «Sei dentro.» (`/welcome/dentro`) con cosa arriva al telefono; nell'app, la Home. Guide pubbliche
+  > `/guida/iphone` e `/guida/android`. Il colore non si sceglie più qui. «Novità sulla beta» è un consenso facoltativo, in «I tuoi
+  > consensi» (`news_consent_at`, V312). DECISIONI 2026-12-31 (3).
 
   > **[v4.73] (2026-09-27)** Superata su «il controllo sta in `RegistrationService`»: la regola
   > dei sedici anni sta in `AccountAge`, con l'oggi del servizio, e la chiede anche

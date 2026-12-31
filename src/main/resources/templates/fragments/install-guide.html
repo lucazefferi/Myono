@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+  «Guida per l'installazione dell'app mobile» (31/12): how the app arrives on each phone, and the five steps to install it. Used by
+  the sign-up, by «Sei dentro.» and by the two public pages (guide/install).
+
+  The screens beside the steps are drawn, and say so: they are the words and the commands one meets, not photographs of Apple's
+  and Android's screens. Only the command to press is lit. The drawings are for the eye: the step says it in words.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/* What arrives, and the way to the guide. The code and the file are sent by hand (OPERAZIONI.md): the app sends no email. */-->
+<div class="card install-arrives" th:fragment="arrives(phone)">
+    <p class="install-arrives-h" th:text="#{'install.' + ${phone} + '.arrives'}">You receive an invitation code by email</p>
+    <p th:text="#{'install.' + ${phone} + '.why'}">It installs Myono with TestFlight.</p>
+    <a class="install-link" target="_blank" rel="noopener" th:href="@{'/guida/' + ${phone}}" th:attr="data-signup-guide-open=${phone}"
+       th:text="#{install.guide}">Guide to installing the mobile app</a>
+</div>
+
+<div class="install-guide" th:fragment="steps(phone)">
+    <ol class="install-steps">
+        <li class="card" th:each="n : ${#numbers.sequence(1, 5)}">
+            <b th:text="#{'guide.' + ${phone} + '.' + ${n}}">Open the invitation</b>
+            <span th:text="#{'guide.' + ${phone} + '.' + ${n} + '.text'}">It comes from TestFlight.</span>
+            <figure class="install-shot" aria-hidden="true" th:if="${n < 5}" th:classappend="${phone == 'android'} ? 'is-android'">
+                <div class="install-screen" th:switch="${phone + n}">
+                    <th:block th:case="'iphone1'">
+                        <p class="install-t" th:text="#{guide.iphone.shot.invite}">Your invitation to Myono</p>
+                        <p th:text="#{guide.iphone.shot.useCode}">Use this code in TestFlight.</p>
+                        <p class="install-field is-hit">AB12CD34</p>
+                    </th:block>
+                    <div class="install-row" th:case="'iphone2'">
+                        <i class="install-app"></i><p><span class="install-t">TestFlight</span><br>Apple</p>
+                        <i class="install-hit" th:text="#{guide.iphone.shot.get}">Get</i>
+                    </div>
+                    <th:block th:case="'iphone3'">
+                        <div class="install-row"><p class="install-t">App</p><i class="install-hit" th:text="#{guide.iphone.shot.redeem}">Redeem</i></div>
+                        <p class="install-field" th:text="#{guide.iphone.shot.code}">Invitation code</p>
+                    </th:block>
+                    <div class="install-row" th:case="'iphone4'">
+                        <i class="install-app is-myono"></i><p><span class="install-t">Myono</span><br><span th:text="#{guide.iphone.shot.beta}">Beta version</span></p>
+                        <i class="install-hit" th:text="#{guide.shot.install}">Install</i>
+                    </div>
+                    <th:block th:case="'android1'">
+                        <p class="install-t" th:text="#{guide.android.shot.ready}">Myono is ready for your phone</p>
+                        <p th:text="#{guide.android.shot.press}">Tap the button to download the app.</p>
+                        <i class="install-hit" th:text="#{guide.android.shot.download}">Download Myono</i>
+                    </th:block>
+                    <th:block th:case="'android2'">
+                        <p class="install-t" th:text="#{guide.android.shot.harmful}">File might be harmful</p>
+                        <p th:text="#{guide.android.shot.anyway}">Download myono.apk anyway?</p>
+                        <div class="install-row is-end"><span th:text="#{guide.shot.cancel}">Cancel</span><i class="install-hit" th:text="#{guide.android.shot.downloadAnyway}">Download anyway</i></div>
+                    </th:block>
+                    <th:block th:case="'android3'">
+                        <p class="install-t" th:text="#{guide.android.shot.unknown}">Install unknown apps</p>
+                        <div class="install-row"><p th:text="#{guide.android.shot.allow}">Allow from this source</p><i class="install-switch"></i></div>
+                    </th:block>
+                    <th:block th:case="'android4'">
+                        <div class="install-row"><i class="install-app is-myono"></i><p class="install-t">Myono</p></div>
+                        <p th:text="#{guide.android.shot.ask}">Do you want to install this app?</p>
+                        <div class="install-row is-end"><span th:text="#{guide.shot.cancel}">Cancel</span><i class="install-hit" th:text="#{guide.shot.install}">Install</i></div>
+                    </th:block>
+                </div>
+                <figcaption th:text="#{guide.shot.caption}">A drawing</figcaption>
+            </figure>
+        </li>
+    </ol>
+    <p class="install-foot" th:text="#{'guide.' + ${phone} + '.foot'}">Can't find the email? Look in spam.</p>
+</div>
+
+</body>
+</html>

@@ -41,7 +41,7 @@ class ARefusalIsInViewTest {
         String page = new AuthPages().register(Map.of());
 
         assertThat(OnboardingPages.field(page, "privacyAccepted")).contains("required")
-                .contains("data-missing-message=\"Devi accettare l&#39;informativa sulla privacy.\"");
+                .contains("data-missing-message=\"Devi accettare le condizioni e l&#39;informativa sulla privacy.\"");
         assertThat(OnboardingPages.field(page, "healthConsent")).contains("required")
                 .contains("data-missing-message=\"Senza questo consenso non possiamo aprire l&#39;account: "
                         + "Myono lavora con dati di salute.\"");

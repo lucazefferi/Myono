@@ -143,27 +143,6 @@ class AccentTest {
                 .containsIgnoringCase("--accent-base: #5f2cff;").containsIgnoringCase("--accent-2: #dff6ff;");
     }
 
-    /**
-     * And the same palette is reachable before anybody has an account.
-     *
-     * <p>The vetrina and the registration form have no athlete to read a preference from, so they cannot carry
-     * {@code data-accent}: they use a group of radios and {@code :has()} instead. This reads both rules and compares them.
-     */
-    @ParameterizedTest
-    @DisplayName("the same palette is reachable from the public pages, with the same values")
-    @EnumSource(Accent.class)
-    void isPickableBeforeSigningUp(Accent accent) throws IOException {
-        String css = Files.readString(STYLESHEET, StandardCharsets.UTF_8);
-        if (accent == Accent.DEFAULT) {
-            assertThat(css).as("the default is :root: its radio needs no rule of its own")
-                    .doesNotContain(":root:has(.accent-pick[value=\"" + accent.id() + "\"]:checked) {");
-            return;
-        }
-        String signedIn = ":root[data-accent=\"" + accent.id() + "\"],\n:root:has(.accent-pick[value=\"" + accent.id() + "\"]:checked) {";
-        assertThat(css).as("the public radio and the signed-in attribute are one rule, so they cannot drift: " + accent)
-                .contains(signedIn);
-    }
-
     /** The declarations of the rule that starts with this selector. */
     private static String valuesOf(String css, String selector) {
         int at = css.indexOf(selector);

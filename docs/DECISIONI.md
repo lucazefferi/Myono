@@ -1538,6 +1538,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (18) — «Indietro» torna al passo di prima, con le risposte già scritte
 - 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
 - 2026-12-31 (2) — Chi si iscrive entra subito, fino a dieci al giorno, e gli admin lo vedono finché non dicono «OK»
+- 2026-12-31 (3) — L'iscrizione è una schermata alla volta, senza conferma dell'email, e finisce dentro l'app
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -67281,3 +67282,37 @@ cima, fra i nuovi.
 possono riempire la giornata: costano al più dieci prove, e si vedono.
 
 Prove: `SignUpsActivateThemselvesIT`, `TheAdminPagesQueriesIT.theUsersPage`.
+
+## 2026-12-31 (3) — L'iscrizione è una schermata alla volta, senza conferma dell'email, e finisce dentro l'app
+
+Davide, sul mock dell'ingresso leggero: *«Ok implementa»*. Prima la registrazione era una pagina lunga che non mostrava niente dell'app, e
+finita quella bisognava ancora fare l'accesso.
+
+**Un modulo solo, una schermata alla volta** (`auth/register.html`, `signup.js`): la promessa con la settimana che si sposta, gli sport,
+l'account, il telefono, le condizioni. Dalla vetrina si salta la promessa (`/register?passo=sport`). Niente si scrive fino ad «Attiva il mio
+account», e niente si tiene nel browser: per questo non è `steps.js`, che ricorda le risposte e qui avrebbe tenuto due password. Un rifiuto
+riapre l'account, dove le password vanno riscritte. Senza script le domande sono tutte in pagina e il modulo si manda come sempre.
+
+**Email due volte, nessuna email di conferma** (*«senza conferma sulla mail»*): scritta male, l'app non saprebbe dove mandare l'invito. Le
+password hanno l'occhio (*«mettere [...] occhio per vedere/censurare password»*); all'invio il campo torna coperto.
+
+**Finita l'iscrizione si è dentro** (`SignInAtSignUp`), con gli stessi pezzi dell'accesso: sessione nuova, contata fra le tre dell'account, gettone
+nuovo. Solo un account nuovo e attivo; chi resta in attesa va all'accesso con la frase di prima.
+
+**Il prezzo: riapre in parte S-026.** Un indirizzo già iscritto non entra e finisce all'accesso, quindi chi prova l'email di un altro capisce che ha
+un account. Lo accettiamo finché non c'è la conferma via email, che è l'unico modo di dare la stessa risposta a tutti. Restano i tre invii
+all'ora per rete e il controllo di Cloudflare. A Luca la conferma, prima di unire.
+
+**Gli sport detti all'iscrizione non si richiedono**: dopo «Chi sei?» la configurazione è finita. «Altro» chiede il nome, Calisthenics è la
+palestra con il suo luogo, come in «Crea nuova scheda». Il livello resta non detto.
+
+**Il telefono serve a mandare l'app giusta**, e quello in mano è già scelto; dentro l'app non si chiede. «Sei dentro.» e la guida
+(`/guida/iphone`, `/guida/android`, pubbliche) dicono che arriva un codice di TestFlight o l'APK: **li manda una persona**, l'app non manda
+email (OPERAZIONI §1.1). Le schermate della guida sono disegni, e lo dicono, finché non ci sono quelle vere.
+
+**Le novità della beta sono un consenso a parte** (`users.news_consent_at`, V312), mai spuntato da noi, che si cambia in «I tuoi consensi».
+Informativa 1.49, termini 1.5.
+
+**Tolto**: il colore scelto alla registrazione, con il suo campo e le sue regole; si sceglie dentro, e la pagina è sempre nei colori del marchio.
+
+Prove: `SignUpsActivateThemselvesIT`, `TheSignUpReadsLikeTheMockTest`, `TheEntranceEndsInsideTest`, `signup.test.mjs`.

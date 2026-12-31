@@ -21,7 +21,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import app.myono.model.Accent;
 import app.myono.DatabaseIntegrationTestBase;
 import app.myono.RequiresDocker;
 import app.myono.dto.ActivityFilter;
@@ -192,7 +191,6 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
                 passwordEncoder.encode("correct horse battery staple"),
                 name,
                 Instant.now(),
-                Accent.DEFAULT,
                 LocalDate.of(1990, 4, 2)).id();
     }
 
