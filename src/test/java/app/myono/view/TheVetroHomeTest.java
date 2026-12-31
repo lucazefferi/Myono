@@ -277,20 +277,24 @@ class TheVetroHomeTest {
     }
 
     @Test
-    @DisplayName("la scala del carico ha cinque colori pieni, gli stessi in ogni tavolozza; il radar gira solo per chi non ha chiesto meno movimento")
+    @DisplayName("la scala del carico ha cinque colori pieni scritti da ogni tavolozza; il radar gira solo per chi non ha chiesto meno movimento")
     void theScaleAndTheRadar() throws Exception {
         Cascade css = Cascade.app();
-        List<String> colours = List.of("#35c4ff", "#7f9dff", "#b57dff", "#ff62cb", "#ff009f");
-        assertThat(colours).hasSize(RecoveryFigure.STEPS);
-        for (String palette : List.of("pink", "atomic", "chrome", "neon", "tiffany")) {
-            for (int step = 1; step <= RecoveryFigure.STEPS; step++) {
-                List<Cascade.El> muscle = Cascade.chain("html[data-style=galassia][data-accent=" + palette + "]", "body", "svg",
-                        "path.recovery-load.is-load-" + step);
-                assertThat(css.winner(muscle, "fill", Cascade.Context.PHONE).value()).as(palette + ", colore " + step)
-                        .isEqualTo(colours.get(step - 1));
-            }
+        for (int step = 1; step <= RecoveryFigure.STEPS; step++) {
+            List<Cascade.El> muscle = Cascade.chain("html[data-style=galassia]", "body", "svg", "path.recovery-load.is-load-" + step);
+            assertThat(css.winner(muscle, "fill", Cascade.Context.PHONE).value()).isEqualTo("var(--load-" + step + ")");
         }
         String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+        java.util.Set<String> scales = new java.util.HashSet<>();
+        for (String palette : List.of("", "atomic", "chrome", "neon", "tiffany")) {
+            int own = palette.isEmpty() ? sheet.indexOf("--accent-base:") : sheet.indexOf(":root[data-accent=\"" + palette + "\"] {\n");
+            String block = sheet.substring(own, sheet.indexOf("\n}", own));
+            List<String> colours = java.util.regex.Pattern.compile("--load-\\d: (#[0-9a-f]{6});").matcher(block).results()
+                    .map(m -> m.group(1)).toList();
+            assertThat(colours).as(palette).hasSize(RecoveryFigure.STEPS).doesNotHaveDuplicates();
+            assertThat(colours).as(palette + ": «fin troppo accesi», mai l'accento pieno").noneMatch(c -> block.contains("--accent-base: " + c));
+            assertThat(scales.add(colours.toString())).as(palette + ": «son tutti uguali» (Davide, 31/12)").isTrue();
+        }
         assertThat(sheet).as("il bordo bianco: un pallino rosso spariva su un muscolo carico")
                 .contains(".recovery-injury { fill: var(--danger); stroke: #fff; stroke-width: 3; }");
         assertThat(sheet).as("fermo, l'anello non si vede").containsPattern("\\.recovery-ring \\{[^}]*opacity: 0;[^}]*\\}");
