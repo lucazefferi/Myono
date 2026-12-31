@@ -51,6 +51,8 @@ def testo(f,parti,x,y,n,a=1,sc=1,bordo=9,anc='m'):   # parti: [(testo,colore)]
 def pill(f,x,y,lx,ly,c,a=1,bordo=None):
     r=ly/2; dx=np.maximum(np.abs(xx-x)-(lx/2-r),0); d=np.sqrt(dx**2+(yy-y)**2)-r; met(f,np.array(c),np.clip(.5-d*K,0,1)*a)
     if bordo: met(f,np.array(bordo),np.clip(1-np.abs(d+3)*K/2,0,1)*a)
+def riquadro(f,x,y,l,h,r,c,bordo,sp):      # riquadro con gli angoli smussati e il bordo pieno, spesso sp
+    ax,ay=np.abs(xx-x)-(l/2-r),np.abs(yy-y)-(h/2-r); d=np.sqrt(np.maximum(ax,0)**2+np.maximum(ay,0)**2)+np.minimum(np.maximum(ax,ay),0)-r; met(f,np.array(bordo),np.clip(.5-d*K,0,1)); met(f,np.array(c),np.clip(.5-(d+sp)*K,0,1))
 def segno(f,x,y,r,ok,t):
     if t<=0: return
     s=el(t)*r; c=V if ok else RO
@@ -101,9 +103,9 @@ def gambainfo(f,P,x,te,sc,c,a):  # stinco: quanto e' inclinato rispetto alla ver
     if a<=0: return
     (kx,ky),(cx,cy)=P['gin'],P['cav']; kx-=8*sc; ex,ey=kx+(cx-kx)*a,ky+(cy-ky)*a; linea(f,[(kx,ky),(ex,ey)],BI,20*sc,1,False); linea(f,[(kx,ky),(ex,ey)],c,12*sc,1,False)
     for X,Y in ((kx,ky),(ex,ey)): pill(f,X,Y,34*sc,34*sc,BI); pill(f,X,Y,22*sc,22*sc,c)
-def quota(f,x0,x1,y,c,a,sp=13):  # distanza fra corpo e piede
+def quota(f,x0,x1,y,c,a,sp=9):  # distanza fra corpo e piede
     if a<=0: return
-    x1=x0+(x1-x0)*a; linea(f,[(x0,y),(x1,y)],c,sp,1,False); linea(f,[(x0,y-24),(x0,y+24)],c,sp,1,False); linea(f,[(x1,y-24),(x1,y+24)],c,sp,1,False)
+    x1=x0+(x1-x0)*a; linea(f,[(x0,y),(x1,y)],c,sp,1,False); linea(f,[(x0,y-15),(x0,y+15)],c,sp,1,False); linea(f,[(x1,y-15),(x1,y+15)],c,sp,1,False)
 def tratt(f,x,y0,y1): [linea(f,[(x,y),(x,min(y+14,y1))],INK,7,1,False) for y in np.arange(y0,y1,27)]
 CAD=30/26
 FER=1/26                         # a corsa ferma: un disegno originale esatto, immobile
@@ -117,15 +119,15 @@ def fase1(t):                    # corre, arriva all'appoggio sulla parola, rest
 def verde():      # quando finisce il passo giusto: fermo quanto quello rosso (Davide)
     a3=g('a3')-.12; return a3+.9+(a3+.05-(w('a2',3)-.05))
 def errore1(t):                  # una figura grande: dove cade il piede, e cosa fa lo stinco
-    a2=g('a2')-.12; a3=g('a3')-.12; v1=w('a2',3); v2=w('a2',8); v3=w('a2',9); u=fase1(t); du=max(0,fase1(t+1/60)-fase1(t-1/60)); z=mo((t-a2)/.45); sc=1.62-.14*z; x=520-75*z; te=1560-150*z; m=1-mo((t-a3-.1)/.7); ok=t>a3+.9
+    a2=g('a2')-.12; a3=g('a3')-.12; v1=w('a2',3); v2=w('a2',8); v3=w('a2',9); u=fase1(t); du=max(0,fase1(t+1/60)-fase1(t-1/60)); z=mo((t-a2)/.45); sc=1.48-.12*z; x=520-60*z; te=1560-150*z; m=1-mo((t-a3-.1)/.7); ok=t>a3+.9
     f=porto(strada(u,m)*sc); scorre(f,strada(u,m)*sc,te,1-mo((t-v1+.42)/.28) if t<a3 else mo((t-a3-.04)/.16)*(1-mo((t-a3-.62)/.22)),K); s0=sc*1.1; av=ez((t-v1+.35)/.35); fermo=(v1-.05<t<a3+.05) or ok; c=V if ok else RO
     P=corri(f,u,m,x,te,sc,K,du=du)
     if av>0: tratt(f,x,P['anca'][1]+10,P['anca'][1]+10+(te-P['anca'][1])*av)
     t1=v1 if not ok else a3+.95; t2=v2 if not ok else a3+1.05
     if fermo:
-        xf=(P['tac'][0]+P['pun'][0])/2; quota(f,x,xf,te+72,c,ez((t-t1)/.3)); s=el(t-t1); s>0 and testo(f,[('LONTANO' if not ok else 'SOTTO AL BARICENTRO',c)],max(x+60,(x+xf)/2),te+138,66,sc=max(.1,s))
+        xf=(P['tac'][0]+P['pun'][0])/2; quota(f,x,xf,te+58,c,ez((t-t1)/.3)); s=el(t-t1); s>0 and testo(f,[('LONTANO' if not ok else 'SOTTO AL BARICENTRO',c)],max(x+60,(x+xf)/2),te+138,66,sc=max(.1,s))
         gambainfo(f,P,x,te,sc,c,ez((t-t2)/.3))
-        if not ok and t>v2: dolore(f,P['gin'][0]-8,P['gin'][1],math.exp(-((t-v2)%.7)*4),.62); s=el(t-v2); testo(f,[('GINOCCHIO',RO)],862,P['gin'][1]-44,44,sc=max(.1,s)); testo(f,[('QUASI DRITTO',RO)],862,P['gin'][1]+8,44,sc=max(.1,s))
+        if not ok and t>v2: dolore(f,P['gin'][0]-8,P['gin'][1],math.exp(-((t-v2)%.7)*4),.62); s=el(t-v2); testo(f,[('GINOCCHIO',RO)],838,P['gin'][1]-44,44,sc=max(.1,s)); testo(f,[('QUASI DRITTO',RO)],838,P['gin'][1]+8,44,sc=max(.1,s))
     if t>v3-.08 and not (t>a3+.05 and not ok):   # misuratore della frenata
         e=ez((t-v3+.08)/.3); v=.92*e if not ok else .92-.60*mo((t-a3-.95)/.4); testo(f,[('FRENATA',INK)],210,te+230,50,a=e); barra(f,360,te+232,560,v,RO if v>.6 else (207,102,156) if v>.42 else V,44)
     return f
@@ -133,25 +135,25 @@ def parte(): return g('x1')-.12-.40          # quando le due figure ferme ricomi
 def lerp(a,b,h): return a+(b-a)*h
 def confronto(t):                # la figura corretta si fa da parte, entra quella sbagliata; poi la camera torna su quella sbagliata che corre: nessuno stacco
     q=t-verde(); k=max(0,t-parte()); h=mo(q/.45); j=mo(k/.65); u=k*CAD; ao=1-mo(k/.25); dv=540*h+560*j; F_=[]
-    for m in (1,0):
+    for m in (1,0):              # Instagram a tutto schermo taglia 40 pixel per lato: le due figure stanno fra 60 e 1000
         if (m and dv<=1) or (not m and dv>=1079): F_.append(None); continue
         c,lab=(RO,'SBAGLIATA') if m else (V,'CORRETTA')
-        if m: x=250-540*(1-h)+180*j; TE=1310+250*j; L=1.02*(1.52/1.02)**j; sh=TERRA-TE; e=ez((q-.25)/.3)
-        else: x=lerp(445,790,h)+560*j; TE=lerp(1410,1310,h); L=1.48*(1.02/1.48)**h; sh=250*h; e=1.
+        if m: x=290-540*(1-h)+140*j; TE=1310+250*j; L=.88*(1.40/.88)**j; sh=TERRA-TE; e=ez((q-.25)/.3)
+        else: x=lerp(460,770,h)+560*j; TE=lerp(1410,1310,h); L=1.36*(.88/1.36)**h; sh=250*h; e=1.
         f=porto(strada(u,m)*L); scorre(f,strada(u,m)*L,TERRA,mo(k/.14),K,y0=640-210*j+sh); n=int(sh*K); f=np.vstack([f[n:],np.repeat(f[-1:],n,0)]) if n else f; P=corri(f,u+(0 if m else FER),m,x,TE,L,K,du=.001 if k==0 else 1); X=x+20
         if ao>0:
-            b=f; f=f.copy(); tratt(f,x,P['anca'][1]+10,TE); quota(f,x,(P['tac'][0]+P['pun'][0])/2,TE+(62 if m else lerp(72,62,h)),c,e); gambainfo(f,P,x,TE,L,c,e)
-            if m: testo(f,[('PIEDE LONTANO',c)],X,TE+130,50,a=cl(e)); testo(f,[('FRENATA',INK)],X,TE+212,42,a=cl(e)); barra(f,X-190,TE+262,380,.92*e,c,40)
+            b=f; f=f.copy(); tratt(f,x,P['anca'][1]+10,TE); quota(f,x,(P['tac'][0]+P['pun'][0])/2,TE+(48 if m else lerp(58,48,h)),c,e); gambainfo(f,P,x,TE,L,c,e)
+            if m: testo(f,[('PIEDE LONTANO',c)],X,TE+130,46,a=cl(e)); testo(f,[('FRENATA',INK)],X,TE+212,42,a=cl(e)); barra(f,X-170,TE+262,340,.92*e,c,40)
             else:
-                h<.5 and testo(f,[('SOTTO AL BARICENTRO',c)],max(x+60,x),TE+138,66,a=1-2*h); h>.5 and testo(f,[('PIEDE SOTTO',c)],X,TE+130,50,a=2*h-1)
-                testo(f,[('FRENATA',INK)],(210+345*h if h<.5 else 810-345*(1-h))+560*j,TE+(230 if h<.5 else 212),50 if h<.5 else 42,a=max(0,abs(1-2*h)*1.6-.6)); barra(f,lerp(360,620,h)+560*j,TE+lerp(232,262,h),lerp(560,380,h),.32,c,lerp(44,40,h))
-            z=el(q-.3); z>0 and (pill(f,X,572,440*z,94*z,RO if m else (222,158,12),1,BI),testo(f,[(lab,BI)],X,569,58,sc=max(.1,z),bordo=0)); segno(f,X,TE+350,40,not m,q-.5); f=b*(1-ao)+f*ao
+                h<.5 and testo(f,[('SOTTO AL BARICENTRO',c)],max(x+60,x),TE+138,66,a=1-2*h); h>.5 and testo(f,[('PIEDE SOTTO',c)],X,TE+130,46,a=2*h-1)
+                testo(f,[('FRENATA',INK)],(210+345*h if h<.5 else 790-345*(1-h))+560*j,TE+(230 if h<.5 else 212),50 if h<.5 else 42,a=max(0,abs(1-2*h)*1.6-.6)); barra(f,lerp(360,620,h)+560*j,TE+lerp(232,262,h),lerp(560,340,h),.32,c,lerp(44,40,h))
+            z=el(q-.3); z>0 and (pill(f,X,628,410*z,90*z,RO if m else (222,158,12),1,BI),testo(f,[(lab,BI)],X,625,54,sc=max(.1,z),bordo=0)); segno(f,X,TE+350,40,not m,q-.5); f=b*(1-ao)+f*ao
         F_.append(f)
     d=int(np.clip(dv*K,0,WW)); f=F_[0] if F_[0] is not None else F_[1]; f=np.array(f,np.float32)
     if F_[0] is not None and F_[1] is not None: f[:,d:]=F_[1][:,d:]; l=max(1,int(4*K)); f[:,max(0,d-l):d+l]=160
     return f
 def u0(): return (g('b1')-.12-parte())*CAD   # la fase della corsa con cui comincia il punto 2: la stessa che arriva da «Mandalo»
-def off2(): return strada(u0(),1)*1.52
+def off2(): return strada(u0(),1)*1.40
 import cadenza
 def cad2(t): return cadenza.fase(t)     # 164 e poi 180 passi veri al minuto
 def barre2(f,t):                # punto 2: +10% e i tre misuratori che cambiano sulle parole
@@ -176,7 +178,7 @@ def errore2(t,solo=False):                  # stessa velocita': impronte a terra
         if -60<d<1500 and tk>=t+.02 and tk<t+1.6: pill(f,d,te+34,78,20,GR); pill(f,d-26,te+34,30,26,GR)
     solo or corri(f,u,m,X,te,sc,K)
     batt=(u*2)%1; b=math.exp(-batt*5); c=RO if m>.5 else V; num=180 if t>=k1 else 164; s=1+.05*b
-    pill(f,835,640,340*s,250*s,BI,1,c); testo(f,[(f'{num:.0f}',INK)],835,610,130,sc=s,bordo=0); testo(f,[('PASSI AL MINUTO',INK)],835,708,28,bordo=0)
+    c=V if t>=k1 else RO; riquadro(f,840,625,280*s,280*s,52*s,BI,c,12); testo(f,[(f'{num:.0f}',INK)],840,580,112,sc=s,bordo=0); testo(f,[('PASSI',INK)],840,670,40,bordo=0); testo(f,[('AL MINUTO',INK)],840,712,34,bordo=0)
     barre2(f,t); return f
 def arrivo(t,tc):                # fase della corsa che arriva all'appoggio nell'istante tc e li' quasi si ferma
     r=tc-t; return -(r-.05)*CAD if r>.10 else -CAD*r*r/.20 if r>0 else 0.
@@ -184,9 +186,9 @@ def ginoc(): z=fotogramma(0,1,.001); return (z[2]-HX)*SG,(z[3]-SUO)*SG
 def tutta():                     # una corsa sola, dai tre errori al punto 1: parte dalla fase dell'apertura e arriva a quella del punto 1, a ritmo costante
     s1=g('s1')-.12; a2=g('a2')-.12; tc=w('h1',5)-.02; tr=w('h1',8)+.10; ua=arrivo(tr,tc)+(s1-tr)*CAD; ub=fase1(a2); d=ub-ua; c=(d-math.floor(d))+round((a2-s1)*CAD-(d-math.floor(d))); return s1,a2,ua,ub,c/(a2-s1)
 def corsa(t):
-    s1,a2,ua,ub,ri=tutta(); u=ub-(a2-t)*ri; f=porto(strada(u,1)*1.62); scorre(f,strada(u,1)*1.62,TERRA,1,K); corri(f,u,1,520,TERRA,1.62,K,du=.044); return f
+    s1,a2,ua,ub,ri=tutta(); u=ub-(a2-t)*ri; f=porto(strada(u,1)*1.48); scorre(f,strada(u,1)*1.48,TERRA,1,K); corri(f,u,1,520,TERRA,1.48,K,du=.044); return f
 def apertura(t):                 # corre su bianco come il resto, il piede cade troppo avanti, la camera va sul ginocchio che si accende
-    tc=w('h1',5)-.02; tr=w('h1',8)+.10; q=t-tc; u=arrivo(t,tc) if t<tr else arrivo(tr,tc)+(t-tr)*CAD*mo((t-tr)/.25+.35); d=mo((q+.10)/.22); z=mo((q-.02)/.40)*(1-mo((t-tr)/.45)); sc=1.74+.70*z; te=1405; gx,gy=ginoc(); x=490*(1-z)+(560-gx*sc)*z; te=te*(1-z)+(872-gy*sc)*z; s1,a2,ua,ub,ri=tutta(); gl=mo((t-s1+.30)/.30); sc+=(1.62-1.74)*gl; x+=30*gl; te+=(TERRA-1405)*gl; sb=strada(u,1)*1.74+strada(ub-(a2-s1)*ri,1)*1.62-strada(ua,1)*1.74   # alla fine la camera e' gia' quella della corsa dopo: nessuno stacco
+    tc=w('h1',5)-.02; tr=w('h1',8)+.10; q=t-tc; u=arrivo(t,tc) if t<tr else arrivo(tr,tc)+(t-tr)*CAD*mo((t-tr)/.25+.35); d=mo((q+.10)/.22); z=mo((q-.02)/.40)*(1-mo((t-tr)/.45)); sc=1.58+.72*z; te=1405; gx,gy=ginoc(); x=490*(1-z)+(560-gx*sc)*z; te=te*(1-z)+(872-gy*sc)*z; s1,a2,ua,ub,ri=tutta(); gl=mo((t-s1+.30)/.30); sc+=(1.48-1.58)*gl; x+=30*gl; te+=(TERRA-1405)*gl; sb=strada(u,1)*1.58+strada(ub-(a2-s1)*ri,1)*1.48-strada(ua,1)*1.58   # alla fine la camera e' gia' quella della corsa dopo: nessuno stacco
     mv=1-mo((q+.2)/.22)+mo((t-tr)/.3); ur=math.exp(-max(0,q)*9)*(q>=0); x+=10*ur*math.sin(t*80); f=porto(sb); scorre(f,sb,1405+(TERRA-1405)*gl,cl(mv),K)
     gl<1 and omb(f,x+60*(q>-.1),te,200,1-gl); P=corri(f,u,1,x,te,sc,K,du=.001 if tc<t<tr else .044); b=math.exp(-((q%.62)*4.5)) if q>=0 else 0
     if q>-.02: s0=1+.75*z; e=ez(q/.16); xf=(P['tac'][0]+P['pun'][0])/2; dolore(f,P['gin'][0]-8,P['gin'][1],b,.72*s0*e*(1-gl)) if gl<.97 else 0
@@ -195,11 +197,11 @@ def apertura(t):                 # corre su bianco come il resto, il piede cade 
 def mandalo(t):                  # l'amico che corre cosi': il passo lungo, senza fermarsi, e l'aeroplanino che parte
     x1=g('x1')-.12; q=t-x1; u=(t-parte())*CAD; b1=g('b1')-.12; a=b1-.60; b=b1+.32
     if t<parte()+.65: f=np.ascontiguousarray(confronto(t),dtype=np.float32)
-    elif t<a: f=porto(strada(u,1)*1.52); scorre(f,strada(u,1)*1.52,TERRA,1,K); corri(f,u,1,430,TERRA,1.52,K,du=.044)
+    elif t<a: f=porto(strada(u,1)*1.40); scorre(f,strada(u,1)*1.40,TERRA,1,K); corri(f,u,1,430,TERRA,1.40,K,du=.044)
     else:                        # la camera si allontana: stesso runner, stesso passo, e arrivano gli strumenti del punto 2
-        c=mo((t-a)/(b-a)); te=TERRA+(1085-TERRA)*c; u=u if t<b1 else cad2(t); f=porto(strada(u,1)*1.52); scorre(f,strada(u,1)*1.52,te,1,K); f2=porto(0); scorre(f2,(t-b1)*560+off2(),te,1,K,False); f=f*(1-c)+f2*c; v=mo((t-b1)/.32)
+        c=mo((t-a)/(b-a)); te=TERRA+(1085-TERRA)*c; u=u if t<b1 else cad2(t); f=porto(strada(u,1)*1.40); scorre(f,strada(u,1)*1.40,te,1,K); f2=porto(0); scorre(f2,(t-b1)*560+off2(),te,1,K,False); f=f*(1-c)+f2*c; v=mo((t-b1)/.32)
         if v>0: f=f*(1-v)+errore2(t,True)*v
-        f=np.ascontiguousarray(f,dtype=np.float32); corri(f,u,1,430-65*c,te,1.52*(.98/1.52)**c,K,du=.044)
+        f=np.ascontiguousarray(f,dtype=np.float32); corri(f,u,1,430-65*c,te,1.40*(.98/1.40)**c,K,du=.044)
     if q<=0: return f
     s=el(q-.05); v=mo((q-.75)/.8); X,Y=790+v*520,860-v*420+24*math.sin(q*5); h=175*max(.05,s)
     if v>=1: return f

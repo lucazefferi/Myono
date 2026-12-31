@@ -44,3 +44,7 @@ Tutto fra 240 e 1680 pixel, cosi' si legge anche nella griglia del profilo.
 Corsa:    copertina.py 1 uscita.jpg "GINOCCHIA *KO*|DOPO LA CORSA?"
 Palestra: copertina.py 1 uscita.jpg "PRIMA RIGA *PAROLA*|SECONDA RIGA?" figura.png x y   (ritaglio trasparente, e il punto che fa male)
 Esempio finito: copertina-corsa.jpg.
+
+BORDI: Instagram a tutto schermo taglia circa 40 pixel per lato. Figure, piedi e scritte stanno fra 60 e 1020 pixel; fuori va solo un primo piano voluto.
+Riquadri con i numeri: quadrati, angoli smussati, bordo spesso 12 nel colore del momento (riquadro in film.py), mai la pillola con il filo sottile.
+Quote sotto i piedi: linea sottile (9), stanghette corte, vicine alla suola.
