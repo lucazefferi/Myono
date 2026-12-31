@@ -33,3 +33,4 @@ Punto 3 (31/12): «Massimo dieci per cento in più della corsa più lunga negli 
 Voce (31/12): tutto il testo riletto in una volta sola con tono propositivo, che ora vale per ogni frase; il punto 3 dice «Incrementa la distanza al massimo del dieci per cento ogni trenta giorni». Il grafico resta quello dello studio: la più lunga in 30 giorni, e la prossima.
 
 cad/: il secondo reel, «164 o 180?» (solo la cadenza, notte, 20 secondi). Dalla cartella corsa: cad/voce2.py, cad/suono2.py, cad/monta2.sh uscita .5 23 (anteprima) o 1 14 (finale). La musica la batte il passo.
+La maglietta si sceglie con MAGLIA=ciano (di base) o MAGLIA=nera davanti a cad/monta2.sh.

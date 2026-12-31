@@ -3,6 +3,19 @@ import sys,os; sys.path[:0]=[os.getcwd(),os.getcwd()+'/cad']
 import film as M,numpy as np,cv2,math,subprocess
 from film import *
 from passi import *
+import gemini as G_
+NERA=os.environ.get('MAGLIA')=='nera'; MAGLIA=(lambda l:np.array([54,47,47],np.float32)*l**1.7+6) if NERA else (lambda l:np.clip(np.array([254,205,57],np.float32)*l**1.15,0,255))
+_fo=G_.fotogramma; _mc={}
+def ciano(u,m,vel=1):           # maglietta ciano (Davide): il giallo del busto cambia colore, pieghe e ombre restano
+    r=_fo(u,m,vel); k=id(r[0])
+    if k in _mc and _mc[k][0] is r[0]: return _mc[k][1]
+    z=r[0].copy(); H,S,V_=[c.astype(np.float32) for c in cv2.split(cv2.cvtColor(z[...,:3].astype(np.uint8),cv2.COLOR_BGR2HSV))]
+    q=np.clip((H-21)/4,0,1)*np.clip((47-H)/5,0,1)*np.clip((S-70)/50,0,1)*np.clip((V_-25)/25,0,1)*(G_.yy>124)*(G_.yy<450); q=cv2.GaussianBlur(q.astype(np.float32),(0,0),.6)[...,None]; l=(V_/242.)[...,None]; z[...,:3]=z[...,:3]*(1-q)+MAGLIA(l)*q
+    al=z[...,3]; mn=r[0][...,:3].min(2); b=((al>110)|(mn<np.where(G_.yy>520,175,205))).astype(np.uint8); b=np.where(G_.yy>520,cv2.morphologyEx(b,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(11,11))),cv2.morphologyEx(b,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))).astype(np.uint8); nn,lb,st,_=cv2.connectedComponentsWithStats(1-b); [b.__setitem__(lb==i,1) for i in range(1,nn) if st[i,4]<320 and st[i,1]>520]; cs,_=cv2.findContours(b,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); p=np.zeros_like(b); cv2.drawContours(p,[c for c in cs if cv2.contourArea(c)>400],-1,1,-1)     # barba, pelle chiara e suole: pieni, se no di notte lasciano passare lo sfondo
+    den=cv2.morphologyEx(((mn<212)&(p>0)).astype(np.uint8),cv2.MORPH_OPEN,np.ones((2,2),np.uint8)); suo=(b>0)&(G_.yy>520); den=cv2.GaussianBlur(np.maximum(den,suo.astype(np.uint8)).astype(np.float32),(0,0),.7); z[...,3]=np.maximum(al,np.where(p>0,den*255,al))
+    if len(_mc)>200: _mc.clear()
+    _mc[k]=(r[0],(z,)+tuple(r[1:])); return _mc[k][1]
+G_.fotogramma=ciano
 M.NOTTE=True; PK=(190,70,255); CI=(254,205,57); lp_=lambda a,b,h:a+(b-a)*h; VEL=560
 r_=np.random.default_rng(4); TL=2600; TIL=np.zeros((int(700*K),int(TL*K)),np.float32); x=0
 while x<TL-60:
