@@ -822,7 +822,6 @@
         var line = face.querySelector("svg[data-face-heart] path");
         var data = line ? line.ownerSVGElement.dataset : {};
         return line ? { kind: "heart", label: (data.label || "").toUpperCase(),
-          average: data.average || "", averageLabel: (data.averageLabel || "").toUpperCase(),
           path: new Path2D(line.getAttribute("d")),
           box: line.ownerSVGElement.getAttribute("viewBox").split(" ").map(Number) } : null;
       })(),
@@ -1007,57 +1006,58 @@
 
   /*
    * The Racing card (22/12, Luca: «Racing, al posto della carta App», «Anche le corsa e altri sport»), without a box, straight on
-   * the photo: the sport, the figure that counts large, the others in a row, and at the foot the muscles that worked
-   * most or, without them, the heart line with its average. Icon, bars and line in the palette's colour. In canvas pixels.
-   * Aligned to the right (26/12: «variante allineata a dx con attività e km a dx e sotto uguale»), the sport, the big figure, each
-   * column of the row and the heart's average end on the right edge («i dati non sono allineati tutti»); the heart line still
-   * runs left to right. Left and centre draw it to the left. No day since 26/12
-   * («Togli la data da racing»).
+   * the photo: the sport, the figure that counts large, and at the foot the heart line with time and pace beside it, or the
+   * muscles that worked most with the other figures in a row. Icon, bars and line in the palette's colour. In canvas pixels.
+   * Every word and number starts on the chosen edge, left or right (31/12, Luca: «tutti i numeri e font allineati al bordo dx o
+   * al bordo sx uguali»); the heart line still runs left to right. No day since 26/12, no average heart rate and no calories
+   * beside the line since 31/12.
    */
   /** The height of the Racing card's heart line, in canvas pixels: 80 until 26/12, when it read as a straight line. */
   var RACING_HEART_H = 128;
+  /* The room between time and pace and the heart line, and under them (31/12: «stessi margini»). */
+  var RACING_GAP = 72;
+  /* How far the slanted letters lean past their box: on the right edge a figure ends this much inside, so «km» does not stick out. */
+  var RACING_SLANT = 8;
 
   function racingCard() {
     var white = "#ffffff";
     var soft = "rgba(255, 255, 255, 0.74)";
     var accent = cardAccent();
     var hero = faccia.racing[0];
-    var row = faccia.racing.slice(1, 4);
     var muscles = faccia.muscles.slice(0, 4);
     var heart = muscles.length ? null : faccia.heart;
-    var footH = muscles.length ? 48 + Math.ceil(muscles.length / 2) * 80 : (heart ? 112 + RACING_HEART_H : 0);
+    // With the heart line, the calories go and time and pace stand beside it (31/12); without it they stay in a row.
+    var aside = heart ? faccia.racing.slice(1).filter(function (f) { return !isCalories(f); }).slice(0, 2) : [];
+    var row = heart ? [] : faccia.racing.slice(1, 4);
+    var stackW = racingStackWidth(aside);
+    var footH = muscles.length ? 48 + Math.ceil(muscles.length / 2) * 80
+      : (heart ? 34 + 2 * RACING_GAP + Math.max(RACING_HEART_H + 48, aside.length * 128 - 16) : 0);
     var w = G.W - 2 * G.MARGIN;
-    var h = 88 + (hero ? 248 : 0) + (row.length ? 168 : 0) + footH;
+    var h = 88 + (hero ? 200 : 0) + (row.length ? 168 : 0) + footH;
     var x = G.MARGIN;
     var y = q.value + 16 - h;
     scatole.info = { x: x, y: y, w: w, h: h };
     var right = allineamento === "destra";
+    var edge = right ? x + w : x;
     ctx.save();
     ctx.textBaseline = "alphabetic";
-    var titleRoom = w - 96;
-    if (right) {
-      ctx.textAlign = "right";
-      var titleW = racingWords(faccia.title.toUpperCase(), x + w, y + 64, 80, titleRoom, white, 800);
-      iconIn(faccia.img, accent, x + w - titleW - 96, y + 2, 72);
-    } else {
-      ctx.textAlign = "left";
-      iconIn(faccia.img, accent, x, y + 2, 72);
-      racingWords(faccia.title.toUpperCase(), x + 96, y + 64, 80, titleRoom, white, 800);
-    }
+    // The sport on the card's edge and the icon on its inner side, so that every word and number starts on one edge (31/12).
+    ctx.textAlign = right ? "right" : "left";
+    var titleW = racingWords(faccia.title.toUpperCase(), edge, y + 64, 80, w - 96, white, 800);
+    iconIn(faccia.img, accent, right ? edge - titleW - 96 : edge + titleW + 24, y + 2, 72);
     var top = y + 88;
     if (hero) {
-      ctx.textAlign = right ? "right" : "left";
-      racingWords(hero.label, right ? x + w : x, top + 48, 32, w, soft);
+      // No label over the big figure since 31/12 («togli distanza»): its unit says what it is.
       ctx.textAlign = "left";
-      numberWithUnit(hero.value, right ? x + w : x - 4, top + 240, 240, w, white, white, 800, RACING, right);
-      top += 248;
+      numberWithUnit(hero.value, right ? edge - RACING_SLANT : x - 4, top + 200, 240, w, white, white, 800, RACING, right);
+      top += 200;
     }
     row.forEach(function (figure, i) {
       var cx = right ? x + (i + 1) * w / 3 : x + i * w / 3;
       ctx.textAlign = right ? "right" : "left";
       racingWords(figure.label, cx, top + 72, 32, w / 3 - 24, soft);
       ctx.textAlign = "left";
-      numberWithUnit(figure.value, cx, top + 152, 88, w / 3 - 24, white, soft, 700, RACING, right);
+      numberWithUnit(figure.value, right ? cx - RACING_SLANT : cx, top + 152, 88, w / 3 - 24, white, soft, 700, RACING, right);
     });
     top += row.length ? 168 : 0;
     if (footH) {
@@ -1067,21 +1067,46 @@
     if (muscles.length) {
       racingMuscles(muscles, x, top + 48, w, accent, white, soft);
     } else if (heart) {
-      // The average under the third figure (calories), and the line in the two columns before it, taller than it was:
-      // across the whole card a workout's heart read as a straight line (26/12, Luca's sketch).
-      var third = right ? x + w : x + 2 * w / 3;
-      var lineW = heart.average ? 2 * w / 3 - 48 : w;
-      ctx.textAlign = right ? "right" : "left";
-      racingWords(heart.label, right ? x + lineW : x, top + 80, 32, lineW, soft);
-      heartLine(heart, x, top + 104, lineW, RACING_HEART_H, accent);
-      if (heart.average) {
-        racingWords(heart.averageLabel, third, top + 80, 32, w / 3 - 24, soft);
-        ctx.textAlign = "left";
-        numberWithUnit(heart.average, third, top + 160, 88, w / 3 - 24, white, soft, 700, RACING, right);
-      }
-      ctx.textAlign = "left";
+      racingHeart(heart, aside, stackW, x, top + 34 + RACING_GAP, w, right, accent, white, soft);
     }
+    ctx.textAlign = "left";
     ctx.restore();
+  }
+
+  /*
+   * The foot of the Racing card with a heart line (31/12, Luca's sketches): time over pace on the card's edge, the line in the
+   * rest with as much room between them as under them, and the line's label on the far edge, opposite the figures.
+   */
+  function racingHeart(heart, aside, stackW, x, y, w, right, accent, white, soft) {
+    var edge = right ? x + w : x;
+    var lineW = aside.length ? w - stackW - RACING_GAP : w;
+    var lineX = right || !aside.length ? x : x + stackW + RACING_GAP;
+    var tall = Math.max(RACING_HEART_H + 48, aside.length * 128 - 16);
+    ctx.textAlign = right ? "left" : "right";
+    racingWords(heart.label, right ? lineX : lineX + lineW, y + 26, 32, lineW, soft);
+    heartLine(heart, lineX, y + 48, lineW, tall - 48, accent);
+    aside.forEach(function (figure, i) {
+      var ty = y + i * 128;
+      ctx.textAlign = right ? "right" : "left";
+      racingWords(figure.label, edge, ty + 26, 32, stackW, soft);
+      ctx.textAlign = "left";
+      numberWithUnit(figure.value, right ? edge - RACING_SLANT : edge, ty + 104, 88, stackW, white, soft, 700, RACING, right);
+    });
+  }
+
+  /* How wide time and pace come out beside the heart line, in the Racing letters, capped at a third of the card. */
+  function racingStackWidth(aside) {
+    var widest = 0;
+    aside.forEach(function (figure) {
+      ctx.font = RACING.before + "700 32px " + RACING.family;
+      widest = Math.max(widest, ctx.measureText(figure.label).width, valueWidth(figure.value, 88, 700, RACING));
+    });
+    return Math.min(Math.ceil(widest), (G.W - 2 * G.MARGIN) / 3);
+  }
+
+  /* The calories, told by their unit: the server writes «712 kcal», in every language. */
+  function isCalories(figure) {
+    return / kcal$/.test(figure.value || "");
   }
 
   /* The muscles that worked most, two by two: the name, its share, and the bar under them. */
@@ -1201,15 +1226,7 @@
   function spacedLabel(text, x, y, size, room, colour) {
     var s = size;
     var spacing = 0.24;
-    function labelWidth() {
-      ctx.font = "500 " + Math.round(s) + "px Jost";
-      var total = 0;
-      for (var j = 0; j < text.length; j++) {
-        total += ctx.measureText(text[j]).width + s * spacing;
-      }
-      return total;
-    }
-    while (s > size * 0.6 && labelWidth() > room) {
+    while (s > size * 0.6 && spacedWidth(text, s) > room) {
       s -= 0.5;
     }
     ctx.fillStyle = colour;
@@ -1331,19 +1348,22 @@
     var rows = Math.ceil(values.length / cols);
     var cellW = w / cols;
     var cellH = (inRow ? look.rowH : look.cellH) * k;
+    var row = inRow ? rowCells(values, w, look) : null;
     values.forEach(function (v, i) {
-      var cx = x + (i % cols) * cellW;
+      var cx = row ? x + row.at[i] : x + (i % cols) * cellW;
       var cy = y + Math.floor(i / cols) * cellH;
+      var cw = row ? row.w[i] : cellW;
       var inset = (i % cols === 0 ? 0 : look.inset) * k;
-      spacedLabel(v.label, cx + inset, cy + look.labelAt * k, look.label * k, cellW - inset - 8 * k, look.labelColour);
-      numberWithUnit(v.value, cx + inset, cy + look.valueAt * k, (inRow ? look.rowValue : look.value) * k,
-        cellW - inset - 12 * k, look.valueColour, look.unitColour, look.weight);
+      spacedLabel(v.label, cx + inset, cy + look.labelAt * k, look.label * k * (row ? row.scale : 1), cw - inset - 8 * k,
+        look.labelColour);
+      numberWithUnit(v.value, cx + inset, cy + look.valueAt * k, (inRow ? look.rowValue * row.scale : look.value) * k,
+        cw - inset - 12 * k, look.valueColour, look.unitColour, look.weight);
       ctx.fillStyle = look.lineColour;
       if (i % cols !== 0) {
         ctx.fillRect(cx, cy + 6 * k, 2, cellH - 12 * k);
       }
       if (look.rowLines && Math.floor(i / cols) < rows) {
-        ctx.fillRect(cx + (i % cols === 0 ? 0 : 0), cy + cellH - 1, cellW, 2);
+        ctx.fillRect(cx, cy + cellH - 1, cw, 2);
       }
     });
     // The cell a grid leaves empty takes the heart line, when there is one and it is not drawn elsewhere (18/12).
@@ -1361,6 +1381,55 @@
       }
     }
     return rows * cellH;
+  }
+
+  /*
+   * The cells of a row of figures, each as wide as its label or its value needs (31/12: «Zona 4 · 147 bpm» ran off the card and
+   * «Passo medio» shrank on its own until it touched «Zona FC»). What is left over is shared out; when the row does not fit,
+   * every label and value shrinks by the same scale, so the row stays even. Returns the cells' starts, widths and the scale.
+   */
+  function rowCells(values, w, look) {
+    var k = CARD_K;
+    var need = values.map(function (v, i) {
+      var inset = (i === 0 ? 0 : look.inset) * k;
+      return inset + Math.max(spacedWidth(v.label, look.label * k) + 8 * k,
+        valueWidth(v.value, look.rowValue * k, look.weight) + 12 * k) + 8 * k;
+    });
+    var total = need.reduce(function (a, b) { return a + b; }, 0);
+    var scale = Math.min(1, w / total);
+    var spare = Math.max(0, w - total) / values.length;
+    var at = [];
+    var widths = [];
+    var from = 0;
+    need.forEach(function (n) {
+      at.push(from);
+      widths.push(n * scale + spare);
+      from += n * scale + spare;
+    });
+    return { at: at, w: widths, scale: scale };
+  }
+
+  /* How wide a label in spaced capitals comes out at this size, as spacedLabel draws it. */
+  function spacedWidth(text, size) {
+    ctx.font = "500 " + Math.round(size) + "px Jost";
+    var total = 0;
+    for (var j = 0; j < text.length; j++) {
+      total += ctx.measureText(text[j]).width + size * 0.24;
+    }
+    return total;
+  }
+
+  /* How wide a value with its unit comes out at this size, as numberWithUnit draws it (the plain letters unless told). */
+  function valueWidth(value, size, weight, letters) {
+    var type = letters || PLAIN;
+    var parts = splitUnit(value);
+    ctx.font = type.before + weight + " " + Math.round(size) + "px " + type.family;
+    var width = ctx.measureText(parts.n).width;
+    if (parts.u) {
+      ctx.font = type.before + type.unit + " " + Math.round(size * 0.42) + "px " + type.family;
+      width += size * 0.1 + ctx.measureText(parts.u).width;
+    }
+    return width;
   }
 
   /* A: black, the big figure, the figures or the heart line in the middle, the rest in a row (or two by two) under a rule. */
