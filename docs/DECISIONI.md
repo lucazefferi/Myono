@@ -1319,6 +1319,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (11) — La testata di Vetro ha la chat, i suoi comandi sono più piccoli, e la tavolozza sta nel menu laterale
 - 2026-12-24 (12) — In Vetro le tessere sono di vetro scuro, in tutte le tavolozze
 - 2026-12-24 (13) — La sagoma ha un interruttore 2D/HD, e l'account ricorda dove l'atleta l'ha lasciato
+- 2026-12-31 (5) — I muscoli hanno cinque colori fissi, gli stessi in ogni tavolozza
 - 2026-12-26 (3) — Nella carta Racing la media del battito sta sotto le calorie, e la linea è più stretta e più alta
 - 2026-12-26 (4) — In fondo alla carta Racing torna il nero sfumato, anche senza foto
 - 2026-12-26 (5) — La carta Racing si allinea anche a destra: sport e km a destra, il resto uguale
@@ -67330,3 +67331,23 @@ Ora la barra parte quattro punti sotto l'ora, come `nav.top`, e il titolo ha 24 
 prima. In orizzontale la colonna lascia il posto alla tacca.
 
 Prova: `TheIphoneStatusBarIsLeftFreeTest.theLandingBarClearsTheStatusBar`. Guardata con lo spazio dell'iPhone simulato, a 360, 393 e 430.
+
+## 2026-12-31 (5) — I muscoli hanno cinque colori fissi, gli stessi in ogni tavolozza
+
+Davide, 31/12, con le catture nelle tavolozze: *«L'unico in cui si vede qualcosa è il verde, gli altri se non sono proprio appena allenati
+i muscoli non si vedono i colori»*. La scala del 24/12 (2026-12-24 (7)) mescolava il colore di dettaglio con l'accento: fra due colori
+opposti (corallo e tiffany) la metà è grigia, e in Arancio e Viola il dettaglio è quasi bianco. Sul grigio della sagoma
+un muscolo a metà recupero spariva.
+
+*«Anziché sfumature valuta colori fissi [...] con vari gradienti per varie percentuali di carico»*: fra due mock, cinque colori scelti per ogni
+tavolozza (A) o gli stessi per tutte (B), Davide ha scelto la **B**.
+
+- Azzurro, blu, viola, rosa, magenta: uno ogni quinto di carico, contro il gruppo più carico e mai contro meno di mezzo carico, come prima.
+- Un gruppo che porta ancora qualcosa ha sempre almeno il primo colore; recuperato torna grigio.
+- Vale dove valeva la scala di prima: la Home, «Cosa ho considerato», le barre dell'elenco, la vetrina, le figure piccole delle proposte e il riepilogo
+  dell'anno, che Luca voleva «come nella carta in home» (28/12).
+- L'etichetta per i lettori di schermo diceva «in rosso»: dice i due colori veri.
+
+**Sostituisce** la scelta di Luca del 24/12, «scala da accento a dettaglio»: **da dire a Luca**. «Cosa hai allenato» tiene la sua scala, dal salvia al rosso.
+
+Prove: `RecoveryFigureTest.theScaleOfTheLoad`, `TheVetroHomeTest.theScaleAndTheRadar`. Guardata nelle cinque tavolozze.

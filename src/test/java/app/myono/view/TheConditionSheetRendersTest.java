@@ -70,7 +70,7 @@ class TheConditionSheetRendersTest {
             String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
             String sheet = page.substring(page.indexOf("id=\"condizione\""), page.indexOf("</dialog>", page.indexOf("id=\"condizione\"")));
 
-            assertThat(sheet).as(style).contains("mask=\"url(#condition-fibres-front)\"").contains("recovery-load is-load-10")
+            assertThat(sheet).as(style).contains("mask=\"url(#condition-fibres-front)\"").contains("recovery-load is-load-5")
                     .contains("recovery-pain").doesNotContain(" href=\"/img/corpo");
             assertThat(sheet.split("data-aim-x=\"\\d+\" data-aim-y=\"\\d+\"", -1)).as(style + ": una linea per strumento").hasSize(4);
             assertThat(page.split("id=\"recoveryHatch\"", -1)).as(style + ": le righe del dolore una volta sola").hasSize(2);

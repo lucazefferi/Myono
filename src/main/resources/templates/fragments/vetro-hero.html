@@ -152,7 +152,7 @@
      th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back}, picture=@{${figure.image(view, striped)}}, fibres=@{${figure.fibres(view)}},
               w=${figure.width(view, striped)}, h=${figure.height(view, striped)}"
      th:class="${striped} ? 'is-anatomy'"
-     th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
+     th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{recovery.figureLabel(${side})}">
     <mask th:if="${striped}" th:id="${name} + '-fibres-' + ${view}">
         <image x="0" y="0" th:attr="href=${hd} ? ${fibres}, data-href=${hd} ? null : ${fibres}, width=${w}, height=${h}"/>
     </mask>
