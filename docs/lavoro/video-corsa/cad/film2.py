@@ -59,7 +59,7 @@ def scena1(t,who,G,dy=0,righe=0.,male=0.):
             y=P['py']+78+94*i; s=b_ if who else a_; n=min(38,38*400*K/font(38).getlength(s)); fo=font(n).getlength(s)/K; testo(f,[(s,BI)],520+fo/2,y,n,a=e,bordo=6); pill(f,710,y+44,380,28,(70,50,58),e); v=(v1 if who else v0)*380*e; pill(f,520+max(v,28)/2,y+44,max(v,28),28,c,e)
     return f
 def mix(A,B,h): return {k:lp_(A[k],B[k],h) for k in A}
-CAP=dict(h1='TI STAI *ROVINANDO*@3|LE *GINOCCHIA*@2',b1='CADENZA *TROPPO BASSA*@3',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3',b4='*MENO CARICO*@2|E LE *GINOCCHIA*@3|*RINGRAZIANO*@1',x1='*MANDALO*@1|A CHI HA *SEMPRE*@4|MALE ALLE *GINOCCHIA*@3')
+CAP=dict(h1='STAI CORRENDO *MALE*@3',b1='CADENZA *TROPPO BASSA*@3',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3',b4='*MENO CARICO*@2|E LE *GINOCCHIA*@3|*RINGRAZIANO*@1',x1='*MANDALO*@1|A CHI *SBAGLIA*@3|LA *CADENZA*@2')
 CA2=[]
 for k,s in CAP.items():
     i=0
