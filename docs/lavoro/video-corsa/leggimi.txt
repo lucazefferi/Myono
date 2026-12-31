@@ -23,3 +23,4 @@ Anteprima 13: runner immobile mentre si mostrano le distanze; finale «Miòno ti
 Anteprima 14: apertura su bianco come il resto (il tramonto resta solo nella copertina).
 Anteprima 15: runner piu' grande nell'apertura, in copertina e nei punti 1 e 2.
 Voce finale: Giulio, lettura unica (eleven/leggi.py), frasi e tempi con eleven/taglia.py. Le anteprime avevano la voce di prova a velocita' doppia (24 kHz montati come 48): ora suono.py la converte.
+Versione finale (31/12): ginocchio misurato sulla rotula (rotula in gemini.py), rosso pieno con un solo anello che esplode; una corsa sola dai tre errori al punto 1 (corsa in film.py); fermo immagine verde lungo quanto il rosso (verde), confronto 2,5 secondi; frasi ridoppiate da sole in RIFATTE (eleven/leggi.py). Alta qualita': monta.sh uscita 1 1 17.

@@ -14,7 +14,7 @@ nv=int((T['f2'][1]+1.0-g('f1'))*SR); met(E,fl(rg.normal(0,1,nv),180,900)*np.sin(
 [(met(E,tac(900+150*i),w('s1',3+i),-17),met(E,sub(100,60,.2),w('s1',3+i),-18)) for i in range(3)]
 for k in ('s1','a1','a2','x1','b1','c1','c2','f1'): passa(g(k)-.12)
 P=lambda a,b,p,l:[met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),a+i*p,l) for i in range(int((b-a)/p))]
-P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); P(g('c1')-.1,g('c2')-.2,.42,-15); met(E,sof(.7,600,5000),w('x1',0)+.35,-17); male(w('a2',3)); male(w('a2',8)); bene(w('a3',6))
+P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); P(g('c1')-.1,g('c2')-.2,.42,-15); met(E,sof(.7,600,5000),w('x1',0)+.35,-17); male(w('a2',3)); male(w('a2',8)); bene(g('x1')-.12-2.95+.25)
 kb=w('b3',3); b_=g('b1')-.12   # il metronomo: lento, poi fitto
 for h in range(1,80):
     uh=h*.5; kf=.12+(kb-b_)*28/26; tk=b_+(uh-.12)*26/28 if uh<=kf else kb+(uh-kf)*26/30.8
