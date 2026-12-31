@@ -74,7 +74,7 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
                 "Test Athlete",
                 Instant.now(),
                 Accent.DEFAULT,
-                LocalDate.of(1990, 4, 2));
+                LocalDate.of(1990, 4, 2)).id();
     }
 
     @Test
@@ -267,7 +267,7 @@ class ImportPipelineIT extends DatabaseIntegrationTestBase {
     void aStrangersWorkoutTakesNothing() throws IOException {
         UUID stranger = users.createAccount("other-" + UUID.randomUUID() + "@example.com",
                 passwordEncoder.encode("correct horse battery staple"), "Other", Instant.now(), Accent.DEFAULT,
-                LocalDate.of(1990, 4, 2));
+                LocalDate.of(1990, 4, 2)).id();
         UUID theirs = UUID.randomUUID();
         jdbc.update("INSERT INTO activities (id, user_id, source, start_time, sport_type, duration_s)"
                 + " VALUES (?, ?, 'MANUAL', now() - interval '1 hour', 'TRAIL', 2029)", theirs, stranger);

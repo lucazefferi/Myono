@@ -58,7 +58,7 @@ class ATypoDoesNotSpendTheHourTest {
     @DisplayName("tre moduli rifiutati e poi quello giusto: l'account nasce, niente «troppi tentativi»")
     void threeTyposThenTheRightForm() {
         when(encoder.encode(any())).thenReturn("{bcrypt}x");
-        when(users.createAccount(any(), any(), any(), any(), any(), any())).thenReturn(UUID.randomUUID());
+        when(users.createAccount(any(), any(), any(), any(), any(), any())).thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
 
         assertThat(send(form(GOOD, "un'altra frase lunga", adult()))).isEqualTo("registration.failed.password-mismatch");
         assertThat(send(form(GOOD, GOOD, fifteen()))).isEqualTo("registration.failed.tooYoung");
@@ -79,6 +79,7 @@ class ATypoDoesNotSpendTheHourTest {
             binding.rejectValue("healthConsent", "validation.healthConsent.required");
             controller.register(unticked, binding, new MockHttpServletRequest(), new ExtendedModelMap());
         }
+        when(users.createAccount(any(), any(), any(), any(), any(), any())).thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
         assertThat(send(form(GOOD, GOOD, adult()))).isNull();
     }
 
@@ -131,7 +132,7 @@ class ATypoDoesNotSpendTheHourTest {
                 .thenThrow(new app.myono.exception.ServerBusyException("occupato"))
                 .thenThrow(new app.myono.exception.ServerBusyException("occupato"))
                 .thenReturn("{bcrypt}x");
-        when(users.createAccount(any(), any(), any(), any(), any(), any())).thenReturn(UUID.randomUUID());
+        when(users.createAccount(any(), any(), any(), any(), any(), any())).thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
         for (int i = 0; i < 3; i++) {
             org.assertj.core.api.Assertions.assertThatThrownBy(() -> send(form(GOOD, GOOD, adult())))
                     .isInstanceOf(app.myono.exception.ServerBusyException.class);

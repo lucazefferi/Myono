@@ -71,7 +71,7 @@ class ATakenEmailLooksLikeANewOneTest {
     void newIsCreated() {
         when(users.emailInUse(anyString())).thenReturn(false);
         when(users.createAccount(anyString(), anyString(), anyString(), any(), any(), any()))
-                .thenReturn(UUID.randomUUID());
+                .thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
 
         assertThat(registration.register(form())).isEqualTo(RegistrationResult.ok());
         verify(users).createAccount(anyString(), anyString(), anyString(), any(), any(), any());

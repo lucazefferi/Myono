@@ -52,26 +52,52 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         return id;
     }
 
+    /** An admin who has already seen everybody, whatever day the sign-ups of these tests are on. */
+    private UUID viewer() {
+        UUID id = athlete("chi-guarda", "ACTIVE", "PRO");
+        jdbc.update("UPDATE users SET users_seen_until = '2150-01-01' WHERE id = ?", id);
+        return id;
+    }
+
     @Test
-    @DisplayName("«Utenti»: in attesa prima, poi gli ultimi approvati, poi chi non ha un'approvazione; le aperture e i totali nella stessa query")
+    @DisplayName("«Utenti»: i nuovi prima, poi in attesa, poi per ultimo accesso e in fondo chi non è mai entrato; le aperture e i totali nella stessa query")
     void theUsersPage() {
         UUID pro = athlete("pro", "ACTIVE", "PRO");
         UUID free = athlete("gratuito", "ACTIVE", "FREE");
         UUID pending = athlete("attesa", "PENDING", "FREE");
-        UUID never = athlete("mai-approvato", "ACTIVE", "PRO");
-        approved(pro, FUTURE.minusSeconds(3600));
-        approved(free, FUTURE);
+        UUID never = athlete("mai-entrato", "ACTIVE", "PRO");
+        UUID fresh = athlete("nuovo", "ACTIVE", "FREE");
+        UUID freshPending = athlete("nuovo-in-attesa", "PENDING", "FREE");
+        jdbc.update("UPDATE users SET last_seen_at = NULL WHERE id = ?", never);
+        jdbc.update("UPDATE users SET last_seen_at = ? WHERE id = ?", Timestamp.from(SEEN.plusSeconds(60)), free);
         usage.countAnOpening(pro, DAY, SEEN, "WEB");
         usage.countAnOpening(pro, DAY, SEEN, "WEB");
         usage.countAnOpening(pro, DAY.minusDays(3), SEEN, "WEB");
         usage.countAnOpening(pro, DAY.minusMonths(1), SEEN, "WEB");
 
-        List<AdminUsersRepository.Row> rows = users.page(DAY, List.of(), 100_000, 0);
+        UUID me = athlete("admin", "ACTIVE", "PRO");
+        jdbc.update("UPDATE users SET users_seen_until = '2140-01-01' WHERE id = ?", me);
+        jdbc.update("UPDATE users SET created_at = '2141-01-02', signup_phone = 'IPHONE' WHERE id = ?", fresh);
+        jdbc.update("UPDATE users SET created_at = '2141-01-03' WHERE id IN (?, ?)", freshPending, me);
+
+        List<AdminUsersRepository.Row> rows = users.page(me, DAY, List.of(), 100_000, 0);
         List<UUID> order = rows.stream().map(AdminUsersRepository.Row::id).toList();
+        assertThat(order.subList(0, 2)).as("i nuovi, dal più recente, attivi o in attesa; mai chi guarda")
+                .containsExactly(freshPending, fresh);
+        assertThat(rows.stream().filter(AdminUsersRepository.Row::isNew)).hasSize(2);
+        assertThat(rows.get(1).signupPhone()).isEqualTo("IPHONE");
+        assertThat(rows.get(1).newestAt()).isEqualTo(Instant.parse(
+                jdbc.queryForObject("SELECT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')"
+                        + " FROM users WHERE id = ?", String.class, freshPending)));
         assertThat(order.indexOf(pending)).isLessThan(order.indexOf(free));
-        assertThat(order.indexOf(free)).as("l'ultimo approvato prima").isLessThan(order.indexOf(pro));
-        assertThat(order.indexOf(pro)).as("un'approvazione prima di chi non ne ha, anche se iscritto dopo")
+        assertThat(order.indexOf(free)).as("l'ultimo entrato prima").isLessThan(order.indexOf(pro));
+        assertThat(order.indexOf(pro)).as("chi non è mai entrato in fondo, anche se iscritto dopo")
                 .isLessThan(order.indexOf(never));
+
+        app.myono.dto.NewUsers news = users.newUsers(me);
+        assertThat(news.count()).isEqualTo(2);
+        assertThat(news.at()).isEqualTo(rows.get(0).newestAt());
+        jdbc.update("UPDATE users SET created_at = now() WHERE id IN (?, ?, ?)", fresh, freshPending, me);
 
         AdminUsersRepository.Row row = rows.get(order.indexOf(pro));
         assertThat(row.todayOpens()).isEqualTo(2);
@@ -81,14 +107,14 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
                 .containsExactly(Map.entry(pro, 3L));
         assertThat(users.monthOpens(List.of(pro), List.of(DAY.minusDays(2)))).containsEntry(pro, 2L);
         assertThat(row.lastSeenAt()).as("l'ultima apertura scrive l'ora dell'ultimo accesso (V247)").isEqualTo(SEEN);
-        assertThat(rows.get(order.indexOf(free)).lastSeenAt()).isNull();
+        assertThat(rows.get(order.indexOf(never)).lastSeenAt()).isNull();
         assertThat(row.email()).isEqualTo(jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class,
                 pro));
         Long pendingAll = jdbc.queryForObject("SELECT count(*) FROM users WHERE account_status = 'PENDING'", Long.class);
         Long all = jdbc.queryForObject("SELECT count(*) FROM users", Long.class);
         assertThat(row.pending()).isEqualTo(pendingAll);
         assertThat(row.pending() + row.enrolled()).isEqualTo(all);
-        assertThat(users.page(DAY, List.of(), 2, 0)).hasSize(2);
+        assertThat(users.page(viewer(), DAY, List.of(), 2, 0)).hasSize(2);
     }
 
     /**
@@ -115,7 +141,7 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         assertThat(ids("per%cento" + tag)).as("% non trova tutto").isEmpty();
         assertThat(ids("perXcento" + tag)).as("_ non è un carattere qualunque").isEmpty();
 
-        List<AdminUsersRepository.Row> found = users.page(DAY,
+        List<AdminUsersRepository.Row> found = users.page(viewer(), DAY,
                 List.of(AdminUsersRepository.containing("zefferi" + tag)), 1, 0);
         assertThat(found).hasSize(1);
         assertThat(found.get(0).matches()).as("i trovati in tutte le pagine, non in questa").isEqualTo(2);
@@ -126,7 +152,7 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
     }
 
     private List<UUID> ids(String... words) {
-        return users.page(DAY,
+        return users.page(viewer(), DAY,
                 java.util.Arrays.stream(words).map(AdminUsersRepository::containing).toList(), 100, 0).stream()
                 .map(AdminUsersRepository.Row::id).toList();
     }
@@ -241,18 +267,13 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
                 .as("l'ultimo cambio era vero: resta vuoto, cioè il mese").isNull();
     }
 
-    private void approved(UUID athlete, Instant at) {
-        jdbc.update("INSERT INTO account_changes (id, user_id, what, before_value, after_value, created_at)"
-                + " VALUES (?, ?, 'STATUS', 'PENDING', 'ACTIVE', ?)", UUID.randomUUID(), athlete, Timestamp.from(at));
-    }
-
     private void change(UUID actor, UUID target, String before, String after, Instant at) {
         jdbc.update("INSERT INTO account_changes (id, user_id, actor_id, what, before_value, after_value, created_at)"
                 + " VALUES (?, ?, ?, 'PLAN', ?, ?, ?)", UUID.randomUUID(), target, actor, before, after, Timestamp.from(at));
     }
 
     private AdminUsersRepository.Row rowOf(UUID id) {
-        return users.page(DAY, List.of(), 1000, 0).stream()
+        return users.page(viewer(), DAY, List.of(), 1000, 0).stream()
                 .filter(row -> row.id().equals(id)).findFirst().orElseThrow();
     }
 

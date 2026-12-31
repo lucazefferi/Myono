@@ -30,7 +30,8 @@
 
     <header class="page-top">
         <h1 class="page-title" th:text="#{admin.users.title}">Users</h1>
-        <p class="page-top-meta" th:text="#{admin.users.lead(${users.enrolled()}, ${users.pending()})}">9 members, 1 waiting.</p>
+        <p class="page-top-meta" th:text="#{admin.users.lead(${users.enrolled()}, ${users.pending()})} + (${users.today().ceiling() > 0}
+           ? ' ' + #{admin.users.leadToday(${users.today().taken()}, ${users.today().ceiling()})} : '')">12 members. 2 new today, at most 10.</p>
     </header>
 
     <!--/* Come funzionano i limiti (28/11: «mi serve che in alto spiega come funzionano i limiti così l'admin sa bene»; il mock
@@ -81,17 +82,42 @@
 
     <p class="alert alert-success" th:if="${deleted}" th:text="#{admin.delete.done}">Account deleted, with all its data.</p>
 
-    <p class="empty-note" th:if="${users.query() == null and users.waiting().isEmpty() and users.members().isEmpty()}"
+    <p class="empty-note" th:if="${users.query() == null and users.lines().isEmpty()}"
        th:text="#{admin.users.empty}">No accounts to show.</p>
+
+    <!--/* «Nuovi utenti» (31/12, Davide: «nuovi utenti per prima che non cambiano finché non premi un bottone "ok"»): attivi o in
+         attesa, dal più recente, uguali finché chi guarda non preme «OK, li ho visti»; ogni admin ha il suo. Senza le barre della
+         spesa: a destra il telefono detto all'iscrizione, e il piano. */-->
+    <section th:unless="${users.arrivals().isEmpty()}">
+        <h2 class="page-section-h" th:text="#{admin.users.arrivals}">New users</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row" th:each="line : ${users.arrivals()}">
+                    <a class="record-open" th:if="${line.changeable() or line.deletable()}"
+                       th:with="sheet=${line.changeable()} ? 'piano' : 'elimina'"
+                       th:href="@{/admin/utenti(p=${users.page()})} + '&' + ${sheet} + '=' + ${line.id()} + ${users.queryTail()} + '#' + ${sheet} + '-' + ${line.id()}"
+                       th:attr="data-sheet-open=${sheet} + '-' + ${line.id()}">
+                        <th:block th:insert="~{admin/users :: arrival(${line})}"></th:block>
+                    </a>
+                    <div class="record-open" th:unless="${line.changeable() or line.deletable()}">
+                        <th:block th:insert="~{admin/users :: arrival(${line})}"></th:block>
+                    </div>
+                    <th:block th:if="${line.pending()}"><th:block th:insert="~{admin/users :: activation(${line})}"></th:block></th:block>
+                </li>
+            </ul>
+            <form method="post" class="admin-seen-all" th:if="${users.seenUntil() != null}" th:action="@{/admin/utenti/visti}">
+                <input type="hidden" name="fino" th:value="${users.seenUntil()}">
+                <button class="btn btn-primary btn-block" type="submit" th:text="#{admin.users.seenAll}">OK, I have seen them</button>
+            </form>
+        </div>
+    </section>
 
     <section th:unless="${users.waiting().isEmpty()}">
         <h2 class="page-section-h" th:text="#{admin.users.waiting}">Waiting</h2>
         <div class="card profile-rows">
             <ul class="record-list">
                 <li class="record-tile body-row" th:each="line : ${users.waiting()}"
-                    th:with="joined=${line.daysSinceJoined() == 0} ? #{admin.users.joinedToday}
-                                    : (${line.daysSinceJoined() == 1} ? #{admin.users.joinedYesterday}
-                                    : #{admin.users.joinedDaysAgo(${line.daysSinceJoined()})})">
+                    th:with="joined=~{admin/users :: joined(${line})}">
                     <!--/* Chi e' in attesa non ha il foglio del piano: la riga porta a quello di «Elimina l'account». */-->
                     <a class="record-open" th:if="${line.deletable()}"
                        th:href="@{/admin/utenti(p=${users.page()}, elimina=${line.id()})} + ${users.queryTail()} + '#elimina-' + ${line.id()}"
@@ -99,26 +125,17 @@
                         <span class="record-head">
                             <span class="record-what" th:text="${line.name()}">Paolo M.</span>
                             <span class="record-sub admin-email" th:text="${line.email()}">paolo@example.com</span>
-                            <span class="record-sub" th:text="${joined}">Joined yesterday</span>
+                            <span class="record-sub" th:insert="${joined}">Joined yesterday</span>
                         </span>
                     </a>
                     <div class="record-open" th:unless="${line.deletable()}">
                         <span class="record-head">
                             <span class="record-what" th:text="${line.name()}">Paolo M.</span>
                             <span class="record-sub admin-email" th:text="${line.email()}">paolo@example.com</span>
-                            <span class="record-sub" th:text="${joined}">Joined yesterday</span>
+                            <span class="record-sub" th:insert="${joined}">Joined yesterday</span>
                         </span>
                     </div>
-                    <!--/* Un account con l'email di un admin non si attiva da qui (Luca, 22/11): la registrazione non verifica
-                         l'email, e il server lo rifiuta comunque (AdminUsers.activate). Si attiva con un comando SQL. */-->
-                    <span class="record-state" th:if="${line.adminEmail()}"
-                          th:text="#{admin.users.adminEmail}">Admin email: activated only by hand</span>
-                    <form class="record-erase" method="post" th:unless="${line.adminEmail()}"
-                          th:action="@{'/admin/utenti/' + ${line.id()} + '/attiva'}">
-                        <input type="hidden" name="p" th:value="${users.page()}">
-                        <input type="hidden" name="q" th:if="${users.query() != null}" th:value="${users.query()}">
-                        <button class="btn btn-primary btn-small" type="submit" th:text="#{admin.users.activate}">Activate</button>
-                    </form>
+                    <th:block th:insert="~{admin/users :: activation(${line})}"></th:block>
                 </li>
             </ul>
         </div>
@@ -137,6 +154,7 @@
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Marco R.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">marco@example.com</span>
+                                <th:block th:insert="~{fragments/admin-figures :: seen(${line})}"></th:block>
                             </span>
                             <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
                                   th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">iPhone</span><span th:text="${state}">Pro</span></span>
@@ -149,6 +167,7 @@
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Sara B.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">sara@example.com</span>
+                                <th:block th:insert="~{fragments/admin-figures :: seen(${line})}"></th:block>
                             </span>
                             <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
                                   th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">iPhone</span><span th:text="${state}">Sospeso</span></span>
@@ -158,6 +177,7 @@
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Davide R.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">davide@example.com</span>
+                                <th:block th:insert="~{fragments/admin-figures :: seen(${line})}"></th:block>
                             </span>
                             <span class="record-state"><span class="admin-device" th:if="${line.seenOn() != null}"
                                   th:text="#{'admin.users.seenOn.' + ${line.seenOn()}}">iPhone</span><span th:text="${state}">Senza limiti</span></span>
@@ -286,5 +306,37 @@
         </form>
     </dialog>
 </main>
+
+<!--/* A new user's row: name, email, when they signed up, the phone they said and the plan (31/12). */-->
+<th:block th:fragment="arrival(line)" th:with="device=${line.phone() ?: line.seenOn()}">
+    <span class="record-head">
+        <span class="record-what" th:text="${line.name()}">Giulia R.</span>
+        <span class="record-sub admin-email" th:text="${line.email()}">giulia@example.com</span>
+        <span class="record-sub"><th:block th:insert="~{admin/users :: joined(${line})}"></th:block></span>
+        <!--/* A waiting row has «Attiva» at its right: the phone goes under the date, or the date was cut at 360. */-->
+        <span class="record-sub" th:if="${line.pending() and device != null}" th:text="#{${'admin.users.seenOn.' + device}}">iPhone</span>
+    </span>
+    <span class="record-state" th:unless="${line.pending()}"><span class="admin-device" th:if="${device != null}"
+          th:text="#{${'admin.users.seenOn.' + device}}">iPhone</span><span
+          th:text="${line.suspended()} ? #{admin.users.suspended} : #{${line.planKey()}}">Trial</span></span>
+</th:block>
+
+<th:block th:fragment="joined(line)"><th:block th:text="${line.daysSinceJoined() == 0} ? #{admin.users.joinedToday(${line.joinedTime()})}
+        : (${line.daysSinceJoined() == 1} ? #{admin.users.joinedYesterday(${line.joinedTime()})}
+        : #{admin.users.joinedDaysAgo(${line.daysSinceJoined()})})">Signed up today at 11:42</th:block></th:block>
+
+<!--/* What a waiting account has at the right of its row, new or already seen. */-->
+<th:block th:fragment="activation(line)">
+                    <!--/* Un account con l'email di un admin non si attiva da qui (Luca, 22/11): la registrazione non verifica
+                         l'email, e il server lo rifiuta comunque (AdminUsers.activate). Si attiva con un comando SQL. */-->
+                    <span class="record-state" th:if="${line.adminEmail()}"
+                          th:text="#{admin.users.adminEmail}">Admin email: activated only by hand</span>
+                    <form class="record-erase" method="post" th:unless="${line.adminEmail()}"
+                          th:action="@{'/admin/utenti/' + ${line.id()} + '/attiva'}">
+                        <input type="hidden" name="p" th:value="${users.page()}">
+                        <input type="hidden" name="q" th:if="${users.query() != null}" th:value="${users.query()}">
+                        <button class="btn btn-primary btn-small" type="submit" th:text="#{admin.users.activate}">Activate</button>
+                    </form>
+</th:block>
 </body>
 </html>

@@ -712,10 +712,14 @@
         <summary class="menu-top">
             <span th:replace="~{fragments/icons :: icon('shield')}"></span>
             <span class="menu-label" th:text="#{menu.group.admin}">Admin</span>
+            <!--/* The sign-ups not seen yet (31/12): a dot here, how many beside «Utenti», until «OK, li ho visti». */-->
+            <span class="menu-new-dot" th:if="${newUsers != null and newUsers.any()}" role="img"
+                  th:attr="aria-label=#{menu.admin.newUsers(${newUsers.count()})}"></span>
         </summary>
-        <a th:href="@{/admin/utenti}"
-           th:attr="aria-current=${currentPath == '/admin/utenti'} ? 'page' : null"
-           th:text="#{menu.admin.users}">Users</a>
+        <a th:href="@{/admin/utenti}" class="menu-with-count"
+           th:attr="aria-current=${currentPath == '/admin/utenti'} ? 'page' : null"><span
+           th:text="#{menu.admin.users}">Users</span><span class="menu-new-count" th:if="${newUsers != null and newUsers.any()}"
+           th:text="#{menu.admin.newUsers(${newUsers.count()})}">3 new</span></a>
         <a th:href="@{/admin/app}"
            th:attr="aria-current=${currentPath == '/admin/app'} ? 'page' : null"
            th:text="#{menu.admin.app}">App</a>

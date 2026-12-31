@@ -49,7 +49,7 @@ public final class LayoutModels {
                 new ProfileSetupAdvice(athlete, messages()), new AiAllowanceAdvice(current, budget,
                         mock(app.myono.service.AiSpendMeter.class), athlete),
                 new NativeAppAdvice(""), new SupportContactAdvice("", "info@myono.it"), current,
-                new AdminPagesAdvice(current, app.myono.security.AdminAccounts.none()));
+                new AdminPagesAdvice(current, app.myono.security.AdminAccounts.none(), null));
     }
 
     /** I due pacchetti veri, come li legge l'applicazione. */

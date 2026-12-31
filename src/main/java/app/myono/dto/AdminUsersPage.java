@@ -16,18 +16,29 @@ import app.myono.model.PlanInForce;
  * @param enrolled  quanti sono iscritti, in tutto
  * @param matches   quante righe trova la ricerca in tutte le pagine (senza ricerca, tutto l'elenco)
  * @param query     la ricerca scritta in cima, ripulita ({@code AdminUsers#searched}), o null
- * @param waiting   le righe in attesa di questa pagina
+ * @param arrivals  i nuovi utenti di questa pagina, attivi o in attesa: chi si è iscritto dopo l'«OK» di chi guarda (31/12)
+ * @param seenUntil quello che il bottone «OK, li ho visti» segna, l'iscrizione più recente fra i nuovi; null senza il
+ *                  bottone: nessun nuovo, una ricerca, o altri nuovi nella pagina dopo
+ * @param today     i posti di oggi: quanti account si sono attivati da soli, e il massimo
+ * @param waiting   le righe in attesa di questa pagina, già viste
  * @param members   le righe degli iscritti di questa pagina
  * @param page      il numero di questa pagina, da zero
  * @param previous  il numero della pagina prima, o null
  * @param next      il numero della pagina dopo, o null
  */
-public record AdminUsersPage(long pending, long enrolled, long matches, String query, List<Line> waiting,
+public record AdminUsersPage(long pending, long enrolled, long matches, String query, List<Line> arrivals,
+        java.time.Instant seenUntil, app.myono.service.SelfActivation.Today today, List<Line> waiting,
         List<Line> members, int page, Integer previous, Integer next) {
 
     public AdminUsersPage {
+        arrivals = arrivals == null ? null : Collections.unmodifiableList(new ArrayList<>(arrivals));
         waiting = waiting == null ? null : Collections.unmodifiableList(new ArrayList<>(waiting));
         members = members == null ? null : Collections.unmodifiableList(new ArrayList<>(members));
+    }
+
+    /** Tutte le righe di questa pagina, in ordine. */
+    public List<Line> lines() {
+        return java.util.stream.Stream.of(arrivals, waiting, members).flatMap(List::stream).toList();
     }
 
     /**
@@ -73,7 +84,10 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
      * @param seenTime    l'ora dell'ultimo accesso a Roma, «18:42», o null con {@code daysSinceSeen}
      * @param seenOn      da dove l'ultimo accesso, {@code IPHONE}, {@code ANDROID} o {@code WEB} (V255; Luca, 26/11: «da
      *                    dove è stato fatto l'ultimo accesso»), o null se quell'accesso non l'ha detto
-     * @param daysSinceJoined da quanti giorni l'account c'è, per chi è in attesa
+     * @param daysSinceJoined da quanti giorni l'account c'è, per chi è nuovo o in attesa
+     * @param joinedTime  l'ora dell'iscrizione a Roma, «11:42»
+     * @param phone       il telefono detto all'iscrizione, {@code IPHONE} o {@code ANDROID}, o null (31/12)
+     * @param pending     se l'account è in attesa: la riga ha «Attiva» e non il foglio del piano
      * @param suspended   se l'account è sospeso
      * @param adminEmail  se l'account è in attesa con l'email di un admin: la riga non ha «Attiva» e dice che si attiva
      *                    solo a mano (Luca, 22/11; {@code AdminUsers#activate} lo rifiuta comunque)
@@ -81,11 +95,12 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
     public record Line(UUID id, String name, String email, Who who, PlanInForce plan, BigDecimal todayDollars,
             BigDecimal monthDollars, BigDecimal capDollars, AdminFigures figures,
             long todayOpens, long monthOpens, Long daysSinceSeen,
-            String seenTime, String seenOn, long daysSinceJoined, boolean suspended, boolean adminEmail) {
+            String seenTime, String seenOn, long daysSinceJoined, String joinedTime, String phone,
+            boolean pending, boolean suspended, boolean adminEmail) {
 
         /** Se la riga apre il foglio del piano: la propria e quella di un atleta, mai quella di un altro admin. */
         public boolean changeable() {
-            return who != Who.OTHER_ADMIN && !suspended;
+            return who != Who.OTHER_ADMIN && !suspended && !pending;
         }
 
         /**

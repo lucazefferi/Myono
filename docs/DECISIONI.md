@@ -1537,6 +1537,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-25 (9) — I dati degli atleti entrano nelle analisi del team, solo con un consenso loro; il coach continua a parlare di uno solo
 - 2026-12-28 (18) — «Indietro» torna al passo di prima, con le risposte già scritte
 - 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
+- 2026-12-31 (2) — Chi si iscrive entra subito, fino a dieci al giorno, e gli admin lo vedono finché non dicono «OK»
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -67254,3 +67255,29 @@ avvisi aperti il carosello non scorre (`overflow: visible`).
 
 Prove: `PainFollowUpTest.theNextDayStartsAtFour`, `TheNoticesOpenOverTheHomeTest.beforeFourTheDayIsStillYesterday` e `theCarouselDoesNotCutThem`.
 La X coperta rifatta con WebKit, uguale al video, e libera con la correzione, in Bento e in Vetro.
+
+## 2026-12-31 (2) — Chi si iscrive entra subito, fino a dieci al giorno, e gli admin lo vedono finché non dicono «OK»
+
+Davide: *«Possiamo fare che si attiva da solo? Però voglio una notifica nella chat solo per admin e un pallino nella voce admin del menu
+laterale [...] e una sezione nuovi utenti nell'elenco, con nuovi utenti per prima che non cambiano finché non premi un bottone "ok"»*, poi
+*«Metti tetto giornaliero e in admin elenca non per ordine cronologico ma per ultimo accesso»* e *«Abbassa a 10 al giorno»*. Prima ogni account
+aspettava una persona, e chi si iscriveva non entrava.
+
+**Il tetto è un contatore, non un conteggio delle righe** (`signup_days`, `SelfActivation`). Il posto si prende nella transazione che crea
+l'account: otto iscrizioni insieme con due posti fanno due attivi, un'email già presa non ne spende, e un account eliminato non lo ridà.
+`SIGNUP_DAILY_LIMIT=0` riporta tutto a mano senza un rilascio.
+
+**L'email di un admin non si attiva mai da sola**: l'iscrizione non verifica l'email, e uno sconosciuto con quella di un admin sarebbe admin.
+
+**«OK» segna quello che la pagina mostrava**, non l'ora del tocco: chi si iscrive con la pagina aperta resta nuovo. Ogni admin ha il suo. Il
+bottone non c'è fra i risultati di una ricerca, né se altri nuovi stanno nella pagina dopo.
+
+**L'avviso in chat non è un messaggio**: si disegna dagli account a ogni apertura. Salvato, il coach avrebbe letto il nome di un'altra persona.
+
+**Superata**: l'ordine del 16/12 di Luca (*«voglio sempre vedere per prima gli ultimi approvati»*). Chi è appena arrivato sta comunque in
+cima, fra i nuovi.
+
+**Non fatto**: nessuna notifica sul telefono degli admin, e nessuna email a chi resta in attesa (l'app non ne manda). Dieci sconosciuti
+possono riempire la giornata: costano al più dieci prove, e si vedono.
+
+Prove: `SignUpsActivateThemselvesIT`, `TheAdminPagesQueriesIT.theUsersPage`.

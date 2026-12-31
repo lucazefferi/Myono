@@ -48,7 +48,7 @@ class RegistrationAccentTest {
         when(encoder.encode(anyString())).thenReturn("hashed");
         when(users.emailInUse(anyString())).thenReturn(false);
         when(users.createAccount(anyString(), anyString(), anyString(), any(), any(), any()))
-                .thenReturn(UUID.randomUUID());
+                .thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
 
         RegistrationForm form = new RegistrationForm();
         form.setEmail("athlete@myono.app");

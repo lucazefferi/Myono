@@ -5759,12 +5759,12 @@ non riattiva un account sospeso.
 
 **Cosa serve prima.** Un fornitore che spedisca le email - nel progetto oggi non c'è niente - con un
 segreto su Railway (decisione di Luca) e l'informativa che lo nomina: è la stessa condizione della
-§13.8, e conviene sbloccarle insieme. E una decisione: **oggi un account nasce `PENDING` e si
-attiva a mano** (beta chiusa, `OPERAZIONI.md`); con la conferma dell'email l'attivazione a mano resta
-o sparisce?
+§13.8, e conviene sbloccarle insieme. E una decisione: **dal 31/12
+i primi dieci account del giorno si attivano da soli, senza conferma dell'email** (`OPERAZIONI.md` §1.1); con la conferma il
+tetto resta o sparisce?
 
 **Se non si fa.** Un indirizzo scritto male o di qualcun altro diventa un account, e il controllo è
-solo l'attivazione a mano - che regge finché la beta è chiusa.
+solo il tetto di dieci account al giorno.
 
 ### 13.14 Il passo del Totale dei lap, con lap senza distanza — *in lista (25/09)*
 

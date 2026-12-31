@@ -56,7 +56,9 @@ class ThePasswordDeletesEverythingIT extends DatabaseIntegrationTestBase {
             // I contatori della pagina «App» (V246): per funzione e giorno, senza chi.
             "feature_uses",
             // La spesa del modello di ogni giorno per la pagina «Costi» (V270, 01/12): una riga per giorno, senza chi.
-            "ai_cost_days");
+            "ai_cost_days",
+            // The accounts that opened by themselves, day by day (V311): a number, without whose.
+            "signup_days");
 
     /**
      * Il testo che resta di proposito, con il perché: la prova degli accordi del test (V214, 07/11, Luca: «i dati di chi ha

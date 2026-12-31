@@ -881,6 +881,13 @@ public class ChatController {
         // quella di Roma, il fuso di chi non l'ha ancora detto.
         java.time.ZoneId zone = clock == null ? java.time.ZoneId.of("Europe/Rome") : clock.zoneOf(userId);
         var days = app.myono.dto.ChatDay.group(shown, zone);
+        // The new sign-ups, for an admin (31/12): in their place in time, drawn and never stored as a message.
+        if (model.getAttribute("newUsers") instanceof app.myono.dto.NewUsers fresh && fresh.any()) {
+            days = app.myono.dto.ChatDay.withDayOf(days, fresh.at(), zone);
+            model.addAttribute("newUsersDay", java.time.LocalDate.ofInstant(fresh.at(), zone));
+            model.addAttribute("newUsersBefore", shown.stream()
+                    .filter(message -> message.createdAt().isAfter(fresh.at())).findFirst().orElse(null));
+        }
         model.addAttribute("chatDays", days);
         // Il messaggio della giornata di oggi, richiamato in cima alla chat e segnato nel filo (10/11).
         model.addAttribute("dayMessage", app.myono.dto.ChatDay.lastOfToday(days));

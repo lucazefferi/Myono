@@ -63,7 +63,9 @@ public class EveryTableGoesWithTheAccountTest {
             // I contatori della pagina «App» (V246): per funzione e giorno, senza chi. Li toglie la notte a novanta giorni.
             "feature_uses", "niente di personale: contatori senza chi, FeatureUses.purgeAtNight a novanta giorni",
             // La spesa del modello di ogni giorno (V270, 01/12, la pagina «Costi»): somme di tutta l'app, senza chi.
-            "ai_cost_days", "niente di personale: una riga al giorno di tutta l'app, che non si cancella");
+            "ai_cost_days", "niente di personale: una riga al giorno di tutta l'app, che non si cancella",
+            // Gli account attivati da soli, giorno per giorno (V311, 31/12): un numero, senza chi.
+            "signup_days", "niente di personale: una riga al giorno di tutta l'app, che non si cancella");
 
     @Test
     @DisplayName("ogni tabella cade con l'account, o è nell'elenco di chi la cancella a mano")

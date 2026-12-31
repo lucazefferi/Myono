@@ -257,6 +257,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | Registrazioni all'ora | da tutte le reti insieme | `app.ratelimit.registrations-per-hour = 50` | 50 |
 | Registrazioni all'ora per rete | | `app.ratelimit.registration-per-hour-per-ip = 3` | 3 |
 | Registrazioni all'ora per /48 | tutte le /64 di un /48 IPv6 insieme (dal 14/11); per IPv4 è la rete, e non morde | `AuthController.REGISTRATIONS_PER_SITE = 10` | 10 |
+| Account al giorno che si attivano da soli | nel giorno di Roma, su tutta la piattaforma (dal 31/12): gli altri restano in attesa di «Attiva»; l'email di un admin non si attiva mai da sola | `app.signup.daily-active-limit = 10` | 10 |
 | Registrazioni rifiutate all'ora per rete | anche le verifiche di Turnstile, prima del conto della rete; una verifica passata restituisce il posto (dal 21/11) | `app.ratelimit.registration-refusals-per-hour-per-ip = 20` | 20 |
 | Registrazioni rifiutate all'ora per /48 | come sopra (dal 14/11) | `AuthController.REFUSALS_PER_SITE = 60` | 60 |
 | Accessi al minuto per rete ed email | | `app.ratelimit.login-per-minute-per-ip-email = 5` | 5 |

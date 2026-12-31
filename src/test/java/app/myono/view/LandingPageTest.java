@@ -407,11 +407,11 @@ class LandingPageTest {
         }
     }
 
-    /** Whoever signs up does not come in at once: the account is switched on by hand, and the page says it before they try. */
+    /** Whoever signs up is in at once while the day has places (31/12), and the page says what happens past them. */
     @Test
-    @DisplayName("the page says that Myono is in closed beta, beside the steps and among the questions")
-    void theClosedBetaIsSaid() {
-        for (Map.Entry<Locale, String> said : Map.of(Locale.ITALIAN, "beta chiusa", Locale.ENGLISH, "closed beta").entrySet()) {
+    @DisplayName("the page says that past the day's places the account waits, beside the steps and among the questions")
+    void theDaysPlacesAreSaid() {
+        for (Map.Entry<Locale, String> said : Map.of(Locale.ITALIAN, "resta in attesa", Locale.ENGLISH, "your account waits").entrySet()) {
             String page = TemplatePages.view("landing", Map.of("card", LandingTryout.card()), said.getKey());
             assertThat(TemplatePages.element(page, "class=\"lp-wrap lp-start\"")).contains(said.getValue());
             assertThat(TemplatePages.element(page, "class=\"lp-questions\"")).contains(said.getValue());

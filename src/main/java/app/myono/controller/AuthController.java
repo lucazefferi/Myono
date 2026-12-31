@@ -357,9 +357,8 @@ public class AuthController {
         // The user is intentionally not logged in automatically: they land on the login page and
         // authenticate once, which also confirms the password they just chose actually works.
         //
-        // E, finche' Myono e' una beta chiusa, non potrebbe comunque: l'account nasce PENDING e
-        // qualcuno lo attiva a mano. Il messaggio lo dice, perche' l'alternativa e' un beta tester
-        // che si registra, prova ad accedere e crede di aver sbagliato la password.
+        // The message covers the three cases that must read alike: active, waiting past the day's places, and an address that
+        // already had an account (scan S-026).
         return "redirect:/login?registered";
     }
 }

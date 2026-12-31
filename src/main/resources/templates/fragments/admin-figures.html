@@ -3,7 +3,7 @@
 <body>
 <!--/*
   Le cifre di un atleta nella pagina «Utenti» (28/11), sotto il nome: oggi, la settimana e il mese del suo piano, con le date,
-  ognuno con la sua barra - la spesa in dollari sul suo massimo - e sotto i token e le aperture; poi l'ultimo accesso. La settimana e il mese sono quelli del piano dell'atleta (dal giorno in cui
+  ognuno con la sua barra - la spesa in dollari sul suo massimo - e sotto i token e le aperture. La settimana e il mese sono quelli del piano dell'atleta (dal giorno in cui
   e' partito), non gli ultimi 7 o 30 giorni: per questo le date. Chiesto cosi': «oltre al numero di dollari
   spesi / massimi e token spesi / massimi», «Pk non metti anche token mese? E euro giorno?», e «Non si capisce più che
   significa 31 mese», «E oggi 18:42 che significa»: fino ad allora erano righe in fila senza etichetta («0,03 $ oggi · 0,31 su
@@ -70,6 +70,10 @@
             <span class="admin-period-sub" th:text="#{admin.users.automaticSub(${most})}">Commenti e messaggi · al giorno 0,025 $, da zero ogni notte</span>
         </span>
     </th:block>
+</th:block>
+
+<!--/* L'ultimo accesso, sotto l'email dal 31/12: è l'ordine dell'elenco. */-->
+<th:block th:fragment="seen(line)">
     <span class="record-sub admin-seen" th:text="${line.daysSinceSeen() == null} ? #{admin.users.seenNotYet}
               : (${line.daysSinceSeen() == 0} ? #{admin.users.lastSeen.today(${line.seenTime()})}
               : (${line.daysSinceSeen() == 1} ? #{admin.users.lastSeen.yesterday(${line.seenTime()})}

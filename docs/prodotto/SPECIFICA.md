@@ -253,6 +253,9 @@ informativo senza vendor lock-in.
   solo dopo. Il campo della data porta qui come `max` la data più recente accettata; la
   configurazione guidata, dove la data sta in una piega, non ne porta, e i sedici anni li
   dice il server sotto il campo.
+  > **[v4.941] (2026-12-31)** **Chi si iscrive entra subito**, fino a dieci account al giorno (`SelfActivation`, V311): il posto
+  > si prende insieme all'account, e gli altri restano in attesa di «Attiva». L'email di un admin non si attiva mai da sola. La
+  > pagina lo dice prima dei campi (*fino alla v4.940 «attiviamo gli account a mano»*). DECISIONI 2026-12-31 (2).
 
   > **[v4.73] (2026-09-27)** Superata su «il controllo sta in `RegistrationService`»: la regola
   > dei sedici anni sta in `AccountAge`, con l'oggi del servizio, e la chiede anche
@@ -266,7 +269,7 @@ informativo senza vendor lock-in.
 > pubblica (vedi DECISIONI.md §2).
 
 > **[v1.2, 2026-08-31] La registrazione riesce sempre, l'accesso no.** Chiunque può
-> registrarsi; nessuno entra finché il suo `users.account_status` non è `ACTIVE`.
+> registrarsi; nessuno entra finché il suo `users.account_status` non è `ACTIVE` (**[v4.941]** e i primi dieci del giorno lo sono già).
 > La colonna `enabled` non esiste più — l'ha sostituita `account_status`
 > (`PENDING`/`ACTIVE`/`SUSPENDED`) con la migrazione `V70`, e un booleano non
 > distingueva "non ha ancora confermato" da "l'abbiamo sospeso", che sono due
@@ -515,6 +518,13 @@ informativo senza vendor lock-in.
 > di Roma) ogni atleta apre l'app - la prima pagina intera dopo mezz'ora di silenzio, senza ora, indirizzo né dispositivo -,
 > 90 giorni; **`feature_uses`** i contatori senza chi della pagina «App» (giorno, funzione da `UsedFeature`, usi), 90
 > giorni. Le due pulizie sono della notte, a fette.
+
+> **[v4.941] (2026-12-31)** **«Utenti»: i nuovi per primi, gli altri per ultimo accesso** (DECISIONI 2026-12-31 (2)). «Nuovi
+> utenti» sono gli account iscritti dopo l'ultimo «OK, li ho visti» di chi guarda (`users.users_seen_until`, uno per admin,
+> `POST /admin/utenti/visti`), attivi o in attesa, con l'ora dell'iscrizione e il telefono; poi «In attesa»; poi «Iscritti»
+> dall'ultimo accesso, e in fondo chi non è mai entrato (*[v4.801] dall'approvazione più recente*). Finché ce n'è uno, un
+> admin ha il pallino su «Admin», quanti accanto a «Utenti», e un avviso in chat: disegnato a ogni apertura, non è un messaggio
+> salvato e il coach non lo legge.
 
 > **[v4.667] (2026-12-01)** **La terza pagina degli admin, «Costi»** (V270, DECISIONI 2026-12-01 (15)). Il registro delle chiamate
 > (`ai_calls`) si tiene 90 giorni, e quanti erano i Pro in un giorno passato non lo teneva nessuno: **`ai_cost_days`** tiene una

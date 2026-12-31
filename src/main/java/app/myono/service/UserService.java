@@ -7,6 +7,7 @@ import app.myono.dto.GoalsForm;
 import app.myono.dto.AthleteIntake;
 import app.myono.dto.AthleteIntakeForm;
 import app.myono.dto.MacroTargetForm;
+import app.myono.model.AccountStatus;
 import app.myono.model.AthleteGoal;
 import app.myono.dto.AthleteProfile;
 import app.myono.dto.AuthenticationView;
@@ -122,12 +123,12 @@ public class UserService {
      * with the caller so this method cannot be handed a plaintext password by mistake.
      *
      * @param passwordHash an encoded hash, never plaintext
-     * @return the new account's id
+     * @return the new account's id, and whether it opened by itself ({@link SelfActivation})
      * @throws org.springframework.dao.DataIntegrityViolationException when the email was taken
      *     concurrently; the unique index is the only place that can settle that race
      */
     @Transactional
-    public UUID createAccount(String email, String passwordHash, String displayName,
+    public Created createAccount(String email, String passwordHash, String displayName,
             Instant healthConsentAt, Accent accent, LocalDate birthDate) {
         UserAccount account = new UserAccount(
                 idGenerator.newId(), normalizeEmail(email), passwordHash, displayName.trim(), healthConsentAt);
@@ -140,8 +141,23 @@ public class UserService {
         // giusta. Arriva sempre valido: chi chiama lo passa attraverso l'enum, e senza scelta e'
         // Accent.DEFAULT - lo stesso valore che la colonna avrebbe messo da sola.
         account.setPreferredAccent(accent);
+        AccountStatus status = selfActivation == null ? AccountStatus.PENDING
+                : selfActivation.statusFor(account.getEmail());
+        account.setAccountStatus(status);
         users.save(account);
-        return account.getId();
+        return new Created(account.getId(), status);
+    }
+
+    /** A new account: its id, and the status it was born with (31/12). */
+    public record Created(UUID id, AccountStatus status) {
+    }
+
+    /** Who opens by themselves; null for the tests that build this class by hand, where every account waits. */
+    private SelfActivation selfActivation;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setSelfActivation(SelfActivation selfActivation) {
+        this.selfActivation = selfActivation;
     }
 
     /**

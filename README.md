@@ -16,10 +16,10 @@ gym planning and tracking, nutrition features, a tap-only daily check-in for sle
 stress and motivation, AI chat and memory, EN/IT localisation, security controls, metrics and
 production deployment configuration.
 
-Access is invite-only while Myono is in closed beta: anyone of 16 or older can register, but a new account
-is created `PENDING` and cannot sign in until `users.account_status` is set to `ACTIVE`. The sign-up page
-says so before the form, not only after it (since 27/09), and a pending account that signs in with the right
-password is told it is waiting. An admin (`ADMIN_ACCOUNTS`) lets it in from the «Utenti» page of the side menu, which
+Myono is in beta: anyone of 16 or older can register, and the first ten accounts of the day are in at once (since 31/12,
+`SIGNUP_DAILY_LIMIT`). Past them a new account is created `PENDING` and cannot sign in until `users.account_status` is set to
+`ACTIVE`. The sign-up page says so before the form, and a pending account that signs in with the right password is told it is
+waiting. An admin (`ADMIN_ACCOUNTS`) lets it in from the «Utenti» page of the side menu, which
 also sets the plan of each account (since 22/11); see [`OPERAZIONI.md` §1.1](OPERAZIONI.md) for that and the SQL fallback.
 
 Current production behaviour, including privacy/account controls, is documented in
@@ -69,8 +69,8 @@ the laptop is on, and Docker's own iptables rules step around the host firewall.
 imports it. Any other profile has to find the variables in the environment, and stops at
 start-up when it does not, rather than running against a database nobody chose.
 
-Open `http://localhost:8080` and register. **You will not be able to sign in yet** — every account is
-created `PENDING` while Myono is in closed beta, locally as well. Let yourself in:
+Open `http://localhost:8080`, register and sign in. Past ten accounts in a day, or with an address of `ADMIN_ACCOUNTS`, the
+account waits; let yourself in:
 
 ```sql
 UPDATE users SET account_status = 'ACTIVE' WHERE email = 'you@example.com';

@@ -62,12 +62,15 @@
 
         <!--/* Un messaggio del coach non ancora visto (la condizione di «Nuovo», qui sotto) ha anche lo sfondo e il bordino nel
              colore di dettaglio (06/11, Davide: «I nuovi messaggi in chat fagli sfondo con bordino color dettaglio»). */-->
-        <div th:each="message, messageState : ${day.messages()}"
+        <th:block th:each="message, messageState : ${day.messages()}">
+        <th:block th:if="${newUsersBefore != null and message == newUsersBefore and day.date() == newUsersDay}"><th:block
+                  th:insert="~{fragments/chat-messages :: newUsersNotice(false)}"></th:block></th:block>
+        <div
              th:class="${message.fromCoach()} ? 'bubble bubble-coach' : 'bubble bubble-athlete'"
              th:classappend="${(newSince != null and message.fromCoach() and message.createdAt().isAfter(newSince) ? 'is-new' : '')
                                + ((pendingCardMessage != null and message == pendingCardMessage)
                                   or (message.fromCoach() and message.doneCard() != null) ? ' bubble-proposal' : '')}"
-             th:attr="id=${dayState.last and messageState.last} ? 'chat-ultimo' : null">
+             th:attr="id=${dayState.last and messageState.last and !(newUsersDay != null and day.date() == newUsersDay and newUsersBefore == null)} ? 'chat-ultimo' : null">
 
             <!--/* Dove porta la pastiglia del messaggio della giornata, in cima alla chat (10/11). Un elemento suo, perché l'ultimo
                  messaggio ha già l'id del ritorno senza script. */-->
@@ -228,6 +231,9 @@
                    th:text="#{${section.labelKey()}}">Goals</a>
             </p>
         </div>
+        </th:block>
+        <th:block th:if="${newUsersDay != null and day.date() == newUsersDay and (newUsersBefore == null or !#lists.contains(day.messages(), newUsersBefore))}"><th:block
+                  th:insert="~{fragments/chat-messages :: newUsersNotice(${dayState.last})}"></th:block></th:block>
     </div>
 
     <!--/*
@@ -420,6 +426,16 @@
     <input type="hidden" id="conversationId" name="conversationId"
            th:value="${conversationId}" hx-swap-oob="true">
 </th:block>
+
+<!--/* «N nuovi utenti», for an admin only (31/12, Davide: «una notifica nella chat solo per admin»): drawn from the accounts at every
+     opening and never a message of the conversation, so the coach never reads another person's name. The name is text. */-->
+<div th:fragment="newUsersNotice(last)" class="bubble bubble-coach chat-new-users" th:attr="id=${last} ? 'chat-ultimo' : null">
+    <span class="bubble-who"><span th:text="#{menu.group.admin}">Admin</span>
+        <time class="bubble-time" th:datetime="${newUsers.at()}" th:text="${when.format(newUsers.at(), 'HH:mm')}">11:42</time></span>
+    <div class="bubble-text"><p th:text="${newUsers.phone() == null} ? #{chat.newUsers(${newUsers.count()}, ${newUsers.name()})}
+            : #{chat.newUsers.phone(${newUsers.count()}, ${newUsers.name()}, #{${'admin.users.seenOn.' + newUsers.phone()}})}">3 new users.</p></div>
+    <p class="bubble-links"><a class="bubble-link" th:href="@{/admin/utenti}" th:text="#{chat.newUsers.open}">Open Users</a></p>
+</div>
 
 </body>
 </html>
