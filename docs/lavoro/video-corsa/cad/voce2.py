@@ -15,13 +15,27 @@ for n,(k,t,j) in enumerate(J):
     g=wave.open(Q+f'voci/{k}.wav','wb'); g.setnchannels(1); g.setsampwidth(2); g.setframerate(SR); g.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes()); g.close(); c=j; w=[]
     for p in t.split(): c=s.index(p,c); w.append(round(max(0,T['a'][c]-a0/SR),3)); c+=len(p)
     w[0]=0.; W[k]=w; D[k]=dict(testo=t,dur=round(len(y)/SR,3))
-t='Corri a questo ritmo?'; f2,T2,cr=di(REGIA+t,'cadenza-h1'); print('rifatta h1, crediti',cr)     # la domanda, ridoppiata da sola (Davide)
-z=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f2,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32); e2=np.sqrt(np.convolve(z**2,np.ones(960)/960,'same')); q=np.flatnonzero(e2>e2.max()*.022); a0=max(0,q[0]-int(.03*SR)); y=z[a0:q[-1]+int(.09*SR)].copy(); y*=rif/rm(y); r=int(.012*SR); y[:r]*=np.linspace(0,1,r); y[-3*r:]*=np.linspace(1,0,3*r)
-g=wave.open(Q+'voci/h1.wav','wb'); g.setnchannels(1); g.setsampwidth(2); g.setframerate(SR); g.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes()); g.close(); s2=''.join(T2['c']); c=s2.index(t); w=[]
-for p in t.split(): c=s2.index(p,c); w.append(round(float(max(0,T2['a'][c]-a0/SR)),3)); c+=len(p)
-w[0]=0.; W['h1']=w; D['h1']=dict(testo=t,dur=round(len(y)/SR,3))
+L2=[('h1','Ti stai rovinando le ginocchia.'),('b1','Cadenza troppo bassa.')]; f2,T2,cr=di(REGIA+' '.join(t for _,t in L2),'cadenza-apertura'); print('apertura, crediti',cr)     # l'apertura nuova (Davide)
+z=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f2,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32); e2=np.sqrt(np.convolve(z**2,np.ones(960)/960,'same')); s2=''.join(T2['c']); e=T2['a'][s2.index('Cadenza')]; a,b=int((e-.5)*SR),int((e+.06)*SR); m=np.convolve(e2[a:b],np.ones(2400)/2400,'same'); c0=a+2400+int(np.argmin(m[2400:-2400])); print('taglio',round(c0/SR,2),'livello %.4f'%m[2400:-2400].min(),'dichiarato',round(e,2))
+for (k,t),(a,b) in zip(L2,((0,c0),(c0,len(z)))):
+    q=np.flatnonzero(e2[a:b]>e2.max()*.022); a0=max(a,a+q[0]-int(.03*SR)); y=z[a0:min(b,a+q[-1]+int(.09*SR))].copy(); y*=rif/rm(y); r=int(.012*SR); y[:r]*=np.linspace(0,1,r); y[-3*r:]*=np.linspace(1,0,3*r)
+    g=wave.open(Q+f'voci/{k}.wav','wb'); g.setnchannels(1); g.setsampwidth(2); g.setframerate(SR); g.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes()); g.close(); c=s2.index(t); w=[]
+    for p in t.split(): c=s2.index(p,c); w.append(round(float(max(0,T2['a'][c]-a0/SR)),3)); c+=len(p)
+    w[0]=0.; W[k]=w; D[k]=dict(testo=t,dur=round(len(y)/SR,3))
 o=json.load(open(Q+'../voci/durate.json')); ow=json.load(open(Q+'../voci/parole.json'))
 for k in ('b2','b3','f2'): shutil.copy(Q+f'../voci/{k}.wav',Q+f'voci/{k}.wav'); D[k]=o[k]; W[k]=ow[k]
-PR=dict(h1=.75,b1=.45,b2=.30,b3=.40,x1=.75,f2=.45); PR['b1']=round(2.419-PR['h1']-D['h1']['dur'],3); print('pausa dopo la domanda',PR['b1']); t=0; Z={}      # il resto del reel resta dov'era
-for k in ('h1','b1','b2','b3','x1','f2'): a=round(t+PR[k],3); t=round(a+D[k]['dur'],3); Z[k]=[a,t]
+def leggi_(f): g=wave.open(f); y=np.frombuffer(g.readframes(g.getnframes()),np.int16)/32768; g.close(); return y.copy()
+def scrivi(k,y): r=int(.012*SR); y[:r]*=np.linspace(0,1,r); y[-3*r:]*=np.linspace(1,0,3*r); g=wave.open(Q+f'voci/{k}.wav','wb'); g.setnchannels(1); g.setsampwidth(2); g.setframerate(SR); g.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes()); g.close(); D[k]['dur']=round(len(y)/SR,3)
+# la fine della correzione: «meno carico, e le ginocchia ringraziano» (Davide), al posto di «meno carico»
+y=leggi_(Q+'../voci/b3.wav'); en=np.sqrt(np.convolve(y**2,np.ones(960)/960,'same')); e=W['b3'][12]; a,b=int((e-.35)*SR),int((e+.06)*SR); c=a+int(np.argmin(np.convolve(en[a:b],np.ones(960)/960,'same')[960:-960]))+960; print('b3 tagliata a',round(c/SR,3),'livello %.4f'%en[c],'dichiarato',e)
+q=np.flatnonzero(en[:c]>en.max()*.022)[-1]; W['b3']=W['b3'][:12]; D['b3']=dict(testo=' '.join(D['b3']['testo'].split()[:12])); scrivi('b3',y[:min(c,q+int(.07*SR))]); t='Meno carico, e le ginocchia ringraziano.'; f2,T2,cr=di(REGIA+t,'cadenza-b4'); print('b4, crediti',cr)
+z=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f2,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32); e2=np.sqrt(np.convolve(z**2,np.ones(960)/960,'same')); q=np.flatnonzero(e2>e2.max()*.022); a0=max(0,q[0]-int(.03*SR)); y=z[a0:q[-1]+int(.09*SR)].copy(); y*=rif/rm(y); D['b4']=dict(testo=t); scrivi('b4',y); s2=''.join(T2['c']); c=s2.index(t); w=[]
+for p in t.split(): c=s2.index(p,c); w.append(round(float(max(0,T2['a'][c]-a0/SR)),3)); c+=len(p)
+w[0]=0.; W['b4']=w
+# l'invito: a chi ha sempre male alle ginocchia (Davide)
+t='Mandalo a chi ha sempre male alle ginocchia.'; f2,T2,cr=di(REGIA+t,'cadenza-x1'); print('x1, crediti',cr); z=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f2,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32); e2=np.sqrt(np.convolve(z**2,np.ones(960)/960,'same')); q=np.flatnonzero(e2>e2.max()*.022); a0=max(0,q[0]-int(.03*SR)); y=z[a0:q[-1]+int(.09*SR)].copy(); y*=rif/rm(y); D['x1']=dict(testo=t); scrivi('x1',y); s2=''.join(T2['c']); c=s2.index(t); w=[]
+for p in t.split(): c=s2.index(p,c); w.append(round(float(max(0,T2['a'][c]-a0/SR)),3)); c+=len(p)
+w[0]=0.; W['x1']=w
+PR=dict(b4=.16,h1=.30,b1=.38,b2=.30,b3=.40,x1=.75,f2=.45); t=0; Z={}
+for k in ('h1','b1','b2','b3','b4','x1','f2'): a=round(t+PR[k],3); t=round(a+D[k]['dur'],3); Z[k]=[a,t]
 json.dump(dict(T=Z,W={k:[round(Z[k][0]+v,3) for v in W[k]] for k in Z},P={k:D[k]['testo'].split() for k in Z},FINE=round(t+1.3,2)),open(Q+'tempi2.json','w'),ensure_ascii=False,indent=0); print(Z,'FINE',t+1.3); print({k:W[k] for k in ('h1','b1','x1')})

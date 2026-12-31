@@ -51,23 +51,24 @@ def scena1(t,who,G,dy=0,righe=0.,male=0.):
     testo(f,[('180' if who else '164',BI)],P['nx'],P['ny'],P['nn'],sc=1+.045*b,bordo=0); testo(f,[('PASSI AL MINUTO',c)],P['px'],P['py'],P['pn'],bordo=7)
     impronte(f,t,who,x,te,sc,c); p=corri(f,u,0 if who else 1,x,te,sc,K,du=.044)
     if male>0: dolore(f,*p['gin' if (u%1)<.45 else 'gin2'],math.exp(-((u*2)%1)*3),.62*male*sc/1.32)
+    if who and righe>.5 and (gz:=mo((t-w('b4',4))/.25))>0: X_,Y_=p['gin' if (u%1)<.45 else 'gin2']; alone(f,X_-6,Y_,42+10*b,CI,1.1*gz); cerchio(f,X_-6,Y_,50+8*b,CI,6,gz)      # il ginocchio che ringrazia
     if righe>.5:
-        for i,(k,a_,b_,v0,v1) in enumerate(((6,'PASSI LUNGHI','PASSI PIÙ CORTI',.92,.62),(9,'CONTATTO LUNGO','CONTATTO PIÙ BREVE',.92,.55),(12,'CARICO ALTO','MENO CARICO',.92,.50))):
-            tk=w('b3',k); e=ez((t-tk)/.3)
+        for i,(k,a_,b_,v0,v1) in enumerate(((w('b3',6),'PASSI LUNGHI','PASSI PIÙ CORTI',.92,.62),(w('b3',9),'CONTATTO LUNGO','CONTATTO PIÙ BREVE',.92,.55),(w('b4',0),'CARICO ALTO','MENO CARICO',.92,.50))):
+            tk=k; e=ez((t-tk)/.3)
             if e<=0: continue
             y=P['py']+78+94*i; s=b_ if who else a_; n=min(38,38*400*K/font(38).getlength(s)); fo=font(n).getlength(s)/K; testo(f,[(s,BI)],520+fo/2,y,n,a=e,bordo=6); pill(f,710,y+44,380,28,(70,50,58),e); v=(v1 if who else v0)*380*e; pill(f,520+max(v,28)/2,y+44,max(v,28),28,c,e)
     return f
 def mix(A,B,h): return {k:lp_(A[k],B[k],h) for k in A}
-CAP=dict(h1='CORRI A@2|*QUESTO RITMO?*@2',b1='*CADENZA BASSA*@2',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3|*MENO CARICO*@2',x1='*MANDALO*@1|A CHI *SBAGLIA*@3|LA *CADENZA*@2')
+CAP=dict(h1='TI STAI *ROVINANDO*@3|LE *GINOCCHIA*@2',b1='CADENZA *TROPPO BASSA*@3',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3',b4='*MENO CARICO*@2|E LE *GINOCCHIA*@3|*RINGRAZIANO*@1',x1='*MANDALO*@1|A CHI HA *SEMPRE*@4|MALE ALLE *GINOCCHIA*@3')
 CA2=[]
 for k,s in CAP.items():
     i=0
     for q in s.split('|'): z,n=q.rsplit('@',1); CA2.append([w(k,i),z,k]); i+=int(n)
     assert i==len(W[k]),(k,i,len(W[k]))
-CA2.sort(key=lambda c:c[0]); CA2[0][0]=-1      # la domanda si legge dal primo istante, anche senza audio
+CA2.sort(key=lambda c:c[0]); CA2[0][0]=-1      # il titolo si legge dal primo istante, anche senza audio
 def frame2(t):
     h=mo((t-S1[0])/(S1[1]-S1[0]))-mo((t-S2[0])/(S2[1]-S2[0])); z=mo((t-S3[0])/(S3[1]-S3[0])); b2=w('b2',9)
-    male=mo((t-b2)/.2)*(1-mo((t-S1[0]+.25)/.25))+mo((t-S2[1])/.25)
+    male=mo((t-b2)/.2)*(1-mo((t-S1[0]+.25)/.25))+mo((t-S2[1])/.25)+1-mo((t-T['h1'][1]-.05)/.3)      # si apre gia' sul ginocchio che fa male
     su_=scena1(t,0,mix(PIENO,MEZZO[0],h),0,h,male) if z<1 else None
     if h>0 or z>0:
         yb=lp_(1920,1035,h) if z==0 else 1920*(1-z); G=MEZZO[1] if z==0 else FINE_; giu=scena1(t,1,G,yb-1035 if z==0 else yb,h if z==0 else 0)
@@ -80,9 +81,9 @@ def frame2(t):
     if z<1:
         c0,s,k=next((c for c in reversed(CA2) if c[0]-.06<=t),CA2[0]); e=t-c0+.06
         if t>=CA2[0][0]-.06:
-            gi=k=='b3'; parti=[(p,(CI if gi or k=='x1' and s.startswith('*M') else PK) if i%2 else BI) for i,p in enumerate(s.split('*')) if p]; n=104; L=sum(font(n).getlength(p) for p,_ in parti)/K; n=min(n,n*930/L); testo(f,parti,540,345,n,a=cl(e*12+.2)*(1-z),sc=.86+.14*ez(e*7),bordo=11)
+            gi=k in('b3','b4'); parti=[(p,(CI if gi or k=='x1' and s.startswith('*M') else PK) if i%2 else BI) for i,p in enumerate(s.split('*')) if p]; n=104; L=sum(font(n).getlength(p) for p,_ in parti)/K; n=min(n,n*930/L); testo(f,parti,540,345,n,a=cl(e*12+.2)*(1-z),sc=.86+.14*ez(e*7),bordo=11)
         logo(f,990,240,190,destra=True,al=1-z)
-    if h>.5: testo(f,[('Lenhart 2014: +10% di cadenza, -14% di carico sulla rotula',BI)],480,1672,27,bordo=4,a=mo((t-w('b3',12))/.2)*h**8)
+    if h>.5: testo(f,[('Lenhart 2014: +10% di cadenza, -14% di carico sulla rotula',BI)],480,1672,27,bordo=4,a=mo((t-w('b4',0))/.2)*h**8)
     e=t-S3[1]+.12
     if e>0:
         s=el(e); b=1+.03*math.exp(-((uB(t)*2)%1)*5); logo(f,540,1462,400,max(.05,s)); alone(f,540,1580,190,RO,.35); pill(f,540,1580,740*s*b,150*s*b,RO,1,BI); testo(f,[('COMMENTA BETA',BI)],540,1575,70,sc=max(.1,s*b),bordo=0); testo(f,[('PER AVERE L’APP',BI)],540,1696,46,a=mo((t-w('f2',2)+.05)/.2),bordo=8)

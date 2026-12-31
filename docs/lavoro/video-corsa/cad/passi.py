@@ -14,9 +14,9 @@ def colpi():
     c=[];h=0
     while (t:=tA(su(A0)+h*.5))<kB-.01: c.append((t,0)); h+=1
     u=uA(kB)
-    while (t:=tB(u))<kA-.2: c.append((t,1)); u+=.5
+    while (t:=tB(u))<kA-.28: c.append((t,1)); u+=.5
     u=uA(kA)
-    while (t:=tA(u))<kC-.2: c.append((t,0)); u+=.5
+    while (t:=tA(u))<kC-.28: c.append((t,0)); u+=.5
     u=uB(kC)
     while (t:=tB(u))<F-.35: c.append((t,1)); u+=.5
     return c
