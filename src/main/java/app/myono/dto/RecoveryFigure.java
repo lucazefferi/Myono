@@ -121,8 +121,8 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
 
     private static final List<Integer> BOTH = List.of(-1, 1);
 
-    /** The steps of the scale of the drawing: 0 is the detail colour, the last one the accent (the classes {@code is-load-N}). */
-    public static final int STEPS = 10;
+    /** The colours of the drawing, one every fifth of the load, from 1 to this one (the classes {@code is-load-N}). */
+    public static final int STEPS = 5;
 
     /** The scale is never stretched to less than half a load: see {@link #step(Load)}. */
     private static final double LEAST_TOP = .5;
@@ -153,14 +153,17 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     }
 
     /**
-     * Where a group is on the scale of the drawing, from the detail colour to the accent (Luca, 23/12: «scala da accento a
-     * dettaglio, dove dettaglio è meno affaticato e accento più»; the accent alone, more or less faint, showed «troppa poca
-     * differenza»). Against the most loaded group, so the whole scale is used whatever the workout was; but never against
-     * less than half a load, so the groups cool down to the detail colour before they go back to grey.
+     * Which of the five colours a group has. Against the most loaded group, so the whole scale is used whatever the workout
+     * was; but never against less than half a load, so the groups cool down to the first colour before they go back to grey.
      */
     public int step(Load load) {
         double top = Math.max(LEAST_TOP, loads.stream().mapToDouble(Load::share).max().orElse(0));
-        return (int) Math.round(STEPS * Math.min(1, load.share() / top));
+        return step(load.share() / top);
+    }
+
+    /** The colour of a share from 0 to 1; the hair taken off keeps a share on an edge, such as .28 / .7, in its own fifth. */
+    static int step(double share) {
+        return Math.max(1, (int) Math.ceil(STEPS * Math.min(1, share) - 1e-9));
     }
 
     /** The groups that still carry something, on one side. */

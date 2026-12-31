@@ -130,11 +130,11 @@ class TheVetroHomeTest {
         String recoveryCard = TemplatePages.element(pages.render(VETRO), "class=\"recovery\"");
 
         assertThat(recoveryCard).contains("/img/corpo/maschio-fronte-piatta.png").contains("/img/corpo/maschio-retro-piatta.png");
-        assertThat(recoveryCard).as("il più carico nell'accento, l'altro un passo verso il dettaglio")
-                .contains("class=\"recovery-load is-load-10\"").contains("class=\"recovery-load is-load-8\"")
+        assertThat(recoveryCard).as("il più carico nell'ultimo colore, l'altro in quello prima")
+                .contains("class=\"recovery-load is-load-5\"").contains("class=\"recovery-load is-load-4\"")
                 .doesNotContain("fill-opacity").contains("url(#recoveryDots)");
         assertThat(TemplatePages.element(recoveryCard, "class=\"recovery-rows\"")).as("la barra dell'elenco ha il colore del suo gruppo")
-                .contains("class=\"recovery-load is-load-10\"").contains("class=\"recovery-load is-load-8\"");
+                .contains("class=\"recovery-load is-load-5\"").contains("class=\"recovery-load is-load-4\"");
         assertThat(recoveryCard.split("class=\"recovery-pain\"", -1)).as("la spalla si vede da tutte e due le parti, sui due disegni").hasSize(5);
         assertThat(recoveryCard).contains("class=\"recovery-injury\"").contains("url(#recoveryHatch)");
         assertThat(recoveryCard.split("class=\"recovery-ring\"", -1)).as("un radar per ogni pallino: due dolori e quattro infortuni, sui due disegni")
@@ -161,7 +161,7 @@ class TheVetroHomeTest {
                 .contains("data-href=\"/img/corpo/maschio-fronte-striato.png\"").contains("data-href=\"/img/corpo/maschio-fronte-fibre.png\"")
                 .doesNotContain(" href=");
         assertThat(front).as("il colore sotto le fibre, che gli stanno anche sopra")
-                .containsPattern("<g mask=\"url\\(#recovery-fibres-front\\)\">\\s*<path class=\"recovery-load is-load-10\"")
+                .containsPattern("<g mask=\"url\\(#recovery-fibres-front\\)\">\\s*<path class=\"recovery-load is-load-5\"")
                 .containsPattern("(?s)</g>\\s*<image class=\"recovery-fibres\"");
         assertThat(front).as("gli stessi segni, portati sul disegno più alto").contains("url(#recoveryHatch)").contains("class=\"recovery-pain\"")
                 .contains("class=\"recovery-injury\"").containsPattern("<g transform=\"translate\\(-?[\\d.]+ 0\\) scale\\(1\\.3643\\)\">");
@@ -277,14 +277,18 @@ class TheVetroHomeTest {
     }
 
     @Test
-    @DisplayName("la scala del carico ha un colore per passo, dal dettaglio all'accento; il radar gira solo per chi non ha chiesto meno movimento")
+    @DisplayName("la scala del carico ha cinque colori pieni, gli stessi in ogni tavolozza; il radar gira solo per chi non ha chiesto meno movimento")
     void theScaleAndTheRadar() throws Exception {
         Cascade css = Cascade.app();
-        for (int step = 0; step <= RecoveryFigure.STEPS; step++) {
-            List<Cascade.El> muscle = Cascade.chain("html[data-style=galassia]", "body", "svg", "path.recovery-load.is-load-" + step);
-            assertThat(css.winner(muscle, "fill", Cascade.Context.PHONE).value()).as("passo " + step)
-                    .isEqualTo(step == 0 ? "var(--accent-2)" : step == RecoveryFigure.STEPS ? "var(--accent)"
-                            : "color-mix(in oklab, var(--accent) " + step * 10 + "%, var(--accent-2))");
+        List<String> colours = List.of("#35c4ff", "#7f9dff", "#b57dff", "#ff62cb", "#ff009f");
+        assertThat(colours).hasSize(RecoveryFigure.STEPS);
+        for (String palette : List.of("pink", "atomic", "chrome", "neon", "tiffany")) {
+            for (int step = 1; step <= RecoveryFigure.STEPS; step++) {
+                List<Cascade.El> muscle = Cascade.chain("html[data-style=galassia][data-accent=" + palette + "]", "body", "svg",
+                        "path.recovery-load.is-load-" + step);
+                assertThat(css.winner(muscle, "fill", Cascade.Context.PHONE).value()).as(palette + ", colore " + step)
+                        .isEqualTo(colours.get(step - 1));
+            }
         }
         String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
         assertThat(sheet).as("il bordo bianco: un pallino rosso spariva su un muscolo carico")

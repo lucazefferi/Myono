@@ -3512,6 +3512,8 @@ informativo senza vendor lock-in.
   > **[v4.878] (2026-12-24)** **La sagoma del recupero va dal colore di dettaglio (poco affaticato) all'accento (molto)**, non
   > più dall'accento trasparente a quello pieno; **i pallini di dolori e infortuni pulsano come un radar**, e quello di un
   > infortunio ha il bordo bianco. `docs/DECISIONI.md`, 2026-12-24 (7).
+  > **[v4.944] (2026-12-31)** **I muscoli hanno cinque colori fissi**, uno ogni quinto di carico, gli stessi in ogni tavolozza: azzurro,
+  > blu, viola, rosa, magenta. Sostituisce la miscela della [v4.878]. `docs/DECISIONI.md`, 2026-12-31 (5).
   > **[v4.879] (2026-12-24)** **Via il corpo in 3D dalla Home di Vetro**: il comando accanto a «Dettagli» («HD») mette al posto della
   > sagoma piatta quella anatomica con le fibre, con gli stessi colori, righe e pallini. Sostituisce [v4.866] e [v4.867].
   > `docs/DECISIONI.md`, 2026-12-24 (8).

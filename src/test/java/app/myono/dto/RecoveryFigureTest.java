@@ -113,7 +113,7 @@ class RecoveryFigureTest {
     }
 
     @Test
-    @DisplayName("la scala va dal dettaglio all'accento contro il gruppo più carico, mai contro meno di mezzo carico")
+    @DisplayName("cinque colori, uno ogni quinto di carico, contro il gruppo più carico, mai contro meno di mezzo carico")
     void theScaleOfTheLoad() {
         Instant ready = Instant.parse("2026-12-24T07:00:00Z");
         RecoveryFigure.Load shoulders = new RecoveryFigure.Load(Muscle.SHOULDERS, .8, ready, false);
@@ -121,14 +121,16 @@ class RecoveryFigureTest {
         RecoveryFigure.Load calves = new RecoveryFigure.Load(Muscle.CALVES, .02, ready, false);
         RecoveryFigure fresh = new RecoveryFigure(false, List.of(shoulders, chest, calves), List.of());
 
-        assertThat(fresh.step(shoulders)).as("il più carico è l'accento, anche sotto il pieno").isEqualTo(RecoveryFigure.STEPS);
-        assertThat(fresh.step(chest)).isEqualTo(5);
-        assertThat(fresh.step(calves)).as("il meno carico è il dettaglio").isZero();
-        assertThat(fresh.shapes("front", false)).extracting(RecoveryFigure.Shape::step).containsExactly(10, 5, 0);
+        assertThat(fresh.step(shoulders)).as("il più carico ha l'ultimo colore, anche sotto il pieno").isEqualTo(RecoveryFigure.STEPS);
+        assertThat(fresh.step(chest)).isEqualTo(3);
+        assertThat(fresh.step(calves)).as("il meno carico ha il primo, mai nessuno").isEqualTo(1);
+        assertThat(fresh.shapes("front", false)).extracting(RecoveryFigure.Shape::step).containsExactly(5, 3, 1);
+        assertThat(List.of(RecoveryFigure.step(.2), RecoveryFigure.step(.21), RecoveryFigure.step(.28 / .7), RecoveryFigure.step(.8),
+                RecoveryFigure.step(.81))).as("i bordi delle fasce").containsExactly(1, 2, 2, 4, 5);
 
         RecoveryFigure.Load almost = new RecoveryFigure.Load(Muscle.CHEST, .1, ready, false);
         assertThat(new RecoveryFigure(false, List.of(almost), List.of()).step(almost))
-                .as("quasi recuperato: verso il dettaglio, non l'accento pieno").isEqualTo(2);
+                .as("quasi recuperato: il primo colore, non l'ultimo").isEqualTo(1);
         assertThat(new RecoveryFigure.Load(Muscle.CHEST, .456, ready, false).percent()).isEqualTo(46);
     }
 
