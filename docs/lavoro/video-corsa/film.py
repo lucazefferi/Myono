@@ -82,7 +82,7 @@ def scia(f,t,y0=560,y1=1500):
     r=np.random.default_rng(8)
     for i in range(16):
         y=r.uniform(y0,y1); l=r.uniform(140,460); x=(r.uniform(0,1700)-t*r.uniform(1900,3400))%1900-480; cv2.line(f,(int(x*K),int(y*K)),(int((x+l)*K),int(y*K)),(178,178,180),max(1,int(r.uniform(2,5)*K)),cv2.LINE_AA)
-def dolore(f,X,Y,b,s=1):         # il ginocchio diventa rosso pieno, dentro la gamba, e a ogni colpo un anello netto esplode da li' (Davide)
+def dolore(f,X,Y,b,s=1,sp=None):         # il ginocchio diventa rosso pieno, dentro la gamba, e a ogni colpo un anello netto esplode da li' (Davide)
     if s<=.02: return
     q=fin_(X-400*s,Y-400*s,X+400*s,Y+400*s); d=np.sqrt((xx[q]-X)**2+((yy[q]-Y)*.90)**2)/s; a=min(1,s*2.5); r=f[q]; p=cl(-math.log(max(b,1e-9))/2.8)
     gam=np.clip((120-r.max(2))/50,0,1); luce=r.mean(2)/60.
@@ -90,7 +90,7 @@ def dolore(f,X,Y,b,s=1):         # il ginocchio diventa rosso pieno, dentro la g
     g=np.clip((92-d)/26,0,1); g=g*g*(3-2*g)*gam*a; c=np.exp(-(d/40)**2)*(.35+.65*b)
     r[:]=np.clip(r*(1-g[...,None])+(np.dstack([22+20*luce+95*c,14+16*luce+130*c,232+30*luce+10*c]))*g[...,None],0,255)
     if p<1:                      # l'anello: parte spesso e veloce, si assottiglia allargandosi
-        R=60+300*(1-(1-p)**3); L=3+27*(1-p)**1.6; dd=np.sqrt((xx[q]-X)**2+(yy[q]-Y)**2)/s; an=np.clip((L/2-np.abs(dd-R))*s*K+.5,0,1); met(r,np.array([45,30,250],np.float32),an*(1-p**3)*a)
+        R=60+300*(1-(1-p)**3); L=sp or 3+27*(1-p)**1.6; dd=np.sqrt((xx[q]-X)**2+(yy[q]-Y)**2)/s; an=np.clip((L/2-np.abs(dd-R))*s*K+.5,0,1); met(r,np.array([45,30,250],np.float32),an*(1-p**3)*a)
 GR=(205,203,203)
 def barra(f,x,y,l,v,c,h=40):     # misuratore orizzontale che parte da x
     pill(f,x+l/2,y,l,h,GR); v=max(v*l,h); pill(f,x+v/2,y,v,h,c)

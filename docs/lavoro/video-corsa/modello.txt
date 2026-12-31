@@ -39,7 +39,7 @@ Ogni scritta fra 226 e 1680 pixel dall'alto; niente a destra di x 913 sotto i 12
 
 COPERTINA, uguale per tutti i video informativi, corsa e palestra (Davide, 31/12): copertina.py
 Fondo grigio chiaro del video; logo Myono pulito in alto, largo 260; titolo di due righe scure, corto, che nomina il problema di chi
-guarda, con una parola sola in magenta; la figura intera con la parte che fa male in rosso e l'anello piccolo.
+guarda, con una parola sola in magenta; la figura intera con la parte che fa male in rosso e l'anello piccolo e sottile (ANELLO=16).
 Tutto fra 240 e 1680 pixel, cosi' si legge anche nella griglia del profilo.
 Corsa:    copertina.py 1 uscita.jpg "GINOCCHIA *KO*|DOPO LA CORSA?"
 Palestra: copertina.py 1 uscita.jpg "PRIMA RIGA *PAROLA*|SECONDA RIGA?" figura.png x y   (ritaglio trasparente, e il punto che fa male)
