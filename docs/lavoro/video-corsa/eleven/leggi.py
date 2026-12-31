@@ -9,6 +9,7 @@ def di(testo,nome):
     if r.stdout.strip()!='200': raise SystemExit('errore '+r.stdout+' '+open(p+'r').read()[:300])
     d=json.load(open(p+'r')); open(f,'wb').write(base64.b64decode(d['audio_base64'])); a=d['alignment']; T=dict(c=a['characters'],a=a['character_start_times_seconds'],b=a['character_end_times_seconds']); json.dump(T,open(t,'w'),ensure_ascii=False); hd={l.split(':',1)[0].lower():l.split(':',1)[1].strip() for l in open(p+'h') if ':' in l}; return f,T,int(float(hd.get('character-cost') or 0))
 RIFATTE={'x1':"Mandalo al tuo amico che ha sempre male alle ginocchia.",'a3':"Accorcia il passo e appoggia sotto al baricentro, così freni meno, e il ginocchio lavora meglio.",'f2':"Commenta beta per avere l'app.",'b1':"Due: cadenza bassa.",'b3':"Alla stessa velocità, aumenta la cadenza: passi più corti, contatto più breve, meno carico."}   # frasi ridoppiate da sole
+TONO={'x1':'[warm, encouraging, friendly invitation] '}   # una regia diversa solo per queste frasi (Davide: piu' propositivo)
 if __name__=='__main__':
     f,T,c=di(REGIA+' '.join(t for _,t in L),'giulio'); s=''.join(T['c']); print(os.path.basename(f),'durata',round(T['b'][-1],1),'crediti',c); i=0
     for k,t in L: j=s.index(t,i); print(k,round(T['a'][j],2),round(T['b'][j+len(t)-1],2),t); i=j+len(t)
