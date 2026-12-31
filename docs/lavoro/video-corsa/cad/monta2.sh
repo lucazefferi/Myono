@@ -1,6 +1,6 @@
 #!/bin/bash
-# MAGLIA=ciano|nera cad/monta2.sh uscita scala crf   (.5 23 = anteprima leggera, 1 14 = finale)
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1; cd "$(dirname "$0")/.."; P=$(cat py); N=$(python3 -c "import json;print(int(json.load(open('cad/tempi2.json'))['FINE']*30)//8*8)"); Q=$((N/8)); V=${MAGLIA:-ciano}; rm -f cad/$V.txt cad/$V?.mkv
+# MAGLIA=fluo|ciano|nera cad/monta2.sh uscita scala crf   (.5 23 = anteprima leggera, 1 14 = finale)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1; cd "$(dirname "$0")/.."; P=$(cat py); N=$(python3 -c "import json;print(int(json.load(open('cad/tempi2.json'))['FINE']*30)//8*8)"); Q=$((N/8)); V=${MAGLIA:-fluo}; rm -f cad/$V.txt cad/$V?.mkv
 for i in $(seq 0 7); do echo "file $V$i.mkv" >> cad/$V.txt; done
 seq 0 7 | xargs -P4 -I{} sh -c "$P cad/film2.py \$(({}*$Q)) \$((({}+1)*$Q)) 1 $2 cad/$V{}.mkv"
 for i in $(seq 0 7); do n=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 cad/$V$i.mkv); [ "$n" = $Q ] || { echo "pezzo $i incompleto: $n su $Q"; exit 1; }; done
