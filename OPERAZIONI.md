@@ -19,7 +19,7 @@ AI chat and memory, EN/IT localisation, metrics and account controls.
 
 ### 1.1 Account and privacy controls
 
-**Registration succeeds; signing in does not.** (Registration is refused only past its limits: three
+**Registration succeeds, and since 31/12 the first ten accounts of the day are in at once.** (Registration is refused only past its limits: three
 an hour from one network - an IPv6 /64 counts as one - and `APP_RATELIMIT_REGISTRATIONS_PER_HOUR`
 across the platform. Since 2026-09-27 (taglio 10, D4) the three are counted on the forms that reach the
 database: a form refused before - passwords that differ, under sixteen, a common password, a consent left
@@ -29,8 +29,15 @@ the other limits, with no variable of its own). So the `SECURITY` log shows fewe
 registrations than before, and a line «Registration refused: below the minimum age» per refused date that is
 counted, at most twenty an hour from a network: past the ceiling the visitor reads «Troppi tentativi» and no
 line is written. Until 2026-10-02 the line was written before the ceiling, and a hundred forms wrote a hundred
-lines.) Every new account is created `PENDING` and cannot sign in until somebody sets
-`users.account_status` to `ACTIVE`. **Since V246 an admin does it from the app**: menu «Admin» → «Utenti», the row under «In
+lines.) **An account opens by itself while the day has places left** (`SIGNUP_DAILY_LIMIT`, 10, the day of Rome; DECISIONI
+2026-12-31 (2)): the place is taken in the transaction that creates the account (`signup_days`, V311), and deleting the account
+does not give it back. Past the places, with `SIGNUP_DAILY_LIMIT=0`, or with an email of `ADMIN_ACCOUNTS`, the account is
+created `PENDING` and cannot sign in until somebody sets `users.account_status` to `ACTIVE`. The `SECURITY` log says
+`New account registered userId=… status=…`. **Nobody writes to whoever waits: there is no email from the app**, so an admin
+activates them and writes by hand. **The new accounts show themselves to every admin**: a red dot on «Admin» in the side menu, a
+notice in the chat, and «Nuovi utenti» first in «Utenti» until that admin presses «OK, li ho visti» (`users.users_seen_until`,
+one per admin). The email is not verified: ten strangers can fill the day, and each one starts a trial with its own AI ceiling -
+at most ten trials a day. **Since V246 an admin does it from the app**: menu «Admin» → «Utenti», the row under «In
 attesa», «Attiva» (`/admin/utenti`, only for `ADMIN_ACCOUNTS`; DECISIONI 2026-11-21 (8), regola 9). It writes one line in
 `account_changes` (who, to whom, `STATUS`, `PENDING` → `ACTIVE`, when; ids only) and one `SECURITY` line
 `Account activated by admin <id>: user <id>`. **«Attiva» refuses an account whose email is in `ADMIN_ACCOUNTS`** (Luca,
@@ -2218,6 +2225,7 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |
 | `UPLOAD_TMP_DIR` | Where Tomcat spools an uploaded file before the controller sees it. The image sets `/dev/shm/myono-uploads` (memory); empty means the system temp directory, i.e. the disk. See *Uploads never touch the disk* below. |
 | `APP_RATELIMIT_REGISTRATIONS_PER_HOUR` | `50`: sign-ups per hour across the whole platform, counted in the database before the password is hashed. Past it the form says to try again in an hour, and the security log says `Registration refused: the platform's hourly ceiling`. Raise it for the hour of a wave of invitations (scan round 3, GDPR-2). **It can also be filled from outside**: at three an hour per network, seventeen networks fill fifty, and every real sign-up then reads «try again in an hour» for as long as that lasts (scan round 4). If the security log shows the ceiling hour after hour with no invitations out, it is an attack: raising the ceiling only raises what the attacker must fill - block the networks, and look at the `PENDING` rows it left (`created_at` in that window). |
+| `SIGNUP_DAILY_LIMIT` | `10`: accounts a day that open by themselves at sign-up (31/12); the others wait for «Attiva». `0`: every account waits, as before 31/12 - the switch to use if the day fills with strangers. |
 | `PORT` | Injected by Railway; `8080` locally (§6.4). |
 | `APP_ORIGIN_AUTH_SECRET` | **Required in production since 23/11**: with the `prod` profile - which the image sets, so also a `docker run` of the image on a laptop - the application does not start without it, and every request that does not carry it gets 403, without a page, except the GET of the three health pages (`SecurityConfig.originGate`; there is no `APP_ORIGIN_AUTH_REQUIRED` any more, as in Fedelix). Empty only locally. The secret that Cloudflare's Transform Rule «Myono production X-Origin-Auth» adds as `X-Origin-Auth` on `www.myono.it`: copy it from Cloudflare (Rules → Transform Rules → that rule → the header's value), never from a chat. With it, a request that carries it takes the athlete's address from `CF-Connecting-IP`; locally, without the profile, the others are read as before. At least 32 characters among letters, digits, `-` and `_`, or the application does not start; two values separated by a comma while it changes. Step 4 of §10ter. |
 | `APP_REQUEST_BUDGET_REFUSE` | `true`. Since 22/11 the requests of one athlete past their limits get a 429 (`AthleteRequestBudget`, `docs/prodotto/LIMITI.md` §3); `false` only measures, as from 15/11 to 22/11. The switch for a limit that stops real use: off here at once, then the number is fixed in the code. |

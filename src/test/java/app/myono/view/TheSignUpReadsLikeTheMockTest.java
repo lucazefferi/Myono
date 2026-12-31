@@ -19,12 +19,12 @@ import org.junit.jupiter.api.Test;
 class TheSignUpReadsLikeTheMockTest {
 
     @Test
-    @DisplayName("la beta chiusa detta prima dei campi, il titolo del mock, nessuna tessera")
-    void theClosedBetaComesFirst() {
+    @DisplayName("la beta detta prima dei campi, il titolo del mock, nessuna tessera")
+    void theBetaComesFirst() {
         String main = LayoutPages.main(new AuthPages().register(Map.of()));
         int beta = main.indexOf("<div class=\"auth-beta\">");
         assertThat(beta).isNotNegative().isLessThan(main.indexOf("<form"));
-        assertThat(main.substring(beta)).contains("Siamo in beta chiusa.").contains("Attiviamo gli account a mano");
+        assertThat(main.substring(beta)).contains("Siamo in beta.").contains("Entri subito").contains("resta in attesa");
         assertThat(main).containsPattern("<h1 class=\"page-title\">\\s*Crea il tuo account\\s*</h1>")
                 .doesNotContain("class=\"card\"");
     }

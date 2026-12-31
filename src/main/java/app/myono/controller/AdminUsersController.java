@@ -55,7 +55,7 @@ public class AdminUsersController {
         // Niente barra in basso sulle pagine degli admin (Luca, 22/11): si torna con «Indietro» in cima (layout.html).
         model.addAttribute("barHidden", true);
         if (sheet != null && erase == null) {
-            shown.members().stream().filter(line -> line.id().equals(sheet) && line.changeable()).findFirst()
+            shown.lines().stream().filter(line -> line.id().equals(sheet) && line.changeable()).findFirst()
                     .ifPresent(line -> {
                         model.addAttribute("sheetLine", line);
                         model.addAttribute("sheetChoices", AdminUsers.choicesFor(line.who()));
@@ -66,7 +66,7 @@ public class AdminUsersController {
                     });
         }
         if (erase != null) {
-            java.util.stream.Stream.concat(shown.waiting().stream(), shown.members().stream())
+            shown.lines().stream()
                     .filter(line -> line.id().equals(erase) && line.deletable()).findFirst()
                     .ifPresent(line -> {
                         model.addAttribute("deleteLine", line);
@@ -114,6 +114,17 @@ public class AdminUsersController {
             throw statusOf(refused);
         }
         return back(page, query);
+    }
+
+    /** «OK, li ho visti» sotto «Nuovi utenti»: segna visti quelli che la pagina mostrava, solo per chi preme. */
+    @PostMapping("/admin/utenti/visti")
+    public String seen(@RequestParam(name = "fino") String until) {
+        try {
+            users.sawNewUsers(currentUser.get().id(), java.time.Instant.parse(until));
+        } catch (java.time.format.DateTimeParseException notAnInstant) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, notAnInstant);
+        }
+        return "redirect:/admin/utenti";
     }
 
     /** «Attiva», su un account in attesa. L'altro admin è un 403. */

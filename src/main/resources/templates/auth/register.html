@@ -2,7 +2,7 @@
 <!--
   La registrazione, la schermata 51 del mock (taglio 10, 27/09).
 
-  La nota della beta chiusa PRIMA dei campi (T10-D16, con le parole che la pagina dice gia' dopo l'invio): la
+  La nota della beta PRIMA dei campi (T10-D16, con le parole che la pagina dice gia' dopo l'invio): la
   risposta a «perche' mi registro ma non entro?» detta a chi sta per registrarsi, e non solo a chi l'ha appena
   fatto. I campi di oggi, le password una sotto l'altra (a 360 «CONFERMA PASSWORD» in mezza riga andava a capo),
   il colore, i due consensi separati. Niente tessera intorno al modulo (T10-D10). Tutto il disegno sotto .auth.
@@ -29,12 +29,12 @@
         <h1 class="page-title" th:text="#{register.heading}">Create your account</h1>
     </header>
 
-    <!--/* La beta chiusa, detta prima: l'account nasce in attesa, e qualcuno lo attiva a mano. */-->
+    <!--/* La beta, detta prima: si entra subito, e oltre i posti del giorno l'account nasce in attesa (31/12). */-->
     <div class="auth-beta">
         <span class="auth-beta-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('clock')}"></span></span>
         <p>
-            <strong th:text="#{register.beta.title}">We are in closed beta</strong>
-            <span th:text="#{register.beta.text}">We activate accounts by hand.</span>
+            <strong th:text="#{register.beta.title}">We are in beta</strong>
+            <span th:text="#{register.beta.text}">You are in at once.</span>
         </p>
     </div>
 

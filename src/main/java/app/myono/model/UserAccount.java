@@ -333,9 +333,7 @@ public class UserAccount {
      * Whether this account may sign in, and why not when it may not.
      *
      * <p>V70, in place of the {@code enabled} boolean that used to say the same thing with one word
-     * too few. Every new account starts PENDING: while Myono is a closed beta somebody writes ACTIVE
-     * by hand, and when the confirmation email arrives it is the link in that email that writes it.
-     * The rest of the application does not have to know which of the two happened.
+     * too few. PENDING unless the sign-up says otherwise ({@code SelfActivation}, 31/12); from there an admin writes ACTIVE.
      */
     @Column(name = "account_status", nullable = false, length = 16)
     private String accountStatus = AccountStatus.PENDING.id();

@@ -53,7 +53,8 @@ class EveryTableSaysWhenTest {
                     + " inserite a migliaia per file e buttate da TimescaleDB a tredici mesi."
                     + " created_at sarebbe una copia di `time`, updated_at non cambierebbe mai, e"
                     + " sedici byte per riga su centinaia di milioni di righe sono disco e backup"
-                    + " pagati ogni mese per un dato che non si legge");
+                    + " pagati ogni mese per un dato che non si legge",
+            "signup_days", "la chiave e' il giorno, e la riga e' un contatore (V311)");
 
     @Test
     @DisplayName("ogni tabella ha created_at, updated_at e il trigger che lo tiene al passo")

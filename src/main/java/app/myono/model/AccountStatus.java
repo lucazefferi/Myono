@@ -11,10 +11,8 @@ import java.util.Locale;
  * out. A single {@code enabled} flag said both with one word, and the sign-in page could only ever
  * give one message to two very different people.
  *
- * <p>{@link #PENDING} is where every new account starts. While Myono is a closed beta somebody
- * writes ACTIVE by hand; when the confirmation email arrives, the link in that email writes it
- * instead. That is the whole difference between today and then — nothing around this has to change,
- * which is why the state is a column and not a second table of addresses.
+ * <p>A new account is ACTIVE at once while the day has places left, and {@link #PENDING} past them or with an admin's address
+ * (31/12, {@code SelfActivation}): an admin then opens it from the «Utenti» page.
  *
  * <p>A closed enum for the same reason as {@link Theme} and {@link Accent}: the value comes back out
  * of the database and decides whether somebody gets in. Anything unrecognised must not be a way in,

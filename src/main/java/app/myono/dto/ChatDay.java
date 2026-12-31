@@ -58,6 +58,18 @@ public record ChatDay(LocalDate date, List<ChatMessageView> messages, LocalDate 
         return days;
     }
 
+    /** The same days, with the one of {@code at} among them even if nobody wrote on it: a notice needs a day to stand in. */
+    public static List<ChatDay> withDayOf(List<ChatDay> days, java.time.Instant at, ZoneId zone) {
+        LocalDate day = LocalDate.ofInstant(at, zone);
+        if (days.stream().anyMatch(one -> one.date().equals(day))) {
+            return days;
+        }
+        List<ChatDay> all = new ArrayList<>(days);
+        all.add(new ChatDay(day, List.of(), LocalDate.now(zone)));
+        all.sort(java.util.Comparator.comparing(ChatDay::date));
+        return all;
+    }
+
     /**
      * L'ultimo messaggio della giornata di oggi - il buongiorno, la buonanotte o la risposta al check-up -, o null (10/11). La
      * chat lo richiama con una pastiglia in cima: ogni messaggio nuovo lo spinge in su, e si perdeva (Luca: «con chat corta

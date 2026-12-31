@@ -188,7 +188,7 @@ public class AdminUsers {
         LocalDate today = LocalDate.now(clock);
         // In long: il numero viene dall'indirizzo, e ?p=2147483647 per dieci traboccava in un OFFSET negativo, un 500
         // (revisione del 22/11). Una pagina oltre la fine torna alla prima, qui sotto.
-        List<AdminUsersRepository.Row> found = rows.page(today, words, A_PAGE + 1,
+        List<AdminUsersRepository.Row> found = rows.page(viewer, today, words, A_PAGE + 1,
                 (long) index * A_PAGE);
         boolean more = found.size() > A_PAGE;
         List<AdminUsersRepository.Row> shown = more ? found.subList(0, A_PAGE) : found;
@@ -246,6 +246,7 @@ public class AdminUsers {
             weekTokens.merge(row.userId(), row.weekIn() + row.weekOut(), Long::sum);
         }
 
+        List<AdminUsersPage.Line> arrivals = new ArrayList<>();
         List<AdminUsersPage.Line> waiting = new ArrayList<>();
         List<AdminUsersPage.Line> members = new ArrayList<>();
         long pending = shown.isEmpty() ? rows.totals().pending() : 0;
@@ -312,12 +313,40 @@ public class AdminUsers {
                     seen == null ? null : Math.max(0, ChronoUnit.DAYS.between(seen.toLocalDate(), today)),
                     seen == null ? null : SEEN_AT.format(seen), seen == null ? null : row.lastSeenOn(),
                     Math.max(0, ChronoUnit.DAYS.between(row.createdAt().atZone(AppOpens.ZONE).toLocalDate(), today)),
-                    status == AccountStatus.SUSPENDED,
+                    SEEN_AT.format(row.createdAt().atZone(AppOpens.ZONE)), row.signupPhone(),
+                    status == AccountStatus.PENDING, status == AccountStatus.SUSPENDED,
                     status == AccountStatus.PENDING && admins.listed(row.email()));
-            (status == AccountStatus.PENDING ? waiting : members).add(line);
+            (row.isNew() ? arrivals : status == AccountStatus.PENDING ? waiting : members).add(line);
         }
-        return new AdminUsersPage(pending, enrolled, matches, search, waiting, members, index,
+        // «OK» dove i nuovi finiscono, mai con altri nuovi nella pagina dopo o con una ricerca: segnerebbe visti anche loro.
+        boolean allShown = !arrivals.isEmpty() && search == null && !(more && found.get(A_PAGE).isNew());
+        return new AdminUsersPage(pending, enrolled, matches, search, arrivals,
+                allShown ? shown.getFirst().newestAt() : null, today(), waiting, members, index,
                 index > 0 ? index - 1 : null, more && index < Integer.MAX_VALUE ? index + 1 : null);
+    }
+
+    private SelfActivation.Today today() {
+        return selfActivation == null ? new SelfActivation.Today(0, 0) : selfActivation.today();
+    }
+
+    /** Today's self-activated accounts and their ceiling; null for the tests that build this class by hand. */
+    private SelfActivation selfActivation;
+
+    @Autowired
+    void setSelfActivation(SelfActivation selfActivation) {
+        this.selfActivation = selfActivation;
+    }
+
+    /** The sign-ups this admin has not said «OK» to yet: the dot of the menu and the notice in the chat. */
+    @Transactional(readOnly = true)
+    public app.myono.dto.NewUsers newUsers(UUID viewer) {
+        return rows.newUsers(viewer);
+    }
+
+    /** «OK, li ho visti» (31/12): who signed up after {@code until}, while the page was open, stays new. */
+    @Transactional
+    public void sawNewUsers(UUID viewer, Instant until) {
+        rows.sawNewUsers(viewer, until);
     }
 
     /**

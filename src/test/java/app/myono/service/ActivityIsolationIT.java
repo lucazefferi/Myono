@@ -193,7 +193,7 @@ class ActivityIsolationIT extends DatabaseIntegrationTestBase {
                 name,
                 Instant.now(),
                 Accent.DEFAULT,
-                LocalDate.of(1990, 4, 2));
+                LocalDate.of(1990, 4, 2)).id();
     }
 
     private void runPipeline(UUID userId) {

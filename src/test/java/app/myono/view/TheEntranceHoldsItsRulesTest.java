@@ -65,10 +65,10 @@ class TheEntranceHoldsItsRulesTest {
     @DisplayName("in attesa e sospeso: avvisi quieti, ognuno con la sua frase")
     void pendingAndSuspendedAreNotices() {
         String pending = notice(new AuthPages().refusedSignIn("login.pending"));
-        assertThat(pending).contains("alert-notice").doesNotContain("alert-error").contains("non è ancora stato attivato");
+        assertThat(pending).contains("alert-notice").doesNotContain("alert-error").contains("è in attesa");
         String suspended = notice(new AuthPages().refusedSignIn("login.suspended"));
         assertThat(suspended).contains("alert-notice").contains("sospeso")
-                .doesNotContain("non è ancora stato attivato").doesNotContain("a breve");
+                .doesNotContain("in attesa").doesNotContain("più tardi");
     }
 
     /** A3, T10-D9: «Mantieni l'accesso» è spenta di default, e un rifiuto senza la spunta non la accende. */

@@ -12,6 +12,8 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import app.myono.dto.NewUsers;
+
 /**
  * La pagina «Utenti» degli admin (DECISIONI 2026-11-21 (8), regola 9; lotto 2 di DA-FARE §97): l'elenco degli account con
  * le loro aperture, i cambi di piano e di stato, e il registro di quei cambi ({@code account_changes}, V246).
@@ -45,10 +47,22 @@ public class AdminUsersRepository {
      * @param matches    quante righe trova la ricerca, in tutte le pagine (senza ricerca, tutto l'elenco)
      * @param planAnchor il giorno vero del piano ({@code users.plan_anchor}, V259, 28/11): l'ultimo cambio verso un piano
      *                   diverso, che riassegnare lo stesso piano non sposta; {@code planSince} se non è mai stato scritto
+     * @param signupPhone il telefono detto all'iscrizione ({@code users.signup_phone}, V311), o null
+     * @param isNew      iscritto dopo l'ultimo «OK, li ho visti» dell'admin che guarda
+     * @param newestAt   l'iscrizione più recente fra i nuovi di tutte le pagine, o null se non ce ne sono
      */
     public record Row(UUID id, String displayName, String email, String status, String plan, boolean adminLivesPlan,
             Instant trialEndsAt, Instant planSince, Instant createdAt, long todayOpens, Instant lastSeenAt,
-            String lastSeenOn, long pending, long enrolled, long matches, Instant planAnchor) {
+            String lastSeenOn, long pending, long enrolled, long matches, Instant planAnchor, String signupPhone,
+            boolean isNew, Instant newestAt) {
+
+        /** Uno che non è un nuovo utente: per le prove che costruiscono una riga a mano. */
+        public Row(UUID id, String displayName, String email, String status, String plan, boolean adminLivesPlan,
+                Instant trialEndsAt, Instant planSince, Instant createdAt, long todayOpens, Instant lastSeenAt,
+                String lastSeenOn, long pending, long enrolled, long matches, Instant planAnchor) {
+            this(id, displayName, email, status, plan, adminLivesPlan, trialEndsAt, planSince, createdAt, todayOpens,
+                    lastSeenAt, lastSeenOn, pending, enrolled, matches, planAnchor, null, false, null);
+        }
 
         /** Senza il giorno vero del piano, che è allora {@code planSince}: per le prove che costruiscono una riga a mano. */
         public Row(UUID id, String displayName, String email, String status, String plan, boolean adminLivesPlan,
@@ -60,10 +74,10 @@ public class AdminUsersRepository {
     }
 
     /**
-     * Una pagina dell'elenco, in una query sola con le aperture di ogni riga (mai una query per riga): prima chi è in
-     * attesa, dal più recente; poi gli ultimi approvati (Luca, 16/12: <i>«voglio sempre vedere per prima gli ultimi
-     * approvati»</i>), dall'attivazione più recente in {@code account_changes}, e chi non ne ha una dal più recente.
-     * L'id chiude ogni pari merito, o una riga cambia pagina fra una richiesta e l'altra.
+     * Una pagina dell'elenco, in una query sola con le aperture di ogni riga (mai una query per riga): prima i nuovi
+     * utenti, dal più recente, finché chi guarda non preme «OK, li ho visti»; poi chi è in attesa, dal più recente; poi gli
+     * altri per ultimo accesso, e in fondo chi non è mai entrato (Davide, 31/12: <i>«elenca non per ordine cronologico ma
+     * per ultimo accesso»</i>; dal 16/12 venivano prima gli ultimi approvati). L'id chiude ogni pari merito, o una riga cambia pagina fra una richiesta e l'altra.
      *
      * <p><b>La ricerca</b> (Luca, 22/11: <i>«metti anche campo per inserire nome da cercare»</i>): ogni parola deve stare nel
      * nome o nell'email, in qualunque ordine, senza badare alle maiuscole - «zefferi luca» trova «Luca Zefferi». Le parole
@@ -71,11 +85,12 @@ public class AdminUsersRepository {
      * testo, non un pattern. Nessun indice: {@code ILIKE '%…%'} legge la tabella, che per la pagina di due admin con
      * qualche migliaio di account è niente. I due totali restano quelli di tutto l'elenco; {@code matches} conta i trovati.
      *
+     * @param viewer      l'admin che guarda: i nuovi sono quelli dopo il suo «OK», e mai lui
      * @param today       oggi, nel fuso della pagina
      * @param words       le parole da cercare, come le dà {@link #containing}; vuota per tutto l'elenco
      * @param offset      quante righe saltare: un {@code long}, perché il numero di pagina viene dall'indirizzo
      */
-    public List<Row> page(LocalDate today, List<String> words, int limit, long offset) {
+    public List<Row> page(UUID viewer, LocalDate today, List<String> words, int limit, long offset) {
         return jdbc.query("""
                 WITH opens AS (
                     SELECT user_id, sum(opens) AS today_opens
@@ -84,21 +99,23 @@ public class AdminUsersRepository {
                     SELECT count(*) FILTER (WHERE account_status = 'PENDING') AS pending,
                            count(*) FILTER (WHERE account_status <> 'PENDING') AS enrolled
                       FROM users),
-                approved AS (
-                    SELECT user_id, max(created_at) AS approved_at FROM account_changes
-                     WHERE what = 'STATUS' AND after_value = 'ACTIVE' GROUP BY user_id)
+                mine AS (
+                    SELECT id AS viewer, users_seen_until FROM users WHERE id = ?)
                 SELECT u.id, u.display_name, u.email, u.account_status, u.plan, u.admin_lives_plan, u.trial_ends_at,
                        u.plan_since, COALESCE(u.plan_anchor, u.plan_since) AS plan_anchor, u.created_at, u.last_seen_at,
-                       u.last_seen_on,
+                       u.last_seen_on, u.signup_phone, f.is_new,
+                       max(u.created_at) FILTER (WHERE f.is_new) OVER () AS newest_at,
                        COALESCE(o.today_opens, 0) AS today_opens, t.pending, t.enrolled,
                        count(*) OVER () AS matches
-                  FROM users u LEFT JOIN opens o ON o.user_id = u.id LEFT JOIN approved a ON a.user_id = u.id
-                 CROSS JOIN totals t
+                  FROM users u LEFT JOIN opens o ON o.user_id = u.id
+                 CROSS JOIN totals t CROSS JOIN mine m
+                 CROSS JOIN LATERAL (SELECT u.created_at > m.users_seen_until AND u.id <> m.viewer AS is_new) f
                  WHERE NOT EXISTS (
                        SELECT 1 FROM unnest(CAST(? AS text[])) AS w(pattern)
                         WHERE NOT (u.display_name ILIKE w.pattern ESCAPE '\\' OR u.email ILIKE w.pattern ESCAPE '\\'))
-                 ORDER BY CASE WHEN u.account_status = 'PENDING' THEN 0 ELSE 1 END,
-                          a.approved_at DESC NULLS LAST, u.created_at DESC, u.id
+                 ORDER BY CASE WHEN f.is_new THEN 0 WHEN u.account_status = 'PENDING' THEN 1 ELSE 2 END,
+                          CASE WHEN f.is_new OR u.account_status = 'PENDING' THEN u.created_at ELSE u.last_seen_at END
+                              DESC NULLS LAST, u.created_at DESC, u.id
                  LIMIT ? OFFSET ?
                 """, (rs, n) -> new Row(rs.getObject("id", UUID.class), rs.getString("display_name"),
                         rs.getString("email"), rs.getString("account_status"), rs.getString("plan"),
@@ -106,9 +123,28 @@ public class AdminUsersRepository {
                         instant(rs.getTimestamp("plan_since")), rs.getTimestamp("created_at").toInstant(),
                         rs.getLong("today_opens"), instant(rs.getTimestamp("last_seen_at")), rs.getString("last_seen_on"),
                         rs.getLong("pending"),
-                        rs.getLong("enrolled"), rs.getLong("matches"), instant(rs.getTimestamp("plan_anchor"))),
-                Date.valueOf(today),
+                        rs.getLong("enrolled"), rs.getLong("matches"), instant(rs.getTimestamp("plan_anchor")),
+                        rs.getString("signup_phone"), rs.getBoolean("is_new"), instant(rs.getTimestamp("newest_at"))),
+                Date.valueOf(today), viewer,
                 words.toArray(String[]::new), limit, offset);
+    }
+
+    /** The new users of an admin, counted, with the latest one: one row, for the menu's dot and the notice in the chat. */
+    public NewUsers newUsers(UUID viewer) {
+        return jdbc.query("""
+                SELECT count(*) OVER () AS how_many, u.display_name, u.signup_phone, u.created_at
+                  FROM users u
+                 WHERE u.created_at > (SELECT m.users_seen_until FROM users m WHERE m.id = ?) AND u.id <> ?
+                 ORDER BY u.created_at DESC, u.id LIMIT 1
+                """, (rs, n) -> new NewUsers(rs.getLong("how_many"), rs.getString("display_name"),
+                        rs.getString("signup_phone"), rs.getTimestamp("created_at").toInstant()), viewer, viewer)
+                .stream().findFirst().orElse(NewUsers.NONE);
+    }
+
+    /** «OK, li ho visti»: up to the sign-up the page showed, never backwards and never past now. */
+    public void sawNewUsers(UUID viewer, Instant until) {
+        jdbc.update("UPDATE users SET users_seen_until = LEAST(now(), GREATEST(users_seen_until, ?)) WHERE id = ?",
+                Timestamp.from(until), viewer);
     }
 
     /** I due totali dell'elenco intero, per la pagina di una ricerca che non trova nessuno (le righe non ci sono). */

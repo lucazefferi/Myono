@@ -18,10 +18,12 @@ public class CoachUnreadAdvice {
 
     private final CurrentUserProvider currentUser;
     private final CoachUnread unread;
+    private final AdminPagesAdvice admin;
 
-    public CoachUnreadAdvice(CurrentUserProvider currentUser, CoachUnread unread) {
+    public CoachUnreadAdvice(CurrentUserProvider currentUser, CoachUnread unread, AdminPagesAdvice admin) {
         this.currentUser = currentUser;
         this.unread = unread;
+        this.admin = admin;
     }
 
     @ModelAttribute("coachUnread")
@@ -29,6 +31,12 @@ public class CoachUnreadAdvice {
         if (request != null && request.getHeader("HX-Request") != null) {
             return false;
         }
-        return currentUser.find().map(user -> unread.any(user.id())).orElse(false);
+        return currentUser.find().map(user -> unread.any(user.id()) || aNewUserSince(user.id())).orElse(false);
+    }
+
+    /** For an admin, the notice of a new sign-up lights the same dot until the chat is opened (31/12). */
+    private boolean aNewUserSince(java.util.UUID userId) {
+        app.myono.dto.NewUsers fresh = admin.newUsers();
+        return fresh.any() && unread.seenUntil(userId).filter(seen -> seen.isBefore(fresh.at())).isPresent();
     }
 }

@@ -87,6 +87,7 @@ public class LayoutModel {
             }
             page.addObject("aiSpend", allowance.spend());
             page.addObject("adminPages", adminPages.adminPages());
+            page.addObject("newUsers", adminPages.newUsers());
         } catch (RuntimeException unreadable) {
             log.warn("Error page drawn with the layout's defaults: {}", unreadable.getClass().getSimpleName());
         }

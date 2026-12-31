@@ -82,7 +82,7 @@ class RegistrationAgeTest {
         when(encoder.encode(anyString())).thenReturn("hashed");
         when(users.emailInUse(anyString())).thenReturn(false);
         when(users.createAccount(anyString(), anyString(), anyString(), any(), any(), any()))
-                .thenReturn(UUID.randomUUID());
+                .thenReturn(new UserService.Created(UUID.randomUUID(), app.myono.model.AccountStatus.PENDING));
 
         LocalDate sixteenExactly = clock.serviceToday().minusYears(16);
         assertThat(registration.register(formBornOn(sixteenExactly)).success()).isTrue();

@@ -42,7 +42,8 @@ import app.myono.service.AthletePlans;
  *
  * <p>Un contesto suo, perché {@code ADMIN_ACCOUNTS} è una proprietà dell'avvio: le due email qui sotto, e nessun'altra.
  */
-@SpringBootTest(properties = "app.admin-accounts=it-admin-uno@admin.test,it-admin-due@admin.test")
+@SpringBootTest(properties = {"app.admin-accounts=it-admin-uno@admin.test,it-admin-due@admin.test",
+        "app.signup.daily-active-limit=2"})
 @AutoConfigureMockMvc
 @RequiresDocker
 class TheAdminPagesIT extends DatabaseIntegrationTestBase {
@@ -63,6 +64,8 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
         other = account("it-admin-due@admin.test", "Davide Admin", "ACTIVE");
         athlete = account(null, "Giulia Atleta", "ACTIVE");
         waiting = account(null, "Paolo Attesa", "PENDING");
+        // Già visti: i nuovi utenti hanno le loro prove (SignUpsActivateThemselvesIT).
+        jdbc.update("UPDATE users SET created_at = LEAST(created_at, now()), users_seen_until = now()");
     }
 
     @AfterEach

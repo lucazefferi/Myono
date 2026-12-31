@@ -150,7 +150,7 @@ public class RegistrationService {
 
         String hash = passwordEncoder.encode(form.getPassword());
         try {
-            UUID userId = users.createAccount(
+            UserService.Created created = users.createAccount(
                     form.getEmail(),
                     hash,
                     form.getDisplayName(),
@@ -161,7 +161,7 @@ public class RegistrationService {
                     // per un colore.
                     Accent.fromIdOrDefault(form.getPreferredAccent()),
                     form.getBirthDate());
-            securityLog.info("New account registered userId={}", userId);
+            securityLog.info("New account registered userId={} status={}", created.id(), created.status());
             return RegistrationResult.ok();
 
         } catch (DataIntegrityViolationException e) {

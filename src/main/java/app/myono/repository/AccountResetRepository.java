@@ -227,7 +227,7 @@ public class AccountResetRepository {
             "preferred_language", "preferred_theme", "preferred_accent", "preferred_style", "anatomical_figure",
             "time_zone", "coach_push",
             // Who sees the workouts, and the notices already read.
-            "workouts_hidden", "followers_seen_at", "notices_seen_at", "report_notice_at", "welcome_was_member",
+            "workouts_hidden", "users_seen_until", "signup_phone", "followers_seen_at", "notices_seen_at", "report_notice_at", "welcome_was_member",
             // Work done once per account on notes that are gone, and when the app was last open.
             "notes_tidied_at", "notes_to_you_at", "last_seen_at", "last_seen_on",
             // When the athlete last started over: written by the reset itself (V304).
