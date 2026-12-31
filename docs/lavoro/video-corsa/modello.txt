@@ -49,3 +49,4 @@ BORDI: Instagram a tutto schermo taglia circa 40 pixel per lato. Figure, piedi e
 Riquadri con i numeri: quadrati, angoli smussati, bordo spesso 12 nel colore del momento (riquadro in film.py), mai la pillola con il filo sottile.
 Quote sotto i piedi: linea sottile (7,5), estremi squadrati, stanghette corte, vicine alla suola.
 Le copertine si esportano a scala 2 (2160x3840): a 1080 il logo sul telefono sembra sfocato.
+Logo in alto nel video: largo 190, non meno (a 140 la compressione lo sfoca); nella chiusura sfuma, perche' coprirebbe il cappellino. Esportazione finale: monta.sh uscita 1 1 14.

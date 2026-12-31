@@ -13,8 +13,8 @@ yy,xx=np.mgrid[0:HH,0:WW].astype(np.float32)/K
 def met(f,rgb,al): f[:]=np.clip(f*(1-al[...,None])+rgb*al[...,None],0,255)
 def riduci(z,n):       # riduce pesando i colori con la trasparenza: senza, attorno alle lettere resta un bordino grigio
     p=z.astype(np.float32); p[...,:3]*=p[...,3:]/255; p=cv2.resize(p,(n,round(n*z.shape[0]/z.shape[1])),interpolation=cv2.INTER_AREA); p[...,:3]*=255/np.maximum(p[...,3:],1); return np.clip(p,0,255)
-def logo(f,x,y,l,s=1,destra=False):      # il logo senza bagliore (Davide): largo l, ridotto una volta sola perche' resti nitido
-    n=max(2,round(l*K)); z=_LO.get(n); z=_LO.setdefault(n,riduci(LG,n)) if z is None else z; spr(f,z,z.shape[1] if destra else z.shape[1]/2,z.shape[0]/2,x,y,s/K)
+def logo(f,x,y,l,s=1,destra=False,al=1):      # il logo senza bagliore (Davide): largo l, ridotto una volta sola perche' resti nitido
+    n=max(2,round(l*K)); z=_LO.get(n); z=_LO.setdefault(n,riduci(LG,n)) if z is None else z; spr(f,z,z.shape[1] if destra else z.shape[1]/2,z.shape[0]/2,x,y,s/K,al=al)
 _LO={}
 def spr(f,s,ax,ay,x,y,sc,rot=0,al=1,sy=1,tin=None):    # il punto (ax,ay) del ritaglio va in (x,y)
     s=SP[s] if isinstance(s,str) else s; c,n=math.cos(math.radians(rot)),math.sin(math.radians(rot)); M=np.array([[c*sc,-n*sc*sy,0],[n*sc,c*sc*sy,0]],np.float32)*K; M[0,2]=x*K-M[0,0]*ax-M[0,1]*ay; M[1,2]=y*K-M[1,0]*ax-M[1,1]*ay
@@ -286,7 +286,7 @@ def frame(t):
         if k!='f1' and t>=g('f1')-.12: return np.clip(f,0,255).astype(np.uint8)
         testo(f,parti,cx_,cy_,n,a=cl(e*12+.2)*(1-mo((t-g('s1')+.34)/.16) if k=='h1' else 1),sc=1 if j==0 else .86+.14*ez(e*7),bordo=11)
         barrette(f,t)
-        logo(f,990,241,140,destra=True)
+        al=1-mo((t-g('f1')+.12)/.25); al>0 and logo(f,990,240,190,destra=True,al=al)      # nella chiusura «myono» e' gia' sulla maglia, e qui coprirebbe il cappellino
     return np.clip(f,0,255).astype(np.uint8)
 if __name__=='__main__':
     if OUT.endswith('.png'): cv2.imwrite(OUT,np.hstack([np.vstack([frame(float(t)) for t in c.split(',')]) for c in sys.argv[6].split('/')])); sys.exit()
