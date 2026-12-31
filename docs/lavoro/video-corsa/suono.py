@@ -16,15 +16,17 @@ for k in ('s1','a1','a2','x1','b1','c1','c2','f1'): passa(g(k)-.12)
 P=lambda a,b,p,l:[met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),a+i*p,l) for i in range(int((b-a)/p))]
 P(g('s1')-.1,g('a1')-.1,.385,-17); P(g('a1')-.1,g('a2')-.15,.45,-15); met(E,sof(.7,600,5000),w('x1',0)+.35,-17); male(w('a2',3)); male(w('a2',8)); bene(g('x1')-.12-2.95+.25)
 M=np.zeros(N); colpi=[]; legno=lambda f:(lambda t:(np.sin(2*np.pi*f*t)+.45*np.sin(2*np.pi*2.71*f*t)*np.exp(-t*90))*np.exp(-t*75)*np.minimum(1,t/.0008)+fl(rg.normal(0,1,len(t)),2000,7000)*np.exp(-t*500)*.35)(ts(.09))
-kb=w('b3',3); b_=g('b1')-.12; u0=(b_-(g('x1')-.52))*30/26   # u0: la fase con cui film.py entra nel punto 2; il metronomo: lento, poi fitto
+import cadenza; kb=cadenza.k1; b_=g('b1')-.12; u0=(b_-(g('x1')-.52))*30/26   # u0: la fase con cui film.py entra nel punto 2; il metronomo: lento, poi fitto
+from cadenza import fase,quando
+kf=fase(kb)
 for h in range(int(u0*2),int(u0*2)+80):
-    uh=h*.5; kf=u0+(kb-b_)*28/26; tk=b_+(uh-u0)*26/28 if uh<=kf else kb+(uh-kf)*26/31.5
+    uh=h*.5; tk=quando(uh)
     if b_-.01<tk<g('c1')-.2: met(M,legno(950 if uh<kf-.01 else 1200),tk,-12); colpi.append(tk)      # solo il click, niente rumore di passi (Davide): si sente la frequenza salire
-c_=g('c1')-.12; uc=u0+(kb-b_)*28/26+(c_-kb)*31.5/26   # punto 3: un passo a ogni appoggio
+c_=g('c1')-.12; uc=fase(c_)   # punto 3: un passo a ogni appoggio
 for h in range(int(uc*2)+1,int(uc*2)+20):
-    tk=c_+(h*.5-uc)*26/30
+    tk=quando(h*.5)
     if tk<g('c2')-.2: met(E,fl(rg.normal(0,1,int(.1*SR)),140,1300)*np.exp(-ts(.1)*48),tk,-15)
-male(w('b2',3)); male(w('b2',9)); met(E,sof(.6,500,4500),kb+.1,-17); [bene(w('b3',q)) for q in (4,9,12)]; met(E,sof(.8,400,5200),w('b4',7)-.6,-16); bene(w('b4',7)); met(E,sub(80,150,.35),w('b4',7),-13)
+male(w('b2',3)); male(w('b2',9)); met(E,sof(.6,500,4500),kb+.1,-17); [bene(w('b3',q)) for q in (4,9,12)];
 
 met(E,sub(60,34,1.1),w('c1',3),-10); met(E,tac(700),g('c2'),-18); met(E,sub(80,150,.35),w('c2',3),-13); bene(w('c2',4)); tp=g('f1')-.12; met(E,sof(.35,400,5200),tp-.05,-13); met(E,sub(150,60,.35),tp+.42,-9); [met(E,nota(v),tp+.44+.05*i,-19) for i,v in enumerate((880,1174.7,1568))]; met(E,sof(.6,300,5000),fine-.42,-11); met(E,sub(100,36,.9),fine+.1,-8); bene(fine+.16)
 # musica sobria: 96 battiti, la minore, cassa morbida, basso e un tappeto

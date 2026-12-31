@@ -1,0 +1,36 @@
+MODELLO dei reel informativi di corsa (deciso con Davide il 31/12/2026, sul reel «Ti fanno male le ginocchia dopo la corsa?»).
+Si parte da questa cartella: si copiano film.py, cadenza.py, suono.py, tempi.py, eleven/ e si cambiano le frasi e le scene.
+
+STRUTTURA, 45 secondi al massimo
+1. Aggancio, 3 s: un dolore o un dubbio che chi corre riconosce. Il runner e' gia' in corsa, la parte del corpo si accende.
+2. «Spesso e' per questi tre errori», con 1 2 3 a schermo.
+3. Tre errori. Ognuno: il nome dell'errore, cosa succede al corpo, cosa fare. Una frase, un'immagine.
+4. Dopo il primo errore: «Mandalo al tuo amico che corre cosi'».
+5. Chiusura: il runner di fronte, pollice in su, «Miòno ti avvisa quando…», poi «Commenta beta per avere l'app».
+
+COLORI
+magenta #FF009F = errore; ciano #39CDFE = corretto, piu' scuro (#0084C4) per le scritte su fondo chiaro.
+Rosso solo per la parte che fa male. Fondo grigio chiarissimo; notturno solo in chiusura. Bottone finale magenta.
+
+PASTIGLIE IN ALTO
+Tre, a sinistra, in riga con il logo. Partono magenta, il ciano le riempie da sinistra a destra col tempo del punto, lampo quando
+una si completa. Quella in corso e' piu' larga. Alla fine sono tutte ciano.
+
+MOVIMENTO
+Nessuno stacco: un runner solo che non smette di correre, e la camera che si avvicina o si allontana (scatti.py misura i salti).
+Il fermo immagine si usa solo per spiegare un appoggio, e quello giusto dura quanto quello sbagliato.
+Se si parla di cadenza, il passo e il metronomo hanno la cadenza vera e lo scatto e' secco, su un appoggio (cadenza.py).
+Nel punto con il metronomo la batteria della musica tace.
+
+VOCE E PAROLE
+Giulio, tono calmo e informativo, mai drammatico (regia e valori in eleven/leggi.py). Si ridoppia solo la frase che cambia (RIFATTE).
+Mezzo secondo fra una frase e l'altra. Le scritte dicono quello che dice la voce, e una cosa ha un nome solo: «cadenza», mai «frequenza».
+In voce «Miòno», a schermo «MYONO».
+
+NUMERI
+Ogni numero ha la sua fonte a schermo, in piccolo. Le barre sono illustrative: accanto ci va una parola (ALTO, PIU' BASSO), non il numero.
+Niente promesse di salute e niente diagnosi.
+
+LAVORAZIONE
+Anteprima leggera (monta.sh uscita 1 .5 23) solo quando Davide la chiede; alta qualita' (1 1 17) solo dopo il suo via.
+Ogni scritta fra 226 e 1680 pixel dall'alto; niente a destra di x 913 sotto i 1275.
