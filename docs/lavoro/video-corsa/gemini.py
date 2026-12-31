@@ -48,6 +48,7 @@ def strada(u,m): return u*858*SG*(.8+.2*m)
 def gamba(u,m): return dict(tac=(105*SG if m else 55*SG,0),ca=(0,0))
 def corri(f,u,m,x,terra,sc,K,du=1):
     z,o,kx,ky=fotogramma(u,m,du); H,W=f.shape[:2]; s=sc*SG*K; T=np.array([[s,0,x*K-HX*s],[0,s,terra*K-SUO*s]],np.float32); x0,y0=max(0,int(T[0,2])+1),max(0,int(T[1,2])+1); x1,y1=min(W,int(T[0,2]+z.shape[1]*s)-1),min(H,int(T[1,2]+z.shape[0]*s)-1); T[0,2]-=x0; T[1,2]-=y0
-    if s<.7: z=cv2.GaussianBlur(z,(0,0),.42/s)
-    q=cv2.warpAffine(z,T,(x1-x0,y1-y0),flags=cv2.INTER_LINEAR if s<1 else cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); r=f[y0:y1,x0:x1]; a=np.clip(q[...,3:]/255,0,1); c=np.clip(q[...,:3],0,255); r[:]=r*(c/255)*(1-a)+c*a
+    vis=x1>x0 and y1>y0      # figura tutta fuori dallo schermo: si calcolano i punti, non si disegna
+    if vis and s<.7: z=cv2.GaussianBlur(z,(0,0),.42/s)
+    if vis: q=cv2.warpAffine(z,T,(x1-x0,y1-y0),flags=cv2.INTER_LINEAR if s<1 else cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); r=f[y0:y1,x0:x1]; a=np.clip(q[...,3:]/255,0,1); c=np.clip(q[...,:3],0,255); r[:]=r*(c/255)*(1-a)+c*a
     P=lambda X,Y:(x+(X-HX)*sc*SG,terra+(Y-SUO)*sc*SG); k=P(kx,ky); return dict(anca=P(HX,372),gin=k,gin2=k,tac=P(HX+o-88,SUO),pun=P(HX+o,SUO),cav=P(HX+o-76,SUO-50))
