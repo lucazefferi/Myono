@@ -184,4 +184,25 @@ class PainFollowUpTest {
                 .forDoms(org.mockito.ArgumentMatchers.eq(ATHLETE), org.mockito.ArgumentMatchers.any(),
                         org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
+
+    @Test
+    @DisplayName("di notte il dolore del giorno dopo non si chiede: si aspettano le 04:00 (31/12)")
+    void theNextDayStartsAtFour() {
+        LocalDate day = LocalDate.of(2026, 10, 6);
+        AthleteNow night = new AthleteNow(ROME, day, LocalTime.of(1, 28));
+        AthleteNow four = new AthleteNow(ROME, day, LocalTime.of(4, 0));
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(pain(BodyArea.CALF, BodyArea.Side.RIGHT, 3,
+                LocalDate.of(2026, 10, 3), LocalDate.of(2026, 10, 5))));
+
+        assertThat(followUp.dueFor(followUp.open(ATHLETE), night, Locale.ITALIAN)).as("01:28, told yesterday").isEmpty();
+        assertThat(followUp.askDue(ATHLETE, night)).as("the coach waits for the morning, and is not paid twice").isTrue();
+        assertThat(followUp.dueFor(followUp.open(ATHLETE), four, Locale.ITALIAN)).as("from 04:00").isPresent();
+
+        PainReport atNight = new PainReport(BodyArea.CALF, BodyArea.Side.RIGHT, 3, LocalDate.of(2026, 10, 3),
+                night.moment().toInstant());
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(atNight));
+        assertThat(followUp.dueFor(followUp.open(ATHLETE), night, Locale.ITALIAN)).as("just told").isEmpty();
+        assertThat(followUp.dueFor(followUp.open(ATHLETE), NOW, Locale.ITALIAN))
+                .as("a number of the night is yesterday's: asked again after sleeping on it").isPresent();
+    }
 }

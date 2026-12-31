@@ -14,7 +14,7 @@ import app.myono.repository.CoachNudgeRepository;
  * finché non vengono risolti così siamo certi che utente li legga, mettici una X per chiuderlo ma se non soddisfatto il
  * giorno dopo torna»). Before, they were cards under «Oggi», and a notice left unread stayed unread.
  *
- * <p>The X closes them for the athlete's day: one mark per athlete and day among the «seen» of {@code coach_nudges}, which
+ * <p>The X closes them for the athlete's day of the notices, which begins at 04:00 ({@link AthleteClock#noticeDayOf}): one mark per athlete and day among the «seen» of {@code coach_nudges}, which
  * leave with the account and with the cleaning of the old marks. The next day nothing is marked, and they open again.
  */
 @Service

@@ -205,6 +205,14 @@ public class AthleteClock {
     }
 
     /**
+     * The day the notices of the Home belong to: until 04:00 still yesterday's (31/12, Davide, at half past one: «di notte
+     * mostra già gli avvisi del giorno dopo»). A pain asked before sleeping on it has no answer yet.
+     */
+    public static LocalDate noticeDayOf(AthleteNow now) {
+        return dayOfEatingAt(now.moment());
+    }
+
+    /**
      * The day the athlete considers themselves to be in, which is not the same as the date.
      *
      * <p>A different decision from the day of eating, which is why it is a different method rather

@@ -382,7 +382,9 @@ public class DashboardController {
         model.addAttribute("summary", summary);
         // «Sistema la settimana»: la domenica la prossima, il lunedì questa, finché non è sistemata in «Riorganizza» (Luca,
         // 29/10; dal 13/11 la carta porta lì, e senza un piano non compare). Una lettura, e solo in quei due giorni.
-        java.time.LocalDate dayOfTheCard = athlete.now().today();
+        java.time.LocalDate dayOfTheCard = app.myono.service.AthleteClock.noticeDayOf(athlete.now());
+        // Before 04:00 the notices of the new day wait (31/12): the weight and today's schedule are asked in the morning.
+        boolean newDayStarted = dayOfTheCard.equals(athlete.now().today());
         // La settimana dei giorni e l'ultimo check-up, letti una volta per tutta la pagina (20/11, DA-FARE §83): la carta qui,
         // la sua settimana del piano, i giorni di riposo dei riquadri e la riga dei DOMS li leggevano ognuno per sé.
         var pageReads = app.myono.service.OnePageReads.of(user.id(), weekAvailability, checkIns);
@@ -399,7 +401,7 @@ public class DashboardController {
         // Letto da gatherBanners, in Java, e non da un template: il 22/09 una pulizia che cercava gli
         // attributi solo nei template l'ha dato per morto e l'ha tolto, e il promemoria e' sparito
         // dalla home senza che niente andasse rosso. TheHomeBannersAreLitTest esegue il controller.
-        model.addAttribute("weightReminderDue", weights.reminderDue(user.id()));
+        model.addAttribute("weightReminderDue", newDayStarted && weights.reminderDue(user.id()));
 
         // Five subjective signals for the athlete's current waking day. A flashed form wins after
         // invalid input, otherwise today's existing answers prefill the editor. The separate model
@@ -451,7 +453,8 @@ public class DashboardController {
           schede aperte insieme sono un modulo, e un modulo lo si chiude senza leggerlo; una domanda
           sola si risponde. Le altre tornano domani, se ci sono ancora.
         */
-        model.addAttribute("skipAsk", planned.missed(user.id()).stream().findFirst().orElse(null));
+        model.addAttribute("skipAsk", planned.missed(user.id()).stream()
+                .filter(session -> session.isOverdue(dayOfTheCard)).findFirst().orElse(null));
         // I giorni su cui «l'ho fatta un altro giorno» puo' spostarla: da oggi, dell'atleta, fino
         // all'ultimo che lo spostamento accetta.
         model.addAttribute("skipMoveFrom", athlete.now().today());
@@ -636,7 +639,7 @@ public class DashboardController {
         // Gambe pesanti oggi e una corsa dura domani (o oggi): letto qui, disegnato da gatherBanners.
         // Dal 20/11 la carta si chiude con «Va bene» e non torna (Davide): chiusa per quella scheda e quel giorno.
         // E non solo le gambe: ogni zona che la scheda di oggi carica e che pesa (un dolore, un infortunio, i DOMS).
-        app.myono.service.HeavyLegs.Notice legsToday = heavyLegs.noticeForToday(user.id(), athlete.now().today(),
+        app.myono.service.HeavyLegs.Notice legsToday = !newDayStarted ? null : heavyLegs.noticeForToday(user.id(), athlete.now().today(),
                 java.time.Instant.now(), org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null);
         model.addAttribute("gymNoticeToday",
                 legsToday != null && heavyLegs.noticeIsSeen(user.id(), legsToday, athlete.now().today()) ? null : legsToday);
@@ -736,7 +739,7 @@ public class DashboardController {
         }
         if (painAsk != null) {
             // «Dolore 2 di 3» (15/10): quelli già detti nel giro di oggi, e quelli che aspettano ancora.
-            int answered = PainRoundController.answeredToday(request.getSession(false), athlete.now().today());
+            int answered = PainRoundController.answeredToday(request.getSession(false), dayOfTheCard);
             model.addAttribute("painAskStep", answered + 1);
             model.addAttribute("painAskOf", answered + painFollowUp.dueCount(openPains, athlete.now()));
         }
@@ -755,7 +758,7 @@ public class DashboardController {
             model.addAttribute("awaitsCheckUp", true);
         }
         model.addAttribute("boxComments", shownAdvice);
-        model.addAttribute("boxPending", painAsk != null ? java.util.EnumSet.noneOf(app.myono.model.DashboardBox.class)
+        model.addAttribute("boxPending", painAsk != null || painFollowUp.coachWaits(openPains, athlete.now()) ? java.util.EnumSet.noneOf(app.myono.model.DashboardBox.class)
                 : boxComments.needingAdvice(user.id(), summary, onFile, openPains, pageReads));
         trace.mark("advice");
 
@@ -895,7 +898,7 @@ public class DashboardController {
         gatherBanners(model);
         // The notices that ask for something open over the Home until settled, or until the X of today (23/12).
         model.addAttribute("noticesPop", !firstDay && homeNotices != null && app.myono.service.HomeNotices.asks(model)
-                && !homeNotices.closedToday(user.id(), athlete.now().today()));
+                && !homeNotices.closedToday(user.id(), dayOfTheCard));
         return "dashboard/index";
     }
 
@@ -986,7 +989,8 @@ public class DashboardController {
     @PostMapping("/dashboard/avvisi-chiusi")
     public String noticesClosed() {
         if (homeNotices != null) {
-            homeNotices.closeForToday(currentUserProvider.get().id(), athlete.now().today());
+            homeNotices.closeForToday(currentUserProvider.get().id(),
+                    app.myono.service.AthleteClock.noticeDayOf(athlete.now()));
         }
         return "redirect:/dashboard";
     }

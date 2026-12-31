@@ -185,6 +185,10 @@ osservatore guarda solo quello che conta (le righe aggiunte o tolte, `isRow` in 
 prende `--safe-top` dentro di sé, quindi `top: calc(var(--safe-top) + var(--bar-h) + …)`, mai il solo `--bar-h`. Nel browser vale zero,
 e il difetto si vede solo nell'app: si prova dando a `--safe-top` un valore (`BottomBarAndSavedTest.theToastClearsTheStatusBar`).
 
+**Safari taglia quello che è `position: fixed` dentro a una scatola che scorre** (31/12, la X degli «Avvisi» coperta su iPhone): Chromium
+lo disegna su tutto lo schermo, WebKit lo ferma al bordo dello scorrimento, qualunque sia lo `z-index`. Un foglio a schermo intero sta fuori
+dal carosello della Home, o il carosello smette di scorrere finché è aperto. Si vede solo sul motore di Safari (skill `controllo-ui`).
+
 **`<details>` does not space its children with `gap`.** The content lives in an anonymous
 `::details-content` box, so `gap` only separates summary from content. Use margins on the children.
 

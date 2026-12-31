@@ -84,4 +84,35 @@ class TheNoticesOpenOverTheHomeTest {
         assertThat(notices.closedToday(BodyPages.ATHLETE, BodyPages.NOW.today().plusDays(1)))
                 .as("the day after nothing is marked").isFalse();
     }
+
+    @Test
+    @DisplayName("fino alle 04:00 il giorno degli avvisi è ancora ieri: niente peso di domani, e la X di ieri vale")
+    void beforeFourTheDayIsStillYesterday() throws Exception {
+        java.time.LocalDate today = BodyPages.NOW.today();
+        String yesterdaysMark = "home-notices:" + today.minusDays(1);
+        when(home.weights.reminderDue(any())).thenReturn(true);
+        when(marks.taken(BodyPages.ATHLETE, CoachNudges.Kind.CHANGES_SEEN.name(), yesterdaysMark)).thenReturn(true);
+
+        at(java.time.LocalTime.of(1, 28));
+        assertThat(page()).as("01:28: the weight of the new day waits").doesNotContain("Pesati oggi");
+        when(home.planNudge.showsFor(any(), any())).thenReturn(true);
+        assertThat(page()).as("01:28: closed yesterday evening, still closed").doesNotContain("is-pop");
+        home.controller.noticesClosed();
+        verify(marks).claim(BodyPages.ATHLETE, CoachNudges.Kind.CHANGES_SEEN.name(), yesterdaysMark);
+
+        at(java.time.LocalTime.of(4, 0));
+        assertThat(page()).as("from 04:00 they ask again").contains("is-pop").contains("Pesati oggi");
+    }
+
+    private void at(java.time.LocalTime time) {
+        when(home.athlete.now()).thenReturn(new app.myono.dto.AthleteNow(BodyPages.NOW.zone(), BodyPages.NOW.today(), time));
+    }
+
+    /** Safari cuts what is fixed inside a box that scrolls: the carousel of the Home hid the X on iPhone only (31/12). */
+    @Test
+    @DisplayName("con gli avvisi aperti il carosello non scorre, o su iPhone taglia la X")
+    void theCarouselDoesNotCutThem() throws Exception {
+        assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css")))
+                .contains("main.has-carousel .home-track:has(.notices-pop.is-pop) { overflow: visible; }");
+    }
 }

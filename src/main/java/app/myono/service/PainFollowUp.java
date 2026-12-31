@@ -63,15 +63,24 @@ public class PainFollowUp {
         }
     }
 
-    /** C'è un dolore da richiedere oggi: finché c'è, il coach della home non scrive i suoi consigli (14/10). */
+    /** Whether the coach of the Home waits for a pain number before writing its advice (14/10). */
     @Transactional(readOnly = true)
     public boolean askDue(UUID userId, AthleteNow now) {
-        return open(userId).stream().anyMatch(pain -> due(pain, now));
+        return coachWaits(open(userId), now);
     }
 
-    /** Da richiedere oggi: l'ultimo numero non è di oggi ({@link #ASK_AFTER_DAYS}). */
+    /**
+     * {@link #askDue} over pains already read. Between midnight and 04:00 the Home does not ask yet, but the coach waits
+     * all the same: advice written at night would be written again after the number of the morning.
+     */
+    public boolean coachWaits(List<PainReport> open, AthleteNow now) {
+        return open.stream().anyMatch(pain -> due(pain, now) || lastDay(pain, now).isBefore(now.today()));
+    }
+
+    /** To ask today: the last number is not of today's day of the notices, from 04:00 to 04:00 ({@link #ASK_AFTER_DAYS}). */
     private static boolean due(PainReport pain, AthleteNow now) {
-        return !lastDay(pain, now).isAfter(now.today().minusDays(ASK_AFTER_DAYS));
+        LocalDate told = AthleteClock.dayOfEatingAt(pain.ratedAt().atZone(now.zone()));
+        return !told.isAfter(AthleteClock.noticeDayOf(now).minusDays(ASK_AFTER_DAYS));
     }
 
     private final PainReportRepository pains;

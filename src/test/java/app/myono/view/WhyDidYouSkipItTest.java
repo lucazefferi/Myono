@@ -180,7 +180,7 @@ class WhyDidYouSkipItTest {
     @DisplayName("si chiede di una seduta sola, la più vecchia")
     void oneQuestionAtATime() throws IOException {
         assertThat(read(Path.of("src/main/java/app/myono/controller/DashboardController.java")))
-                .contains("planned.missed(user.id()).stream().findFirst().orElse(null)");
+                .contains(".filter(session -> session.isOverdue(dayOfTheCard)).findFirst().orElse(null)");
     }
 
     /**

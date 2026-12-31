@@ -92,7 +92,7 @@ public class PainRoundController {
         }
         int rating = Integer.parseInt(tap);
         AthleteNow now = clock.now(userId);
-        Round round = roundOf(session, now.today());
+        Round round = roundOf(session, AthleteClock.noticeDayOf(now));
         Optional<CoachOperations.PainNumber> said = chat.recordPainNumber(userId, where.get(), which.get(), rating);
         if (said.isPresent()) {
             List<CoachOperations.PainNumber> answers = new ArrayList<>(round.answers());
@@ -101,7 +101,7 @@ public class PainRoundController {
                     && answer.side().equals(which.get().name()));
             // Con la frase delle sedute tornate com'erano, se il numero le ha rimesse (03/11): la scrive il quadro.
             answers.add(said.get());
-            round = new Round(now.today(), List.copyOf(answers));
+            round = new Round(AthleteClock.noticeDayOf(now), List.copyOf(answers));
             session.setAttribute(ROUND, round);
         }
         var open = pains.open(userId);

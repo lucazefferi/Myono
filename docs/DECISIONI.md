@@ -1310,6 +1310,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-27 (7) — «Non si può annullare» resta solo su quello che non si recupera
 - 2026-12-24 (1) — «Myono dice» senza commento dice come iniziare la giornata, mai un riquadro vuoto
 - 2026-12-24 (2) — A menu aperto la pagina sotto non prende il dito, e un campo che si scriveva perde la tastiera
+- 2026-12-31 (1) — Gli avvisi del giorno dopo cominciano alle 04:00, e la loro X si tocca anche su iPhone
 - 2026-12-24 (4) — Gli avvisi della Home si aprono sopra la pagina finché non sono risolti, con una X che vale per oggi
 - 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar
 - 2026-12-24 (8) — Il corpo in 3D esce dalla Home: al suo posto la sagoma anatomica, con le fibre
@@ -67230,3 +67231,26 @@ di stato si riprenda lo spazio, nei due stili. Per vederlo `Cascade` ha imparato
 leggeva `calc(-4px` e la prova era verde sul foglio rotto.
 
 Prove: `TheIphoneStatusBarIsLeftFreeTest.theHeadOfTheDrawerClearsTheStatusBar`, vista rossa; catture a 360 e 430 con una barra di stato da 59.
+
+## 2026-12-31 (1) — Gli avvisi del giorno dopo cominciano alle 04:00, e la loro X si tocca anche su iPhone
+
+Davide, alle 01:28, con il video: *«di notte mostra già gli avvisi del giorno dopo, quando tutto si dovrebbe aggiornare almeno alle 4»*, e
+*«volevo chiuderlo con la X per farli poi domani con calma [...] però la X è coperta»*.
+
+**Il giorno degli avvisi va dalle 04:00 alle 04:00** (`AthleteClock.noticeDayOf`, la stessa ora del cibo e dei passi). Prima girava a mezzanotte.
+Fino alle quattro:
+- un dolore già detto ieri non si richiede. Un numero detto di notte vale per ieri, e la mattina si chiede di nuovo;
+- «Pesati oggi» e «Attenzione alle gambe» del giorno nuovo non ci sono; una seduta di ieri non è ancora «non fatta»; «Sistema la settimana»
+  segue lo stesso giorno;
+- la X di ieri sera vale ancora, e una X toccata di notte chiude il giorno di ieri: dalle quattro gli avvisi tornano.
+
+Il coach aspetta comunque il numero del mattino (`PainFollowUp.coachWaits`): un consiglio scritto di notte si riscriverebbe poche ore dopo.
+
+**La X coperta.** Safari taglia quello che è `position: fixed` dentro a una scatola che scorre, e dal 27/12 gli avvisi stanno dentro al carosello
+della Home, che comincia sotto la barra in alto: la X c'era, ma sotto la barra. Chromium non taglia, e per questo non si era visto. Con gli
+avvisi aperti il carosello non scorre (`overflow: visible`).
+
+**Non fatto**: la data in cima alla Home resta quella del calendario, e il check-up gira alle 05:00 come prima.
+
+Prove: `PainFollowUpTest.theNextDayStartsAtFour`, `TheNoticesOpenOverTheHomeTest.beforeFourTheDayIsStillYesterday` e `theCarouselDoesNotCutThem`.
+La X coperta rifatta con WebKit, uguale al video, e libera con la correzione, in Bento e in Vetro.
