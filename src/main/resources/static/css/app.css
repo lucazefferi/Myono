@@ -24371,6 +24371,9 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
 body:has(.notices-pop.is-pop) main.app-shell,
 .home-track:has(.notices-pop.is-pop),
 .home-section:has(.notices-pop.is-pop) { z-index: 1000; }
+/* Safari cuts what is fixed inside a box that scrolls to that box: on iPhone the carousel, which starts under the top bar, hid
+   the X (31/12, Davide). With the notices open the track does not scroll. */
+main.has-carousel .home-track:has(.notices-pop.is-pop) { overflow: visible; }
 /* In Bento the folder is cut out of «Oggi» with a clip-path, which cuts what is fixed inside it too: the notices stayed
    under the tabs. With the id, to pass the rule of the folder. */
 :root[data-style] main[data-home-tab] .home-slide > #sezione-oggi:has(.notices-pop.is-pop) { z-index: 1000; clip-path: none; }

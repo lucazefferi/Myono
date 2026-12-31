@@ -1866,6 +1866,9 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.940] (2026-12-31)** **Gli avvisi della Home cambiano giorno alle 04:00**, non a mezzanotte: fino ad allora non chiedono niente del giorno
+> nuovo, e la X di ieri vale. Aperti, coprono tutto lo schermo anche su iPhone, barra in alto compresa. `docs/DECISIONI.md`, 2026-12-31 (1).
+>
 > **[v4.939] (2026-12-30)** **In Vetro la testata del menu laterale** (foto, nome, tavolozza e X) comincia sotto la barra di stato del telefono ed è
 > larga quanto le voci; prima finiva dietro l'ora. In Bento la fascia arriva sempre ai bordi del pannello. DECISIONI 2026-12-30 (8).
 >
