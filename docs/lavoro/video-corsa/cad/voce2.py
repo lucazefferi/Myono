@@ -15,8 +15,13 @@ for n,(k,t,j) in enumerate(J):
     g=wave.open(Q+f'voci/{k}.wav','wb'); g.setnchannels(1); g.setsampwidth(2); g.setframerate(SR); g.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes()); g.close(); c=j; w=[]
     for p in t.split(): c=s.index(p,c); w.append(round(max(0,T['a'][c]-a0/SR),3)); c+=len(p)
     w[0]=0.; W[k]=w; D[k]=dict(testo=t,dur=round(len(y)/SR,3))
+t='Corri a questo ritmo?'; f2,T2,cr=di(REGIA+t,'cadenza-h1'); print('rifatta h1, crediti',cr)     # la domanda, ridoppiata da sola (Davide)
+z=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f2,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32); e2=np.sqrt(np.convolve(z**2,np.ones(960)/960,'same')); q=np.flatnonzero(e2>e2.max()*.022); a0=max(0,q[0]-int(.03*SR)); y=z[a0:q[-1]+int(.09*SR)].copy(); y*=rif/rm(y); r=int(.012*SR); y[:r]*=np.linspace(0,1,r); y[-3*r:]*=np.linspace(1,0,3*r)
+g=wave.open(Q+'voci/h1.wav','wb'); g.setnchannels(1); g.setsampwidth(2); g.setframerate(SR); g.writeframes((np.clip(y,-1,1)*32767).astype(np.int16).tobytes()); g.close(); s2=''.join(T2['c']); c=s2.index(t); w=[]
+for p in t.split(): c=s2.index(p,c); w.append(round(float(max(0,T2['a'][c]-a0/SR)),3)); c+=len(p)
+w[0]=0.; W['h1']=w; D['h1']=dict(testo=t,dur=round(len(y)/SR,3))
 o=json.load(open(Q+'../voci/durate.json')); ow=json.load(open(Q+'../voci/parole.json'))
 for k in ('b2','b3','f2'): shutil.copy(Q+f'../voci/{k}.wav',Q+f'voci/{k}.wav'); D[k]=o[k]; W[k]=ow[k]
-PR=dict(h1=.75,b1=.45,b2=.30,b3=.40,x1=.75,f2=.45); t=0; Z={}
+PR=dict(h1=.75,b1=.45,b2=.30,b3=.40,x1=.75,f2=.45); PR['b1']=round(2.419-PR['h1']-D['h1']['dur'],3); print('pausa dopo la domanda',PR['b1']); t=0; Z={}      # il resto del reel resta dov'era
 for k in ('h1','b1','b2','b3','x1','f2'): a=round(t+PR[k],3); t=round(a+D[k]['dur'],3); Z[k]=[a,t]
 json.dump(dict(T=Z,W={k:[round(Z[k][0]+v,3) for v in W[k]] for k in Z},P={k:D[k]['testo'].split() for k in Z},FINE=round(t+1.3,2)),open(Q+'tempi2.json','w'),ensure_ascii=False,indent=0); print(Z,'FINE',t+1.3); print({k:W[k] for k in ('h1','b1','x1')})
