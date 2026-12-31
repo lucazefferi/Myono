@@ -123,7 +123,7 @@ class TheRacingCardTest {
     }
 
     @Test
-    @DisplayName("ogni parola e ogni numero sullo stesso bordo, l'icona dal lato interno, e senza «Distanza»")
+    @DisplayName("ogni parola e ogni numero sullo stesso bordo, l'icona dal lato interno, senza «Distanza», e a destra «km 7,00»")
     void everythingStartsOnOneEdge() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
         String card = function(script, "racingCard");
@@ -133,7 +133,10 @@ class TheRacingCardTest {
                 .contains("iconIn(faccia.img, accent, right ? edge - titleW - 96 : edge + titleW + 24, y + 2, 72);")
                 .contains("numberWithUnit(hero.value, right ? edge - RACING_SLANT : x - 4,")
                 .doesNotContain("hero.label").doesNotContain("faccia.day");
-        assertThat(function(script, "numberWithUnit")).contains("var at = endsAtX ? x - unitWidth() : x;");
+        assertThat(function(script, "numberWithUnit")).contains("var at = endsAtX ? x - unitWidth() : x;")
+                .as("31/12: «allineati a dx metti km e poi il numero»")
+                .containsSubsequence("if (endsAtX && parts.u) {", "ctx.fillText(parts.u, at, y);",
+                        "ctx.fillText(parts.n, at + uw + s * 0.1, y);");
         assertThat(function(script, "firmaDelVideo")).as("cambiare lato rifà il video").contains("allineamento");
     }
 
