@@ -89,7 +89,7 @@ class StoryCardServiceTest {
         assertThat(card.stats()).extracting(StoryCard.Stat::label)
                 .containsExactly("Distanza", "Tempo", "Passo medio");
         assertThat(card.stats()).extracting(StoryCard.Stat::value)
-                .containsExactly("10,0 km", "48:23", "4:50/km");
+                .containsExactly("10,00 km", "48:23", "4:50/km");
     }
 
     /**
@@ -262,12 +262,12 @@ class StoryCardServiceTest {
      * che la scrive al contrario sembra di qualcun altro.
      */
     @Test
-    @DisplayName("10,0 km in italiano, 10.0 km in inglese")
+    @DisplayName("10,00 km in italiano, 10.00 km in inglese: due decimali in ogni carta della cartolina (31/12)")
     void theSeparatorFollowsTheLanguage() {
         allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, null, null, null, null));
 
         assertThat(service.card(ALLENAMENTO, ATLETA, Locale.ENGLISH)
-                .stats()).extracting(StoryCard.Stat::value).first().isEqualTo("10.0 km");
+                .stats()).extracting(StoryCard.Stat::value).first().isEqualTo("10.00 km");
         assertThat(service.card(ALLENAMENTO, ATLETA, Locale.ITALIAN)
                 .stats()).extracting(StoryCard.Stat::label).first().isEqualTo("Distanza");
     }

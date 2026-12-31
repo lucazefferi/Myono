@@ -101,7 +101,7 @@ public class StoryCardService {
     private List<StoryCard.Stat> racing(StoryFacts found, Locale locale) {
         List<StoryCard.Stat> figures = new ArrayList<>(4);
         if (isSome(found.distanceMeters())) {
-            figures.add(stat("story.label.distance", kilometres(found.distanceMeters(), 2, locale), locale));
+            figures.add(stat("story.label.distance", kilometres(found.distanceMeters(), locale), locale));
         } else if (isSome(found.volumeKg())) {
             figures.add(stat("story.label.volume", kilos(found.volumeKg(), locale), locale));
         }
@@ -169,7 +169,7 @@ public class StoryCardService {
     private List<StoryCard.Stat> activityStats(StoryFacts found, Locale locale) {
         List<StoryCard.Stat> stats = new ArrayList<>(3);
         if (found.distanceMeters() != null && found.distanceMeters() > 0) {
-            stats.add(stat("story.label.distance", kilometres(found.distanceMeters(), 1, locale), locale));
+            stats.add(stat("story.label.distance", kilometres(found.distanceMeters(), locale), locale));
         }
         if (found.durationSeconds() != null && found.durationSeconds() > 0) {
             stats.add(stat("story.label.time", DistanceProgress.clock(found.durationSeconds()), locale));
@@ -185,15 +185,15 @@ public class StoryCardService {
     }
 
     /**
-     * "10,0 km" in Italian and "10.0 km" in English.
+     * "10,00 km" in Italian and "10.00 km" in English: two decimals on every card of the story since 31/12 («7,00»).
      *
      * <p>The separator follows the athlete's language, exactly as the same figure does on the
      * history page — a card that writes it the other way round looks like somebody else's.
      */
-    private static String kilometres(double meters, int decimals, Locale locale) {
+    private static String kilometres(double meters, Locale locale) {
         NumberFormat format = NumberFormat.getNumberInstance(locale);
-        format.setMinimumFractionDigits(decimals);
-        format.setMaximumFractionDigits(decimals);
+        format.setMinimumFractionDigits(2);
+        format.setMaximumFractionDigits(2);
         return format.format(meters / 1000.0) + KM;
     }
 

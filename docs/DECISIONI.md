@@ -1329,6 +1329,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-27 (5) — La landing nuova: si apre sulla carta della Home da toccare, e sotto racconta una giornata con Myono
 - 2026-12-28 (8) — Nessun bottone tiene il bordo grigio del browser: «Trend» su un allenamento finito
 - 2026-12-28 (9) — Le due capsule della barra di Vetro tornano di vetro, e quello che passa dietro si piega sul bordo
+- 2026-12-31 (6) — La carta Racing: tempo e passo accanto al battito, tutto sullo stesso bordo, niente media né calorie; le righe delle altre carte non escono più
 
 ### Mobile e integrazioni
 
@@ -67351,3 +67352,40 @@ tavolozza (A) o gli stessi per tutte (B), Davide ha scelto la **B**.
 **Sostituisce** la scelta di Luca del 24/12, «scala da accento a dettaglio»: **da dire a Luca**. «Cosa hai allenato» tiene la sua scala, dal salvia al rosso.
 
 Prove: `RecoveryFigureTest.theScaleOfTheLoad`, `TheVetroHomeTest.theScaleAndTheRadar`. Guardata nelle cinque tavolozze.
+
+## 2026-12-31 (6) — La carta Racing: tempo e passo accanto al battito, tutto sullo stesso bordo, niente media né calorie; le righe delle altre carte non escono più
+
+Luca, con gli schizzi sulla cartolina di una corsa: *«Togliamo tempo e passo sotto ai km, li mettiamo [...] dove ora c'è fc media,
+togliamo fc media e kcal»*; sui mock, *«uno sopra l'altro [...] stessi margini»*, *«allineati a sx icona a dx, allineati a dx icona
+a sx, tutti i numeri e font allineati al bordo dx o al bordo sx uguali, togli distanza»*, *«Battito [...] spostalo a dx
+nell'allineamento a sx e viceversa. Solo il testo»*, e per la distanza *«7,00»*.
+
+**La carta Racing con la linea del battito** (`story.js`, `racingCard` e `racingHeart`):
+- sotto i km non c'è più la riga;
+- tempo sopra passo stanno sul bordo della carta, la linea occupa il resto;
+- fra i numeri e la linea c'è lo stesso spazio che sotto di loro (`RACING_GAP`);
+- la scritta «Battito» sta sul bordo opposto, mentre la linea corre sempre da sinistra a destra.
+
+**Tolte le calorie e la media del battito**. La media non arriva più nemmeno alla pagina (`data-average`, il messaggio `story.heart.avg`).
+
+**Ogni parola e ogni numero partono dal bordo scelto**:
+- l'icona sta dal lato interno del titolo, dopo «CORSA» allineata a sinistra e prima allineata a destra;
+- sopra i km non c'è più «Distanza»;
+- a destra le cifre finiscono qualche pixel dentro (`RACING_SLANT`), perché le lettere inclinate sporgevano oltre il bordo.
+
+**Senza la linea del battito** (un allenamento senza battito, o la palestra con i muscoli) la riga sotto il numero grande resta com'era.
+
+**Le carte in bianco e nero con i valori «In riga»** (`rowCells`). *Prima «Zona 4 · 147 bpm» usciva dalla Scheda tecnica e dal
+Biglietto, e «Passo medio» si rimpiccioliva da solo fino a toccare «Zona FC».* Ora:
+- ogni casella è larga quanto la sua etichetta o il suo valore, e lo spazio che avanza si divide fra tutte;
+- se la riga non entra, etichette e valori si rimpiccioliscono tutti della stessa misura.
+
+Nel Biglietto, che è stretto, con quattro valori le etichette vengono piccole: chi le vuole grandi sceglie «Griglia 2×2».
+
+**La distanza ha due decimali in ogni carta della cartolina**, «7,00 km» come nella Racing. In «Attività recenti» resta «7,0 km».
+
+Guardata nell'app vera (`story.js` disegnato in Chromium, con la foto di Luca), a sinistra e a destra, e con Scheda tecnica,
+Biglietto ed Editoriale in riga con quattro valori.
+
+Prove: `TheRacingCardTest` (`everythingStartsOnOneEdge`, `timeAndPaceStandBesideTheHeart`, `aRowOfFiguresStaysOnTheCard`) e
+`StoryCardServiceTest`.

@@ -67,9 +67,8 @@ class TheRacingCardTest {
         assertThat(TemplatePages.element(face, "data-face-racing"))
                 .containsSubsequence("data-value=\"10,02 km\"", "data-value=\"48:20\"", "data-value=\"4:49/km\"",
                         "data-value=\"712 kcal\"");
-        assertThat(face).contains("data-average=\"148 bpm\"").contains("data-average-label=\"Media\"");
-        assertThat(sheet(new LastSessionCard(workout("RUNNING", null), null, null, null, null).withHeart(line), List.of()))
-                .as("senza media il battito resta la sola linea").contains("data-face-heart").doesNotContain("data-average=");
+        assertThat(face).as("31/12: «togliamo fc media», la linea resta").contains("data-face-heart")
+                .doesNotContain("data-average");
     }
 
     @Test
@@ -124,22 +123,48 @@ class TheRacingCardTest {
     }
 
     @Test
-    @DisplayName("allineata a destra: lo sport, il numero grande, ogni colonna della riga e la media finiscono sul bordo destro")
-    void racingAlignsToTheRight() throws IOException {
+    @DisplayName("ogni parola e ogni numero sullo stesso bordo, l'icona dal lato interno, e senza «Distanza»")
+    void everythingStartsOnOneEdge() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
         String card = function(script, "racingCard");
-        assertThat(card).as("26/12: «variante allineata a dx con attività e km a dx e sotto uguale»")
-                .contains("var right = allineamento === \"destra\";").doesNotContain("faccia.day")
-                .contains("racingWords(faccia.title.toUpperCase(), x + w,")
-                .contains("iconIn(faccia.img, accent, x + w - titleW - 96,")
-                .contains("numberWithUnit(hero.value, right ? x + w : x - 4,");
-        assertThat(card.substring(card.indexOf("row.forEach"))).as("26/12: «i dati non sono allineati tutti»")
-                .contains("var cx = right ? x + (i + 1) * w / 3 : x + i * w / 3;")
-                .contains("numberWithUnit(figure.value, cx, top + 152, 88, w / 3 - 24, white, soft, 700, RACING, right);")
-                .contains("var third = right ? x + w : x + 2 * w / 3;")
-                .contains("numberWithUnit(heart.average, third, top + 160, 88, w / 3 - 24, white, soft, 700, RACING, right);");
+        assertThat(card).as("31/12: «tutti i numeri e font allineati al bordo dx o al bordo sx uguali»")
+                .contains("var right = allineamento === \"destra\";").contains("var edge = right ? x + w : x;")
+                .contains("racingWords(faccia.title.toUpperCase(), edge, y + 64, 80, w - 96, white, 800);")
+                .contains("iconIn(faccia.img, accent, right ? edge - titleW - 96 : edge + titleW + 24, y + 2, 72);")
+                .contains("numberWithUnit(hero.value, right ? edge - RACING_SLANT : x - 4,")
+                .doesNotContain("hero.label").doesNotContain("faccia.day");
         assertThat(function(script, "numberWithUnit")).contains("var at = endsAtX ? x - unitWidth() : x;");
         assertThat(function(script, "firmaDelVideo")).as("cambiare lato rifà il video").contains("allineamento");
+    }
+
+    @Test
+    @DisplayName("con il battito: tempo sopra passo sul bordo, la linea nel resto, «Battito» sul bordo opposto, niente media né calorie")
+    void timeAndPaceStandBesideTheHeart() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+        String card = function(script, "racingCard");
+        assertThat(card).as("31/12: «togliamo fc media e kcal e mettiamo tempo e passo dove ora c'è fc media»")
+                .contains("faccia.racing.slice(1).filter(function (f) { return !isCalories(f); }).slice(0, 2)")
+                .contains("var row = heart ? [] : faccia.racing.slice(1, 4);").doesNotContain("average");
+        String foot = function(script, "racingHeart");
+        assertThat(foot).as("«uno sopra l'altro [...] stessi margini»: fra i numeri e la linea quanto sotto")
+                .contains("var lineW = aside.length ? w - stackW - RACING_GAP : w;")
+                .contains("var ty = y + i * 128;")
+                .contains("numberWithUnit(figure.value, right ? edge - RACING_SLANT : edge, ty + 104, 88, stackW,");
+        assertThat(foot).as("«Battito [...] spostalo a dx nell'allineamento a sx e viceversa», «solo il testo»")
+                .contains("ctx.textAlign = right ? \"left\" : \"right\";")
+                .contains("racingWords(heart.label, right ? lineX : lineX + lineW,")
+                .contains("heartLine(heart, lineX, y + 48, lineW, tall - 48, accent);");
+        assertThat(card).as("e sotto la linea lo stesso margine").contains("34 + 2 * RACING_GAP +");
+    }
+
+    @Test
+    @DisplayName("una riga di valori non esce dalla carta: le caselle larghe quanto serve, e se non basta tutto più piccolo insieme")
+    void aRowOfFiguresStaysOnTheCard() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+        assertThat(function(script, "rowCells")).as("31/12: «Zona 4 · 147 bpm» fuori dalla Scheda tecnica e dal Biglietto")
+                .contains("var scale = Math.min(1, w / total);").contains("widths.push(n * scale + spare);");
+        assertThat(function(script, "figureTable")).contains("var row = inRow ? rowCells(values, w, look) : null;")
+                .contains("look.label * k * (row ? row.scale : 1)").contains("look.rowValue * row.scale");
     }
 
     @Test

@@ -72,9 +72,7 @@
              empty (18/12, Luca: «Quando c'è battito deve mostrarlo nella parte vuota della scheda»). */-->
         <svg data-face-heart th:if="${block.heart() != null}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
              preserveAspectRatio="none"
-             th:with="average=${block.activity().avgHeartRate()}"
-             th:attr="viewBox=${block.heart().viewBox()}, data-label=#{lastSession.heart},
-                      data-average=${average} == null ? null : ${average} + ' bpm', data-average-label=#{story.heart.avg}">
+             th:attr="viewBox=${block.heart().viewBox()}, data-label=#{lastSession.heart}">
             <path th:attr="d=${block.heart().path()}"/>
         </svg>
         <!--/* The shares of the four muscles that worked most, for the bars of Racing and «Scheda tecnica» (18/12). */-->

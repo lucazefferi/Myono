@@ -895,6 +895,16 @@ informativo senza vendor lock-in.
   > colonna della riga dei numeri e la media del battito (*fino al 26/12 restavano a sinistra nelle loro colonne*). **Toccare l'icona
   > delle carte mostra la carta** (prima bisognava toccare un colore; *dalla [v4.898] lo fa la scheda «Carta»*), e **i colori della carta sono le cinque tavolozze dell'app**, con
   > quella dell'atleta già scelta: *«I miei» non c'è più, era sempre uguale a una delle cinque* (`docs/DECISIONI.md`, 2026-12-26 (8)).
+  > **[v4.945] (2026-12-31)** *(cambia [v4.889], [v4.891] e [v4.894])*
+  > - **Nella carta Racing con il battito, tempo e passo stanno uno sopra l'altro accanto alla linea**, sul bordo della carta. La
+  >   riga sotto i km, le calorie e la media del battito non ci sono più. La scritta «Battito» sta sul bordo opposto.
+  > - **Ogni parola e ogni numero partono dal bordo scelto**: l'icona sta dal lato interno del titolo e sopra i km non c'è più
+  >   «Distanza».
+  > - **Le carte in bianco e nero «In riga» non escono più dalla carta**: ogni casella è larga quanto serve e, se non basta, tutto
+  >   si rimpicciolisce insieme.
+  > - **La distanza ha due decimali in ogni carta della cartolina** («7,00 km»).
+  >
+  > `docs/DECISIONI.md`, 2026-12-31 (6).
   > **[v4.898] (2026-12-26)** *(sostituisce la colonna di icone e i vassoi della [v4.603], [v4.830] e [v4.838])* **La cartolina si
   > modifica da cinque schede sotto l'anteprima**: Dati, Carta, Foto, Testo, Colori, un'icona e una parola ciascuna, una aperta alla
   > volta; l'anteprima è più piccola, larga quanto lo schermo lascia sopra le schede. **Dati**: disposizione (Orizzontali,

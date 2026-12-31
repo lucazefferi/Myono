@@ -388,11 +388,12 @@
     <th:block th:replace="~{fragments/last-session :: fourthTile}"></th:block>
 </ul>
 
+<!--/* On the story's cards the distance has two decimals, as on the Racing card (31/12: «7,00»); here one. */-->
 <ul class="metric-grid" th:unless="${block.isGym()}">
     <li class="metric metric-distance" th:if="${block.activity().distanceMeters() != null}">
         <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
         <span class="metric-value"
-              th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10.2 km</span>
+              th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, shareFace == true ? 2 : 1)} + ' km'">10.2 km</span>
     </li>
     <li class="metric" th:if="${block.showsDuration()}">
         <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
