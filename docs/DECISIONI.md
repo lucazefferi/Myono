@@ -1320,6 +1320,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (12) — In Vetro le tessere sono di vetro scuro, in tutte le tavolozze
 - 2026-12-24 (13) — La sagoma ha un interruttore 2D/HD, e l'account ricorda dove l'atleta l'ha lasciato
 - 2026-12-31 (5) — I muscoli hanno cinque colori fissi, gli stessi in ogni tavolozza
+- 2026-12-31 (6) — I cinque colori dei muscoli li ha ogni tavolozza, più spenti dei suoi
 - 2026-12-26 (3) — Nella carta Racing la media del battito sta sotto le calorie, e la linea è più stretta e più alta
 - 2026-12-26 (4) — In fondo alla carta Racing torna il nero sfumato, anche senza foto
 - 2026-12-26 (5) — La carta Racing si allinea anche a destra: sport e km a destra, il resto uguale
@@ -67393,3 +67394,17 @@ Biglietto ed Editoriale in riga con quattro valori.
 
 Prove: `TheRacingCardTest` (`everythingStartsOnOneEdge`, `timeAndPaceStandBesideTheHeart`, `aRowOfFiguresStaysOnTheCard`) e
 `StoryCardServiceTest`.
+
+## 2026-12-31 (6) — I cinque colori dei muscoli li ha ogni tavolozza, più spenti dei suoi
+
+La scelta B di 2026-12-31 (5) è durata un'ora. Davide, con le sei catture: *«Son tutti uguali»*, e poi *«Intendevo la A scusa, colori fissi ma
+presi da palette»*. In più azzurro e blu, i due colori dei carichi bassi, si somigliavano: sul davanti il corpo sembrava di un colore solo.
+
+- Ogni tavolozza scrive i suoi cinque colori (`--load-1` … `--load-5`), accanto all'accento: l'ultimo ha la tinta dell'accento, il primo quella del
+  colore di dettaglio, o un azzurro dove il dettaglio è quasi bianco (arancio e viola).
+- **Più spenti dei colori pieni**: *«Ora sono fin troppo accesi»*, sul mock con l'accento vero. Fra due gradi, guardati in HD e in 2D, Davide
+  ha scelto il primo: vividezza al 78%, luce al 93%. Con quello più spento (60%) le fibre dell'HD tornavano a confondere i vicini.
+- Rispetto al mock i colori vicini sono un po' più staccati.
+- Le fasce, dove valgono e «sempre almeno il primo colore» restano quelle della (5). L'etichetta per i lettori di schermo non nomina più i colori.
+
+Prova: `TheVetroHomeTest.theScaleAndTheRadar`, vista rossa con due tavolozze uguali. Guardata nelle cinque tavolozze.

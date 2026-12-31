@@ -46,7 +46,7 @@
 </section>
 
 <!--/* The two flat figures, front and back, small in a row: a card of «Scegli la scheda» (21/12), of a plan's proposal (23/12) and
-     the year in the gym. themed: in the five colours of the figure of the Home, and not from sage to red (28/12, Luca). */-->
+     the year in the gym. themed: in the five colours of the palette, as the figure of the Home, and not from sage to red (28/12, Luca). */-->
 <th:block th:fragment="mini(map, themed)">
     <svg th:each="view : ${ {'front', 'back'} }" xmlns="http://www.w3.org/2000/svg"
          th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"

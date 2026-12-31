@@ -452,6 +452,11 @@
   */
   --accent-2: #39cdfe;
 
+  /* The five colours of the muscles, from the least loaded to the most, which is near the accent: written, not blended,
+     because half way between two opposite colours there is grey, and softer than the palette, whose full colours were
+     «fin troppo accesi» on a whole body (Davide, 31/12). Each palette writes its own. */
+  --load-1: #54b8dd; --load-2: #667cd8; --load-3: #9b69d9; --load-4: #dd71b8; --load-5: #da388e;
+
   /*
     IL TERZO COLORE, e perche' non e' dichiarato.
 
@@ -709,6 +714,7 @@
   --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #ff5c23;
   --accent-2: #c8f3ff;
+  --load-1: #5bb0dd; --load-2: #e3cf6e; --load-3: #dfa347; --load-4: #dd8863; --load-5: #db603a;
   --bg: #0d0e15;
   --surface: #1a1c27;
   --surface-2: #14151e;
@@ -722,6 +728,7 @@
   --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #5f2cff;
   --accent-2: #dff6ff;
+  --load-1: #8cd7e3; --load-2: #4f9fdb; --load-3: #4a69d5; --load-4: #967dda; --load-5: #543cd2;
   --bg: #0b0a14;
   --surface: #1a1929;
   --surface-2: #131220;
@@ -738,6 +745,7 @@
   --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #39ff14;
   --accent-2: #2d7bff;
+  --load-1: #3973d6; --load-2: #46b0dd; --load-3: #4ac7a5; --load-4: #9be49c; --load-5: #5de34c;
   --on-accent-fill: color-mix(in oklch, var(--accent-2) 45%, black);
   --on-detail-fill: color-mix(in oklch, var(--accent) 35%, white);
   --bg: #070d0b;
@@ -754,6 +762,7 @@
   --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #14c8bf;
   --accent-2: #ff8a7a;
+  --load-1: #dd8477; --load-2: #e09cc5; --load-3: #997eda; --load-4: #5395da; --load-5: #44b2ab;
   --on-accent-fill: color-mix(in oklch, var(--accent-2) 45%, black);
   --bg: #071316;
   --surface: #11242a;
@@ -24478,13 +24487,12 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .recovery-figure > svg { display: block; height: 286px; max-width: 100%; margin: 0 auto; }
 /* The body lets the card through, so the loaded muscles are the brightest thing on it. */
 .recovery-body { opacity: .8; }
-/* The scale of the load: five full colours, the same in every palette (Davide, 31/12: «anziché sfumature valuta colori
-   fissi»). The blend of the two colours of the palette went through grey half way, in all but the green one. */
-.recovery-load.is-load-1 { fill: #35c4ff; }
-.recovery-load.is-load-2 { fill: #7f9dff; }
-.recovery-load.is-load-3 { fill: #b57dff; }
-.recovery-load.is-load-4 { fill: #ff62cb; }
-.recovery-load.is-load-5 { fill: #ff009f; }
+/* The scale of the load: the five colours of the palette, one every fifth. */
+.recovery-load.is-load-1 { fill: var(--load-1); }
+.recovery-load.is-load-2 { fill: var(--load-2); }
+.recovery-load.is-load-3 { fill: var(--load-3); }
+.recovery-load.is-load-4 { fill: var(--load-4); }
+.recovery-load.is-load-5 { fill: var(--load-5); }
 .recovery-pain { fill: #fff; stroke: var(--danger); stroke-width: 6; }
 /* The white edge: a red dot was lost on a loaded muscle of a red or orange accent (Luca, 23/12). */
 .recovery-injury { fill: var(--danger); stroke: #fff; stroke-width: 3; }
