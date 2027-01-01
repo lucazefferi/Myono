@@ -71,12 +71,12 @@ class PlanNudgeTest {
                 .thenReturn(Optional.of(new PlanNudgeRepository.Seen(NOW.minus(Duration.ofDays(7)), false)));
         PlanNudge nudge = new PlanNudge(repository);
 
-        assertThat(nudge.showsFor(athlete, now)).isTrue();
+        assertThat(nudge.asksFor(athlete, now).shown()).isTrue();
         nudge.tapped(athlete, now);
         verify(repository).tapped(athlete, NOW);
 
-        assertThat(nudge.showsFor(UUID.randomUUID(), now)).as("un account che non c'è").isFalse();
-        assertThat(nudge.showsFor(null, now)).isFalse();
+        assertThat(nudge.asksFor(UUID.randomUUID(), now).shown()).as("un account che non c'è").isFalse();
+        assertThat(nudge.asksFor(null, now).shown()).isFalse();
         nudge.tapped(null, now);
         verify(repository, never()).tapped(org.mockito.ArgumentMatchers.isNull(), any());
     }

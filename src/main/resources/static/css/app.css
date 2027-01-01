@@ -2059,6 +2059,21 @@ html:not(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-proposal .gy
 .np-way b { display: block; font-size: 24px; font-weight: 500; line-height: 32px; font-variant-numeric: tabular-nums; }
 .np-way small { display: block; text-transform: none; letter-spacing: 0; font-size: 16px; line-height: 20px; color: var(--ink-2); }
 
+/* «12 settimane finite»: a card a progress, what it is now large and how much it is better in the green of the charts. */
+.pf-rows { display: grid; gap: 8px; margin: 0; }
+.np-card.pf-row { padding: 16px; gap: 0; }
+.pf-row dt { font-size: 16px; line-height: 20px; color: var(--ink); }
+.pf-row dd { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 16px; line-height: 32px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pf-now { font-size: 24px; font-weight: 500; color: var(--ink); }
+.pf-change { margin-left: auto; color: color-mix(in srgb, var(--tint-easy) 62%, var(--ink)); }
+.pf-note { display: flex; align-items: center; gap: 8px; margin: auto 0 0; padding: 8px 16px; border-radius: 24px;
+  background: color-mix(in srgb, var(--accent-2) 20%, transparent); font-size: 16px; line-height: 20px; color: var(--ink); }
+.pf-note > .ai-mark { flex: none; color: var(--accent-text); }
+@media (max-height: 800px) {
+  .np-card.pf-row { padding-block: 8px; }
+  .pf-row dd { line-height: 28px; }
+}
+
 .np-card { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 16px; border: 0; border-radius: 24px;
   background: color-mix(in srgb, var(--ink) 9%, transparent); min-width: 0; }
 .np-card h2 { margin: 0; font-family: var(--sans); font-size: 18px; font-weight: 500; line-height: 24px; letter-spacing: 0; text-transform: none;

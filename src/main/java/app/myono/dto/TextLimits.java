@@ -149,6 +149,8 @@ public final class TextLimits {
     public static final int EVENT_PLACE = 120;
     /** The metres uphill of a race, up to 30000. */
     public static final int EVENT_CLIMB = 5;
+    /** The time wanted in a race: «12:30:00». */
+    public static final int RACE_TIME = 8;
 
     // ---------- allenamento ----------
 

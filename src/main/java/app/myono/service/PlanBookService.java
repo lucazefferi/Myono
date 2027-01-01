@@ -494,6 +494,7 @@ public class PlanBookService {
             plan.setWishes(request.wishes());
             // What the coach changed when it read the proposal (28/12), read back at every rewriting like the wishes.
             plan.setReview(request.review());
+            plan.setGymAsked(gym.asked());
             // «Mettile lo stesso» (30/11): le sedute anche nei giorni con altri allenamenti, per ogni piano, i blocchi verso
             // una gara compresi (PlanCalendar.raceBlock); e se due dure nello stesso giorno si mettono, chieste col sì.
             plan.setBesideOthers(request.besideOthers());

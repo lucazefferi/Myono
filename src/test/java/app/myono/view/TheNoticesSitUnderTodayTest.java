@@ -39,7 +39,7 @@ class TheNoticesSitUnderTodayTest {
     @DisplayName("la pila della configurazione e «Imposta il tuo piano» sotto «Oggi», la pila una volta sola")
     void theStackAndTheCardsAreUnderToday() throws Exception {
         HomePages home = new HomePages();
-        when(home.planNudge.showsFor(eq(BodyPages.ATHLETE), any())).thenReturn(true);
+        when(home.planNudge.asksFor(eq(BodyPages.ATHLETE), any())).thenReturn(app.myono.service.PlanNudge.Ask.A_PLAN);
         Map<String, Object> flash = Map.of("setupBanners", List.of(new SetupBanner("dashboard.weightReminder.title",
                 "dashboard.weightReminder", "dashboard.weightReminder.action", "/weight?pesa=true#pesa")));
 
@@ -66,7 +66,7 @@ class TheNoticesSitUnderTodayTest {
     @DisplayName("tutti gli avvisi stanno fra i numeri del giorno e «Chiedi a Myono», nei due stili")
     void theNoticesAreAboveTheLineToAsk(String style) throws Exception {
         HomePages home = new HomePages();
-        when(home.planNudge.showsFor(eq(BodyPages.ATHLETE), any())).thenReturn(true);
+        when(home.planNudge.asksFor(eq(BodyPages.ATHLETE), any())).thenReturn(app.myono.service.PlanNudge.Ask.A_PLAN);
         Map<String, Object> flash = Map.of("style", style, "yearRecap", 2026, "setupBanners",
                 List.of(new SetupBanner("dashboard.weightReminder.title", "dashboard.weightReminder", "dashboard.weightReminder.action",
                         "/weight?pesa=true#pesa")));

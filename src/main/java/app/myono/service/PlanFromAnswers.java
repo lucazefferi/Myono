@@ -563,7 +563,7 @@ public final class PlanFromAnswers {
                 : years != null && years.isNew() ? STARTING_MINUTES : GymBrief.DEFAULT_MINUTES;
         GymBrief asked = new GymBrief(Math.max(1, times), false, shape.split(), minutes, answers.reason().gymFocus(),
                 change.place() != null ? change.place() : shape.place() != null ? shape.place() : place,
-                answers.gymWords(), true).focusedOn(shape.muscles());
+                answers.gymWords(), true).focusedOn(shape.muscles()).after(shape.before());
         return times <= 0 ? new PlanBookService.Gym(null, asked, GymDays.NONE)
                 : new PlanBookService.Gym(null, asked.withDays(decided.asked()), decided);
     }

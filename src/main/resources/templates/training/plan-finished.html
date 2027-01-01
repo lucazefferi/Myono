@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+  «12 settimane finite» (01/01, FinishedPlanController): what the plan changed, and the command that prepares the new cards. They
+  start after the yes on the proposal, like every plan.
+
+  finished  the plan, in FinishedPlans.Finished
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.finished.heading(${finished.weeks()})}">12 weeks done</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" th:text="#{plan.finished.heading(${finished.weeks()})}">12 weeks done</h1>
+            <p class="page-top-meta" th:if="${finished.due() > 0}"
+               th:text="#{plan.finished.sessions(${finished.done()}, ${finished.due()})}">You did 54 workouts out of 60.</p>
+        </th:block>
+
+        <div class="step-body">
+            <form class="np" th:action="@{'/piani/finito/' + ${finished.id()}}" method="post" data-send-once data-waiting="plan-days-wait">
+                <dl class="pf-rows" th:unless="${finished.progress().isEmpty()}">
+                    <div class="np-card pf-row" th:each="one : ${finished.progress()}">
+                        <dt th:text="${one.name()} ?: #{${'records.' + one.distance()}}">Bench press</dt>
+                        <dd><span th:text="#{plan.finished.from(${one.from()})}">from 70 kg to</span>
+                            <strong class="pf-now" th:text="${one.to()}">77.5 kg</strong>
+                            <span class="pf-change" th:text="${one.change()}">+7.5 kg</span></dd>
+                    </div>
+                </dl>
+                <p class="pf-note"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                    <span th:text="#{${!finished.gym() ? 'plan.finished.note.noGym' : finished.progress().isEmpty() ? 'plan.finished.note.noLoads' : 'plan.finished.note'}}">The
+                        new cards start from these loads and change the exercises.</span></p>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"
+                        th:text="#{${finished.gym() ? 'plan.finished.go' : 'plan.finished.go.noGym'}}">Prepare the new cards</button>
+            </form>
+            <!--/* The page of the wait, at once: the same one the proposal shows until the plan is ready. */-->
+            <div id="plan-days-wait" hidden th:with="planWait=true"><th:block
+                    th:replace="~{fragments/proposal-wait :: screen(null)}"></th:block></div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -47,7 +47,7 @@
                                th:maxlength="${T(app.myono.dto.TextLimits).EVENT_CLIMB}"></label>
                     <label class="race-asked is-time"><span th:text="#{plan.race.time}">Time you want, optional</span>
                         <input type="text" name="tempo" autocomplete="off" th:value="${T(app.myono.service.Durations).asWritten(race.targetS())}"
-                               th:placeholder="#{plan.race.time.hint}" maxlength="8"></label>
+                               th:placeholder="#{plan.race.time.hint}" th:maxlength="${T(app.myono.dto.TextLimits).RACE_TIME}"></label>
                 </div>
 
                 <label class="sr-only" for="race-details" th:text="#{plan.race.details}">Details of the race</label>

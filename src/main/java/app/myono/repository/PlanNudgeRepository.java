@@ -24,9 +24,18 @@ public class PlanNudgeRepository {
      *
      * @param tappedAt l'ultimo tocco, o null se non l'ha mai toccato
      * @param hasPlan  se ha un piano aperto, o una seduta scritta a mano ancora da fare da oggi in poi
+     * @param finished the plan whose weeks are over, with nothing started since, or null (01/01)
+     * @param weeks    how many weeks it was
      */
-    public record Seen(Instant tappedAt, boolean hasPlan) {
+    public record Seen(Instant tappedAt, boolean hasPlan, UUID finished, int weeks) {
+
+        public Seen(Instant tappedAt, boolean hasPlan) {
+            this(tappedAt, hasPlan, null, 0);
+        }
     }
+
+    /** How long after its end a plan still asks for the one that follows it: two months later the progress is another story. */
+    public static final int FINISHED_DAYS = 60;
 
     private final JdbcTemplate jdbc;
 
@@ -70,15 +79,28 @@ public class PlanNudgeRepository {
                                    WHERE s.user_id = u.id
                                      AND s.planned_on >= ?
                                      AND s.status = 'PLANNED'
-                                     AND s.macro_cycle_id IS NULL)
+                                     AND s.macro_cycle_id IS NULL),
+                       f.id, CAST(CEIL((f.race_on - f.started_on + 1) / 7.0) AS integer)
                   FROM users u
+                  LEFT JOIN LATERAL (
+                       SELECT c.id, c.race_on, c.started_on
+                         FROM macro_cycles c
+                        WHERE c.user_id = u.id AND c.kind = 'GENERATED' AND c.goal IS NULL AND NOT c.open_ended
+                          AND c.purposes = 'IMPROVE_SPORT' AND c.status IN ('ACTIVE', 'FINISHED')
+                          AND c.race_on < ? AND c.race_on >= ?
+                          AND NOT EXISTS (SELECT 1 FROM macro_cycles later
+                                           WHERE later.user_id = u.id AND later.created_at > c.created_at
+                                             AND later.status IN ('ACTIVE', 'PAUSED', 'FINISHED'))
+                        ORDER BY c.race_on DESC
+                        LIMIT 1) f ON TRUE
                  WHERE u.id = ?
                 """,
                 (rs, n) -> {
                     Timestamp tapped = rs.getTimestamp(1);
-                    return new Seen(tapped == null ? null : tapped.toInstant(), rs.getBoolean(2));
+                    return new Seen(tapped == null ? null : tapped.toInstant(), rs.getBoolean(2),
+                            rs.getObject(3, UUID.class), rs.getInt(4));
                 },
-                day, day, userId).stream().findFirst();
+                day, day, day, java.sql.Date.valueOf(today.minusDays(FINISHED_DAYS)), userId).stream().findFirst();
     }
 
     /** Il tocco sull'avviso: l'istante, sopra a quello di prima. */

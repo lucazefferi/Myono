@@ -30,10 +30,11 @@
     <th:block th:replace="~{layout :: setupBanners(true)}"></th:block>
     <form class="card nudge-card" id="imposta-piano" th:if="${planNudge == true}" th:action="@{/dashboard/imposta-piano}"
           method="post" aria-labelledby="imposta-piano-titolo">
-        <h2 class="nudge-card-title" id="imposta-piano-titolo" th:text="#{home.planNudge.title}">Set up your plan</h2>
-        <p class="nudge-card-text" th:text="#{home.planNudge.text}">You have not set up your training plan yet.</p>
+        <h2 class="nudge-card-title" id="imposta-piano-titolo" th:text="${planFinished != null} ? #{plan.finished.heading(${planFinished.weeks()})} : #{home.planNudge.title}">Set up your plan</h2>
+        <p class="nudge-card-text" th:text="${planFinished != null} ? #{plan.finished.ask} : #{home.planNudge.text}">You have not set up your training plan yet.</p>
         <label class="nudge-card-hit" for="imposta-piano-go" aria-hidden="true"></label>
-        <button type="submit" class="btn btn-primary nudge-card-go" id="imposta-piano-go" th:text="#{home.planNudge.go}">Set up the plan</button>
+        <button type="submit" class="btn btn-primary nudge-card-go" id="imposta-piano-go" th:text="${planFinished != null} ? #{plan.finished.see} : #{home.planNudge.go}">Set up the plan</button>
+        <input type="hidden" name="finito" th:if="${planFinished != null}" th:value="${planFinished.finished()}">
     </form>
 
     <!--/* «ATTENZIONE ALLE GAMBE» (20/11, Davide, con la cattura: «qua deve dire "quando avvii la scheda ti proporrò quali esercizi

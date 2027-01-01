@@ -746,6 +746,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
 - 2027-01-01 (3) — Nei piani per migliorare il volume cresce di al più un decimo al mese, sui chilometri veri
 - 2027-01-01 (4) — «Nuovo piano» chiede lo sport principale e le sedute, non i giorni, una schermata alla volta
+- 2027-01-01 (9) — Finite le 12 settimane, le schede nuove partono dai progressi e da un sì
 - 2027-01-01 (8) — Una gara chiede il tempo che vuoi, e dice quando per quella data è troppo
 - 2027-01-01 (7) — «Altro» sta nella settimana come gli altri sport, con il peso letto dal suo nome
 - 2027-01-01 (6) — «Il tuo piano» mostra tutte le settimane, i mesi, le schede e il perché
@@ -67523,6 +67524,27 @@ trovato la corsa di sabato, poi di mercoledì, poi di domenica.
 - **Resta fuori, di proposito:** le schede con il giorno scelto dall'atleta e i giorni scritti a parole, che restano dove sono.
 
 `TheWeekKeepsItsRulesTest`, `TheCoachsDaysAreFollowedTest`.
+
+## 2027-01-01 (9) — Finite le 12 settimane, le schede nuove partono dai progressi e da un sì
+
+Davide: *«Ogni 12 settimane le schede vanno rifatte anche in base ai progressi dell'utente»*, e *«Minimo schede 12 settimane non ha senso cambiarle
+prima a meno che non lo chieda utente dopo»*. Finito un piano, la Home diceva «Non hai ancora impostato il piano di allenamento» a chi ne aveva
+appena chiuso uno, e da lì si rispondeva da capo a tutte le domande.
+
+- **Le schede restano le stesse per le settimane del piano**: niente le cambia da solo, solo una richiesta dell'atleta.
+- **Il giorno dopo la fine** la carta della Home diventa «12 settimane finite» e porta a una pagina sua: gli allenamenti fatti su quelli previsti,
+  i tre esercizi cresciuti di più (il carico del primo allenamento e il più alto raggiunto, solo serie spuntate, senza le sedute più leggere) e la
+  distanza di corsa migliorata di più fra test e gare. Chi non è cresciuto non legge niente di negativo: la carta non c'è.
+- **«Prepara le schede nuove» non rifà le domande**: obiettivo, sport, sedute, giorni, minuti, divisione, posto e muscoli sono quelli del piano
+  finito, i chilometri quelli delle ultime quattro settimane. Le risposte della palestra si tengono con il piano (`macro_cycles.gym_asked`, V313);
+  per i piani di prima sceglie Myono.
+- **Gli esercizi cambiano davvero**: il modello sa quali c'erano, e quello che tiene lo cambia Java, tranne i fondamentali (servono a misurare la
+  crescita) e quelli chiesti dall'atleta. I carichi di partenza il modello li leggeva già.
+- **Niente parte da solo**: esce la proposta di sempre, e il piano comincia con «Va bene, si parte».
+- **Non fatto**: una gara o un rientro finiti non chiedono schede nuove, e dopo sessanta giorni dalla fine la carta torna «Imposta il tuo piano».
+  Toccata senza creare il piano, la carta torna dopo sette giorni, con la regola che aveva già.
+
+Le prove: `AfterTwelveWeeksTheCardsAreNewIT`, `TheWeekOfTheCardsHoldsTest`, `TheNewPlanPagesRenderTest`, `ThePlanNudgeIsOnTheHomeTest`.
 
 ## 2027-01-01 (8) — Una gara chiede il tempo che vuoi, e dice quando per quella data è troppo
 
