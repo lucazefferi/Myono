@@ -307,17 +307,18 @@
     </dialog>
 </main>
 
-<!--/* A new user's row: name, email, when they signed up, the phone they said and the plan (31/12). */-->
-<th:block th:fragment="arrival(line)" th:with="device=${line.phone() ?: line.seenOn()}">
+<!--/* A new user's row: name, email, when they signed up, the phone they said with site or app, and the plan (31/12, 01/01). */-->
+<th:block th:fragment="arrival(line)" th:with="device=${line.deviceKey() == null ? null : (line.viaKey() == null
+        ? #messages.msg(line.deviceKey()) : #messages.msg(line.deviceKey()) + ' · ' + #messages.msg(line.viaKey()))}">
     <span class="record-head">
         <span class="record-what" th:text="${line.name()}">Giulia R.</span>
         <span class="record-sub admin-email" th:text="${line.email()}">giulia@example.com</span>
         <span class="record-sub"><th:block th:insert="~{admin/users :: joined(${line})}"></th:block></span>
         <!--/* A waiting row has «Attiva» at its right: the phone goes under the date, or the date was cut at 360. */-->
-        <span class="record-sub" th:if="${line.pending() and device != null}" th:text="#{${'admin.users.seenOn.' + device}}">iPhone</span>
+        <span class="record-sub" th:if="${line.pending() and device != null}" th:text="${device}">iPhone · sito</span>
     </span>
     <span class="record-state" th:unless="${line.pending()}"><span class="admin-device" th:if="${device != null}"
-          th:text="#{${'admin.users.seenOn.' + device}}">iPhone</span><span
+          th:text="${device}">iPhone · sito</span><span
           th:text="${line.suspended()} ? #{admin.users.suspended} : #{${line.planKey()}}">Trial</span></span>
 </th:block>
 

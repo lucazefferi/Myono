@@ -533,6 +533,9 @@ informativo senza vendor lock-in.
 > admin ha il pallino su «Admin», quanti accanto a «Utenti», e un avviso in chat: disegnato a ogni apertura, non è un messaggio
 > salvato e il coach non lo legge.
 
+> **[v4.958] (2027-01-01)** *(precisa [v4.941])* **In «Nuovi utenti» il telefono dice se usa il sito o l'app**,
+> dall'ultimo accesso: «Android · sito», «Android · app» (DECISIONI 2027-01-01 (12)).
+
 > **[v4.667] (2026-12-01)** **La terza pagina degli admin, «Costi»** (V270, DECISIONI 2026-12-01 (15)). Il registro delle chiamate
 > (`ai_calls`) si tiene 90 giorni, e quanti erano i Pro in un giorno passato non lo teneva nessuno: **`ai_cost_days`** tiene una
 > riga per giorno di Roma - la spesa del modello in dollari con i prezzi del menu, le chiamate, i token, e `pro_users`, gli

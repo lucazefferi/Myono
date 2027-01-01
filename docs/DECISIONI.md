@@ -1552,6 +1552,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (18) — «Indietro» torna al passo di prima, con le risposte già scritte
 - 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
 - 2026-12-31 (2) — Chi si iscrive entra subito, fino a dieci al giorno, e gli admin lo vedono finché non dicono «OK»
+- 2027-01-01 (12) — In «Nuovi utenti» il telefono dice se usa il sito o l'app
 - 2026-12-31 (3) — L'iscrizione è una schermata alla volta, senza conferma dell'email, e finisce dentro l'app
 - 2026-12-31 (4) — La barra della vetrina e delle pagine legali non finisce sotto l'ora
 
@@ -67661,3 +67662,15 @@ implementa tutto»).
   esercizi, e la riga lo dice («carichi più leggeri»). Da qui non si sposta un giorno: lo si scrive, o lo si fa dopo dal calendario.
 
 `ThePlanSaysWhyItIsSoTest`, `TheProposalIsTheWeekTest`, `AProposalOfManyCardsShowsItsExercisesTest`.
+
+## 2027-01-01 (12) — In «Nuovi utenti» il telefono dice se usa il sito o l'app
+
+Davide, 01/01, con la cattura di «Utenti»: *«lui si è iscritto e ha già la versione mobile Android? [...] Android è solo il
+telefono che usa, ma in realtà usa la web»*. In «Nuovi utenti» la parola era il telefono detto all'iscrizione, letto dal
+browser; in «Iscritti» la stessa parola vuol dire l'app Android, e il sito è «Web app». La stessa parola diceva due cose.
+
+Ora la riga di un nuovo utente dice il telefono e, dall'ultimo accesso, dove lo usa: «Android · sito» o «Android · app»
+(`AdminUsersPage.Line#deviceKey` e `#viaKey`). Senza il telefono dell'iscrizione resta quello dell'ultimo accesso («Android ·
+app», o «Web app» dal computer); senza accessi resta il solo telefono. «Iscritti» non cambia.
+
+Prova: `ANewUserSaysSiteOrAppTest`; il frammento `arrival` disegnato con Thymeleaf nei quattro casi.
