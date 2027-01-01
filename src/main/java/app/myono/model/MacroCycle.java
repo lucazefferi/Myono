@@ -504,6 +504,11 @@ public class MacroCycle {
         return status;
     }
 
+    /** The time they want on the day of the race, in seconds, or null. */
+    public Integer getTargetTimeSeconds() {
+        return targetTimeSeconds;
+    }
+
     public Short getDaysPerWeek() {
         return daysPerWeek;
     }

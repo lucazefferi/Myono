@@ -109,6 +109,21 @@ class TheNewPlanPagesRenderTest {
         return model;
     }
 
+    @Test
+    @DisplayName("«Per questa data è troppo»: quanto vale adesso, e una tessera per ogni modo, la prima spuntata")
+    void tooMuchForTheDate() {
+        Map<String, Object> model = shell(PlanAnswers.none(ATHLETE).because(PlanReason.RACE), "/piani/nuovo");
+        model.put("outlook", new app.myono.service.RaceOutlook(2700, 3100, 2968, 9, 7, null));
+        model.put("now", "51:40");
+        model.put("wanted", "45:00");
+        model.put("ways", List.of(new app.myono.controller.NewPlanController.RaceWay("tempo", "49:30", "7 marzo 2027"),
+                new app.myono.controller.NewPlanController.RaceWay("giorno", "45:00", "1 agosto 2027")));
+        String page = page("training/plan-race-target", model);
+        assertThat(page).contains("Vuoi 45:00. Adesso vali circa 51:40.").contains("<b>49:30</b>").contains("1 agosto 2027");
+        assertThat(all("name=\"scelta\" value=\"([a-z]+)\"", page)).containsExactly("tempo", "giorno");
+        assertThat(all("name=\"scelta\" value=\"([a-z]+)\"[^>]*checked", page)).containsExactly("tempo");
+    }
+
     /** Davide, 29/12: <i>«una sola schermata per disciplina ed eventuali distanze + box per scrivere dettagli sulla gara»</i>. */
     @Test
     @DisplayName("«Che gara è?»: lo sport a tessere, le distanze della strada, i chilometri e il dislivello, e i dettagli scritti o dettati")

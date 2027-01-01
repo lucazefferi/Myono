@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+  «Per questa data è troppo» (01/01, Davide: «no incrementi folli per raggiungere per forza target, avvisare se non è possibile»):
+  asked after the years and the kilometres, and only when the sum of RaceOutlook says so. A tile for each way there is.
+
+  outlook  the sum, in RaceOutlook
+  ways     what can be chosen, the first ticked (NewPlanController.RaceWay)
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.race.target.heading}">Too much for this date</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" th:text="#{plan.race.target.heading}">Too much for this date</h1>
+            <p class="page-top-meta" th:text="${outlook.tooFar()} ? #{plan.race.target.long(${outlook.longest()}, ${outlook.needed()})}
+                    : #{plan.race.target.now(${wanted}, ${now})}">You want 45:00. You are worth about 52:00 now.</p>
+            <p class="page-top-meta" th:text="#{plan.race.target.line}">This gets you close.</p>
+        </th:block>
+
+        <div class="step-body">
+            <form class="np" th:action="@{/piani/nuovo/gara/obiettivo}" method="post" data-send-once>
+                <fieldset class="np-picks np-ways">
+                    <legend class="sr-only" th:text="#{plan.race.target.line}">This gets you close</legend>
+                    <label class="np-pick" th:each="way, at : ${ways}" data-tint="race">
+                        <input type="radio" name="scelta" th:value="${way.key()}" th:checked="${at.first}">
+                        <span class="np-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon(${way.key() == 'giorno' ? 'calendar' : 'race-flag'})}"></span></span>
+                        <span class="np-way"><b th:text="${way.title()} ?: #{plan.race.target.keep}">50:00</b>
+                            <small th:text="${way.on()}">14 March</small></span>
+                        <span class="np-tick" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
+                    </label>
+                </fieldset>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.race.go}">Next</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

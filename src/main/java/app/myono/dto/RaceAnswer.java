@@ -19,23 +19,29 @@ import java.time.LocalDate;
  * @param details   what the athlete says of it in their words: the coach that reads the plan reads them, and the date keeps them
  * @param name      how they call it, or null
  * @param months    in how many months, when the day is not known
+ * @param targetS   the time they want, in seconds, or null (01/01)
  */
 public record RaceAnswer(SportType sport, String sportName, RaceDistance distance, BigDecimal km, Integer climb, String details,
-        String name, String place, Integer months, LocalDate on) implements Serializable {
+        String name, String place, Integer months, LocalDate on, Integer targetS) implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     /** Nothing said. */
-    public static final RaceAnswer NONE = new RaceAnswer(null, null, null, null, null, null, null, null, null, null);
+    public static final RaceAnswer NONE = new RaceAnswer(null, null, null, null, null, null, null, null, null, null, null);
 
-    /** «Che gara è?». */
+    /** «Che gara è?»: another race has no time of the one before. */
     public RaceAnswer is(SportType which, String written, RaceDistance far, BigDecimal kilometres, Integer up, String words) {
-        return new RaceAnswer(which, written, far, kilometres, up, words, name, place, months, on);
+        return new RaceAnswer(which, written, far, kilometres, up, words, name, place, months, on, null);
     }
 
     /** «Quando e dove?». */
     public RaceAnswer at(String called, String where, Integer inMonths, LocalDate day) {
-        return new RaceAnswer(sport, sportName, distance, km, climb, details, called, where, day == null ? inMonths : null, day);
+        return new RaceAnswer(sport, sportName, distance, km, climb, details, called, where, day == null ? inMonths : null, day, targetS);
+    }
+
+    /** With the time they want, or none. */
+    public RaceAnswer in(Integer seconds) {
+        return new RaceAnswer(sport, sportName, distance, km, climb, details, name, place, months, on, seconds);
     }
 
     /** The kilometres of the race, touched or written; null when they are not said. */

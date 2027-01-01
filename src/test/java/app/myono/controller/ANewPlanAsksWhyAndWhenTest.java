@@ -357,6 +357,50 @@ class ANewPlanAsksWhyAndWhenTest {
         return model;
     }
 
+    private String yearsOf(String km) {
+        return plan.questions.practised(java.util.Map.of("da-RUNNING", "ONE_TO_TWO", "da-STRENGTH", "ONE_TO_TWO"), km, plan.session, new RedirectAttributesModelMap());
+    }
+
+    private List<String> ways(ExtendedModelMap model) {
+        assertThat(plan.questions.target(Locale.ITALIAN, plan.session, model, new RedirectAttributesModelMap()))
+                .isEqualTo("training/plan-race-target");
+        return ((List<?>) model.get("ways")).stream().map(NewPlanController.RaceWay.class::cast).map(NewPlanController.RaceWay::key).toList();
+    }
+
+    private String aimed(String way) {
+        return plan.questions.aimed(way, plan.session, new RedirectAttributesModelMap());
+    }
+
+    @Test
+    @DisplayName("un tempo che non ci sta entro la gara: dopo i chilometri la pagina lo dice, e il piano prende quello scelto")
+    void aTimeThatIsTooMuch() {
+        plan.runsAKilometreIn(270);
+        plan.because("RACE");
+        assertThat(plan.raceIn("KM10", "veloce")).as("non è un tempo").isEqualTo("redirect:" + NewPlanController.RACE_KIND);
+        plan.raceIn("KM10", "45:00");
+        assertThat(kind().get("race")).extracting("targetS").isEqualTo(2700);
+        plan.date(null, null, "2", null, new RedirectAttributesModelMap());
+        assertThat(yearsOf("20")).isEqualTo("redirect:" + NewPlanController.RACE_TARGET);
+        assertThat(ways(new ExtendedModelMap())).containsExactly("tempo", "giorno");
+        assertThat(aimed("corta")).as("non era fra le scelte").isEqualTo("redirect:" + NewPlanController.RACE_TARGET);
+        assertThat(aimed("tempo")).isEqualTo("redirect:" + NewPlanController.WORDS);
+        assertThat(kind().get("race")).extracting("targetS").satisfies(time -> assertThat((int) time).isGreaterThan(2700));
+        assertThat(yearsOf("20")).as("adesso ci sta").isEqualTo("redirect:" + NewPlanController.WORDS);
+    }
+
+    @Test
+    @DisplayName("una gara troppo lunga per la data: si tiene, si sposta o si accorcia; una del calendario si può solo tenere")
+    void aRaceThatIsTooLong() {
+        plan.runsAKilometreIn(270);
+        plan.because("RACE");
+        plan.raceIn("HALF", null);
+        plan.date(null, null, "2", null, new RedirectAttributesModelMap());
+        assertThat(yearsOf("8")).isEqualTo("redirect:" + NewPlanController.RACE_TARGET);
+        assertThat(ways(new ExtendedModelMap())).containsExactly("gara", "giorno", "corta");
+        aimed("giorno");
+        assertThat(yearsOf("8")).as("la domenica nuova basta").isNotEqualTo("redirect:" + NewPlanController.RACE_TARGET);
+    }
+
     private String which(ExtendedModelMap model) {
         return plan.questions.race(plan.session, model, new RedirectAttributesModelMap());
     }

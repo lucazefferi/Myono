@@ -466,6 +466,32 @@ public final class ProgrammeWriter {
 
     // ---------------------------------------------------------------- maratona e mezza
 
+    /** The race pace a flat kilometre is worth, in seconds. */
+    static int racePace(RaceGoal goal, int flat) {
+        return flat + (goal == RaceGoal.MARATHON ? MARATHON_PACE_OVER_FLAT : HALF_PACE_OVER_FLAT);
+    }
+
+    /** The most a target moves the race pace, whatever is asked. */
+    private static final double MOST_FASTER = 0.10;
+
+    /**
+     * The race pace of a week: with a time to reach (01/01) it goes from what they are worth now to the one of that time, a step
+     * a week, and the other paces stay those of their own kilometre, which the running test corrects.
+     */
+    static int racePaceOf(RaceGoal goal, CycleWeek week, ProgrammeSetup setup) {
+        int now = racePace(goal, setup.baselinePaceSecPerKm());
+        Integer wanted = setup.targetPaceSecPerKm();
+        if (wanted == null) {
+            return now;
+        }
+        if (wanted >= now) {
+            return wanted;
+        }
+        double end = Math.max(wanted, now * (1 - MOST_FASTER));
+        double done = week.total() <= 1 ? 1 : (week.number() - 1d) / (week.total() - 1d);
+        return (int) Math.round(now + (end - now) * done);
+    }
+
     /**
      * A marathon or half week (20/12): the quality session of the week from {@link RaceSessions}, the long run with a
      * race-pace finish every other loading week of the build and the peak, and easy runs that are not all alike - a
@@ -478,8 +504,7 @@ public final class ProgrammeWriter {
         Map<DayOfWeek, SessionKind> slots = place(enduranceShape(setup.usableDays()), setup);
 
         int flat = setup.baselinePaceSecPerKm();
-        int racePace = flat + (goal == RaceGoal.MARATHON ? MARATHON_PACE_OVER_FLAT
-                : HALF_PACE_OVER_FLAT);
+        int racePace = racePaceOf(goal, week, setup);
         int easyPace = flat + EASY_OVER_FLAT;
         int longPace = flat + LONG_OVER_FLAT;
         int baseline = setup.baselineKmPerWeek().intValue();

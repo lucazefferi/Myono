@@ -1662,18 +1662,24 @@ dialog > p.muted,
 
 /* «Che gara è?»: a length only where the sport has one to say. On the road it is touched, and written when it is none of those;
    a trail has its climb too; Hyrox and CrossFit are always as long as they are. */
-.onboarding .race-kind > .sport-tiles { margin: 0; }
+.onboarding .race-kind .plan-tile-name { left: 8px; right: 8px; font-size: 15px; line-height: 20px; }
+.onboarding .race-kind > .sport-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .onboarding .race-kind .is-distance { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border: 0; }
-.onboarding .race-numbers { display: flex; gap: 8px; }
-.onboarding .race-numbers > .race-asked { flex: 1 1 0; min-width: 0; }
+.onboarding .race-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.onboarding .race-numbers > .race-asked { min-width: 0; margin: 0; }
+/* The time has the line to itself where nothing stands beside it. */
+.onboarding .race-kind:not(:has(input[name="sport"][value="RUNNING"]:checked):has(input[name="distanza"][value="OTHER"]:checked)) .is-time { grid-column: 1 / -1; }
 .onboarding .race-kind:has(input[name="sport"][value="RUNNING"]:checked) .is-distance { display: grid; }
 .onboarding .race-kind:has(input[name="sport"][value="OTHER"]:checked) .is-name,
 .onboarding .race-kind:has(input[name="sport"][value="TRAIL"]:checked) .is-km,
 .onboarding .race-kind:has(input[name="sport"][value="OCR"]:checked) .is-km,
 .onboarding .race-kind:has(input[name="sport"][value="OTHER"]:checked) .is-km,
 .onboarding .race-kind:has(input[name="sport"][value="RUNNING"]:checked):has(input[name="distanza"][value="OTHER"]:checked) .is-km,
+.onboarding .race-kind:has(input[name="sport"][value="RUNNING"]:checked) .is-time,
+.onboarding .race-kind:has(input[name="sport"][value="TRAIL"]:checked) .is-time,
+.onboarding .race-kind:has(input[name="sport"][value="HYROX"]:checked) .is-time,
 .onboarding .race-kind:has(input[name="sport"][value="TRAIL"]:checked) .is-climb { display: block; }
-.onboarding .race-kind .plan-change-field { margin-bottom: 24px; }
+.onboarding .race-kind .plan-change-field { margin: 0; }
 
 /* «Quando e dove?» (29/12, «più bella, con dei box, non così tutto testo»): the race's card, then a box for each thing asked: its
    sign, its name small, and the answer large and without a frame of its own, because the box is the frame. */
@@ -1738,7 +1744,9 @@ dialog > p.muted,
   .onboarding .plan-tiles { gap: 8px; }
   /* The sport, the length and the details of a race on one screen. */
   .onboarding .race-kind .plan-tile { height: 64px; }
-  .onboarding .race-kind .plan-tile-name { font-size: 16px; line-height: 20px; }
+  .onboarding .race-kind .plan-tile-name { font-size: 14px; line-height: 16px; }
+  .onboarding .race-kind .is-distance > .programme-pill { min-height: 44px; padding-block: 8px; }
+  .onboarding .race-kind .race-asked > input { min-height: 44px; }
   .onboarding .race-preview { margin-bottom: 16px; }
   .onboarding .race-box { margin-bottom: 8px; padding: 8px 16px; }
   .onboarding .race-box-ask { margin-top: 8px; padding-top: 8px; }
@@ -2044,6 +2052,12 @@ html:not(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-proposal .gy
 .np-picks.is-many { grid-auto-rows: 104px; }
 .np-picks.is-many .np-ico { width: 40px; height: 40px; border-radius: 12px; }
 .np-picks.is-many .np-ico .ico { width: 24px; height: 24px; }
+/* «Per questa data è troppo»: one way a row, its time or its race large and its day under it. */
+.np-picks.np-ways { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 96px; }
+.np-ways .np-pick { flex-direction: row; justify-content: flex-start; gap: 16px; padding: 8px 16px; text-align: left; }
+.np-way { min-width: 0; }
+.np-way b { display: block; font-size: 24px; font-weight: 500; line-height: 32px; font-variant-numeric: tabular-nums; }
+.np-way small { display: block; text-transform: none; letter-spacing: 0; font-size: 16px; line-height: 20px; color: var(--ink-2); }
 
 .np-card { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 16px; border: 0; border-radius: 24px;
   background: color-mix(in srgb, var(--ink) 9%, transparent); min-width: 0; }

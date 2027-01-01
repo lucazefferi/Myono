@@ -132,8 +132,9 @@ public class PlanProposalController {
         PlanChange written = PlanFromAnswers.asWritten(taken.change(), proposal.week());
         List<SportType> leftOut = PlanFromAnswers.leftOut(trains.trained(), plan.request());
         model.addAttribute("proposal", proposal);
-        model.addAttribute("planPage", planPage.of(proposal, joined ? null : answers.shape().main(),
-                joined || taken.change().km() != null ? null : plan.request().baselineKm(), locale));
+        model.addAttribute("planPage", PlanPage.towards(planPage.of(proposal, joined ? null : answers.shape().main(),
+                joined || taken.change().km() != null ? null : plan.request().baselineKm(), locale),
+                joined ? app.myono.service.RaceOutlook.NONE : pendings.outlookOf(answers, athlete.now().today())));
         model.addAttribute("planFor", PlanPage.reasonKey(answers.reason()));
         model.addAttribute("planRace", raceOf(proposal, answers));
         // What became of the words on the race: the hard runs the coach chose for it, or its note in the calendar (29/12).

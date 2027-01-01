@@ -467,7 +467,7 @@ public class PlanBookService {
                 calendar.forgetTheRest(userId, block.get().getId());
             }
             if (goal != null) {
-                plan = cycles.openBlock(userId, goal, end, request.daysPerWeek(), null,
+                plan = cycles.openBlock(userId, goal, end, request.daysPerWeek(), request.race().targetS(),
                         request.baselineKm(), request.pace(), request.fromNextWeek()).orElse(null);
                 if (plan == null) {
                     return Outcome.refused("trainingPlan.error.notOpened");
@@ -476,7 +476,7 @@ public class PlanBookService {
                         request.daysOff() == null ? Set.of() : request.daysOff());
             } else {
                 plan = plans.save(new MacroCycle(userId, null, start, end));
-                plan.startFrom(request.daysPerWeek(), null, request.baselineKm(), request.pace());
+                plan.startFrom(request.daysPerWeek(), request.race().targetS(), request.baselineKm(), request.pace());
                 plan.setUnavailableDays(ProgrammeService.daysColumn(request.daysOff()));
                 // Più discipline (31/10): il mix, e le sedute a settimana sono la somma (MixedWeeks le incastra).
                 if (request.mix() != null && request.mix().isMixed()) {
