@@ -92,7 +92,7 @@ def scena1(t,who,G,dy=0,righe=0.,male=0.):
     c=CI if who else PK; P=dict(G); 
     for k in ('te','ny','py'): P[k]+=dy
     x,te,sc=P['x'],P['te'],P['sc']; f=fondo(t,x,te,sc,(200,140,20) if who else (165,25,215)); u=uB(t) if who else uA(t); b=math.exp(-((u*2)%1)*5)
-    testo(f,[('180' if who else '164',BI)],P['nx'],P['ny'],P['nn'],sc=1+.045*b,bordo=0); testo(f,[('PASSI AL MINUTO',c)],P['px'],P['py'],P['pn'],bordo=7)
+    testo(f,[('180' if who else '164',BI)],P['nx'],P['ny'],P['nn'],sc=1+.045*b,bordo=0); pm=t-w('b3' if who else 'b2',5 if who else 2)+.04; pm>0 and testo(f,[('PASSI AL MINUTO',c)],P['px'],P['py'],P['pn'],a=mo(pm/.12),sc=max(.1,el(pm)),bordo=7)      # compare quando la voce dice «cadenza» (Davide)
     impronte(f,t,who,x,te,sc,c); p=corri(f,u,0 if who else 1,x,te,sc,K,du=.044)
     if male>0: dolore(f,*p['gin' if (u%1)<.45 else 'gin2'],math.exp(-((u*2)%1)*3),.62*male*sc/1.32)
     if righe>.5: luci(f,t,u,x,te,sc,righe,who,c)
