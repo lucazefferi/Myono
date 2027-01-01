@@ -122,14 +122,20 @@ public class WorkoutCosts {
     /** I costi degli allenamenti che la condizione conta adesso ({@link DashboardSummary#COUNTED}). */
     @Transactional(readOnly = true)
     public List<WorkoutCost> recent(UUID userId, Instant now) {
-        List<Recent> workouts = efforts.recentSince(userId, now.minus(DashboardSummary.COUNTED));
+        return since(userId, now.minus(DashboardSummary.COUNTED), now, 50);
+    }
+
+    /** The costs of the workouts from {@code since} to now, weighed the same way: at most {@code most}. */
+    @Transactional(readOnly = true)
+    public List<WorkoutCost> since(UUID userId, Instant since, Instant now, int most) {
+        List<Recent> workouts = efforts.recentSince(userId, since, most);
         if (workouts.isEmpty()) {
             return List.of();
         }
         ZoneId zone = clock.zoneOf(userId);
         LocalDate today = now.atZone(zone).toLocalDate();
         List<AthleteEvent> tests = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId,
-                today.minusDays(DashboardSummary.COUNTED.toDays() + 1), today).stream()
+                since.atZone(zone).toLocalDate().minusDays(1), today).stream()
                 .filter(event -> event.getKind() == EventKind.TEST).toList();
         return withTheTests(costsOf(userId, workouts), workouts, tests, zone);
     }

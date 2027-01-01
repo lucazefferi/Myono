@@ -37,6 +37,7 @@
             <p th:text="#{checkin.intro}">Five taps give your coach today's subjective context.</p>
             <p th:text="#{checkin.boundary}">Subjective context only.</p>
             <p th:text="#{checkin.trend.intro}">Each signal keeps its own 1–5 scale.</p>
+            <p th:text="#{checkin.trend.estimate}">Myono works out your tiredness from workouts, recovery, sleep and steps.</p>
         </details>
     </header>
 
@@ -78,7 +79,8 @@
              per check-up, a 30 la media dei 7 giorni con la fascia e i check-up come puntini, a 90 la media di ogni
              settimana con la fascia; e il dito che dice data e valore sopra al grafico (app.js, «Il dito sui grafici").
              La qualita' del sonno porta anche il sonno rilevato dall'orologio o da Salute, nel colore di dettaglio, con
-             le ore sull'asse di destra e la legenda a pallini sopra. */-->
+             le ore sull'asse di destra e la legenda a pallini sopra. Since 01/01 the tiredness carries Myono's estimate in the
+             same colour, on the axis of the votes (FatigueEstimate). */-->
         <div class="card checkin-trend-card" th:if="${checkInHistory.hasData()}"
              th:with="grain=${checkInHistory.grain().name()}">
             <article class="checkin-trend"
@@ -93,18 +95,19 @@
                     </div>
                     <p class="checkin-trend-latest" th:if="${series.latest() != null}">
                         <strong><span th:text="${series.latest().value()}">4</span><small>/5</small><b class="checkin-trend-night"
-                                th:if="${series.lastNightLabel() != null}" th:text="${series.lastNightLabel()}">7h 20m</b></strong>
+                                th:if="${series.hasDetected() and series.lastNight() != null}"
+                                th:text="${series.estimated()} ? ${#numbers.formatDecimal(series.lastNight() / 10.0, 1, 1)} : ${series.lastNightLabel()}">7h 20m</b></strong>
                         <span th:text="${when.formatDate(series.latest().day(), 'd MMM')}">24 Sep</span>
                         <span class="checkin-trend-mean" th:if="${series.mean() != null}"
-                              th:text="${series.meanNightLabel() != null}
-                                    ? #{checkin.trend.mean.both(${#numbers.formatDecimal(series.mean(), 1, 1)}, ${series.meanNightLabel()})}
+                              th:text="${series.meanNight() != null}
+                                    ? #{checkin.trend.mean.both(${#numbers.formatDecimal(series.mean(), 1, 1)}, ${series.estimated() ? #numbers.formatDecimal(series.meanNight() / 10.0, 1, 1) : series.meanNightLabel()})}
                                     : #{checkin.trend.mean(${#numbers.formatDecimal(series.mean(), 1, 1)})}">media 3,4</span>
                     </p>
                 </header>
                 <!--/* La legenda, solo con due serie: il pallino ha il colore, la parola resta del testo (Davide, 22/11). */-->
                 <ul class="chart-legend" th:if="${series.hasDetected()}">
                     <li th:text="#{checkin.trend.legend.checkUps}">From your check-ups</li>
-                    <li class="is-detail" th:text="#{checkin.trend.legend.detected}">Measured by your watch</li>
+                    <li class="is-detail" th:text="${series.estimated()} ? #{checkin.trend.legend.estimated} : #{checkin.trend.legend.detected}">Measured by your watch</li>
                 </ul>
 
                 <div class="checkin-chart-wrap chart-touch" data-chart-touch>
@@ -122,9 +125,11 @@
                         <text class="checkin-chart-axis" x="3" y="54">3</text>
                         <text class="checkin-chart-axis" x="3" y="90">1</text>
                         <th:block th:if="${series.hasDetected()}">
-                            <text class="checkin-chart-axis" x="298" y="18">10h</text>
-                            <text class="checkin-chart-axis" x="298" y="54">7h</text>
-                            <text class="checkin-chart-axis" x="298" y="90">4h</text>
+                            <th:block th:unless="${series.estimated()}">
+                                <text class="checkin-chart-axis" x="298" y="18">10h</text>
+                                <text class="checkin-chart-axis" x="298" y="54">7h</text>
+                                <text class="checkin-chart-axis" x="298" y="90">4h</text>
+                            </th:block>
                             <path class="chart-band-2" th:if="${!series.detected().band().isEmpty()}"
                                   th:attr="d=${series.detected().band()}"></path>
                         </th:block>
@@ -159,10 +164,11 @@
                             <span data-value th:if="${grain != 'WEEK' and p.value() != null}" th:text="|${p.value()}/5|">4/5</span>
                             <span data-value th:if="${grain == 'WEEK' and p.mean() != null}"
                                   th:text="${#numbers.formatDecimal(p.mean(), 1, 1)} + '/5'">3,4/5</span>
-                            <span data-value-2 th:if="${p.minutesLabel() != null}" th:text="${p.minutesLabel()}">7h 20m</span>
+                            <span data-value-2 th:if="${p.minutes() != null}"
+                                  th:text="${series.estimated()} ? ${#numbers.formatDecimal(p.minutes() / 10.0, 1, 1)} : ${p.minutesLabel()}">7h 20m</span>
                             <span data-sub th:if="${grain == 'MEAN7' and p.mean() != null}"
-                                  th:text="${p.meanMinutesLabel() != null}
-                                        ? #{checkin.trend.mean7.both(${#numbers.formatDecimal(p.mean(), 1, 1)}, ${p.meanMinutesLabel()})}
+                                  th:text="${p.meanMinutes() != null}
+                                        ? #{checkin.trend.mean7.both(${#numbers.formatDecimal(p.mean(), 1, 1)}, ${series.estimated() ? #numbers.formatDecimal(p.meanMinutes() / 10.0, 1, 1) : p.meanMinutesLabel()})}
                                         : #{checkin.trend.mean7(${#numbers.formatDecimal(p.mean(), 1, 1)})}">media 7 giorni 3,4/5</span>
                             <span data-sub th:if="${grain == 'WEEK' and p.low() != null}"
                                   th:text="#{checkin.trend.spread(${p.low()}, ${p.high()})}">voti da 2 a 5</span>

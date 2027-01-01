@@ -142,6 +142,12 @@ public class HealthStepsService {
                 : java.util.Optional.empty();
     }
 
+    /** The steps of each day of a stretch, empty with the pilot off: {@link FatigueEstimate}, which stays on the page. */
+    @Transactional(readOnly = true)
+    public java.util.Map<LocalDate, Integer> between(UUID userId, LocalDate from, LocalDate to) {
+        return enabled ? repository.between(userId, from, to) : java.util.Map.of();
+    }
+
     /**
      * I passi medi dei {@code days} giorni finiti ieri, per l'andamento della condizione ({@link Condition}): con il
      * consenso per il coach, come le abitudini. Oggi non entra: è un giorno a metà.

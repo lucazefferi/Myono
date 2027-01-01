@@ -36,6 +36,9 @@ import app.myono.util.SmoothPath;
  * <b>E la qualità del sonno porta il sonno rilevato</b> dall'orologio o da Salute, nel colore di dettaglio, quando nel
  * periodo ce n'è (Davide, 22/11): le ore su un asse suo, a destra, da 4 a 10, con le 7 ore all'altezza del 3, e le stesse
  * regole di medie e fascia.
+ *
+ * <p><b>And since 01/01 the tiredness carries Myono's estimate</b> ({@code FatigueEstimate}; Davide: <i>«voglio che la
+ * stanchezza sia fatto con le due linee»</i>), in tenths on the same 1–5 axis as the votes.
  */
 public record DailyCheckInTrendView(
         int days,
@@ -74,6 +77,12 @@ public record DailyCheckInTrendView(
      */
     public static DailyCheckInTrendView of(int days, LocalDate endDate, List<DailyCheckInView> source,
             List<HealthSleepView> nights) {
+        return of(days, endDate, source, nights, Map.of());
+    }
+
+    /** @param tired Myono's estimate of the tiredness of each day, in tenths (24 is 2,4); empty when there is none */
+    public static DailyCheckInTrendView of(int days, LocalDate endDate, List<DailyCheckInView> source,
+            List<HealthSleepView> nights, Map<LocalDate, Integer> tired) {
         LocalDate startDate = endDate.minusDays(days - 1L);
         List<DailyCheckInView> rows = source == null ? List.of() : source.stream()
                 .filter(row -> row != null && !row.day().isAfter(endDate)
@@ -95,11 +104,11 @@ public record DailyCheckInTrendView(
         Frame frame = new Frame(startDate, endDate, grain);
 
         List<Series> series = List.of(
-                series(Metric.SLEEP, rows, frame, DailyCheckInView::sleepQuality, slept),
-                series(Metric.FATIGUE, rows, frame, DailyCheckInView::fatigueLevel, Map.of()),
-                series(Metric.SORENESS, rows, frame, DailyCheckInView::sorenessLevel, Map.of()),
-                series(Metric.STRESS, rows, frame, DailyCheckInView::stressLevel, Map.of()),
-                series(Metric.MOTIVATION, rows, frame, DailyCheckInView::motivationLevel, Map.of()));
+                series(Metric.SLEEP, rows, frame, DailyCheckInView::sleepQuality, slept, HOURS),
+                series(Metric.FATIGUE, rows, frame, DailyCheckInView::fatigueLevel, new TreeMap<>(tired), TENTHS),
+                series(Metric.SORENESS, rows, frame, DailyCheckInView::sorenessLevel, Map.of(), HOURS),
+                series(Metric.STRESS, rows, frame, DailyCheckInView::stressLevel, Map.of(), HOURS),
+                series(Metric.MOTIVATION, rows, frame, DailyCheckInView::motivationLevel, Map.of(), HOURS));
 
         return new DailyCheckInTrendView(days, startDate, endDate, startDate.plusDays((days - 1L) / 2L), series);
     }
@@ -153,6 +162,13 @@ public record DailyCheckInTrendView(
         double share = (minutes - LOW_MINUTES) / (double) (HIGH_MINUTES - LOW_MINUTES);
         return BOTTOM - (BOTTOM - TOP) * Math.max(0, Math.min(1, share));
     }
+
+    /** The axis of a second series: its bounds, and where a value stands in the drawing. */
+    private record Scale(int low, int high, java.util.function.DoubleUnaryOperator y) {
+    }
+
+    private static final Scale HOURS = new Scale(LOW_MINUTES, HIGH_MINUTES, DailyCheckInTrendView::minutesY);
+    private static final Scale TENTHS = new Scale(10, 50, tenths -> voteY(tenths / 10));
 
     /** Una serie disegnata: la linea, la fascia, i puntini, nelle coordinate del disegno. */
     public record Drawn(String line, String band, List<Dot> dots) {
@@ -236,7 +252,7 @@ public record DailyCheckInTrendView(
     }
 
     private static Series series(Metric metric, List<DailyCheckInView> rows, Frame frame,
-            ToIntFunction<DailyCheckInView> value, Map<LocalDate, Integer> slept) {
+            ToIntFunction<DailyCheckInView> value, Map<LocalDate, Integer> slept, Scale scale) {
         Map<LocalDate, Integer> votes = new TreeMap<>();
         Map<LocalDate, Set<SorenessArea>> areas = new TreeMap<>();
         for (DailyCheckInView row : rows) {
@@ -247,8 +263,8 @@ public record DailyCheckInTrendView(
         Drawn checkUps = draw(voteMeans, votes, frame, DailyCheckInTrendView::voteY);
 
         boolean withNights = slept.keySet().stream().anyMatch(frame::holds);
-        List<Mean> nightMeans = withNights ? means(slept, frame, LOW_MINUTES, HIGH_MINUTES) : List.of();
-        Drawn detected = withNights ? draw(nightMeans, slept, frame, DailyCheckInTrendView::minutesY) : null;
+        List<Mean> nightMeans = withNights ? means(slept, frame, scale.low(), scale.high()) : List.of();
+        Drawn detected = withNights ? draw(nightMeans, slept, frame, scale.y()) : null;
 
         // I punti del dito: un giorno (o una settimana) con il voto, le ore, o tutti e due.
         Map<LocalDate, Mean> voteAt = new TreeMap<>();
@@ -269,7 +285,7 @@ public record DailyCheckInTrendView(
                 Mean night = nightsByWeek.get(week);
                 points.add(new Point(coordinate(frame.x(frame.middleOf(week))),
                         vote == null ? null : coordinate(voteY(vote.mean())),
-                        night == null ? null : coordinate(minutesY(night.mean())), frame.firstOf(week), null,
+                        night == null ? null : coordinate(scale.y().applyAsDouble(night.mean())), frame.firstOf(week), null,
                         vote == null ? null : oneDecimal(vote.mean()), vote == null ? null : vote.min(),
                         vote == null ? null : vote.max(), night == null ? null : (int) Math.round(night.mean()), null,
                         Set.of()));
@@ -284,7 +300,7 @@ public record DailyCheckInTrendView(
                 Mean voteMean = voteAt.get(day);
                 Mean nightMean = nightAt.get(day);
                 points.add(new Point(coordinate(frame.x(day)), vote == null ? null : coordinate(voteY(vote)),
-                        minutes == null ? null : coordinate(minutesY(minutes)), day, vote,
+                        minutes == null ? null : coordinate(scale.y().applyAsDouble(minutes)), day, vote,
                         frame.grain() == Grain.MEAN7 && voteMean != null ? oneDecimal(voteMean.mean()) : null, null, null,
                         minutes, frame.grain() == Grain.MEAN7 && nightMean != null ? (int) Math.round(nightMean.mean()) : null,
                         areas.getOrDefault(day, Set.of())));
@@ -307,7 +323,7 @@ public record DailyCheckInTrendView(
                 coordinate(voteY(voteMeans.get(voteMeans.size() - 1).mean())));
         Dot lastNightDot = nightMeans.isEmpty() ? null : new Dot(
                 coordinate(frame.x(nightMeans.get(nightMeans.size() - 1).day())),
-                coordinate(minutesY(nightMeans.get(nightMeans.size() - 1).mean())));
+                coordinate(scale.y().applyAsDouble(nightMeans.get(nightMeans.size() - 1).mean())));
         return new Series(metric, checkUps, detected, points, latest, periodMean, lastNight, periodNights, lastDot,
                 lastNightDot);
     }
@@ -346,12 +362,12 @@ public record DailyCheckInTrendView(
      * Una voce del check-up.
      *
      * @param checkUps     i voti: la linea, la fascia, i puntini
-     * @param detected     il sonno rilevato, o null: solo la qualità del sonno, e solo se nel periodo c'è una notte
+     * @param detected     il sonno rilevato o la stanchezza stimata, o null: solo per quelle due voci, e solo se nel periodo c'è un valore
      * @param points       i punti del dito
      * @param latest       l'ultimo check-up del periodo, o null
      * @param mean         la media dei voti del periodo, una cifra decimale
-     * @param lastNight    i minuti dell'ultima notte rilevata del periodo, o null
-     * @param meanNight    la media dei minuti del periodo, o null
+     * @param lastNight    l'ultimo valore di quella serie nel periodo, in minuti o in decimi, o null
+     * @param meanNight    la sua media, o null
      */
     public record Series(Metric metric, Drawn checkUps, Drawn detected, List<Point> points, Latest latest,
             BigDecimal mean, Integer lastNight, Integer meanNight, Dot last, Dot lastDetected) {
@@ -362,6 +378,11 @@ public record DailyCheckInTrendView(
 
         public boolean hasDetected() {
             return detected != null;
+        }
+
+        /** Whether the second series is Myono's estimate, in tenths of a vote, and not the hours slept. */
+        public boolean estimated() {
+            return detected != null && metric == Metric.FATIGUE;
         }
 
         public String lastNightLabel() {
@@ -391,7 +412,7 @@ public record DailyCheckInTrendView(
      * @param mean      la media: dei 7 giorni a 30 giorni, della settimana a 90; null a 7 giorni
      * @param low       il voto più basso della settimana, a 90 giorni
      * @param high      il più alto
-     * @param minutes   le ore dormite di quel giorno, o la media della settimana
+     * @param minutes   le ore dormite di quel giorno, o la media della settimana; per la stanchezza la stima, in decimi
      * @param meanMinutes la media dei 7 giorni delle ore, a 30 giorni
      */
     public record Point(String x, String y, String y2, LocalDate day, Integer value, BigDecimal mean, Integer low,

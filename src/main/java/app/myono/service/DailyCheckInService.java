@@ -40,11 +40,14 @@ public class DailyCheckInService {
     private final SelfReportNotes selfReports;
     /** Il sonno rilevato dall'orologio o da Salute, per la qualita' del sonno nel grafico (22/11), o null nelle prove. */
     private HealthSleepService sleepNights;
+    /** How tired Myono would say one was, for the second line of the tiredness (01/01), or null in the tests. */
+    private FatigueEstimate tiredness;
     @Autowired
     public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
-            SelfReportNotes selfReports, HealthSleepService sleepNights) {
+            SelfReportNotes selfReports, HealthSleepService sleepNights, FatigueEstimate tiredness) {
         this(checkIns, athleteClock, Clock.systemUTC(), selfReports);
         this.sleepNights = sleepNights;
+        this.tiredness = tiredness;
     }
 
     public DailyCheckInService(DailyCheckInRepository checkIns, AthleteClock athleteClock,
@@ -94,7 +97,8 @@ public class DailyCheckInService {
         List<DailyCheckInView> rows = checkIns.findHistory(userId, from, end).stream().map(this::viewOf).toList();
         List<app.myono.dto.HealthSleepView> nights = sleepNights == null ? List.of()
                 : sleepNights.nightsBetween(userId, from, end);
-        return DailyCheckInTrendView.of(days, end, rows, nights);
+        return DailyCheckInTrendView.of(days, end, rows, nights, rows.isEmpty() || tiredness == null ? java.util.Map.of()
+                : tiredness.tenths(userId, from, end, nights));
     }
 
     /**
