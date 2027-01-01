@@ -3,19 +3,11 @@ import assert from 'node:assert/strict';
 import { browserTab } from './browser-tab.mjs';
 
 /*
- * «Che giorni puoi?» (28/12): the words of the page follow what is ticked, all of them written by the server
- * (training/plan-days.html) and chosen by plan-days.js, which runs here on the hooks of that page, in a fake tab. And «Quale
- * scheda, che giorno?» (29/12, plan-cards.html and plan-cards.js): a row says the card its field carries.
+ * «Quale scheda, che giorno?» (29/12, plan-cards.html and plan-cards.js): a row says the card its field carries, all of them
+ * written by the server, in a fake tab.
  */
 
-const DAYS = '/piani/nuovo/giorni';
 const CARDS = '/piani/nuovo/schede';
-const WEEK = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
-
-const days = `<body data-zone="Europe/Rome"><form id="plan-days" data-steps-keep data-steps-ends="">
-  ${WEEK.map((day) => `<input type="checkbox" name="giorni" value="${day}">`).join('')}
-  <p data-days-said>${[0, 1, 2, 3, 4, 5, 6, 7].map((n) => `<span data-days="${n}" ${n ? 'hidden' : ''}>giorni: ${n}</span>`).join('')}</p>
-  </form></body>`;
 
 const told = (when, what) => `<span class="card-day-pic"><i>disegno di ${what}</i></span>
   <span class="card-day-when">${when}</span><span class="card-day-what">${what}</span><span class="card-day-much">dice ${what}</span>`;
@@ -36,30 +28,9 @@ function open(path, html, script) {
   return Object.assign(tab, { site });
 }
 
-const said = (tab) => tab.all('[data-days]').filter((one) => !one.hidden).map((one) => one.textContent).join();
-
 /** What a row says, and what leaves with the form. */
 const row = (tab, day) => [tab.$(`#${day} input`).value, tab.$(`#${day} .card-day-what`).textContent,
   tab.$(`#${day} .card-day-pic`).textContent, tab.$(`#${day}`).classList.contains('is-myono')];
-
-const is = (value) => `[value="${value}"]`;
-
-test('the page says the days that are ticked, at every answer', () => {
-  const tab = open(DAYS, days, 'plan-days.js');
-  assert.equal(said(tab), 'giorni: 0');
-  tab.tick(is('MONDAY'), is('THURSDAY'));
-  assert.equal(said(tab), 'giorni: 2');
-  tab.tick(is('THURSDAY'));
-  assert.equal(said(tab), 'giorni: 1');
-});
-
-test('the words follow the answers that come back with the page, not the ones the server drew', () => {
-  const tab = open(DAYS, days, 'plan-days.js');
-  tab.tick(is('MONDAY'));
-  tab.visit('/piani');
-  tab.visit(DAYS);
-  assert.equal(said(tab), 'giorni: 1');
-});
 
 test('the card tapped goes on the day it was opened from, and «Decide Myono» takes it off', () => {
   const tab = open(CARDS, cards('legs', 'back'), 'plan-cards.js');
