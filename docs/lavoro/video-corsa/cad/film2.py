@@ -121,7 +121,7 @@ for k,s in CAP.items():
 CA2.sort(key=lambda c:c[0]); CA2[0][0]=-1      # il titolo si legge dal primo istante, anche senza audio
 def frame2(t):
     h=mo((t-S1[0])/(S1[1]-S1[0]))-mo((t-S2[0])/(S2[1]-S2[0])); z=mo((t-S3[0])/(S3[1]-S3[0])); b2=w('b2',15)
-    stin=mo((t-b2)/.2)*(1-mo((t-S1[0]+.25)/.25)); male=mo((t-S2[1])/.25)      # nell'apertura niente rosso (Davide)
+    stin=mo((t-b2)/.2)*(1-mo((t-S1[0]+.25)/.25)); male=0.      # nell'apertura niente rosso (Davide)
     su_=scena1(t,0,mix(PIENO,MEZZO[0],h),0,h,male,stin) if z<1 else None
     if h>0 or z>0:
         yb=lp_(1920,1035,h) if z==0 else 1920*(1-z); G=MEZZO[1] if z==0 else FINE_; giu=scena1(t,1,G,yb-1035 if z==0 else yb,h if z==0 else 0)
