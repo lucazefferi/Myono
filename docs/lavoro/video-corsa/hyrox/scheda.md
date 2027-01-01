@@ -29,6 +29,17 @@ Davide genera slitta, wall ball e affondi con Gemini, su sfondo verde, partendo 
 - La slitta di Gemini è scartata: l'uomo la spinge stando dritto, mentre nella spinta vera il busto è molto basso.
 - `runner.py` e `orli.json`: il runner delle clip di corsa vestito come l'uomo degli esercizi (canotta, pantaloncini, niente cappello, occhiali, maniche e calze). Calze e maniche diventano pelle; l'orlo dei pantaloncini è segnato a mano nei 26 disegni del passo; la testa viene dal wall ball.
 - `reel.py`, `voce.py` (voce provvisoria), `suono.py`, `monta.sh`: l'anteprima. Corsa quando si parla di corsa, esercizio quando arriva la stazione (Davide): corsa 1 a 3:43, affondi, corsa 8 a 4:25, wall ball, corsa. L'ordine è quello della gara: gli affondi sono la settima stazione e i wall ball l'ottava, quindi non si dice «prima stazione» mostrando gli affondi.
-- Voce: «Nell'Hyrox parti troppo forte. I Pro corrono il primo chilometro a 3:43. Poi le stazioni, e il fiato se ne va. Ripartono più lenti: l'ottavo è a 4:25. E mancano ancora i wall ball. Parti più controllato, e allena la corsa dopo la stazione. Mandalo al tuo compagno di Hyrox. Myono è in beta gratuita, link in bio.»
+- Voce: «Stai rovinando il tuo Hyrox e ti spiego perché (apertura sul wall ball, Davide). Parti troppo forte. I Pro corrono il primo chilometro a 3:43. Poi le stazioni, e il fiato se ne va. Ripartono più lenti: l'ottavo è a 4:25. E mancano ancora i wall ball. Parti più controllato, e allena la corsa dopo la stazione. Mandalo al tuo compagno di Hyrox. Myono è in beta gratuita, link in bio.»
 - Prima degli script si estraggono i fotogrammi: il wall ball in `hyrox/w/%03d.png` (poi `misura.py`), gli affondi in `hyrox/v2/%03d.png`.
 - «Quasi in soglia» e la frase sui migliori 50 sono uscite dal testo. 3:43 e 4:25 vengono dal riassunto dello studio (Gutiérrez-Hellín 2026): da ricontrollare sull'originale prima di pubblicare.
+
+## Testo nuovo: minuti, non secondi (Davide, 01/01/2027)
+Il testo sui Pro che partono a 3:43 è scartato: «se tu dici stai rovinando il tuo Hyrox e poi gli dici quello che fanno i pro, no», e il consiglio era troppo banale per chi gareggia.
+
+- Dato, letto sul testo completo: Sports 2026, 14, 552. 67.370 gare Pro maschili dal 2018 al 2026: 1.639 chiuse in 60 minuti o meno (media 57,94), le altre in 85,07 di media. Distacchi medi: SkiErg 28 secondi, vogatore 38 secondi, sled push 1:29, burpee 1:56, affondi 2:16, sled pull 2:57, wall ball 3:24, corsa 10:12.
+- Limite: il confronto è con una media di 85 minuti. Vicino all'ora il vogatore conta (nello stesso studio ha il rapporto più alto per minuto perso): va detto nella caption.
+- Voce: «Stai rovinando il tuo Hyrox e ti spiego perché. Lavori sul vogatore, ma lì tra chi chiude sotto l'ora e gli altri ballano 38 secondi. Sui wall ball, più di tre minuti. Sugli affondi, più di due. E sulla corsa, dieci. Guarda i tuoi parziali: allena dove perdi minuti, non secondi. Mandalo al tuo compagno di Hyrox. Myono è in beta gratuita, link in bio.»
+- Prima immagine: un esercizio (wall ball). Le barre dei distacchi hanno la stessa scala e si aggiungono una alla volta.
+- `muse-vogatore.mp4` (Muse), `rema.py` e `vogata.py`: via il grigio, specchiato; si ripete la prima vogata perché la seconda ha fotogrammi impastati.
+- `testa.py`: la testa col codino del vogatore su wall ball, affondi e runner, e le scarpe ciano ovunque (Davide).
+- La slitta: Davide la rifà con Muse. Consigliato lo sled pull, dove il distacco è quasi 3 minuti.

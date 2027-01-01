@@ -2,7 +2,7 @@
 import json,numpy as np,wave,os
 Q=os.path.dirname(os.path.abspath(__file__))+'/'; from kokoro_onnx import Kokoro; V=Q+'../../voce/'; Kk=Kokoro(V+'kokoro.onnx',V+'voices.bin'); SR=48000
 inv=lambda x,n=960:np.sqrt(np.convolve(x**2,np.ones(n)/n,'same'))
-L=dict(a='Nell\'Àirox parti troppo forte.',b='I Pro corrono il primo chilometro a tre e quarantatré.',c='Poi le stazioni, e il fiato se ne va.',d='Ripartono più lenti: l\'ottavo è a quattro e venticinque.',e='E mancano ancora i wool bòl.',f='Parti più controllato, e allena la corsa dopo la stazione.',g='Mandalo al tuo compagno di Àirox. Miòno è in beta gratuita, link in bio.')
+L=dict(a='Stai rovinando il tuo Àirox e ti spiego perché.',b="Lavori sul vogatore, ma lì tra chi chiude sotto l'ora e gli altri ballano trentotto secondi.",c='Sui wool bòl, più di tre minuti.',d='Sugli affondi, più di due.',e='E sulla corsa, dieci.',f='Guarda i tuoi parziali: allena dove perdi minuti, non secondi.',g='Mandalo al tuo compagno di Àirox. Miòno è in beta gratuita, link in bio.')
 PR=dict(a=.25,b=.45,c=.45,d=.45,e=.45,f=.5,g=.5); t=0; T={}; W={}
 for k,s in L.items():
     ys=[]; w=[]; n=0

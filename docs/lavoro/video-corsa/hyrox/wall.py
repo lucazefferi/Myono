@@ -1,7 +1,7 @@
 # wall ball di Gemini con la palla che sale al bersaglio alto: hyrox/wall.py scala da a uscita   (dalla cartella corsa, dopo misura.py; fotogrammi a 30 al secondo)
 # la palla si stacca quando le mani la spingono ancora verso l'alto, e da li' alla presa vola con una gravita' sola: niente pieghe, cambia verso solo sul muro
 import sys,os,subprocess; SC_,DA,A,U=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; sys.argv=['film.py','0','0','1',SC_,'x.png']; sys.path[:0]=[os.getcwd(),os.getcwd()+'/cad']
-import cv2,numpy as np,film2 as C,film as F
+import cv2,numpy as np,film2 as C,film as F; sys.path.insert(0,'hyrox'); import testa as TT      # la testa col codino, uguale in tutte le scene
 K=F.K; S=1.16; TE=1560; XU=330; MU=870; BERS=540; GR=2700.; X0=610; Y0=674; RB=48; SP=1.6
 M=np.load('hyrox/w/palla.npy'); V=[(44,62),(91,107),(142,158),(184,201)]      # (ultimo fotogramma con la palla in mano, primo con la palla ripresa)
 su=lambda x,y:np.array((XU+(x-X0)*S,TE+(y-Y0)*S))
@@ -12,7 +12,7 @@ def chiave(n,via=False):
         y,x=np.mgrid[:720,:1280]; cx,cy=centro(n); d=np.hypot(x-cx,y-cy)<RB+5; pelle=(b[...,2]>120)&(b[...,2]-b[...,0]>28)&(b[...,1]>b[...,0]+6)&(b[...,2]>b[...,1]); k,l,st,_=cv2.connectedComponentsWithStats((pelle&(a>.5)).astype(np.uint8))
         pelle=np.isin(l,[j for j in range(1,k) if st[j,4]>150]); a=np.where(d,a*cv2.GaussianBlur(cv2.dilate(pelle.astype(np.float32),np.ones((3,3))),(3,3),0),a)
         if cx>840: a[:180,int(cx-RB-4):]=0
-    b[...,1]=np.minimum(b[...,1],m+6); return np.dstack([b,a*255])
+    b[...,1]=np.minimum(b[...,1],m+6); return TT.metti(np.dstack([b,a*255]),n,'w')
 _c={}
 def centro(n):                  # il disco della palla, cercato attorno alla striscia magenta
     if n not in _c:
