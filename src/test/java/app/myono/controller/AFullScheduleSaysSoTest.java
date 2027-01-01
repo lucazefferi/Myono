@@ -51,7 +51,7 @@ class AFullScheduleSaysSoTest {
                 mock(PhotoIntake.class),
                 mock(GymBuilder.class),
                 mock(app.myono.service.ScheduleTemplates.class), mock(app.myono.service.PlanBookService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class),
-                app.myono.controller.GymWishesForTests.page(mock(UserService.class)));
+                app.myono.controller.GymWishesForTests.page(mock(UserService.class)), app.myono.controller.PlanPagesForTests.carousel());
         ExtendedModelMap model = new ExtendedModelMap();
 
         controller.addExercise(PLAN, null, null, "true", model, new RedirectAttributesModelMap(),

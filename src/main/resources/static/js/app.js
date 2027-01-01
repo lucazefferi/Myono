@@ -8511,7 +8511,7 @@ window.myonoDito = (function () {
     stesso - e le righe nuove resterebbero senza accordione, senza sommario e senza i bottoni
     aggiorna/rimuovi nello stato giusto. updateControls li riaggancia tutti.
 
-    E si va all'ultimo passo, la scheda nell'editor o le schede nelle linguette, non si resta sul
+    E si va all'ultimo passo, la scheda nell'editor o le schede nel carosello, non si resta sul
     brief: la risposta e' arrivata, e lasciare l'atleta davanti alla domanda a cui ha appena
     risposto gli fa credere che non sia successo niente.
   */
@@ -8528,7 +8528,7 @@ window.myonoDito = (function () {
       swapped.scrollIntoView({ block: 'center' });
       return;
     }
-    // La proposta: una scheda nell'editor, o piu' schede nelle linguette. In tutti e due i casi e'
+    // La proposta: una scheda nell'editor, o piu' schede nel carosello. In tutti e due i casi e'
     // l'ultimo passo della strada.
     if (!swapped.querySelector('[data-plan-create-exercise-list], .gym-proposal')) return;
 

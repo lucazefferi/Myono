@@ -1,26 +1,34 @@
 <!DOCTYPE html>
 <!--
-  «Ecco la tua settimana» (28/12, PlanProposalController): the plan before it is written, as the week it repeats - a row a day,
-  and a tap opens what the session is. Until then it was the plan's cards, the months, the weeks, what the box had understood
-  and two answers: testers read none of it (Davide: «dobbiamo snellire al massimo»). The other weeks stay behind one fold.
+  «Il tuo piano» (01/01, PlanProposalController): the plan before it is written. Every week is a swipe, or a tap on its bar, and a
+  row a day; «Mese» shows the same days as a calendar; the line on top says what the plan is for and opens «Perché questo piano».
+  Until then it was one week, and the others were behind a fold (Davide: «Non posso vedere le settimane successive, metti anche un
+  collegamento a calendario mensile», «E non vedo nemmeno le schede che ha fatto»).
 
-  Nothing is in the calendar yet: the yes writes it, and the same words of the chat change it («Cambia qualcosa: scrivilo o
-  dillo», which took the place of «No, cambio qualcosa» and of the form's box). What needs saying is said only when it applies:
-  sessions that do not fit, days used, what was understood.
+  Nothing is in the calendar yet: the yes writes it, and the same words of the chat change it. What needs saying is said only when it
+  applies: sessions that do not fit, what was asked and is not there.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{plan.week.heading}">Here is your week</title>
+    <title th:text="#{plan.page.heading}">Your plan</title>
 </head>
 <body>
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <th:block class="step-heading">
-            <h1 class="page-title" th:text="#{plan.week.heading}">Here is your week</h1>
+            <div class="pp-top">
+                <h1 class="page-title" th:text="#{plan.page.heading}">Your plan</h1>
+                <div class="pp-view" role="radiogroup" th:attr="aria-label=#{plan.page.view}" th:unless="${planPage.bars().isEmpty()}">
+                    <label><input type="radio" name="vista" value="settimana" id="pp-vista-settimana" checked autocomplete="off"><span
+                            th:text="#{plan.page.week}">Week</span></label>
+                    <label><input type="radio" name="vista" value="mese" id="pp-vista-mese" autocomplete="off"><span
+                            th:text="#{plan.page.month}">Month</span></label>
+                </div>
+            </div>
         </th:block>
 
-        <div class="step-body">
+        <div class="step-body pp" data-plan-page>
             <!--/* The days with other workouts (30/11, Luca: «più che un vietare metterei un alert»): skipped, and «Mettile lo
                  stesso» puts the sessions beside; beside, and «Saltale» skips them again. */-->
             <div class="alert alert-notice plan-proposal-dropped" role="status"
@@ -38,73 +46,82 @@
                         ${proposal.beside().possible()})}"></th:block>
             </th:block>
 
-            <!--/* What the plan took from the athlete's words, a tick each, above the week they changed (16/12). What the week does
-                 not keep has a dash, and says it: a tick is true of the rows below (28/12). */-->
-            <ul class="plan-understood-list" role="status" th:unless="${understood.isEmpty()}"
-                th:attr="aria-label=#{trainingPlan.proposal.understood}">
-                <li th:each="rule : ${understood}" th:classappend="${rule.held()} ? '' : 'is-out'"
-                    th:with="named=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())},
-                             kinds=${rule.kinds().isEmpty() ? '' : #strings.listJoin(#messages.listMsg(rule.kinds()), ', ')}">
-                    <span class="plan-understood-tick" aria-hidden="true"><th:block
-                            th:replace="~{fragments/icons :: icon(${rule.held() ? 'check' : 'minus'})}"></th:block></span>
-                    <span><span th:text="#{${rule.key()}(${rule.day()}, ${named}, ${kinds}, ${rule.number()})}">Sunday: never Gym</span>
-                        <small th:unless="${rule.held()}" th:text="#{plan.week.out}">there is no room for it in this plan</small></span>
-                </li>
-            </ul>
+            <!--/* What was asked and the plan does not have stays in sight; what it took is in «Perché questo piano». */-->
+            <ul class="plan-understood-list" role="status" th:unless="${understood.?[!held()].isEmpty()}"
+                th:attr="aria-label=#{trainingPlan.proposal.understood}"><th:block
+                    th:insert="~{training/plan-proposal :: understoodRows(${understood.?[!held()]})}"></th:block></ul>
 
-            <ul class="typical-week" th:unless="${proposal.week().days().isEmpty()}">
-                <li class="typical-day" th:each="day : ${proposal.week().days()}" th:classappend="${day.sessions().isEmpty()} ? 'is-rest'">
-                    <div class="typical-row" th:if="${day.sessions().isEmpty()}">
-                        <span class="typical-when"><abbr th:title="${day.name(#locale)}" th:text="${day.shortName(#locale)}">Mon</abbr></span>
-                        <span class="typical-what" th:text="#{plan.week.rest}">Rest</span>
-                    </div>
-                    <th:block th:each="one, at : ${day.sessions()}">
-                    <div class="typical-row" th:unless="${one.opens()}"><th:block
-                            th:replace="~{training/plan-proposal :: sessionRow(${at.first ? day : null}, ${one})}"></th:block></div>
-                    <details class="typical-session" th:if="${one.opens()}">
-                        <summary class="typical-row"><th:block
-                                th:replace="~{training/plan-proposal :: sessionRow(${at.first ? day : null}, ${one})}"></th:block></summary>
-                        <th:block th:if="${one.card() != null}">
-                            <th:block th:replace="~{fragments/plan-create :: gymCardRows(${one.card()})}"></th:block>
+            <button class="pp-why" type="button" data-sheet-open="pp-perche">
+                <span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                <span><th:block th:text="#{${planFor}}">You train to get stronger.</th:block>
+                    <th:block th:if="${!leftOut.isEmpty()}"
+                              th:text="#{plan.week.leftOut(${sessionsAWeek}, ${#strings.listJoin(#messages.listMsg(leftOut), ', ')})}">With 3
+                        workouts a week there is no room for: Gym.</th:block>
+                    <th:block th:if="${leftOut.isEmpty() and fewerThanAsked}"
+                              th:text="#{plan.week.fewer}">You asked for more: this is what your days and the rest leave room for.</th:block>
+                    <th:block th:if="${leftOut.isEmpty() and !fewerThanAsked and planPage.legDays() == 1}"
+                              th:text="#{plan.page.legsOnce}">Legs only once: you already run.</th:block>
+                    <th:block th:if="${leftOut.isEmpty() and !fewerThanAsked and planPage.legDays() != 1}"
+                              th:text="#{plan.page.times(${#lists.size(proposal.week().sessions())})}">5 sessions a week.</th:block></span>
+                <span th:replace="~{fragments/icons :: icon('chev-right')}"></span>
+            </button>
+
+            <section class="pp-weeks" th:unless="${planPage.bars().isEmpty()}"
+                     th:with="first=${planPage.bars()[0].week()}">
+                <p class="pp-line" aria-live="polite"><span><b data-pp-week
+                        th:text="#{plan.page.weekOf(${first.number()}, ${first.total()})}">Week 1 of 12</b><span class="pp-light" data-pp-light
+                        th:hidden="${!first.lighter()}" th:text="#{plan.page.light}"> · deload</span></span>
+                    <span data-pp-dates th:text="${first.dates(#locale)}">4-10 January</span></p>
+                <div class="pp-bars">
+                    <button type="button" class="pp-bar" data-pp-bar th:each="bar, at : ${planPage.bars()}" th:classappend="${bar.week().lighter()} ? 'is-light'"
+                            th:attr="aria-current=${at.first} ? 'true' : null, aria-label=#{${bar.week().lighter()
+                                     ? 'plan.page.weekOf.light' : 'plan.page.weekOf'}(${bar.week().number()}, ${bar.week().total()})}"><i th:class="${'line-' + bar.height()}"></i></button>
+                </div>
+                <p class="pp-legend" th:if="${planPage.deloads()}" th:text="#{plan.page.deloads}">Deload weeks</p>
+                <ol class="pp-track" data-pp-weeks tabindex="0" th:attr="aria-label=#{plan.page.weeks}">
+                    <li th:each="bar : ${planPage.bars()}" th:with="w=${bar.week()}"
+                        th:attr="data-title=#{plan.page.weekOf(${w.number()}, ${w.total()})}, data-dates=${w.dates(#locale)},
+                                 data-lighter=${w.lighter()} ? 'true' : null">
+                        <ul class="pp-days"><th:block th:each="day : ${w.week().days()}">
+                            <li class="pp-row is-rest" th:if="${day.sessions().isEmpty()}" th:attr="data-pp-row=${day.on()}">
+                                <abbr th:title="${day.name(#locale)}" th:text="${day.shortName(#locale)}">Mon</abbr>
+                                <span class="pp-what" th:text="#{plan.week.rest}">Rest</span></li>
+                            <li th:each="one, at : ${day.sessions()}" th:attr="data-pp-row=${day.on()}"><th:block
+                                    th:insert="~{training/plan-proposal :: dayRow(${day}, ${one}, ${at.index}, ${w.lighter()})}"></th:block></li>
+                        </th:block></ul>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="pp-months" th:unless="${planPage.months().isEmpty()}">
+                <div class="pp-line">
+                    <span class="pp-step"><button type="button" class="pp-arrow" data-pp-step="-1" disabled th:attr="aria-label=#{plan.page.month.before}"><span
+                            th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
+                        <b data-pp-month aria-live="polite">January 2027</b>
+                        <button type="button" class="pp-arrow" data-pp-step="1" th:attr="aria-label=#{plan.page.month.after}"><span
+                            th:replace="~{fragments/icons :: icon('chev-right')}"></span></button></span>
+                    <span data-pp-month-weeks>Weeks 1-4</span>
+                </div>
+                <ol class="pp-track" data-pp-months tabindex="0" th:attr="aria-label=#{plan.page.months}">
+                    <li class="pp-month" th:each="month : ${planPage.months()}"
+                        th:attr="data-title=${month.name(#locale)},
+                                 data-weeks=${month.firstWeek() == month.lastWeek() ? #messages.msg('plan.page.weeks.one', month.firstWeek())
+                                         : #messages.msg('plan.page.weeks.from', month.firstWeek(), month.lastWeek())}">
+                        <span class="pp-dow" aria-hidden="true" th:each="n : ${#numbers.sequence(0, 6)}"
+                              th:text="${#strings.toUpperCase(#strings.substring(proposal.weeks()[0].week().days()[n].shortName(#locale), 0, 1))}">M</span>
+                        <i th:each="blank : ${#numbers.sequence(1, month.blanks(), 1)}" th:if="${month.blanks() > 0}"></i>
+                        <th:block th:each="cell : ${month.days()}">
+                            <span class="pp-cell" th:if="${cell.sessions().isEmpty()}" th:text="${cell.day().dayOfMonth}">1</span>
+                            <button type="button" th:unless="${cell.sessions().isEmpty()}" aria-pressed="false"
+                                    th:attr="data-pp-day=${cell.day()}" th:class="${'pp-cell tint-' + cell.sessions()[0].tint()}"><span
+                                    th:text="${cell.day().dayOfMonth}">4</span><span class="pp-icos" aria-hidden="true"><th:block
+                                    th:each="one : ${cell.sessions()}"><th:block
+                                    th:replace="~{fragments/icons :: icon(${one.icon()})}"></th:block></th:block></span></button>
                         </th:block>
-                        <!--/* The tight rows of a saved schedule (plan-blocks :: blockSummary), still: they are read, not changed. */-->
-                        <div class="plan-create-exercise-list is-glance" data-plan-create-block-list data-rows-still="still"
-                             th:if="${one.card() == null and !one.blocks().isEmpty()}"
-                             th:with="scheduleSport=${one.sport()}, rowsStill=true"
-                             th:classappend="${one.sport().name() == 'HYROX' or one.sport().name() == 'OCR'} ? 'has-runs'">
-                            <details class="plan-create-exercise-card" th:each="row : ${one.blocks()}"
-                                     th:attr="data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind},
-                                              data-run-block=${row.runs()} ? 'true' : null">
-                                <th:block th:replace="~{fragments/plan-blocks :: blockSummary(${row})}"></th:block>
-                            </details>
-                        </div>
-                        <p class="typical-how" th:if="${one.card() == null and one.blocks().isEmpty() and !#strings.isEmpty(one.how())}"
-                           th:text="${one.how()}">35 minutes at an easy pace.</p>
-                    </details>
-                    </th:block>
-                </li>
-            </ul>
-
-            <p class="typical-said" th:with="many=${proposal.plan() == null ? 0 : proposal.plan().weeks()}">
-                <th:block th:if="${planRace != null}"
-                          th:text="#{plan.week.race(${planRace.title()}, ${planRace.dayInWords(#locale)})}">Until Rome Half, Sunday 28 March.</th:block>
-                <th:block th:unless="${#lists.isEmpty(raceRuns)}"
-                          th:text="#{plan.week.raceRuns(${#strings.toLowerCase(#strings.listJoin(#messages.listMsg(raceRuns), ', '))})}">Hard runs
-                    for this race: hills, threshold.</th:block>
-                <th:block th:if="${raceNote}" th:text="#{plan.week.raceNote}">What you wrote goes in the note of the race.</th:block>
-                <th:block th:if="${planRace == null and many > 0}"
-                          th:text="#{plan.week.length(${many})}">12 weeks, a little more each time.</th:block>
-                <th:block th:if="${startKm != null}"
-                          th:text="#{plan.week.startKm(${startKm})}">I start from 20 km of running a week.</th:block>
-                <th:block th:unless="${leftOut.isEmpty()}"
-                          th:text="#{plan.week.leftOut(${sessionsAWeek}, ${#strings.listJoin(#messages.listMsg(leftOut), ', ')})}">With 3
-                    workouts a week there is no room for: Gym.</th:block>
-                <th:block th:if="${fewerThanAsked}"
-                          th:text="#{plan.week.fewer}">You asked for more: this is what your days and the rest leave room for.</th:block>
-                <th:block th:if="${daysUsed > 0 and daysUsed < daysGiven}"
-                          th:text="#{plan.week.daysUsed(${daysUsed}, ${daysGiven}, ${daysGiven - daysUsed})}">I use 3 of your 5 days: the others are for
-                    recovering.</th:block>
-            </p>
+                    </li>
+                </ol>
+                <ul class="pp-days is-chosen" data-pp-chosen aria-live="polite"></ul>
+            </section>
 
             <form class="plan-change" id="cambia" th:action="@{/piani/proposta/cambia}" method="post" data-send-once
                   data-waiting="plan-change-wait" th:if="${canChange}">
@@ -128,26 +145,6 @@
                         th:replace="~{fragments/waiting :: wait('sheet', #{plan.change.reading})}"></th:block></div>
             </form>
 
-            <!--/* EVERY WEEK, for who wants to read them: a run says its number and a lighter week says so (28/12, Davide: «Tutte le
-                 settimane sono identiche»), and the method the plan follows is the first line. */-->
-            <details class="card all-weeks" th:unless="${proposal.writtenWeeks().isEmpty()}">
-                <summary class="all-weeks-top" th:text="#{plan.week.all}">All the weeks</summary>
-                <p class="muted" th:if="${proposal.runMethod() != null}" th:text="#{${proposal.runMethod().key()}}">Running: Daniels</p>
-                <p class="muted" th:if="${gymMethod != null}" th:text="#{${gymMethod.key()}}">Gym: undulating</p>
-                <section th:each="w : ${proposal.writtenWeeks()}">
-                    <h2 class="all-weeks-h"
-                        th:text="${#messages.msg(w.lighter() ? 'trainingPlan.proposal.week.lighter' : 'trainingPlan.proposal.week.kicker',
-                                 w.number())}">Week 1</h2>
-                    <ul class="all-weeks-rows">
-                        <li th:each="row : ${w.rows()}">
-                            <span class="all-weeks-when" th:text="${row.day()}">Tue 15</span>
-                            <span th:text="${row.name()}">Changes of pace</span>
-                            <span class="typical-much" th:if="${row.amount() != null}" th:text="${row.amount()}">9 km</span>
-                        </li>
-                    </ul>
-                </section>
-            </details>
-
             <!--/* The yes. A card Myono could not write while the athlete waited is written now, and takes about a minute: the line
                  says so, and where the plan is if the page stops (29/11, in production). */-->
             <form class="plan-go" method="post" th:action="@{/piani/conferma}" data-send-once data-waiting="plan-confirm-wait">
@@ -163,19 +160,113 @@
             <!--/* The photos of an exercise, from its thumbnail in the cards (18/12): without this sheet the thumbnail is a link to
                  the picture, and in the app the picture took the whole screen with no way back. */-->
             <dialog th:replace="~{fragments/exercise-photo :: sheet}"></dialog>
+
+            <dialog class="checkin-dialog pp-sheet" id="pp-perche" th:attr="aria-label=#{plan.page.why}">
+                <div class="checkin-form">
+                    <header class="checkin-dialog-head"><h2 th:text="#{plan.page.why}">Why this plan</h2>
+                        <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}"><span
+                                th:replace="~{fragments/icons :: icon('remove')}"></span></button></header>
+                    <div class="record-sheet-body">
+                        <ul class="plan-understood-list" th:unless="${understood.?[held()].isEmpty()}"
+                            th:attr="aria-label=#{trainingPlan.proposal.understood}"><th:block
+                                th:insert="~{training/plan-proposal :: understoodRows(${understood.?[held()]})}"></th:block></ul>
+                        <ul class="pp-reasons">
+                            <li th:each="why : ${planPage.why()}"><span th:class="${'pp-ico tint-' + why.tint()}" aria-hidden="true"><th:block
+                                    th:replace="~{fragments/icons :: icon(${why.icon()})}"></th:block></span>
+                                <span th:text="${why.args().size() == 4
+                                        ? #messages.msg(why.key(), why.args()[0] ?: #messages.msg(why.args()[3]), why.args()[1], why.args()[2])
+                                        : #messages.msgWithParams(why.key(), why.args().toArray())}">Gym 3 times: it is your main sport.</span></li>
+                            <li th:if="${planRace != null}"><span class="pp-ico tint-race" aria-hidden="true"><th:block
+                                    th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span>
+                                <span th:text="#{plan.week.race(${planRace.title()}, ${planRace.dayInWords(#locale)})}">Until Rome Half, Sunday 28 March.</span></li>
+                            <li th:unless="${#lists.isEmpty(raceRuns)}"><span class="pp-ico tint-hard" aria-hidden="true"><th:block
+                                    th:replace="~{fragments/icons :: icon('sport-running')}"></th:block></span>
+                                <span th:text="#{plan.week.raceRuns(${#strings.toLowerCase(#strings.listJoin(#messages.listMsg(raceRuns), ', '))})}">Hard
+                                    runs for this race: hills, threshold.</span></li>
+                            <li th:if="${raceNote}"><span class="pp-ico tint-race" aria-hidden="true"><th:block
+                                    th:replace="~{fragments/icons :: icon('edit')}"></th:block></span>
+                                <span th:text="#{plan.week.raceNote}">What you wrote goes in the note of the race.</span></li>
+                            <li th:if="${daysUsed > 0 and daysUsed < daysGiven}"><span class="pp-ico tint-other" aria-hidden="true"><th:block
+                                    th:replace="~{fragments/icons :: icon('calendar')}"></th:block></span>
+                                <span th:text="#{plan.week.daysUsed(${daysUsed}, ${daysGiven}, ${daysGiven - daysUsed})}">I use 3 of your 5 days.</span></li>
+                        </ul>
+                        <p class="muted" th:if="${proposal.runMethod() != null}" th:text="#{${proposal.runMethod().key()}}">Running: Daniels</p>
+                        <p class="muted" th:if="${gymMethod != null}" th:text="#{${gymMethod.key()}}">Gym: undulating</p>
+                        <button class="btn btn-primary btn-block" type="button" data-sheet-close th:text="#{plan.page.understood}">Got it</button>
+                    </div>
+                </div>
+            </dialog>
+
+            <dialog class="checkin-dialog pp-sheet is-cards" id="pp-schede" th:unless="${planPage.cards().isEmpty()}"
+                    th:attr="aria-label=#{plan.gymCards.heading}">
+                <div class="checkin-form">
+                    <header class="checkin-dialog-head"><h2 th:text="#{plan.gymCards.heading}">Your cards</h2>
+                        <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}"><span
+                                th:replace="~{fragments/icons :: icon('remove')}"></span></button></header>
+                    <div class="record-sheet-body"><div
+                            th:replace="~{fragments/gym-cards :: carousel(${planPage.cards()}, false, ${planPage.legDays() == 1})}"></div>
+                        <button class="btn btn-primary btn-block" type="button" data-sheet-close th:text="#{records.edit.close}">Close</button></div>
+                </div>
+            </dialog>
+
+            <!--/* What a session is, for the sports without a gym card: its blocks or its words, copied in from its template. */-->
+            <dialog class="checkin-dialog pp-sheet" id="pp-seduta" aria-labelledby="pp-seduta-nome">
+                <div class="checkin-form">
+                    <header class="checkin-dialog-head"><h2 id="pp-seduta-nome">Long run</h2>
+                        <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}"><span
+                                th:replace="~{fragments/icons :: icon('remove')}"></span></button></header>
+                    <div class="record-sheet-body"><p class="pp-when" data-pp-when></p><div data-pp-what></div>
+                        <button class="btn btn-primary btn-block" type="button" data-sheet-close th:text="#{records.edit.close}">Close</button></div>
+                </div>
+            </dialog>
+            <script th:src="@{/js/plan-page.js}" defer></script>
         </div>
     </div>
 </main>
 
-<!--/* What a session is, on one line: its day (null on the second of a day), its sport, its card and how much of it. */-->
-<th:block th:fragment="sessionRow(day, one)">
-    <span class="typical-when"><abbr th:if="${day != null}" th:title="${day.name(#locale)}"
-                                     th:text="${day.shortName(#locale)}">Mon</abbr></span>
-    <span class="typical-ico" aria-hidden="true"><th:block th:replace="~{fragments/icons :: icon(${one.icon()})}"></th:block></span>
-    <span class="typical-what"><th:block th:text="${one.title()} ?: #{'sport.' + ${one.sportKey()}}">Gym</th:block>
-        <small th:if="${one.detail() != null}" th:text="${one.detail()}">Upper body</small></span>
-    <span class="typical-much" th:if="${one.minutes() != null}" th:text="#{plan.week.minutes(${one.minutes()})}">60 min</span>
-    <span class="typical-much" th:if="${one.minutes() == null and one.amount() != null}" th:text="${one.amount()}">8 km</span>
+<!--/* A session of a day, on one line; a tap opens it where there is something to open. The day is said once. */-->
+<th:block th:fragment="dayRow(day, one, at, lighter)"
+          th:with="card=${planPage.cardOf(one)}, key=${'pp-' + day.on() + '-' + at},
+                   name=${one.detail() ?: one.title() ?: #messages.msg('sport.' + one.sportKey())},
+                   much=${one.minutes() != null ? #messages.msg('plan.week.minutes', one.minutes()) : one.amount()}">
+    <button class="pp-row" type="button" th:if="${card >= 0 or one.opens()}"
+            th:attr="data-pp-card=${card >= 0 ? card : null}, data-pp-open=${card >= 0 ? null : key}, data-title=${name},
+                     data-day=${day.shortName(#locale)}, data-when=${day.name(#locale) + (much == null ? '' : ', ' + much)}"><th:block
+            th:replace="~{training/plan-proposal :: rowCells(${day}, ${one}, ${at}, ${lighter}, ${name}, ${much})}"></th:block></button>
+    <div class="pp-row" th:unless="${card >= 0 or one.opens()}"><th:block
+            th:replace="~{training/plan-proposal :: rowCells(${day}, ${one}, ${at}, ${lighter}, ${name}, ${much})}"></th:block></div>
+    <template th:if="${card < 0 and one.opens()}" th:id="${key}">
+        <!--/* The tight rows of a saved schedule (plan-blocks :: blockSummary), still: they are read, not changed. */-->
+        <div class="plan-create-exercise-list is-glance" data-plan-create-block-list data-rows-still="still"
+             th:if="${!one.blocks().isEmpty()}" th:with="scheduleSport=${one.sport()}, rowsStill=true"
+             th:classappend="${one.sport().name() == 'HYROX' or one.sport().name() == 'OCR'} ? 'has-runs'">
+            <details class="plan-create-exercise-card" th:each="row : ${one.blocks()}"
+                     th:attr="data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind}, data-run-block=${row.runs()} ? 'true' : null">
+                <th:block th:replace="~{fragments/plan-blocks :: blockSummary(${row})}"></th:block>
+            </details>
+        </div>
+        <p class="typical-how" th:if="${one.blocks().isEmpty()}" th:text="${one.how()}">35 minutes at an easy pace.</p>
+    </template>
+</th:block>
+
+<th:block th:fragment="rowCells(day, one, at, lighter, name, much)">
+    <abbr th:if="${at == 0}" th:title="${day.name(#locale)}" th:text="${day.shortName(#locale)}">Mon</abbr>
+    <span th:class="${'pp-ico tint-' + one.tint()}" aria-hidden="true"><th:block th:replace="~{fragments/icons :: icon(${one.icon()})}"></th:block></span>
+    <span class="pp-what"><th:block th:text="${name}">Gym</th:block><small th:if="${lighter and one.card() != null}"
+            th:text="#{plan.page.lighterLoads}">lighter loads</small></span>
+    <span class="pp-much" th:if="${much != null}" th:text="${much}">60 min</span>
+</th:block>
+
+<!--/* What the plan took from the athlete's words, a tick each (16/12); what it does not keep has a dash, and says it (28/12). */-->
+<th:block th:fragment="understoodRows(rules)">
+    <li th:each="rule : ${rules}" th:classappend="${rule.held()} ? '' : 'is-out'"
+        th:with="named=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())},
+                 kinds=${rule.kinds().isEmpty() ? '' : #strings.listJoin(#messages.listMsg(rule.kinds()), ', ')}">
+        <span class="plan-understood-tick" aria-hidden="true"><th:block
+                th:replace="~{fragments/icons :: icon(${rule.held() ? 'check' : 'minus'})}"></th:block></span>
+        <span><span th:text="#{${rule.key()}(${rule.day()}, ${named}, ${kinds}, ${rule.number()})}">Sunday: never Gym</span>
+            <small th:unless="${rule.held()}" th:text="#{plan.week.out}">there is no room for it in this plan</small></span>
+    </li>
 </th:block>
 
 <!--/*

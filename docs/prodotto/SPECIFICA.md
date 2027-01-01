@@ -1796,7 +1796,7 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-12-05 (15)).
 > **[v4.727] (2026-12-06)** **La proposta arriva prima**: Myono imposta la scheda (o la settimana) più in fretta, e scrive gli
 > esercizi con la stessa cura di prima (`docs/DECISIONI.md`, 2026-12-06 (1)).
-> **[v4.728] (2026-12-06)** **La proposta di più schede mostra gli esercizi come quella di una scheda sola**: in ogni
+> **[v4.728] (2026-12-06)** *(dalla v4.952, 01/01, le linguette sono un carosello, e la riga non si apre)* **La proposta di più schede mostra gli esercizi come quella di una scheda sola**: in ogni
 > linguetta una riga per esercizio con il suo disegno e le serie, che toccata si apre con il disegno grande, le ripetizioni, il
 > recupero e la nota. Sostituisce l'elenco di nomi con «3 × 8» delle linguette. **E la Pressa si chiama «Leg press»**
 > (`docs/DECISIONI.md`, 2026-12-06 (2)).
@@ -1963,6 +1963,11 @@ informativo senza vendor lock-in.
 > carta mostra luogo, chilometri e dislivello, e il foglio della data li corregge. **I dettagli li legge il coach**: nei blocchi di mezza
 > e maratona sceglie solo il giro delle corse dure, e la proposta dice cosa ne è stato (`docs/DECISIONI.md`, 2026-12-29 (2)).
 > Sostituisce la schermata «Quale gara?» della v4.918, che resta l'elenco per chi ha già una gara in calendario.
+> **[v4.952] (2027-01-01)** **La proposta di un piano è «Il tuo piano»**: tutte le settimane a scorrimento, con una barra ciascuna (le verdi
+> sono le settimane di scarico) e una riga al giorno, «Mese» con lo stesso piano a calendario, in cima per cosa ci si allena e «Perché
+> questo piano». Un tocco su una palestra apre «Le tue schede», un carosello con il contatore che c'è anche in «Nuova scheda» al posto delle
+> linguette; un tocco su un'altra seduta apre i suoi blocchi. Sotto, «Scrivi cosa vuoi cambiare» e «Va bene, si parte»
+> (`docs/DECISIONI.md`, 2027-01-01 (6)). Sostituisce «Ecco la tua settimana» della v4.918.
 > **[v4.950] (2027-01-01)** **«Nuovo piano» chiede lo sport principale e quante sedute, non i giorni.** Le schermate sono «Per cosa ti
 > vuoi allenare?», «Quali sport fai?», «Qual è lo sport principale?», «Da quanto ti alleni?», «Come vuoi le schede?» (con la palestra)
 > e «Che risultato vuoi?»; una gara ha prima le sue due, e non chiede sport principale né sedute. Le sedute si dividono in parti

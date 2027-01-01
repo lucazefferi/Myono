@@ -29,10 +29,10 @@ import app.myono.dto.ScannedSchedule.ScannedExercise;
 import app.myono.dto.ScannedSchedule.ScannedSet;
 
 /**
- * <b>La proposta di più schede mostra gli esercizi come quella di una scheda sola</b> (06/12, Luca sulle catture di una
+ * <b>La proposta di più schede mostra i disegni degli esercizi</b> (06/12, Luca sulle catture di una
  * proposta di tre schede: <i>«Non fa vedere la scheda come nella singola con disegni degli esercizi e blocchi
  * espandibili»</i>). Fino ad allora un elenco di nomi con «3 × 8»: niente disegno, e «Pressa» non diceva che era il lavoro per
- * i quadricipiti che il perché nominava. Il controller è quello vero, la pagina è resa.
+ * i quadricipiti che il perché nominava. Dal 01/01 le schede sono un carosello, e una riga dice il disegno, il nome e le serie. Il controller è quello vero, la pagina è resa.
  */
 class AProposalOfManyCardsShowsItsExercisesTest {
 
@@ -77,27 +77,21 @@ class AProposalOfManyCardsShowsItsExercisesTest {
     }
 
     @Test
-    @DisplayName("ogni esercizio è una riga che si apre, con il disegno del catalogo, le serie e la nota")
-    void everyExerciseIsARowThatOpens() {
+    @DisplayName("ogni esercizio è una riga con il disegno del catalogo, le serie e le ripetizioni, e dopo il perché della scheda")
+    void everyExerciseIsARowWithItsDrawing() {
         String page = proposal();
 
-        assertThat(count(page, "<details class=\"plan-read-fold\" data-plan-read-fold")).as("due esercizi per tre schede")
-                .isEqualTo(6);
-        assertThat(count(page, "class=\"exercise-thumb has-photos\"")).as("il disegno, nella riga e nella carta aperta")
-                .isEqualTo(12);
-        assertThat(page).contains("Esercizio 1").contains("Esercizio 2").contains("2 × 10")
-                .contains("<span class=\"gym-card-box\">62,5</span>").contains("<span class=\"gym-card-box\">90</span>")
-                .contains("Scendi finché il bacino resta appoggiato.");
+        assertThat(count(page, "class=\"gc-what\"")).as("due esercizi per tre schede").isEqualTo(6);
+        assertThat(count(page, "class=\"exercise-thumb has-photos\"")).as("il disegno").isEqualTo(6);
+        assertThat(page).containsPattern("(?s)gc-what\">Pressa</span>\\s*<span class=\"gc-much\">2 × 10<").contains("1 × 30&quot;")
+                .contains("<li class=\"gc-why\">Perché Total body B.</li>");
     }
 
     @Test
-    @DisplayName("le scatole si leggono e basta: non sono campi, non partono con «Crea le 3 schede» e non lo fermano")
-    void theBoxesAreOnlyRead() {
+    @DisplayName("le schede si leggono e basta: nessun campo parte con «Salva le schede»")
+    void theCardsAreOnlyRead() {
         String page = proposal();
-
-        assertThat(count(page, "class=\"gym-card-box\"")).as("tre scatole per serie, tre serie per scheda").isEqualTo(27);
-        String cards = page.substring(page.indexOf("class=\"gym-card card\""), page.indexOf("gym-revise"));
-        assertThat(cards).doesNotContain("<input").doesNotContain("<textarea")
-                .doesNotContain("data-plan-create-exercise-list");
+        String cards = page.substring(page.indexOf("class=\"gc-track\""), page.indexOf("gym-revise"));
+        assertThat(cards.substring(0, cards.indexOf("</ol>\n    <script"))).doesNotContain("<input").doesNotContain("<textarea");
     }
 }

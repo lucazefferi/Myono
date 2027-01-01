@@ -92,12 +92,26 @@ public record ProposedWeek(List<Day> days) {
      * @param blocks the blocks of a run, or of a Hyrox, opened by a tap
      * @param how    what to do, in words, for a session with neither
      * @param hard   whether the plan counts it as a hard one
+     * @param tint   its colour in the calendar ({@link SessionTint}), {@link #TEST} for a day that measures something
      */
     public record Session(SportType sport, String icon, String title, String detail, String amount, Integer minutes,
-            GymCard card, List<PlanBlocksForm.BlockRow> blocks, String how, boolean hard) {
+            GymCard card, List<PlanBlocksForm.BlockRow> blocks, String how, boolean hard, String tint) {
+
+        public static final String TEST = "test";
 
         public Session {
             blocks = blocks == null ? List.of() : List.copyOf(blocks);
+        }
+
+        /** A session that does not say what kind it is. */
+        public Session(SportType sport, String icon, String title, String detail, String amount, Integer minutes,
+                GymCard card, List<PlanBlocksForm.BlockRow> blocks, String how, boolean hard) {
+            this(sport, icon, title, detail, amount, minutes, card, blocks, how, hard, SessionTint.of(sport == null ? null : sport.name().toLowerCase(Locale.ROOT), null));
+        }
+
+        /** Whether it measures something: a test is not one of the cards that come back. */
+        public boolean isTest() {
+            return TEST.equals(tint);
         }
 
         boolean is(SportType one) {

@@ -136,7 +136,7 @@ class AProposalSurvivesTheBackgroundTest {
                 .isEqualTo("#plan-create-steps");
         assertThat(arrived.getHeader("HX-Reswap")).isEqualTo("outerHTML");
         String page = steps(ready);
-        assertThat(Pattern.compile("class=\"gym-tab\"").matcher(page).results().count()).isEqualTo(3);
+        assertThat(Pattern.compile("class=\"gc-card\"").matcher(page).results().count()).isEqualTo(3);
         assertThat(page).doesNotContain("hx-get=\"/plans/new/draft/ready\"");
         assertThat(session.getAttribute("gymBuilderProposal")).as("la proposta in sessione, come prima").isNotNull();
 
@@ -165,7 +165,7 @@ class AProposalSurvivesTheBackgroundTest {
         runTheWork();
         ExtendedModelMap ready = new ExtendedModelMap();
         server.controller.draftReady("plan-create-steps", ready, session, new MockHttpServletResponse());
-        assertThat(Pattern.compile("class=\"gym-tab\"").matcher(steps(ready)).results().count()).isEqualTo(3);
+        assertThat(Pattern.compile("class=\"gc-card\"").matcher(steps(ready)).results().count()).isEqualTo(3);
     }
 
     @Test

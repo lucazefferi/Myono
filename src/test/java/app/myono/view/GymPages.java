@@ -84,7 +84,7 @@ public final class GymPages {
             when(builder.page(eq(ATHLETE), any())).thenReturn(builderPage());
             controller = new TrainingPlanController(plans, sessions, vision, users, current,
                     photoLimit, intake, builder, templates, book, trash,
-                app.myono.controller.GymWishesForTests.page(users));
+                app.myono.controller.GymWishesForTests.page(users), app.myono.controller.PlanPagesForTests.carousel());
         }
 
         /**

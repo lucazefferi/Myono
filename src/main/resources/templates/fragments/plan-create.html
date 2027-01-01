@@ -148,8 +148,8 @@
 
         <!--/*
           Una scheda della proposta nell'editor («Modifica o integra questa scheda», 14/10): non si crea da qui. «Salva questa
-          scheda» la rimette nella proposta, letta dal server (TrainingPlanService.editedCard), e torna alle linguette su di
-          lei; «Torna alla proposta» non cambia niente. Le schede si creano tutte insieme, dalle linguette. hx-validate: il
+          scheda» la rimette nella proposta, letta dal server (TrainingPlanService.editedCard), e torna al carosello su di
+          lei; «Torna alla proposta» non cambia niente. Le schede si creano tutte insieme, dal carosello. hx-validate: il
           carico e il recupero hanno la forma del server, e uno che non si legge si dice sotto il campo invece di partire.
         */-->
         <th:block th:if="${editingCard != null}">
@@ -174,56 +174,15 @@
     <!--/*
       ---------- più schede proposte dal builder (04/10) ----------
 
-      Una linguetta per giorno, la scheda sotto: il nome, «Perché questa scheda», gli esercizi con serie e
-      ripetizioni. Le linguette sono radio e il foglio di stile mostra la scheda della linguetta accesa
-      (:has, nessuno script); senza :has si leggono tutte di seguito. Si creano insieme, e si correggono
-      dopo una per una come ogni scheda: un editor per scheda, su un telefono, sono tre pagine in una.
-      Le schede create sono quelle della sessione (il controller), non i testi di questa pagina.
+      Dal 01/01 un carosello con il contatore sopra (fragments/gym-cards, Davide: «le schede palestra create devono avere carosello
+      orizzontale con counter sopra»), come nella proposta del piano; fino ad allora una linguetta per scheda. La matita apre la
+      scheda nell'editor della creazione (Luca, 14/10: «comando per ogni scheda»), e la proposta resta in sessione finché non si
+      creano tutte insieme. Le schede create sono quelle della sessione (il controller), non i testi di questa pagina.
     */-->
     <fieldset class="plan-create-step gym-proposal" data-plan-create-step="cards" th:if="${proposal != null}">
         <legend class="plan-create-step-title"
                 th:text="#{plan.brief.proposalTitle(${#lists.size(proposal)})}">Your 3 cards</legend>
-        <p class="plan-create-step-copy" th:text="#{plan.brief.proposalCopy}">
-            Myono's proposal. They are created together; you change each one afterwards, like any card.</p>
-
-        <div class="gym-tabs">
-            <label class="gym-tab" th:each="card, row : ${proposal}">
-                <input type="radio" name="gymTab" th:value="${row.index}"
-                       th:checked="${row.index == (proposalTab ?: 0)}">
-                <small th:if="${cardDays != null}" th:text="${cardDays[row.index]}">Tue</small>
-                <span th:text="${card.name()}">Push</span>
-            </label>
-        </div>
-
-        <div class="gym-card card" th:each="card, row : ${proposal}" th:attr="data-tab=${row.index}">
-            <h3 class="gym-card-name" th:text="${card.name()}">Push</h3>
-            <div class="plan-create-why" th:if="${card.summary() != null and !#strings.isEmpty(card.summary())}">
-                <span class="plan-create-why-label" th:text="#{plan.createWizard.whyLabel}">Why this schedule</span>
-                <p th:text="${card.summary()}">Two or three sentences.</p>
-            </div>
-            <!--/*
-              Gli esercizi come nella proposta di una scheda sola e nella scheda salvata (06/12, Luca sulle catture della
-              proposta di tre schede: «Non fa vedere la scheda come nella singola con disegni degli esercizi e blocchi
-              espandibili»; fino ad allora un elenco di nomi con «3 × 8»). La riga stretta della scheda salvata - la miniatura,
-              il nome, le serie - e aperta la carta: la miniatura grande, le serie con le ripetizioni e il recupero, la nota.
-              Si legge e basta: le scatole sono testo con l'aspetto delle scatole, non campi, quindi niente parte con il modulo
-              e niente lo ferma; si cambia con «Modifica o integra questa scheda», qui sotto. Un esercizio aperto alla volta lo fa lo
-              script della scheda salvata ([data-plan-read-fold] in una .plan-read-list). Non porta
-              data-plan-create-exercise-list: è il gancio dello script dell'editor, che qui non c'è.
-            */-->
-            <th:block th:replace="~{fragments/plan-create :: gymCardRows(${card})}"></th:block>
-            <!--/* Luca, 14/10: «comando per ogni scheda con scritto "modifica o integra questa scheda" che apre form uguale a
-                 quello durante esecuzione per aggiungere esercizi rep e rest». Apre questa scheda nell'editor della
-                 creazione - le serie RIP, KG e SEC dell'esecuzione, il menu del catalogo, «Aggiungi esercizio» - e la
-                 proposta resta in sessione finché non si creano tutte. */-->
-            <button class="btn btn-secondary gym-card-edit" type="submit" formnovalidate
-                    th:formaction="@{'/plans/new/proposal/' + ${row.index} + '/edit'}"
-                    th:hx-post="@{'/plans/new/proposal/' + ${row.index} + '/edit'}"
-                    hx-target="#plan-create-steps" hx-swap="outerHTML"
-                    th:text="#{plan.brief.editCard}">Change or add to this card</button>
-        </div>
-
-        <th:block th:replace="~{fragments/plan-create :: reviseBox}"></th:block>
+        <div th:replace="~{fragments/gym-cards :: carousel(${gymCarousel}, true, false)}"></div>
 
         <label class="gym-calendar" th:if="${calendarShown == true}" th:with="many=${#lists.size(proposal)}">
             <input type="checkbox" name="gymCalendar" value="true" checked>
@@ -232,6 +191,8 @@
             <span th:unless="${calendarPlan != null}" th:text="#{plan.brief.calendar.newPlan(${many})}">
                 Put them on the calendar too: next I open «New plan» with the gym and these cards already chosen.</span>
         </label>
+
+        <th:block th:replace="~{fragments/plan-create :: reviseBox}"></th:block>
 
         <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
         <div class="plan-create-nav">
@@ -245,52 +206,6 @@
 </div>
 
 <!--/*
-  Gli esercizi di una scheda proposta, in sola lettura (06/12): la proposta di più schede qui sopra e, dal 16/12, le palestre
-  nella proposta del piano (training/plan-proposal; Luca: «Le schede devono essere mostrate così!», con la scheda salvata).
-*/-->
-    <ol th:fragment="gymCardRows(card)" class="plan-read-list is-glance gym-card-list">
-        <li class="card plan-read-item" th:each="exercise, exRow : ${card.exercises()}">
-            <details class="plan-read-fold" data-plan-read-fold>
-                <summary class="plan-create-exercise-summary has-thumb plan-read-summary">
-                    <span class="exercise-thumb-slot"
-                          th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.name())}">
-                        <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
-                    </span>
-                    <span class="plan-create-exercise-summary-copy">
-                        <strong class="plan-create-exercise-summary-name" th:text="${exercise.name()}">Bench press</strong>
-                        <span class="plan-create-exercise-summary-meta"
-                              th:with="reps=${exercise.sets().isEmpty() ? null : exercise.sets()[0].reps()}"
-                              th:text="${reps == null or #strings.isEmpty(reps)} ? #{plan.brief.setsOnly(${#lists.size(exercise.sets())})}
-                                       : #{plan.brief.sets(${#lists.size(exercise.sets())}, ${reps})}">4 × 8</span>
-                    </span>
-                </summary>
-                <div class="plan-read-top gym-card-top">
-                    <span class="exercise-thumb-slot"
-                          th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.name())}">
-                        <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
-                    </span>
-                    <div class="plan-line-name">
-                        <span class="exercise-order" th:text="#{exercise.order(${exRow.count})}">Esercizio 1</span>
-                        <strong class="plan-create-exercise-summary-name gym-card-exercise-name" th:text="${exercise.name()}">Bench press</strong>
-                    </div>
-                </div>
-                <div class="session-grid session-grid-kg" th:unless="${exercise.sets().isEmpty()}">
-                    <th:block th:replace="~{fragments/plan-create :: setHeadCells}"></th:block>
-                    <th:block th:each="set, setRow : ${exercise.sets()}">
-                        <span class="session-row-n" th:text="${setRow.count}">1</span>
-                        <span class="gym-card-box" th:text="${set.reps()}">8</span>
-                        <span class="gym-card-box" th:text="${set.weightForInput(#locale)}">8</span>
-                        <span class="gym-card-box" th:text="${set.restForInput()}">8</span>
-                        <span aria-hidden="true"></span>
-                    </th:block>
-                </div>
-                <p class="gym-card-note" th:if="${!#strings.isEmpty(exercise.notes())}"
-                   th:text="${exercise.notes()}">Keep the back flat.</p>
-            </details>
-        </li>
-    </ol>
-
-<!--/*
   ---------- «Vuoi aggiungere o modificare qualcosa? Scrivilo qua» (04/12) ----------
 
   Luca: «metti un secondo box di testo quando esce la proposta "vuoi aggiungere o modificare qualcosa? Scrivilo qua"». Sotto la
@@ -302,9 +217,12 @@
 <div th:fragment="reviseBox" class="gym-revise">
     <label class="plan-field-label gym-revise-label" for="gym-revise-change"
            th:text="#{plan.brief.revise.label}">Do you want to add or change something? Write it here</label>
-    <textarea id="gym-revise-change" name="change" rows="3"
+    <span class="replan-field replan-field-solo plan-change-field"><textarea id="gym-revise-change" name="change" th:rows="${proposal != null ? 1 : 3}"
               th:maxlength="${T(app.myono.dto.TextLimits).GYM_PREFERENCES}"
-              th:placeholder="#{plan.brief.revise.hint}" th:text="${reviseTyped}"></textarea>
+              th:placeholder="${proposal != null} ? #{plan.change.label} : #{plan.brief.revise.hint}" th:text="${reviseTyped}"></textarea>
+        <button type="button" class="replan-mic" data-dictate hidden
+                th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}"><span
+                th:replace="~{fragments/icons :: icon('mic')}"></span></button></span>
     <p class="alert alert-error" role="alert" th:if="${reviseError != null}" data-arrive-here
        th:text="#{${reviseError}}">Write what you want to add or change.</p>
     <!--/* Dal 05/12 la schermata d'attesa intera, come «Fammi la proposta» (fragments/proposal-wait). */-->

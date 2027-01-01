@@ -198,6 +198,7 @@ public class TrainingPlanController {
 
     /** «Come vuoi le schede?», as «Nuovo piano» asks it. */
     private final GymWishesPage gymWishes;
+    private final GymCarousel carousel;
 
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
@@ -208,7 +209,8 @@ public class TrainingPlanController {
             GymBuilder builder,
             app.myono.service.ScheduleTemplates templates,
             app.myono.service.PlanBookService book, app.myono.service.TrashService trash,
-            GymWishesPage gymWishes) {
+            GymWishesPage gymWishes, GymCarousel carousel) {
+        this.carousel = carousel;
         this.gymWishes = gymWishes;
         this.trash = trash;
         this.book = book;
@@ -650,10 +652,10 @@ public class TrainingPlanController {
      *
      * <p><b>Una o piu' schede</b> (04/10, Luca: <i>«il builder deve permettere di creare o una singola scheda
      * o piu' schede in base ai giorni selezionati»</i>). Una scheda arriva dentro ai campi dell'editor, come
-     * prima, e si corregge prima di crearla. Piu' schede arrivano in linguette, una per giorno, e si creano
+     * prima, e si corregge prima di crearla. Piu' schede arrivano nel carosello, una per giorno, e si creano
      * insieme ({@link #createProposed}); si correggono dopo, una per una, come ogni scheda. Fino al 04/10
      * questo modulo chiedeva un giorno solo, perche' gli altri non avrebbero avuto dove andare se non in
-     * schede create alla cieca: adesso vanno nelle linguette, e l'atleta le vede prima.
+     * schede create alla cieca: adesso vanno nel carosello, e l'atleta le vede prima.
      *
      * <p>Un brief senza giorni non chiama il modello: con lo script la frase torna nel passo dei giorni
      * ({@code HX-Retarget}), senza la pagina intera la ridisegna con la frase li'.
@@ -748,7 +750,7 @@ public class TrainingPlanController {
         return PLAN_CREATE_STEPS;
     }
 
-    /** La proposta nella pagina: una scheda nell'editor, più schede in linguette, o la frase di quello che non è andato. */
+    /** La proposta nella pagina: una scheda nell'editor, più schede nel carosello, o la frase di quello che non è andato. */
     private void showDraft(UUID userId, GymBrief brief, GymDraft proposal, HttpSession session, Model model) {
         if (proposal.failed() || proposal.cards().isEmpty()) {
             model.addAttribute("draft", PlanDraftView.blank());
@@ -756,7 +758,7 @@ public class TrainingPlanController {
         } else if (proposal.cards().size() == 1) {
             model.addAttribute("draft", firstCardOf(proposal));
             model.addAttribute("brief", brief);
-            calendarOf(userId, proposal.cards(), model);
+            calendarOf(userId, model);
             // Anche una scheda sola resta in sessione (04/12): «Vuoi aggiungere o modificare qualcosa?» la rifà da lì.
             session.setAttribute(BUILDER_PROPOSAL, new BuilderProposal(proposal.cards(), brief));
         } else {
@@ -800,43 +802,36 @@ public class TrainingPlanController {
         return answer(userId, htmx, model);
     }
 
-    /** La proposta come esce la prima volta: una scheda nell'editor, più schede in linguette. */
+    /** La proposta come esce la prima volta: una scheda nell'editor, più schede nel carosello. */
     private void shown(UUID userId, BuilderProposal proposal, Model model) {
         if (proposal.cards().size() == 1) {
             GymCard card = proposal.cards().get(0);
             model.addAttribute("draft", new PlanDraftView(card.name(), card.summary(), card.exercises()));
             model.addAttribute("brief", proposal.brief());
-            calendarOf(userId, proposal.cards(), model);
+            calendarOf(userId, model);
         } else {
             showProposal(userId, proposal, 0, model);
         }
     }
 
-    /** Le schede proposte in linguette, con quella accesa: dopo la proposta, e tornando da «Modifica o integra». */
+    /** Le schede proposte nel carosello, aperto su una: dopo la proposta, e tornando da «Modifica o integra». */
     private void showProposal(UUID userId, BuilderProposal proposal, int tab, Model model) {
         model.addAttribute("draft", PlanDraftView.blank());
         model.addAttribute("proposal", proposal.cards());
         model.addAttribute("proposalTab", tab);
+        model.addAttribute("gymCarousel", carousel.items(proposal.cards(), LocaleContextHolder.getLocale()));
         model.addAttribute("brief", proposal.brief());
-        calendarOf(userId, proposal.cards(), model);
+        calendarOf(userId, model);
     }
 
     /**
-     * La casella del calendario, e il giorno di ogni linguetta, corto e nella lingua di chi guarda: dal 28/11 il giorno è
-     * quello che il coach ha proposto per la scheda ({@code GymCard.day}), e c'è solo quando ogni scheda ha il suo. La
-     * casella sempre, perché dal 03/11 (Luca: «Mettila anche in calendario anche in guidata») le schede vanno nel piano
-     * dell'atleta, e lì il giorno lo decide il piano. La casella dice dove vanno: nel piano che ha la palestra, con il suo
+     * La casella del calendario: sempre, perché dal 03/11 (Luca: «Mettila anche in calendario anche in guidata») le schede
+     * vanno nel piano dell'atleta, e lì il giorno lo decide il piano. Dice dove vanno: nel piano che ha la palestra, con il suo
      * nome ({@code calendarPlan}), o in un piano nuovo.
      */
-    private void calendarOf(UUID userId, List<GymCard> cards, Model model) {
+    private void calendarOf(UUID userId, Model model) {
         model.addAttribute("calendarShown", true);
         model.addAttribute("calendarPlan", book.planWithGymTitle(userId, LocaleContextHolder.getLocale()).orElse(null));
-        if (cards.size() < 2 || cards.stream().anyMatch(card -> card.day() == null)) {
-            return;
-        }
-        model.addAttribute("cardDays", cards.stream()
-                .map(card -> card.day().getDisplayName(java.time.format.TextStyle.SHORT, LocaleContextHolder.getLocale()))
-                .toList());
     }
 
     // ---------- «Modifica o integra questa scheda» (14/10) ----------
@@ -845,7 +840,7 @@ public class TrainingPlanController {
      * Apre una scheda della proposta nell'editor della creazione, quello con le serie RIP, KG e SEC come nell'esecuzione
      * (Luca, 14/10: <i>«comando per ogni scheda con scritto "modifica o integra questa scheda" che apre form uguale a
      * quello durante esecuzione per aggiungere esercizi rep e rest»</i>). La proposta resta in sessione: da qui si salva la
-     * scheda o si torna alle linguette, e niente si crea finché non si premono tutte insieme.
+     * scheda o si torna al carosello, e niente si crea finché non si premono tutte insieme.
      */
     @PostMapping("/plans/new/proposal/{index}/edit")
     public String editProposed(@PathVariable int index,
@@ -862,7 +857,7 @@ public class TrainingPlanController {
 
     /**
      * Rimette nella proposta la scheda dell'editor, letta dal server ({@link TrainingPlanService#editedCard}), e torna alle
-     * linguette su di lei. Un carico o un recupero che non si legge la lascia nell'editor com'era scritta, con la frase.
+     * carosello su di lei. Un carico o un recupero che non si legge la lascia nell'editor com'era scritta, con la frase.
      */
     @PostMapping("/plans/new/proposal/{index}")
     public String saveProposed(@PathVariable int index, @ModelAttribute PlanSaveForm form,
@@ -908,7 +903,7 @@ public class TrainingPlanController {
         return PLAN_CREATE_STEPS;
     }
 
-    /** Torna alle linguette senza cambiare niente. */
+    /** Torna al carosello senza cambiare niente. */
     @PostMapping("/plans/new/proposal")
     public String backToProposal(@RequestParam(name = "proposalTab", required = false) Integer tab,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model, HttpSession session,

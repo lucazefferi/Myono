@@ -1718,52 +1718,6 @@ dialog > p.muted,
 .onboarding .day-change { min-height: 44px; padding: 0; background: none; box-shadow: none; font-family: var(--sans); font-size: 16px;
   color: var(--accent-2-text); }
 
-/* «Ecco la tua settimana»: a row a day, and a tap opens what the session is. */
-.onboarding .typical-week { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.onboarding .typical-row {
-  display: grid;
-  grid-template-columns: 48px 24px minmax(0, 1fr) auto 16px;
-  align-items: center;
-  gap: 8px;
-  min-height: 72px;
-  font-size: 18px;
-  line-height: 24px;
-  color: var(--ink-2);
-  list-style: none;
-}
-.onboarding summary.typical-row { cursor: pointer; }
-.onboarding .typical-row::-webkit-details-marker { display: none; }
-.onboarding summary.typical-row::after, .onboarding .all-weeks-top::after {
-  content: "";
-  justify-self: end;
-  width: 8px;
-  height: 8px;
-  margin-right: 4px;
-  border-right: 2px solid var(--ink-2);
-  border-bottom: 2px solid var(--ink-2);
-  transform: rotate(45deg) translate(-2px, -2px);
-  transition: transform var(--motion-tap) var(--ease-snap);
-}
-.onboarding details[open] > summary.typical-row::after, .onboarding .all-weeks[open] > .all-weeks-top::after {
-  transform: rotate(225deg) translate(-1px, -1px);
-}
-.onboarding .typical-day.is-rest .typical-row { min-height: 48px; }
-.onboarding .typical-day.is-rest .typical-what { grid-column: 3; font-size: 18px; color: var(--mut); }
-.onboarding .typical-when abbr { text-decoration: none; }
-.onboarding .typical-ico { display: grid; color: var(--accent-text); }
-.onboarding .typical-ico .ico { width: 24px; height: 24px; }
-.onboarding .typical-what { min-width: 0; font-size: 20px; line-height: 24px; color: var(--ink); }
-.onboarding .typical-what small { display: block; font-size: 16px; line-height: 20px; color: var(--ink-2); }
-.onboarding .typical-much { grid-column: 4; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.onboarding .typical-row::after { grid-column: 5; }
-.onboarding .typical-session[open] { padding-bottom: 16px; }
-/* The blocks of a run in a card this narrow: what the block is stays whole, and how much of it wraps («Ripet…», 28/12). */
-.onboarding .typical-session [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-copy { flex-wrap: nowrap; }
-.onboarding .typical-session [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-name { flex: none; }
-.onboarding .typical-session [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta {
-  flex: 1 1 0; min-width: 0; text-align: right; white-space: normal; }
-.onboarding .typical-how { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
-.onboarding .typical-said { margin: 16px 0; font-size: 16px; line-height: 24px; text-align: center; color: var(--mut); }
 .onboarding .plan-understood-list { margin: 0 0 16px; }
 
 /* «Cambia qualcosa: scrivilo o dillo»: one box, and its command only when there is something to send. */
@@ -1773,18 +1727,6 @@ dialog > p.muted,
 .onboarding .plan-change-field.replan-field .replan-mic { bottom: 6px; }
 .onboarding .plan-change-send { width: 100%; margin-top: 8px; }
 .onboarding .plan-change:has(textarea:placeholder-shown) .plan-change-send { display: none; }
-
-/* Every week, behind one fold: its sessions with their number. */
-.onboarding .all-weeks { margin: 0 0 24px; padding: 0 16px; }
-.onboarding .all-weeks-top { display: flex; align-items: center; justify-content: space-between; min-height: 56px; font-size: 16px;
-  color: var(--ink); list-style: none; cursor: pointer; }
-.onboarding .all-weeks-top::-webkit-details-marker { display: none; }
-.onboarding .all-weeks-h { margin: 16px 0 4px; font-size: 16px; font-weight: 500; line-height: 24px; color: var(--ink); }
-.onboarding .all-weeks-rows { margin: 0 0 16px; padding: 0; list-style: none; }
-.onboarding .all-weeks-rows > li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0;
-  border-top: 1px solid var(--line-soft); font-size: 15px; line-height: 20px; color: var(--ink); }
-.onboarding .all-weeks-when, .onboarding .all-weeks-rows .typical-much { color: var(--mut); }
-.onboarding .all-weeks-rows .typical-much { grid-column: auto; }
 
 /* «Va bene, si parte» has a form of its own, and that is what stays at the bottom: the button alone could not leave it. */
 .onboarding form.plan-go { flex: none; position: sticky; bottom: 16px; z-index: 5; margin-top: auto; }
@@ -1909,6 +1851,157 @@ dialog > p.muted,
 @keyframes signup-in { from { opacity: 0; } }
 @keyframes signup-tap { 0%, 100% { transform: scale(1.12); } 45% { transform: scale(.92); } }
 @keyframes signup-ring { 0%, 40% { opacity: 0; transform: scale(.3); } 50% { opacity: .9; } 100% { opacity: 0; transform: scale(1.2); } }
+
+/* ---------- «Il tuo piano» (01/01) ----------
+   One screen of the phone: the weeks or the months take the room that is left, and only the page with something more to say
+   scrolls. Two tracks that snap; the script only follows them (plan-page.js). */
+.pp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.page-top:has(.pp-top) { margin: 0 0 8px; }
+.onboarding:has(> .pp) > .onboarding-head { width: 32px; margin: 8px 0 -52px; }
+.onboarding:has(> .pp) .pp-top { min-height: 44px; padding-left: 32px; }
+.page-top .pp-top .page-title { font-size: 24px; white-space: nowrap; }
+.pp-view { display: flex; flex: none; padding: 4px; border-radius: 22px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.pp-view label { position: relative; display: grid; place-items: center; min-height: 36px; margin: 0; padding: 0 16px; border-radius: 18px;
+  font-family: inherit; font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink); cursor: pointer; }
+.pp-view label::after { content: ""; position: absolute; inset: -4px 0; }
+.pp-view input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pp-view label:has(:checked) { background: var(--ink); color: var(--bg); }
+.pp-view label:has(:focus-visible) { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+.step-body.pp { gap: 8px; }
+.pp > * { flex: none; margin-block: 0; }
+.step-body.pp > .plan-understood-list, .step-body.pp > form.plan-change { margin: 0; }
+button.pp-why[class] { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 16px; border: 0;
+  border-radius: 16px; background: color-mix(in srgb, var(--accent-2) 18%, transparent); box-shadow: none; font-family: inherit;
+  font-size: 15px; font-weight: 400; line-height: 20px; letter-spacing: 0; text-align: left; text-transform: none; color: var(--ink); }
+.pp-why > .ai-mark { flex: none; color: var(--accent-text); }
+.pp-why > .ico { flex: none; width: 12px; height: 12px; margin-left: auto; }
+.pp-weeks, .pp-months { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.onboarding:has(#pp-vista-settimana:checked) .pp-months, .onboarding:has(#pp-vista-mese:checked) .pp-weeks { display: none; }
+.pp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 16px; line-height: 20px; color: var(--ink); }
+.pp-line b { font-weight: 400; }
+.pp-line > :last-child { font-size: 14px; color: var(--ink-2); }
+.pp-light { color: color-mix(in srgb, var(--tint-easy) 62%, var(--ink)); }
+.pp-bars { display: flex; align-items: flex-end; gap: 4px; height: 44px; }
+button.pp-bar[class] { position: relative; flex: 1; min-width: 0; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; }
+.pp-bar::before, .pp-bar::after, .pp-arrow::before, .pp-arrow::after { content: none; }
+.pp-bar > i { position: absolute; inset: auto 0 0; border-radius: 4px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.pp-bar.is-light > i { background: color-mix(in srgb, var(--tint-easy) 62%, transparent); }
+.pp-bar[aria-current] > i { background: var(--accent); }
+.pp-bar.is-light[aria-current] > i { background: var(--tint-easy); }
+.pp-legend { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 16px; color: var(--ink-2); }
+.pp-legend::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--tint-easy) 62%, transparent); }
+.pp-track { flex: 1; display: flex; margin: 0; padding: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; list-style: none; }
+.pp-track::-webkit-scrollbar { display: none; }
+.pp-track > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.pp-weeks .pp-track > li { display: grid; }
+.pp-days { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pp-days > li { display: grid; min-width: 0; }
+.pp-row, button.pp-row[class] { display: grid; grid-template-columns: 32px 32px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%;
+  min-height: 36px; padding: 0 8px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: none; font-family: inherit; font-size: 16px; font-weight: 400; line-height: 18px; letter-spacing: 0; text-align: left;
+  text-transform: none; color: var(--ink); }
+.pp-row > abbr { grid-column: 1; text-decoration: none; }
+.pp-row > .pp-ico { grid-column: 2; }
+.pp-row > .pp-what { grid-column: 3; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pp-row > .pp-what small { display: block; font-size: 13px; line-height: 14px; color: var(--ink-2); }
+.pp-row > .pp-much { grid-column: 4; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.pp-days > .pp-row.is-rest { background: none; color: var(--mut); }
+.pp-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--ink);
+  background: color-mix(in srgb, var(--tint, var(--tint-other)) 45%, transparent); }
+.pp-ico .ico { width: 20px; height: 20px; color: inherit; }
+.pp-step { display: flex; align-items: center; margin-left: -12px; }
+.pp-step > button.pp-arrow[class] { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0;
+  background: none; box-shadow: none; color: var(--ink); }
+.pp-step > button:disabled { opacity: .35; }
+.pp-step .ico { width: 16px; height: 16px; }
+.pp-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 16px; grid-auto-rows: minmax(40px, 1fr); gap: 4px; }
+.pp-dow { font-size: 13px; line-height: 16px; text-align: center; color: var(--ink-2); }
+.pp-cell, button.pp-cell[class] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0;
+  min-height: 40px; padding: 0; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 5%, transparent); box-shadow: none;
+  font-family: inherit; font-size: 14px; font-weight: 400; line-height: 16px; letter-spacing: 0; color: var(--ink-2); }
+button.pp-cell[class] { background: color-mix(in srgb, var(--tint) 45%, transparent); color: var(--ink); }
+button.pp-cell[class][aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: -2px; }
+.pp-icos { display: flex; gap: 4px; }
+.pp-icos .ico { width: 16px; height: 16px; color: inherit; }
+.pp-days.is-chosen { min-height: 40px; }
+.pp-sheet .record-sheet-body { display: flex; flex-direction: column; gap: 16px; }
+.pp-sheet .record-sheet-body > * { flex: none; margin: 0; }
+.pp-sheet.is-cards .record-sheet-body { padding-inline: 0; }
+.pp-sheet.is-cards .record-sheet-body > .btn { width: auto; margin: 0 24px; }
+.pp-sheet .gc-list { max-height: calc(100dvh - 376px); }
+.pp-reasons { display: grid; gap: 16px; padding: 0; list-style: none; }
+.pp-reasons li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 16px; font-size: 16px; line-height: 20px; color: var(--ink); }
+.pp-reasons .pp-ico { width: 44px; height: 44px; border-radius: 12px; }
+.pp-sheet [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-copy { flex-wrap: nowrap; }
+.pp-sheet [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-name { flex: none; }
+.pp-sheet [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta { flex: 1 1 0; min-width: 0; text-align: right; white-space: normal; }
+.pp-when { font-size: 16px; color: var(--ink-2); }
+.typical-how { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink); }
+
+.step-body.pp .plan-change-field textarea { border: 1.5px solid var(--accent-2); background: color-mix(in srgb, var(--accent-2) 12%, transparent); }
+/* A page with nothing under its command: the room kept for the bar goes to the week. */
+.onboarding:has(> .pp) { min-height: calc(100dvh - 96px - var(--safe-top, 0px)); margin-bottom: -40px; }
+@media (max-height: 700px) {
+  button.pp-why[class] { min-height: 44px; padding: 4px 16px; line-height: 18px; }
+  .pp-weeks { gap: 4px; }
+  .pp-bars { height: 24px; }
+  .pp-row, button.pp-row[class] { min-height: 32px; }
+  .pp-row > .pp-ico { width: 28px; height: 28px; border-radius: 8px; }
+  .pp-month { grid-auto-rows: minmax(36px, 1fr); }
+  .pp-cell, button.pp-cell[class] { min-height: 36px; gap: 0; }
+  .step-body.pp .plan-change-field textarea { min-height: 44px; padding-block: 8px; }
+  .step-body.pp .plan-change-field.replan-field .replan-mic { bottom: 0; }
+}
+
+/* ---------- «Le tue schede» (01/01, fragments/gym-cards) ----------
+   A card each, the neighbours peeking; the list of a card scrolls by itself when it does not fit. */
+.gc { min-width: 0; }
+.gc-count { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 8px; font-size: 16px; line-height: 24px; color: var(--ink-2); }
+.gc-count b { font-size: 20px; font-weight: 400; color: var(--ink); }
+.gc-dots { display: flex; gap: 8px; }
+.gc-dots > i { width: 8px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 25%, transparent); }
+.gc-dots > .is-on { width: 24px; background: var(--tint-gym); }
+.gc-track { position: relative; display: flex; gap: 8px; margin: 0; padding: 0 24px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; list-style: none; }
+.gc-track::-webkit-scrollbar { display: none; }
+.gc-card { flex: 0 0 100%; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px; border: 1.5px solid color-mix(in srgb, var(--tint-gym) 50%, transparent);
+  border-radius: 24px; background: color-mix(in srgb, var(--tint-gym) 15%, transparent); scroll-snap-align: center; scroll-snap-stop: always; }
+.gc-card.is-off { opacity: .55; }
+.gc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gc .gc-name { margin: 0; font-size: 22px; line-height: 28px; }
+button.gc-edit[class] { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 0; margin: -8px -8px -8px 0; padding: 0;
+  border: 0; background: none; box-shadow: none; color: var(--ink); }
+.gc-edit .ico { width: 20px; height: 20px; }
+.gc-said { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.gc-said > span { padding: 4px 16px; border-radius: 16px; font-size: 14px; line-height: 20px; background: color-mix(in srgb, var(--tint-gym) 30%, transparent); color: var(--ink); }
+.gc-said > span + span { background: color-mix(in srgb, var(--tint-hard) 32%, transparent); }
+.gc-said b { font-weight: 400; text-transform: capitalize; }
+.gc-list > .gc-why { display: block; font-size: 15px; color: var(--ink-2); }
+.gc-list { display: grid; align-content: start; gap: 8px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.gc-list > li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 16px; line-height: 20px; color: var(--ink); }
+.gc-list .exercise-thumb-slot, .gc-list .exercise-thumb { flex-basis: 44px; width: 44px; height: 44px; }
+.gc-much { font-size: 15px; white-space: nowrap; color: var(--ink-2); }
+
+/* In «Nuova scheda» the screen is the cards' alone: the title of the page and its steps have said what they had to. What to change
+   is one line, and its command comes with the words. */
+main:has(.gym-proposal:not([hidden])) :is(.steps-top, .page-top, .plan-create-progress, .dash-progress-count) { display: none; }
+main > :has(> form .gym-proposal:not([hidden])) { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+.plan-create-wizard.is-stepped .gym-proposal > .plan-create-nav { padding-top: 8px; background: none; }
+.plan-create-wizard.is-stepped .gym-proposal > .plan-create-nav::after { content: none; }
+form:has(.gym-proposal:not([hidden])) .plan-create-arrow { position: absolute; top: 0; left: 0; }
+.gym-proposal > .plan-create-step-title { display: flex; align-items: center; min-height: 44px; margin: 0; padding-left: 56px; font-size: 24px; line-height: 32px; }
+.gym-proposal .gc-track { margin-inline: -16px; padding-inline: 32px; }
+.gym-proposal .gc-list { max-height: max(152px, calc(100dvh - 584px)); }
+.gym-proposal .gym-revise { margin-top: 16px; }
+/* The line stays over its command, until there are words in it. */
+html:not(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-proposal .gym-revise:has(textarea:placeholder-shown) { position: sticky;
+  bottom: calc(var(--bar-h) + 92px + env(safe-area-inset-bottom, 0px)); z-index: 5; background: linear-gradient(transparent, var(--bg) 8px); box-shadow: 0 16px 0 var(--bg); }
+.plan-create-wizard-ready .gym-proposal .gym-revise:has(textarea:placeholder-shown) textarea { background: color-mix(in srgb, var(--accent-2) 12%, var(--bg)); }
+.gym-proposal .plan-change-field textarea { min-height: 48px; padding: 8px 48px 8px 16px; border: 1.5px solid var(--accent-2); border-radius: 24px;
+  background: color-mix(in srgb, var(--accent-2) 12%, transparent); font-size: 16px; line-height: 28px; field-sizing: content; }
+.gym-proposal .plan-change-field.replan-field .replan-mic { bottom: 0; }
+.gym-proposal .gym-revise:has(textarea:placeholder-shown) .gym-revise-send { display: none; }
+.gym-proposal .gym-revise-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /*
   ---------- «Nuovo piano», a screen each ----------
@@ -2144,14 +2237,6 @@ button.gw-split[class] { flex-direction: row; align-items: center; }
 .race-pick-ico { display: grid; color: var(--accent-text); }
 .race-pick-ico .ico { width: 20px; height: 20px; }
 .race-pick-when { color: var(--mut); }
-
-/* «Ecco la tua settimana»: the days with a session are the ones ticked, and look like them; a rest is a line, without a box. */
-.typical-day { padding: 0 16px; border: 1.5px solid var(--accent); border-radius: 16px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 32%, var(--field)), color-mix(in srgb, var(--accent) 8%, var(--field))); }
-.typical-day .typical-ico { color: var(--ink); }
-.typical-day.is-rest { border-color: var(--line); background: none; }
-.typical-day .typical-session + .typical-session, .typical-day .typical-row + .typical-session,
-.typical-day .typical-session + .typical-row { border-top: 1px solid var(--line-soft); }
 
 /* The days with their card: an edge and a face of one colour, the accent for what Myono does and the second one for what the athlete
    does (29/12, «se facciamo tutto con i bordini colorati, con i box colorati…»). */
@@ -16202,59 +16287,6 @@ button.plan-create-remove-exercise.badge-delete {
 .gym-calendar { display: flex; gap: 8px; align-items: center; min-height: 44px; margin: 16px 4px 0; font-family: inherit;
   font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.4; color: var(--ink); cursor: pointer; }
 .gym-calendar input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
-
-/* Le schede proposte: una linguetta per giorno, la scheda della linguetta accesa sotto. Il nome su due
-   righe, perché i nomi di Myono sono lunghi («Spinta — petto e spalle»: a 360 punti, su una, restava
-   «Spint…»); e oltre le tre linguette la fila scorre di lato invece di stringerle a una sillaba. */
-.gym-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84px, 1fr); gap: 4px; margin: 4px 0 16px;
-  padding: 4px; overflow-x: auto; scrollbar-width: none; }
-.gym-tabs::-webkit-scrollbar { display: none; }
-.gym-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 52px; min-width: 0; margin: 0; padding: 4px 4px; border-radius: 12px; border: 1px solid var(--line-soft);
-  background: var(--field-soft); color: var(--ink); font-family: inherit; font-size: 13.5px; font-weight: 400;
-  letter-spacing: 0; text-transform: none; cursor: pointer; }
-.gym-tab input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.gym-tab small { font-family: var(--cond); font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
-.gym-tab span { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
-.gym-tab:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.gym-tab:focus-within { outline: 2px solid var(--accent-line); outline-offset: 2px; }
-.gym-proposal:has(.gym-tab input[value="0"]:checked) .gym-card:not([data-tab="0"]),
-.gym-proposal:has(.gym-tab input[value="1"]:checked) .gym-card:not([data-tab="1"]),
-.gym-proposal:has(.gym-tab input[value="2"]:checked) .gym-card:not([data-tab="2"]),
-.gym-proposal:has(.gym-tab input[value="3"]:checked) .gym-card:not([data-tab="3"]),
-.gym-proposal:has(.gym-tab input[value="4"]:checked) .gym-card:not([data-tab="4"]),
-.gym-proposal:has(.gym-tab input[value="5"]:checked) .gym-card:not([data-tab="5"]),
-.gym-proposal:has(.gym-tab input[value="6"]:checked) .gym-card:not([data-tab="6"]) { display: none; }
-.gym-card-name { margin: 0 0 8px; font-size: 18px; }
-/* Gli esercizi di ogni scheda proposta (06/12): le righe strette della scheda salvata (.plan-read-list.is-glance), e aperta
-   la carta in sola lettura - la miniatura con «Esercizio 1» e il nome, le serie nella griglia del tracker, la nota. Il nome
-   è quello del sommario (il peso dei titoli) con la misura del nome della scheda salvata, e va a capo. Le scatole sono testo
-   con il disegno di input.session-box, non campi: non partono con il modulo e non chiedono un limite. */
-.gym-card-list { display: grid; }
-.gym-card-exercise-name.plan-create-exercise-summary-name { display: block; font-size: 20px; white-space: normal;
-  overflow-wrap: anywhere; }
-.gym-card-top { padding-right: 0; }
-.gym-card-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-width: 0;
-  height: 56px;
-  padding-inline: 4px;
-  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-}
-.gym-card-note { margin: 0; color: var(--mut); font-size: 14px; line-height: 1.45; }
-/* «Modifica o integra questa scheda» (14/10): sotto gli esercizi della scheda, a tutta larghezza. */
-.gym-card-edit { width: 100%; margin-top: 16px; }
 
 /* «Indietro» stretto e il comando largo, come nel mock: a 360 punti, a metà per uno, «Fammi la proposta»
    andava a capo. */
