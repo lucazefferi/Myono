@@ -1,0 +1,2 @@
+cd /tmp/claude-0/s/063697067104/scratchpad/corsa; F=cad/cadenza-myono-finale-1.mp4; ./cad/monta2.sh $F 1 14; ffprobe -v error -count_packets -select_streams v -show_entries stream=width,height,nb_read_packets:format=duration,size -of csv=p=0 $F
+(ffmpeg -v info -i $F -vn -af loudnorm=print_format=summary -f null - 2>&1 | grep -E "Input (Int|True)") & ($(cat py) scatti.py $F | cut -c1-260) & (ffmpeg -y -v error -i $F -vf "fps=1,scale=230:-1,tile=12x2" -frames:v 1 cad/k.png) & (../voce/v/bin/python ../ascolta.py $F 2>/dev/null | head -1) & wait; echo FATTO
