@@ -1,4 +1,4 @@
-# reel «164 o 180?»: il titolo da solo, acceso; tutto il resto letto in una volta, diretto e senza accondiscendenza (Davide). Le richieste gia' fatte non si ripagano
+# reel «164 o 180?»: il titolo da solo, deciso ma non allarmato; tutto il resto letto in una volta, diretto e senza accondiscendenza (Davide). Le richieste gia' fatte non si ripagano
 import json,subprocess,numpy as np,wave,sys,os
 Q=os.path.dirname(os.path.abspath(__file__))+'/'; sys.path.insert(0,Q+'../eleven')
 from leggi import di
@@ -10,7 +10,7 @@ def parole(s,T,t,j):
     w=[]
     for p in t.split(): j=s.index(p,j); w.append(T['a'][j]); j+=len(p)
     return w
-t='Stai correndo male!'; f,T,cr=di("[alarmed, energetic, urgent coach] "+t,'cadenza-h1'); print('titolo, crediti',cr); z=audio(f); e=inv(z); q=np.flatnonzero(e>e.max()*.022); a=max(0,q[0]-int(.03*SR)); y=z[a:q[-1]+int(.09*SR)]; s=''.join(T['c']); scrivi('h1',t,y*rif/rm(y)*1.12,[v-a/SR for v in parole(s,T,t,s.index(t))])
+t='Stai correndo male.'; f,T,cr=di("[direct, confident, firm, slightly energetic] "+t,'cadenza-h1'); print('titolo, crediti',cr); z=audio(f); e=inv(z); q=np.flatnonzero(e>e.max()*.022); a=max(0,q[0]-int(.03*SR)); y=z[a:q[-1]+int(.09*SR)]; s=''.join(T['c']); scrivi('h1',t,y*rif/rm(y)*1.04,[v-a/SR for v in parole(s,T,t,s.index(t))])
 L=[('b2','Se la cadenza è troppo bassa, il piede resta più tempo a terra, e il ginocchio si carica di più.'),('b3','Alla stessa velocità, aumenta la cadenza: passi più corti, contatto più breve,'),('b4','meno carico, e le ginocchia ringraziano.'),('x1','Mandalo a chi sbaglia la cadenza.'),('f2','Miòno è in beta gratuita, link in bio.')]
 f,T,cr=di("[direct, confident, matter-of-fact, firm] "+' '.join(t for _,t in L),'cadenza-diretta'); print('resto, crediti',cr); z=audio(f); z*=rif/rm(z); e=inv(z); so=e.max()*.022; s=''.join(T['c']); j=0; P=[]
 for k,t in L: j=s.index(t,j); P.append((k,t,j,parole(s,T,t,j))); j+=len(t)
