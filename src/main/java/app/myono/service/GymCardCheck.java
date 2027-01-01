@@ -328,9 +328,9 @@ public class GymCardCheck {
         /** «Gambe» is the legs and the glutes, however the coach wrote it. */
         public WeekAsked {
             opens = Set.copyOf(opens);
-            closed = withTheGlutes(closed);
+            closed = Set.copyOf(withTheGlutes(closed));
             times = Map.copyOf(times);
-            oneSide = withTheGlutes(oneSide);
+            oneSide = Set.copyOf(withTheGlutes(oneSide));
         }
 
         private static Set<Zone> withTheGlutes(Set<Zone> said) {
@@ -339,7 +339,7 @@ public class GymCardCheck {
             if (parts.contains(Zone.LEGS)) {
                 parts.add(Zone.GLUTES);
             }
-            return Set.copyOf(parts);
+            return parts;
         }
 
         /** The same, with one leg weaker than the other. */
