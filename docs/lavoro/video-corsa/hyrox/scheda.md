@@ -23,6 +23,10 @@ Niente logo Hyrox, né il nome in grande accanto al nostro: sembrerebbe una coll
 - «Allena il chilometro dopo la stazione» è un consiglio nostro, non il risultato di uno studio.
 
 ## Le animazioni nuove (Davide, 01/01/2027): meno corsa, più esercizi
-Davide genera slitta, wall ball e affondi con Gemini, su sfondo verde, partendo dalle sue tavole di pose. La tavola qui sopra (sei scene di sola corsa) è superata: della corsa resta un pezzetto.
-- `gemini-wall-ball.mp4`: il wall ball di Gemini. La palla arrivava all'altezza della testa. `wall.py` toglie il verde, stacca la palla mentre vola e la fa salire al bersaglio in alto; il volo dura 0,98 secondi. Dopo 8,6 secondi l'uomo cammina: quel pezzo non si usa.
-- Prima di `wall.py` si estraggono i fotogrammi: `ffmpeg -i gemini-wall-ball.mp4 hyrox/w/%03d.png`.
+Davide genera slitta, wall ball e affondi con Gemini, su sfondo verde, partendo dalle sue tavole di pose. La tavola qui sopra (sei scene di sola corsa) è superata: l'anteprima usa solo wall ball e affondi (Davide: con la slitta «veniva lungo»).
+- `gemini-wall-ball.mp4` e `wall.py`: la palla di Gemini arrivava all'altezza della testa. La prima correzione aveva una piega al distacco (Davide: «si vede il cambio di traiettoria insensata»). Ora la palla si stacca mentre le mani la spingono ancora verso l'alto, e fino alla presa vola con una gravità sola. Dopo gli 8,6 secondi l'uomo cammina: quel pezzo non si usa.
+- `gemini-affondi.mp4` e `passi_sul_posto.py`: un giro di due affondi, da 5 a 8,4 secondi, che si ripete; il pavimento scorre quanto il piede appoggiato.
+- La slitta di Gemini è scartata: l'uomo la spinge stando dritto, mentre nella spinta vera il busto è molto basso.
+- `reel.py`, `voce.py` (voce provvisoria), `suono.py`, `monta.sh`: l'anteprima, sei scene alternate: wall ball, affondi, wall ball, affondi, wall ball, affondi con la chiusura.
+- Prima degli script si estraggono i fotogrammi: il wall ball in `hyrox/w/%03d.png` (poi `misura.py`), gli affondi in `hyrox/v2/%03d.png`.
+- Da controllare sullo studio originale prima di pubblicare: «quasi in soglia», per ora letto solo su un blog.
