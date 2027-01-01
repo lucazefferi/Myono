@@ -116,6 +116,23 @@ public record AdminUsersPage(long pending, long enrolled, long matches, String q
             return capDollars != null && capDollars.stripTrailingZeros().scale() <= 0;
         }
 
+        /**
+         * The phone a new user's row shows: the one said at sign-up, else the one of the last access, or null. Davide, 01/01:
+         * «Android» read as the Android app for someone who signed up from the site on an Android phone.
+         */
+        public String deviceKey() {
+            String device = phone != null ? phone : seenOn;
+            return device == null ? null : "admin.users.seenOn." + device;
+        }
+
+        /** Whether that phone uses the site or the app, from the last access; null when the row says it already («Web app»). */
+        public String viaKey() {
+            if (seenOn == null || phone == null && "WEB".equals(seenOn)) {
+                return null;
+            }
+            return "WEB".equals(seenOn) ? "admin.users.via.web" : "admin.users.via.app";
+        }
+
         /** La parola del piano in vigore, la stessa di «I tuoi consensi». */
         public String planKey() {
             return "privacy.plan." + plan.id();
