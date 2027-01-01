@@ -27,7 +27,7 @@ import app.myono.util.SmoothPath;
  * regola dei grafici in {@code src/main/resources/CLAUDE.md}, DECISIONI 2026-11-22 (7)). I periodi restano 7, 30 e 90
  * giorni (<i>«check-up rimane con gli intervalli di ora»</i>):
  * <ul>
- *   <li><b>7 giorni</b>: un punto per check-up, e dal 01/01 dietro la fascia dei 7 giorni fino a quel punto;</li>
+ *   <li><b>7 giorni</b>: un punto per check-up, e dal 01/01 attorno la fascia, larga quanto cambiano i 7 giorni fino a quel punto;</li>
  *   <li><b>30 giorni</b>: la linea è la media dei 7 giorni fino a ogni check-up, la fascia «dove cadono di solito i voti»
  *       (la media più e meno lo scarto: con voti interi il più basso e il più alto vanno a gradini, provato sul mock), e i
  *       check-up come puntini dietro alla linea;</li>
@@ -186,11 +186,11 @@ public record DailyCheckInTrendView(
     public record Dot(String cx, String cy) {}
 
     /** Una media per la linea: dove sta, il valore, la fascia, quanti valori e il più basso e il più alto. */
-    private record Mean(LocalDate day, double mean, double low, double high, int count, int min, int max) {
+    private record Mean(LocalDate day, double mean, double low, double high, double spread, int count, int min, int max) {
 
-        /** The line on the day's own value, inside the band of its seven days (01/01): where today stands against the usual. */
-        Mean at(int value) {
-            return new Mean(day, value, low, high, count, min, max);
+        /** The day's own value with the spread of its seven days around it (01/01): the band moves with the line, as on 30 and 90 days. */
+        Mean at(int value, double floor, double ceiling) {
+            return new Mean(day, value, Math.max(floor, value - spread), Math.min(ceiling, value + spread), spread, count, min, max);
         }
     }
 
@@ -214,7 +214,7 @@ public record DailyCheckInTrendView(
                     .filter(o -> !o.getKey().isBefore(first) && !o.getKey().isAfter(e.getKey()))
                     .map(Map.Entry::getValue).toList();
             Mean usual = mean(e.getKey(), week, floor, ceiling);
-            means.add(frame.grain() == Grain.DAY ? usual.at(e.getValue()) : usual);
+            means.add(frame.grain() == Grain.DAY ? usual.at(e.getValue(), floor, ceiling) : usual);
         }
         return means;
     }
@@ -224,7 +224,8 @@ public record DailyCheckInTrendView(
         double spread = Math.sqrt(values.stream().mapToDouble(v -> (v - mean) * (v - mean)).average().orElseThrow());
         int min = values.stream().mapToInt(Integer::intValue).min().orElseThrow();
         int max = values.stream().mapToInt(Integer::intValue).max().orElseThrow();
-        return new Mean(day, mean, Math.max(floor, mean - spread), Math.min(ceiling, mean + spread), values.size(), min, max);
+        return new Mean(day, mean, Math.max(floor, mean - spread), Math.min(ceiling, mean + spread), spread, values.size(),
+                min, max);
     }
 
     private static Drawn draw(List<Mean> means, Map<LocalDate, Integer> values, Frame frame,

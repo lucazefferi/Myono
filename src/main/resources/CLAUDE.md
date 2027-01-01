@@ -84,7 +84,7 @@ importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico
 - **I periodi sono pulsanti** (`.phone-ranges`, il più corto a sinistra), e **un periodo con troppi valori per un punto a testa
   disegna le medie**: nei periodi corti la media degli ultimi 7 giorni, nei lunghi un punto per settimana o per mese. **Attorno
   alla media una fascia**: dal valore più basso al più alto per una misura continua (il peso), «dove cadono di solito» (media ±
-  scarto) per i voti interi (il check-up), che col più basso e il più alto vanno a gradini. Nel check-up la fascia c'è anche a 7 giorni, dietro alla linea dei singoli giorni (01/01). **Nei periodi corti restano i punti
+  scarto) per i voti interi (il check-up), che col più basso e il più alto vanno a gradini. Nel check-up la fascia c'è anche a 7 giorni: segue la linea dei singoli giorni, larga quanto lo scarto dei 7 giorni (01/01). **Nei periodi corti restano i punti
   delle rilevazioni vere**, piccoli, dietro alla linea.
 - **Un punto sta al suo giorno**, non accanto al precedente: con le pesate una accanto all'altra cinque giorni vuoti erano uno.
   **L'asse si adatta ai valori del periodo**, e la linea resta una curva che non inventa (`SmoothPath`).
