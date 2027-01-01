@@ -206,7 +206,7 @@ class APlanWritesEveryWeekTest {
             }
             assertThat(now).as("settimana %d: mai piu' del 10%% (piu' l'arrotondamento al mezzo km)", i + 1)
                     .isLessThanOrEqualTo(previousLoad * 1.10 + 2);
-            assertThat(now).as("e mai oltre il tetto").isLessThanOrEqualTo(first * 1.25 + 3);
+            assertThat(now).as("e mai oltre il tetto").isLessThanOrEqualTo(first * PlanWriter.IMPROVE_CAP + 3);
             previousLoad = now;
         }
     }

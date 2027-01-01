@@ -744,6 +744,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
 - 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
+- 2027-01-01 (3) — Nei piani per migliorare il volume cresce di al più un decimo al mese, sui chilometri veri
 - 2026-12-29 (3) — Una gara non ha più l'ora né la durata
 - 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
 - 2026-12-29 (5) — «Alimentazione» in un'inquadratura, e la casella del pasto sopra la tastiera
@@ -67452,3 +67453,21 @@ finto. Un piano già in calendario non cambia da solo. Il livello, gli obiettivi
 perché in cima e le settimane in vista sono un mock a parte.
 
 Prove, viste fallire: `TheCardsOfAWeekLiveTogetherTest`, `GymCatalogueTest`.
+
+## 2027-01-01 (3) — Nei piani per migliorare il volume cresce di al più un decimo al mese, sui chilometri veri
+
+Davide: *«se parte con 16 km di corsa il volume deve crescere del massimo 10% al mese, suddiviso in settimane»*. Erano +7% a
+settimana, +14% nel primo mese, e dopo ogni scarico si tornava indietro. E il fattore non era la settimana vera: con 16 km
+dichiarati in tre corse la terza settimana ne aveva 21, perché riscaldamento e ripetute si sommavano sopra.
+
+- **Una regola sola** (`PlanWriter.improveFactor`), per i piani che scrive Myono e per quelli fatti di schede (`LoadGrowth`): 1 ·
+  1,05 · 1,10 · scarico, poi 1,14 · 1,17 · 1,21 · scarico, poi 1,25 · 1,29 · 1,33 · scarico. Chi ha blocchi di tre settimane sale
+  della sua parte del mese. Dopo lo scarico si riparte dall'ultimo picco.
+- **Il tetto è tre mesi di crescita** (+33%), la durata di un piano: uno più lungo resta lì. Il nuoto non ha più un tetto suo.
+- **Il conto è sui chilometri della settimana** (`inTheVolume`): le corse facili restituiscono quello che le ripetute aggiungono,
+  mai sotto i 3 km, e con chilometri liberi si allungano. Sotto i 25 km a settimana la seduta dura è una anche con quattro corse.
+- **Resta fuori, di proposito:** la palestra, che cresce per esercizio quando le ripetizioni sono chiuse (`LoadProgression`); i
+  rientri; le gare, che salgono fino al 10% a settimana perché hanno una data. Pochi chilometri in molte corse restano un po'
+  sopra il detto: sotto i 3 km una corsa non si scrive.
+
+`TheVolumeGrowsATenthAMonthTest`, `LoadGrowthTest`.

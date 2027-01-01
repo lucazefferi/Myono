@@ -9,11 +9,10 @@ import app.myono.model.SportType;
  * <b>Il carico che cresce</b>, in un piano fatto di schede (DA-FARE §37 L3, decisione 12 dell'08/10): di quanto sale
  * una settimana sulla prima, quando scarica, e che cosa diventa una seduta.
  *
- * <p><b>I numeri sono quelli gia' approvati il 03/10</b> per i piani che scrive Myono, e stanno in {@link PlanWriter}:
- * +7% a settimana ({@code IMPROVE_STEP}), blocchi di tre settimane di carico e una di scarico al 65% ({@code DELOAD}),
- * un tetto a +25% sulla prima settimana ({@code IMPROVE_CAP}), +30% per il nuoto ({@code IMPROVE_CAP_SWIM}). Qui si
- * leggono, non si ricopiano: una regola in due posti si allontana. Finche' Davide non li rivede (§37, «Per Davide»).
- * Il mock dell'08/10 scriveva «+5%»: vince la decisione.
+ * <p><b>I numeri sono quelli dei piani che scrive Myono</b>, e stanno in {@link PlanWriter}: al più +10% al mese, diviso fra
+ * le settimane di carico ({@link PlanWriter#improveFactor}, 01/01), tre settimane di carico e una di scarico al 65%
+ * ({@code DELOAD}), un tetto a tre mesi di crescita ({@code IMPROVE_CAP}). Qui si leggono, non si ricopiano: una regola in
+ * due posti si allontana.
  *
  * <p><b>Cosa cresce</b>: la distanza o la durata della seduta, non i blocchi della scheda. La scheda resta la seduta
  * che l'atleta ha scritto («Lungo lento, 16 km»); la seduta della quinta settimana e' «17 km», e la pagina lo dice
@@ -45,30 +44,14 @@ public final class LoadGrowth {
         return week >= BLOCK_WEEKS && week % BLOCK_WEEKS == 0;
     }
 
-    /**
-     * Il fattore della settimana {@code week} (da 1) sulla prima: 1, 1,07, 1,14, poi lo scarico al 65% di quella prima;
-     * il blocco dopo riparte dalla seconda settimana di quello prima (1,07), come in {@link PlanWriter}, e sale fino al
-     * tetto.
-     */
-    public static double factor(int week, SportType sport) {
+    /** The load of a week, from 1, on the first one: 1, 1.05, 1.10, the deload at 65% of it, then on from 1.10. */
+    public static double factor(int week) {
         if (week < 1) {
             return 1.0;
         }
-        double cap = sport == SportType.SWIMMING ? PlanWriter.IMPROVE_CAP_SWIM : PlanWriter.IMPROVE_CAP;
-        int step = 0;
-        double last = 1.0;
-        for (int n = 1; n <= week; n++) {
-            if (isDeload(n)) {
-                if (n == week) {
-                    return round(last * PlanWriter.DELOAD);
-                }
-                step = Math.max(0, step - (BLOCK_WEEKS - 2));
-                continue;
-            }
-            last = round(Math.min(cap, 1 + PlanWriter.IMPROVE_STEP * step));
-            step++;
-        }
-        return last;
+        int loads = week - 1 - (week - 1) / BLOCK_WEEKS;
+        return isDeload(week) ? round(PlanWriter.improveFactor(loads - 1, BLOCK_WEEKS) * PlanWriter.DELOAD)
+                : PlanWriter.improveFactor(loads, BLOCK_WEEKS);
     }
 
     /** Che giorno e' rispetto alla gara: la settimana prima scarica, i due giorni prima sono facili, la gara e' sua. */

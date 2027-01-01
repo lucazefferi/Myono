@@ -705,14 +705,13 @@ public class SchedulePlanService {
     }
 
     /**
-     * Il carico della settimana {@code week} sulla prima, per la carta: il fattore della corsa, che e' quello di ogni
-     * sport tranne il tetto del nuoto. Null prima che il piano cominci.
+     * The load of a week on the first one, for the card; null before the plan starts.
      */
     static SchedulePlanView.Growth growthOf(int week) {
         if (week < 1) {
             return null;
         }
-        int percent = (int) Math.round((LoadGrowth.factor(week, SportType.RUNNING) - 1) * 100);
+        int percent = (int) Math.round((LoadGrowth.factor(week) - 1) * 100);
         int nextDeload = (week + LoadGrowth.BLOCK_WEEKS - 1) / LoadGrowth.BLOCK_WEEKS * LoadGrowth.BLOCK_WEEKS;
         return new SchedulePlanView.Growth(percent, LoadGrowth.isDeload(week), nextDeload);
     }

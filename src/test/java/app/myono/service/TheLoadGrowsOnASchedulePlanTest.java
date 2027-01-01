@@ -34,23 +34,23 @@ class TheLoadGrowsOnASchedulePlanTest {
     @Test
     @DisplayName("cresce solo se chiesto; la gara prevale sulla crescita")
     void growthIsAChoiceAndTheRaceWins() {
-        assertThat(PlanCalendar.factorOf(week(3, LoadGrowth.RaceDay.NORMAL), SportType.RUNNING, false)).isEqualTo(1.0);
-        assertThat(PlanCalendar.factorOf(week(3, LoadGrowth.RaceDay.NORMAL), SportType.RUNNING, true)).isEqualTo(1.14);
-        assertThat(PlanCalendar.factorOf(week(3, LoadGrowth.RaceDay.EASY), SportType.RUNNING, true)).isEqualTo(0.5);
-        assertThat(PlanCalendar.factorOf(week(4, LoadGrowth.RaceDay.NORMAL), SportType.STRENGTH, true))
+        assertThat(PlanCalendar.factorOf(week(3, LoadGrowth.RaceDay.NORMAL), false)).isEqualTo(1.0);
+        assertThat(PlanCalendar.factorOf(week(3, LoadGrowth.RaceDay.NORMAL), true)).isEqualTo(1.1);
+        assertThat(PlanCalendar.factorOf(week(3, LoadGrowth.RaceDay.EASY), true)).isEqualTo(0.5);
+        assertThat(PlanCalendar.factorOf(week(4, LoadGrowth.RaceDay.NORMAL), true))
                 .as("il fattore c'e', ma la palestra non cresce qui: LoadGrowth.grow la lascia com'e'")
-                .isEqualTo(LoadGrowth.factor(4, SportType.STRENGTH));
+                .isEqualTo(LoadGrowth.factor(4));
         assertThat(LoadGrowth.grow(SportType.STRENGTH, null, 50, 1.14).minutes()).isEqualTo(50);
     }
 
     @Test
-    @DisplayName("la carta: la prima settimana e' la scheda, poi +7% e +14%, la quarta scarica e dice da quando si riparte")
+    @DisplayName("la carta: la prima settimana e' la scheda, poi +5% e +10%, la quarta scarica e dice da quando si riparte")
     void theCardSaysTheWeek() {
         assertThat(SchedulePlanService.growthOf(0)).isNull();
         assertThat(SchedulePlanService.growthOf(1)).isEqualTo(new app.myono.dto.SchedulePlanView.Growth(0, false, 4));
-        assertThat(SchedulePlanService.growthOf(3)).isEqualTo(new app.myono.dto.SchedulePlanView.Growth(14, false, 4));
+        assertThat(SchedulePlanService.growthOf(3)).isEqualTo(new app.myono.dto.SchedulePlanView.Growth(10, false, 4));
         assertThat(SchedulePlanService.growthOf(4).deload()).isTrue();
-        assertThat(SchedulePlanService.growthOf(5)).isEqualTo(new app.myono.dto.SchedulePlanView.Growth(7, false, 8));
+        assertThat(SchedulePlanService.growthOf(5)).isEqualTo(new app.myono.dto.SchedulePlanView.Growth(14, false, 8));
     }
 
     @Test

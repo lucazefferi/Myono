@@ -515,7 +515,7 @@ class ThePlansPagesRenderTest {
                 .contains("8 sett.").contains("Da 19 ottobre a 12 dicembre.")
                 .contains("data-span-template=\"Da {from} a {to}.\"")
                 .contains("sab 12 dicembre · il piano finisce lì").contains("data-from-8=\"19 ottobre\"")
-                .contains("Carico che cresce").contains("+7% a settimana, scarico ogni 4ª")
+                .contains("Carico che cresce").contains("+10% al mese, scarico ogni 4ª")
                 .contains("name=\"cresce\" value=\"on\" role=\"switch\" checked")
                 .contains("Salva il piano").doesNotContain("Metti in calendario")
                 .as("il foglio: i giorni e le schede appartengono al modulo per attributo")
