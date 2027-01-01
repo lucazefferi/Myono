@@ -67509,8 +67509,9 @@ per scheda: una regola del 28/12 premiava la stessa disciplina nello stesso gior
 trovato la corsa di sabato, poi di mercoledì, poi di domenica.
 
 - **I giorni in cui ci si allena restano quelli** (`A_DAY_THAT_WAS_FREE`), **quello che c'è dentro cambia posto**
-  (`SAME_AS_LAST_WEEK`): la stessa scheda nello stesso giorno della settimana prima è un costo. Il lungo non conta: resta nel fine
-  settimana, e quella regola adesso pesa di più della rotazione.
+  (`SAME_AS_LAST_WEEK`): la stessa scheda nello stesso giorno della settimana prima è un costo. Le corse non contano: si spostano
+  solo per fare posto, il lungo resta nel fine settimana e le dure tengono le loro distanze (con quattro corse la prima stesura ne
+  metteva due a due giorni, e `HardSessionsStayApartTest` l'ha trovato).
 - **Le gambe vengono prima**: la rotazione pesa meno di ogni regola sulle gambe, e «gambe in palestra due giorni di fila» pesa di più
   di prima, perché girando le schede si erano trovate la domenica e il lunedì. Con pochi giorni liberi una settimana può restare
   uguale a quella prima: è la sola disposizione che le regole lasciano.

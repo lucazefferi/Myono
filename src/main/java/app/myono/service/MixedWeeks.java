@@ -255,8 +255,8 @@ final class MixedWeeks {
     /**
      * Leg work in the gym the day after leg work in the gym, one of the two heavy (28/12: <i>«gambe, richiamo il giorno
      * dopo»</i>): the same muscles two days running. It counts also for who said that two gyms may be in a row, where {@link
-     * #ALIKE_REGION_AGAIN} is zero and a quads recall on the Monday after a leg day cost nothing. As {@link
-     * #HARD_TWO_DAYS_APART} or more, so between one week and the next it counts whole ({@link #acrossTheWeek}).
+     * #ALIKE_REGION_AGAIN} is zero and a quads recall on the Monday after a leg day cost nothing. More than {@link
+     * #HARD_TWO_DAYS_APART}, so between one week and the next it counts whole ({@link #acrossTheWeek}).
      */
     static final double LEGS_IN_THE_GYM_AGAIN = 30;
     /** A hard run and a long one with a single day between them (28/12). */
@@ -335,12 +335,14 @@ final class MixedWeeks {
     static final double ONCE = 0.3;
     /**
      * A session on a weekday that was free the week before (28/12): the days one trains stay the same, or who runs once a week
-     * ran on a Saturday, then on a Wednesday, then on a Sunday.
+     * ran on a Saturday, then on a Wednesday, then on a Sunday. Half in a week of runs only, where two days
+     * moved must cost less than two hard runs close to each other ({@link #HARD_TWO_DAYS_APART}).
      */
     static final double A_DAY_THAT_WAS_FREE = 6;
     /**
      * The same session on the same weekday as last week (01/01, Davide: <i>«un po' di rotazione nei giorni»</i>): inside the
-     * days one trains the sessions change place. Less than any rule about the legs; the long run and the tests do not count.
+     * days one trains the sessions change place. Less than any rule about the legs. The runs do not
+     * count: they move only to make room, and the hard ones keep their distance.
      */
     static final double SAME_AS_LAST_WEEK = 4;
     /**
@@ -1247,6 +1249,7 @@ final class MixedWeeks {
         if (before == null) {
             return 0;
         }
+        boolean onlyRuns = java.util.Arrays.stream(onDay).allMatch(one -> one == null || one.sport().isRun());
         double cost = 0;
         for (int d = 1; d <= 7; d++) {
             PlanWriter.Session now = nextWeekToo(onDay[d]);
@@ -1254,15 +1257,15 @@ final class MixedWeeks {
                 continue;
             }
             if (before[d] == null) {
-                cost += A_DAY_THAT_WAS_FREE;
-            } else if (!LONG_ONES.contains(now.workout()) && sameAsLastWeek(before[d], now)) {
+                cost += onlyRuns ? A_DAY_THAT_WAS_FREE / 2 : A_DAY_THAT_WAS_FREE;
+            } else if (!now.sport().isRun() && sameAsLastWeek(before[d], now)) {
                 cost += SAME_AS_LAST_WEEK;
             }
         }
         return cost;
     }
 
-    /** The same card, or the same part of the week: a hard run is one whatever its kind, which changes by itself. */
+    /** The same card, or the same part of the week. */
     private static boolean sameAsLastWeek(PlanWriter.Session was, PlanWriter.Session now) {
         return now.sport() == SportType.STRENGTH ? sameCard(was, now) : slotOf(was).equals(slotOf(now));
     }
