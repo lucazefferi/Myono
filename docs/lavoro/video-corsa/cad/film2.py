@@ -63,8 +63,8 @@ def allunga(Z):                  # gli stessi punti sul passo lungo del 164: la 
 GL=[[allunga(GAM),allunga(GAM2)],[GAM,GAM2]]
 def luci(f,t,u,x,te,sc,h,who,c):       # ginocchia, polpacci, caviglie e tendini d'Achille, tutte e due le gambe: magenta sul 164, ciano sul 180 (Davide)
     k=sc*G_.SG; fine=1-mo((t-w('b5',0)+.3)/.3)
-    if t<w('b4',2)-.1 or fine<=0: return
-    a=[mo((t-q)/.22)*fine*h for q in (w('b4',2),w('b4',5)+.15,w('b4',3),w('b4',5))]      # ginocchio, caviglia, polpaccio, tendine
+    if t<w('b4',0)-.1 or fine<=0: return
+    a=[mo((t-q)/.22)*fine*h for q in (w('b4',0),w('b4',3)+.15,w('b4',1),w('b4',3))]      # ginocchio, caviglia, polpaccio, tendine
     for du in (1,0):
         kx,ky,cx,cy=GL[who][du][int(np.floor((u%1)*26+.5))%26]      # il disegno scatta al fotogramma piu' vicino, e le luci con lui
         q=lambda X,Y:np.array((x+(X-G_.HX)*k,te+(Y-G_.SUO)*k)); g_,c_=q(kx,ky),q(cx,cy); d=c_-g_; L=np.hypot(*d); d=d/L; die=np.array((-d[1],d[0]))
@@ -104,14 +104,15 @@ def scena1(t,who,G,dy=0,righe=0.,male=0.,stin=0.):
     if male>0: dolore(f,*p['gin' if (u%1)<.45 else 'gin2'],math.exp(-((u*2)%1)*3),.62*male*sc/1.32)
     if righe>.5: luci(f,t,u,x,te,sc,righe,who,c)
     if righe>.5:
-        for i,(k,a_,b_,v0,v1) in enumerate(((w('b3',6),'PASSI LUNGHI','PASSI PIÙ CORTI',.92,.62),(w('b3',9),'CONTATTO LUNGO','CONTATTO PIÙ BREVE',.92,.55),(w('b4',0),'CARICO ALTO','MENO CARICO',.92,.50))):
-            tk=k; e=ez((t-tk)/.3)*(1-mo((t-w('b5',0)+.3)/.3))
+        for i,(k,a_,b_,v0,v1) in enumerate(((RIGHE,'PASSI LUNGHI','PASSI PIÙ CORTI',.92,.62),(RIGHE,'CONTATTO LUNGO','CONTATTO PIÙ BREVE',.92,.55),(RIGHE,'CARICO ALTO','MENO CARICO',.92,.50))):
+            tk=k; e=ez((t-tk)/.45)*(1-mo((t-w('b5',0)+.3)/.3))
             if e<=0: continue
             y=P['py']+78+94*i; s=b_ if who else a_; n=min(38,38*400*K/font(38).getlength(s)); fo=font(n).getlength(s)/K; testo(f,[(s,BI)],520+fo/2,y,n,a=e,bordo=6); pill(f,710,y+44,380,28,(70,50,58),e); v=(v1 if who else v0)*380*e; pill(f,520+max(v,28)/2,y+44,max(v,28),28,c,e)
         frecce(f,t,u,who,P,c)
     return f
+RIGHE=S1[1]+.02      # le tre righe compaiono e si riempiono insieme (Davide)
 def mix(A,B,h): return {k:lp_(A[k],B[k],h) for k in A}
-CAP=dict(h1='STAI CORRENDO *MALE*@3',b2='SE LA CADENZA@3|È *TROPPO BASSA*@3|IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E LE *ARTICOLAZIONI*@3|SI *SOVRACCARICANO*@2',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3',b4='*MENO CARICO*@2|*GINOCCHIA*@1|*POLPACCI*@1|E *TENDINI*@2|*RINGRAZIANO*@1',b5='*DIMINUISCE* ANCHE@2|IL *RAPPORTO VERTICALE*@3|E LA CORSA@3|PUÒ DIVENTARE@2|*PIÙ EFFICIENTE*@2',x1='*MANDALO*@1|A CHI *SBAGLIA*@3|LA *CADENZA*@2')
+CAP=dict(h1='STAI CORRENDO *MALE*@3',b2='SE LA CADENZA@3|È *TROPPO BASSA*@3|IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E LE *ARTICOLAZIONI*@3|SI *SOVRACCARICANO*@2',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3',b4='*GINOCCHIA*@1|*POLPACCI*@1|E *TENDINI*@2|*RINGRAZIANO*@1',b5='*DIMINUISCE* ANCHE@2|IL *RAPPORTO VERTICALE*@3|E LA CORSA@3|PUÒ DIVENTARE@2|*PIÙ EFFICIENTE*@2',x1='*MANDALO*@1|A CHI *SBAGLIA*@3|LA *CADENZA*@2')
 CA2=[]
 for k,s in CAP.items():
     i=0
@@ -135,7 +136,7 @@ def frame2(t):
         if t>=CA2[0][0]-.06:
             gi=k in('b3','b4','b5'); parti=[(p,(CI if gi or k=='x1' and s.startswith('*M') else PK) if i%2 else BI) for i,p in enumerate(s.split('*')) if p]; n=104; L=sum(font(n).getlength(p) for p,_ in parti)/K; n=min(n,n*930/L); testo(f,parti,540,345,n,a=cl(e*12+.2)*(1-z),sc=.86+.14*ez(e*7),bordo=11)
         logo(f,990,240,190,destra=True,al=1-z)
-    if h>.5: testo(f,[('Lenhart 2014: +10% di cadenza, -14% di carico sulla rotula',BI)],480,1672,27,bordo=4,a=mo((t-w('b4',0))/.2)*h**8)
+    if h>.5: testo(f,[('Lenhart 2014: +10% di cadenza, -14% di carico sulla rotula',BI)],480,1672,27,bordo=4,a=mo((t-RIGHE)/.2)*h**8)
     e=t-S3[1]+.12
     if e>0:
         s=el(e); b=1+.03*math.exp(-((uB(t)*2)%1)*5); logo(f,540,1462,400,max(.05,s)); alone(f,540,1580,190,RO,.35); pill(f,540,1580,740*s*b,150*s*b,RO,1,BI); testo(f,[('BETA GRATUITA',BI)],540,1575,70,sc=max(.1,s*b),bordo=0); testo(f,[('LINK IN BIO',BI)],540,1698,60,a=mo((t-w('f2',5)+.05)/.2),bordo=8)

@@ -4,7 +4,7 @@ J=json.load(open('cad/tempi2.json')); T,W,F=J['T'],J['W'],J['FINE']; g=lambda k:
 A0=.35; uA=lambda t:A0+t*164/120
 su=lambda u:math.ceil(u*2-1e-6)/2                       # il primo appoggio da qui in poi
 tA=lambda u:(u-A0)*120/164
-kB=tA(su(uA(w('b3',6)-1.02)))                           # comincia il 180, su un appoggio del 164, dentro il silenzio
+kB=tA(su(uA(T['b3'][1]+.02)))                           # comincia il 180, su un appoggio del 164, dentro il silenzio
 uB=lambda t:uA(kB)+(t-kB)*180/120; tB=lambda u:kB+(u-uA(kB))*120/180
 S1=w('b3',3)-.05,kB-.05                                # lo schermo si divide mentre dice «aumenta la cadenza»
 S2=g('x1')-.50,g('x1')+.10                             # si richiude su chi sbaglia

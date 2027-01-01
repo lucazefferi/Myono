@@ -18,12 +18,13 @@ def buco(x,prima=.45,dopo=.06): a,b=int((x-prima)*SR),int((x+dopo)*SR); m=np.con
 tg=[0]+[buco(p[3][0],.22 if p[0]=='b4' else .45) for p in P[1:]]+[len(z)]
 for n,(k,t,j,w) in enumerate(P):
     a,b=tg[n],tg[n+1]; q=a+np.flatnonzero(e[a:b]>so); a0=a if k=='b4' else max(a,q[0]-int(.03*SR)); b0=b if k=='b3' else min(b,q[-1]+int(.09*SR)); y=z[a0:b0]; w=[v-a0/SR for v in w]
-    if k=='b3':         # respiro davanti a «passi»: e' li' che il ritmo passa a 180
-        c=buco(P[n][3][6],.3)-a0; r=int(.01*SR); u,v=y[:c].copy(),y[c:].copy(); u[-r:]*=np.linspace(1,0,r); v[:r]*=np.linspace(0,1,r); y=np.r_[u,np.zeros(int(1.2*SR)),v]; w=[x if i<6 else x+1.2 for i,x in enumerate(w)]
+    if k=='b3':         # ci si ferma a «cadenza»: li' il ritmo passa a 180
+        c=buco(P[n][3][6],.3)-a0; y=y[:c]; y=y[:np.flatnonzero(inv(y)>so)[-1]+int(.09*SR)]; w=w[:6]; t=' '.join(t.split()[:6])      # passi, contatto e carico non si dicono piu': compaiono insieme a schermo, e il reel si accorcia (Davide)
     scrivi(k,t,y,w)
 # le due frasi nuove: finche' Davide non ordina il doppiaggio le legge una voce locale gratuita (Kokoro). Con DOPPIA=si le fa Giulio, e costa crediti
-L2=[('b4','Meno carico: ginocchia, polpacci e tendini ringraziano.'),('b5','Diminuisce anche il rapporto verticale, e la corsa può diventare più efficiente.')]
+L2=[('b4','Ginocchia, polpacci e tendini ringraziano.'),('b5','Diminuisce anche il rapporto verticale, e la corsa può diventare più efficiente.')]
 if os.environ.get('DOPPIA')=='si':
+    t='Se la cadenza è troppo bassa, il piede resta più tempo a terra, e le articolazioni si sovraccaricano.'; f,T,cr=di("[direct, confident, matter-of-fact, firm] "+t,'cadenza-b2'); print('b2, crediti',cr); z=audio(f); z*=rif/rm(z); e=inv(z); q=np.flatnonzero(e>e.max()*.022); a0=max(0,q[0]-int(.03*SR)); s=''.join(T['c']); scrivi('b2',t,z[a0:q[-1]+int(.09*SR)],[v-a0/SR for v in parole(s,T,t,s.index(t))])
     f,T,cr=di("[direct, confident, matter-of-fact, firm] "+' '.join(t for _,t in L2),'cadenza-articolazioni'); print('nuove, crediti',cr); z=audio(f); z*=rif/rm(z); e=inv(z); so=e.max()*.022; s=''.join(T['c']); j4,j5=[s.index(t) for _,t in L2]; w4,w5=parole(s,T,L2[0][1],j4),parole(s,T,L2[1][1],j5); c=buco(w5[0])
     for k,t,w,a,b in (('b4',L2[0][1],w4,0,c),('b5',L2[1][1],w5,c,len(z))): q=a+np.flatnonzero(e[a:b]>so); a0=max(a,q[0]-int(.03*SR)); scrivi(k,t,z[a0:min(b,q[-1]+int(.09*SR))],[v-a0/SR for v in w])
 else:
@@ -38,6 +39,6 @@ else:
     g=wave.open(Q+'voci/b2.wav'); y=np.frombuffer(g.readframes(g.getnframes()),np.int16)/32768; g.close(); e=inv(y); x=W['b2'][13]; i0=int((x-.3)*SR); i1=int((x+.05)*SR); c=i0+int(np.argmin(np.convolve(e[i0:i1],np.ones(960)/960,'same')[960:-960]))+960; p='e le articolazioni si sovraccaricano.'; z2=ko(p); z2=z2*rif/rm(z2); l=[len(v)+1.5 for v in p.split()]; y1=y[:c].copy(); y1[-600:]*=np.linspace(1,0,600); n=c+int(.10*SR)
     scrivi('b2',' '.join(D['b2']['testo'].split()[:13])+' '+p,np.r_[y1,np.zeros(int(.10*SR)),z2],W['b2'][:13]+[(n+len(z2)*sum(l[:i])/sum(l))/SR for i in range(len(l))])
     print('voce provvisoria, 0 crediti')
-PR=dict(h1=.30,b2=.38,b3=.40,b4=.08,b5=.45,x1=.75,f2=.45); t=0; Z={}
+PR=dict(h1=.30,b2=.38,b3=.40,b4=1.05,b5=.35,x1=.75,f2=.45); t=0; Z={}
 for k in PR: a=round(t+PR[k],3); t=round(a+D[k]['dur'],3); Z[k]=[a,t]
 json.dump(dict(T=Z,W={k:[round(Z[k][0]+v,3) for v in W[k]] for k in Z},P={k:D[k]['testo'].split() for k in Z},FINE=round(t+1.3,2)),open(Q+'tempi2.json','w'),ensure_ascii=False,indent=0); print(Z,'FINE',t+1.3)
