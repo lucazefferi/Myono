@@ -82,19 +82,43 @@ class DailyCheckInTrendViewTest {
         var whole = DailyCheckInTrendView.of(7, end, everyDay(end, 36)).series().get(0);
         assertThat(whole.checkUps().band()).as("la fascia del primo giorno conosce i sei prima").isNotEqualTo(week.checkUps().band());
         assertThat(week.checkUps().dots()).hasSize(7);
-        assertThat(tops(whole.checkUps().band(), 7)).as("«L'area deve essere ondulata anche in alto»: il bordo sale e scende con la linea")
-                .isGreaterThan(20);
     }
 
-    /** How far the upper edge of a band goes up and down, over its first {@code points} points. */
-    private static double tops(String band, int points) {
+    @Test
+    @DisplayName("a 7 giorni la fascia e' ondulata anche in alto, e non copia la linea")
+    void theBandOfSevenDaysHasItsOwnShape() {
+        LocalDate end = LocalDate.of(2026, 11, 22);
+        // The same seven votes twice: every seven days have the same mean and the same spread, and the band never meets the scale's end.
+        int[] votes = {2, 3, 3, 3, 2, 2, 2};
+        var rows = new java.util.ArrayList<DailyCheckInView>();
+        for (int i = 0; i < 14; i++) {
+            rows.add(checkUp(end.minusDays(13L - i), votes[i % 7], 3, 2, 2, 4, Set.of()));
+        }
+
+        var sleep = DailyCheckInTrendView.of(7, end, rows).series().get(0);
+        List<Double> top = tops(sleep.checkUps().band(), 7);
+        List<Double> gaps = new java.util.ArrayList<>();
+        for (int i = 0; i < votes.length; i++) {
+            gaps.add(Double.parseDouble(sleep.points().get(i).y()) - top.get(i));
+        }
+
+        assertThat(range(top)).as("Davide: «Area deve esser ondulata anche in alto»").isGreaterThan(5);
+        assertThat(range(gaps)).as("e poi: «Non deve copiarla uguale»").isGreaterThan(5);
+    }
+
+    private static double range(List<Double> numbers) {
+        return java.util.Collections.max(numbers) - java.util.Collections.min(numbers);
+    }
+
+    /** The height of the upper edge of a band at each of its first {@code points} points. */
+    private static List<Double> tops(String band, int points) {
         List<Double> ys = new java.util.ArrayList<>();
         String[] arcs = band.substring(2, band.indexOf(" L ")).split(" C ");
         for (int i = 0; i < points; i++) {
             String[] numbers = arcs[i].trim().split("[ ,]+");
             ys.add(Double.parseDouble(numbers[numbers.length - 1]));
         }
-        return java.util.Collections.max(ys) - java.util.Collections.min(ys);
+        return ys;
     }
 
     @Test

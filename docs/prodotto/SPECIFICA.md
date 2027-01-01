@@ -1965,7 +1965,7 @@ informativo senza vendor lock-in.
 > Sostituisce la schermata «Quale gara?» della v4.918, che resta l'elenco per chi ha già una gara in calendario.
 > **[v4.956] (2027-01-01)** **«Stanchezza generale» nell'andamento del check-up ha due linee**: i voti dell'atleta e la stanchezza stimata da Myono
 > ogni mattina alle 8 da allenamenti, recupero, sonno e passi, sulla stessa scala da 1 a 5 (`FatigueEstimate`, `docs/DECISIONI.md` 2027-01-01 (10)).
-> Tutti i grafici del check-up hanno la fascia anche a 7 giorni: segue la linea dei singoli giorni, larga quanto cambiano i valori nei 7 giorni.
+> Tutti i grafici del check-up hanno la fascia anche a 7 giorni: sta a metà fra ogni giorno e la media con i due accanto, larga quanto cambiano quei giorni.
 >
 > **[v4.955] (2027-01-01)** **Finite le settimane di un piano**, la carta «Imposta il tuo piano» della Home diventa «12 settimane finite» e porta a
 > `/piani/finito/{id}`: allenamenti fatti, progressi, e «Prepara le schede nuove», che propone il piano dopo dalle risposte di quello finito.
