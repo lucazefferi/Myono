@@ -2,9 +2,14 @@ package app.myono.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.myono.dto.CalorieBalanceTrend;
+import app.myono.dto.PhoneHistoryView.Range;
+import app.myono.dto.PhoneHistoryView.Unit;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +39,36 @@ class TheFoodDetailsFoldOnTheHomeTest {
                 .doesNotContain("id=\"pasti\"");
         String diet = BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model());
         assertThat(diet).doesNotContain("nutrition-details").doesNotContain("nutrition-fold").contains("id=\"pasti\"");
+    }
+
+    /**
+     * 01/01: the two tiles that took the place of the two rows. The bars are asked when the fold opens, so the home reads nothing
+     * more for a fold most visits leave closed ({@code TheHomeCountsItsQueriesIT}), and until they come the tile says yesterday.
+     */
+    @Test
+    @DisplayName("«Storico» e «Obiettivi» sono due tessere, e le barre si chiedono solo quando la piega si apre")
+    void theTwoTiles() throws Exception {
+        String fold = TemplatePages.element(new HomePages().render(Map.of()), "<details class=\"nutrition-fold\"");
+        String tiles = TemplatePages.element(fold, "<div class=\"food-tiles\"");
+
+        assertThat(tiles).contains("hx-get=\"/diet/storico/anteprima\"").contains("hx-trigger=\"intersect once\"")
+                .contains("food-tile-waits").doesNotContain("balance-bar");
+        assertThat(tiles.split("class=\"condition-dial-lit\"", -1)).as("un anello per macro").hasSize(4);
+    }
+
+    @Test
+    @DisplayName("la tessera «Storico» dice la media dei giorni finiti, e senza nessuno lo dice")
+    void thePeek() {
+        LocalDate today = LocalDate.of(2027, 1, 1);
+        var days = new CalorieBalanceTrend(Range.WEEK, Unit.DAY, today.minusDays(6), today, today,
+                List.of(new CalorieBalanceTrend.Point(today.minusDays(1), 1, 1890, 2060, 1),
+                        new CalorieBalanceTrend.Point(today, 1, 300, 2060, 1)));
+
+        assertThat(TemplatePages.view("fragments/nutrition-card :: historyPeek", Map.of("nutritionBalanceTrend", days)))
+                .contains("−170").contains("kcal in media").containsOnlyOnce("balance-bar is-deficit");
+        assertThat(TemplatePages.view("fragments/nutrition-card :: historyPeek",
+                Map.of("nutritionBalanceTrend", CalorieBalanceTrend.empty(Range.WEEK, today))))
+                .contains("Nessun giorno finito").doesNotContain("<svg");
     }
 
     @Test

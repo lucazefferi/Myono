@@ -9458,8 +9458,7 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .nutrition-explain > summary::before { content: ""; position: absolute; inset: -12px 0; }
 
 /* ---------- the athlete's own ceilings, in their sheet ---------- */
-.macro-edit-form input { margin-bottom: 8px; }
-.macro-edit-hint { margin: 4px 0 16px; font-size: 12.5px; line-height: 1.5; }
+.macro-edit-hint { margin: 0; font-size: 13px; line-height: 1.4; }
 
 /*
   ---------- le colonne dei grafici crescono dal basso ----------
@@ -9684,48 +9683,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
    file viene scelto, e la toglie quando viene levato; senza script il segnaposto resta quello che
    era e il modulo funziona come prima. */
 .meal-form textarea.has-photo::placeholder { color: var(--ink); opacity: 1; }
-/* La textarea della correzione, nel suo foglio: una frase con due alimenti e i loro grammi. */
-.meal-edit-form textarea {
-  width: 100%;
-  resize: vertical;
-  min-height: 88px;
-  font: inherit;
-  line-height: 1.4;
-}
-.meal-edit-hint { margin: 4px 0 0; font-size: 12px; }
-/* Gli alimenti di un pasto nel suo foglio (03/11, mock B): un elenco puntato sopra a «Che cosa era». Il nome con la
-   quantita' nel corpo e nell'inchiostro, che va a capo (e' il contenuto, e il foglio e' l'unico posto che lo mostra);
-   sotto le cifre di quell'alimento con la voce delle righe piccole (`.record-sub`): condensato maiuscolo, grigio. Il
-   totale chiude l'elenco su un filo, nel corpo. Niente grassetto: non e' un titolo. */
-.meal-items-h { margin: 0 0 8px; }
-.meal-items {
-  margin: 0 0 8px;
-  padding-left: 16px;
-  list-style: disc;
-  color: var(--ink);
-}
-.meal-items > li { margin: 0 0 8px; line-height: 1.35; }
-.meal-items > li::marker { color: var(--mut2); }
-.meal-item-what { display: block; overflow-wrap: anywhere; }
-.meal-item-figures {
-  display: block;
-  margin-top: 4px;
-  font-family: var(--cond);
-  font-size: 11.5px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--mut2);
-  font-variant-numeric: tabular-nums;
-}
-.meal-items-total {
-  margin: 0 0 16px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line-soft);
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-
 /* ---------- the week behind, in its sheet ---------- */
 .nutrition-history-list { list-style: none; margin: 4px 0 0; padding: 0; }
 .nutrition-history-row {
@@ -14339,7 +14296,8 @@ h3.session-exercise-name {
    sono quelle della pagina del telefono (.phone-ranges); le curve prendono i loro colori (--macro, come le barre e le cifre
    dell'elenco, scuriti nel chiaro con --macro-shade), e le calorie qui sono l'arancione delle calorie del telefono
    (--phone-line di .is-calorie, «Calorie linea grafici arancione»), non l'accento: nello stesso grafico dei macro l'accento
-   si confonderebbe con una quinta serie. Niente obiettivi: quelli di oggi non sono quelli di un mese fa. */
+   si confonderebbe con una quinta serie. Niente obiettivi nel grafico: quelli di oggi non sono
+   quelli di un mese fa (accanto alle medie ci sono dal 01/01, e il titolo dice «di oggi»). */
 .nutrition-trend .phone-trend-top { margin: 0 0 16px; }
 .nutrition-trend .trend-head { margin: 0; }
 .macro-history .macro-kcal { --macro: #ff8a1c; }
@@ -14411,27 +14369,22 @@ h3.session-exercise-name {
 .trend-tiles .v { font-size: 22px; font-weight: 400; }
 .trend-tiles .v small { margin-left: 4px; font-family: var(--cond); font-size: 13px; color: var(--mut); }
 .trend-tiles .w { font-family: var(--cond); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut2); }
-/* «DEFICIT E SURPLUS» IN CIMA ALLO STORICO (01/12, il mock approvato). Il surplus nel colore del troppo, il deficit nel
-   colore di dettaglio, come la riga sotto la barra del box; l'obiettivo una linea grigia tratteggiata a gradini. Il campo fra
-   la linea e l'obiettivo e' leggero, perche' la linea si legge sopra di lui. Le pastiglie del periodo stanno nella sua testata e
-   valgono per tutto il foglio. */
-.balance-trend { margin: 0 0 24px; padding: 0 0 16px; border-bottom: 1px solid var(--line-soft); }
-.balance-trend-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
-.balance-trend-h { margin: 0; font-family: var(--cond); font-size: 12px; font-weight: 400; letter-spacing: 1.2px;
-  text-transform: uppercase; color: var(--mut); }
-.balance-tiles .v.is-deficit { color: var(--accent-2-text); }
-.balance-tiles .v.is-surplus { color: var(--over); }
-.balance-legend li.is-surplus::before { background: var(--over); }
-.balance-legend li.is-deficit::before { background: var(--accent-2); }
-.balance-legend li.is-target::before { width: 12px; height: 2px; border-radius: 0; background: var(--mut2); }
-.balance-area { stroke: none; }
-.balance-area.is-surplus { fill: color-mix(in srgb, var(--over) 28%, transparent); }
-.balance-area.is-deficit { fill: color-mix(in srgb, var(--accent-2) 28%, transparent); }
-.balance-target { fill: none; stroke: var(--mut2); stroke-width: 1.5; stroke-dasharray: 4 3; }
-.balance-target-label { font-family: var(--cond); font-size: 9px; letter-spacing: .3px; fill: var(--mut2); }
-.balance-dot.is-surplus { stroke: var(--over); }
-.balance-dot.is-deficit { stroke: var(--accent-2); }
-.balance-dot.is-today { fill: var(--ink); stroke: var(--accent); }
+/* «DEFICIT E SURPLUS» IN CIMA ALLO STORICO (01/12; a barre dal 01/01). Sopra la riga, nel colore del troppo, quanto si è mangiato
+   in più di quello che quel giorno si poteva; sotto, nel colore di dettaglio, quanto in meno. Le pastiglie del periodo stanno in
+   cima e valgono per tutto il foglio. */
+.balance-trend { display: grid; gap: 16px; }
+.balance-trend-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.balance-trend-h { margin: 0; font-size: 14px; font-weight: 400; color: var(--mut); }
+.balance-average { margin: 0; font-size: 14px; color: var(--mut); }
+.balance-average > b { font-weight: 400; }
+.balance-average .is-deficit, .balance-figure.is-deficit { color: var(--accent-2-text); fill: var(--accent-2-text); }
+.balance-average .is-surplus, .balance-figure.is-surplus { color: var(--over); fill: var(--over); }
+.balance-zero { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); }
+.balance-bar { fill: none; stroke-dasharray: 3.4 2.6; }
+.balance-bar.is-surplus { stroke: var(--over); }
+.balance-bar.is-deficit { stroke: var(--accent-2); }
+.balance-figure { font-size: 10px; }
+.balance-today { fill: #0b1020; stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-dasharray: 3 3; }
 .balance-chart .trend-grid-label.is-today { fill: var(--ink); }
 .trend-rows-h { margin: 24px 0 0; font-size: 17px; }
 .trend-rows-sub { font-size: 13px; font-weight: 400; color: var(--mut); }
@@ -25157,3 +25110,341 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .inside-line { margin: auto 0 16px; padding-top: 24px; font-size: 16px; line-height: 24px; color: var(--ink-2); }
 .inside-go { display: flex; align-items: center; justify-content: center; min-height: 56px; }
 .inside-go + .inside-go { margin-top: 8px; }
+
+/* ---------- THE SHEETS OF THE FOOD, A COCKPIT (01/01, the mock Davide approved) ----------
+   «Dobbiamo ridisegnare graficamente più bello, elegante, stile mobile e stile cockpit scientifico futuristico»: the correction
+   of a meal, the targets, the history and the meal written on /diet, with the instruments of the condition sheet, and the two
+   tiles and the rows inside «Dettagli alimentazione». One material for all of them: `--ck-…` is Vetro's, Bento has its own. */
+:root {
+  --ck-face: linear-gradient(180deg, rgb(8 10 22 / .5), rgb(8 10 22 / .3));
+  --ck-edge: rgb(255 255 255 / .11);
+  --ck-stage: 24px;
+  --ck-row: 20px;
+  --ck-round: rgb(8 10 22 / .45);
+  --ck-round-edge: rgb(255 255 255 / .18);
+  --ck-round-r: 999px;
+}
+:root[data-style="bento"] {
+  --ck-face: color-mix(in srgb, var(--panel) 72%, #050a16);
+  --ck-edge: color-mix(in srgb, var(--ink) 15%, var(--panel));
+  --ck-stage: 16px;
+  --ck-row: 16px;
+  --ck-round: color-mix(in srgb, var(--ink) 7%, var(--panel));
+  --ck-round-edge: color-mix(in srgb, var(--ink) 20%, var(--panel));
+  --ck-round-r: 14px;
+}
+:root:not([data-style="bento"]) .checkin-form.cockpit {
+  background:
+    radial-gradient(90% 46% at 100% 8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 72%),
+    radial-gradient(90% 46% at 0% 58%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 72%),
+    linear-gradient(180deg, #12152c, #090d1b);
+}
+.cockpit > .checkin-dialog-head { padding: 24px 16px 16px; border-bottom-color: rgb(255 255 255 / .09); background: none; }
+.cockpit > .checkin-dialog-head h2:focus { outline: none; }
+.cockpit > .record-sheet-body { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+.cockpit > .record-sheet-body > * { flex: none; margin-block: 0; }
+.cockpit > .record-sheet-body > [id$="-error"]:not(:has(*)) { display: none; }
+.cockpit > .checkin-save-row { padding: 8px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 0; background: none; }
+.cockpit-h {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.cockpit > .record-sheet-body > .cockpit-h { margin: 8px 0 -8px; }
+.cockpit-stage,
+.goal-row,
+.meal-items > li,
+.cockpit-console,
+.food-tile,
+.cockpit .record-tile.body-row {
+  border: 1px solid var(--ck-edge);
+  border-radius: var(--ck-row);
+  background: var(--ck-face);
+  box-shadow: none;
+}
+.cockpit-stage { position: relative; margin: 0; padding: 16px; border-radius: var(--ck-stage); list-style: none; }
+.cockpit small, .food-tile small { margin-left: 4px; font-size: 13px; font-weight: 400; color: var(--mut); }
+
+/* The dial of the food, and its figure in the middle. */
+.cockpit-dial { --dial: 156px; position: relative; flex: none; display: grid; place-items: center; width: var(--dial); height: var(--dial); }
+.cockpit-ring { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.cockpit-ring circle { fill: none; transform: rotate(-90deg); transform-origin: 62px 62px; }
+.cockpit-ring-track, .cockpit-ring-arc { stroke-width: 9; }
+.cockpit-ring-track { stroke: rgb(255 255 255 / .16); }
+.cockpit-ring-arc { stroke: var(--macro); }
+.cockpit .cockpit-ring-hub { fill: rgb(8 10 22 / .55); stroke: rgb(255 255 255 / .12); }
+.cockpit-dial-in { position: relative; display: grid; justify-items: center; margin: 0; }
+.cockpit-dial-in > b, .cockpit .goal-kcal input { font-size: 40px; font-weight: 400; line-height: 44px; font-variant-numeric: tabular-nums; }
+.cockpit-unit { font-size: 13px; line-height: 16px; color: var(--mut); }
+.cockpit button.cockpit-round {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ck-round-edge);
+  border-radius: var(--ck-round-r);
+  background: var(--ck-round);
+  box-shadow: none;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+  touch-action: manipulation;
+}
+.cockpit button.cockpit-round:active { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+@media (scripting: none) { .cockpit button.cockpit-round { display: none; } }
+/* One bar of ticks: how much of the day. */
+.tick-bar { display: block; width: 100%; height: 5px; }
+.tick-bar path { fill: none; stroke-width: 5; stroke-dasharray: 3 3; }
+.tick-bar-track { stroke: rgb(255 255 255 / .16); }
+.tick-bar-lit { stroke: var(--macro); }
+
+/* «Correggi il pasto». */
+.meal-dial { display: grid; grid-template-columns: auto 32px minmax(0, 1fr); align-items: center; padding: 24px 16px 24px 8px; }
+.cockpit-leads { display: block; width: 32px; height: 156px; margin-left: -16px; }
+.cockpit-leads path { fill: none; stroke: rgb(255 255 255 / .34); }
+.cockpit-leads circle { fill: #0b1020; stroke: var(--ink); stroke-width: 1.2; }
+.meal-reads { display: grid; gap: 16px; margin: 0 0 0 -8px; padding: 0; list-style: none; }
+.meal-reads > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; row-gap: 4px; }
+.meal-read-name { font-size: 12px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+.meal-read-figure { font-size: 18px; line-height: 20px; color: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
+.meal-reads .tick-bar, .meal-read-share { grid-column: 1 / -1; }
+.meal-read-share { font-size: 12px; line-height: 16px; color: var(--mut); }
+.meal-items { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.meal-items > li { display: grid; gap: 8px; padding: 16px; }
+.meal-item-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.meal-item-what { min-width: 0; line-height: 20px; overflow-wrap: anywhere; }
+.meal-item-much {
+  flex: 0 1 auto;
+  max-width: 55%;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent-2) 50%, transparent);
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 16px;
+  color: var(--accent-2-text);
+}
+.meal-item-split { flex: 1 1 0; display: block; min-width: 0; height: 5px; border-radius: 3px; }
+.meal-item-split rect { fill: var(--macro); }
+.meal-item-split .is-track { fill: rgb(255 255 255 / .16); }
+.meal-item-kcal { flex: none; font-size: 20px; line-height: 24px; white-space: nowrap; }
+.meal-item-figures { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; line-height: 16px; color: var(--mut); }
+.meal-item-figures > span { display: inline-flex; align-items: center; gap: 8px; }
+.meal-item-figures > span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--macro); }
+
+/* The console: words, a line that says what happens to them, and the microphone. */
+.cockpit .cockpit-console {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 16px 8px 8px 16px;
+}
+.cockpit-console:focus-within { border-color: var(--accent-line); }
+.cockpit .cockpit-console textarea {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 72px;
+  max-height: 168px;
+  margin: 0;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-size: 17px;
+  line-height: 24px;
+  resize: none;
+  field-sizing: content;
+}
+.meal-edit-hint, .cockpit .meal-help { min-height: 44px; margin: 0; align-content: center; font-size: 13px; line-height: 16px; color: var(--mut); }
+.cockpit .cockpit-console button.meal-mic {
+  order: 1;
+  position: relative;
+  right: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ck-round-edge);
+  border-radius: var(--ck-round-r);
+  background: var(--ck-round);
+  box-shadow: none;
+  color: var(--accent-text);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.cockpit .cockpit-console button.meal-mic[hidden] { display: none; }
+.cockpit .cockpit-console button.meal-mic.is-listening { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.cockpit .meal-mic .ico { display: block; width: 20px; height: 20px; }
+
+/* «Imposta i miei obiettivi»: every figure is a box to type in, without its frame. */
+.goal-kcal { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.goal-kcal .cockpit-dial { --dial: 176px; }
+.cockpit :is(.goal-kcal, .goal-figure) input {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  color: var(--ink);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.cockpit :is(.goal-kcal, .goal-figure) input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.cockpit :is(.goal-kcal, .goal-figure) input::placeholder { color: var(--ink); opacity: 1; }
+.cockpit :is(.goal-kcal, .goal-figure) input:focus { outline: 2px solid var(--accent-line); }
+.cockpit .goal-kcal input { width: 112px; min-height: 48px; }
+.goal-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.goal-row { display: flex; align-items: center; gap: 8px; padding: 8px; }
+.goal-row, .food-tile-rings > svg, .macro-averages > li { --said: var(--macro); }
+.goal-row .condition-dial .ico { --ico-tint: var(--macro); color: var(--macro); }
+.cockpit .goal-name { flex: 1 1 0; min-width: 0; margin: 0; font-size: 16px; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.cockpit .goal-name > * { display: block; margin: 0; }
+.cockpit .goal-name > small { margin-top: 4px; line-height: 16px; }
+.goal-figure { flex: none; display: flex; align-items: baseline; justify-content: center; gap: 4px; width: 60px; }
+.cockpit .goal-figure input { width: 44px; min-height: 44px; font-size: 20px; }
+@supports (field-sizing: content) { .cockpit .goal-figure input { field-sizing: content; width: auto; min-width: 16px; } }
+.cockpit .goal-figure > small { margin-left: 0; }
+.goal-says { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 14px; line-height: 20px; }
+.goal-says[hidden] { display: none; }
+.goal-says::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.goal-says.is-apart::before { background: var(--over); }
+.cockpit .record-tile.body-row { margin: 0; }
+.cockpit .body-row .record-sub { font-family: var(--sans); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--mut); }
+
+/* A choice among few, in one pill: the period of the history, the day of a meal. */
+.cockpit .phone-ranges.cockpit-seg, .cockpit .meal-past-pills {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--ck-round-edge);
+  border-radius: var(--ck-round-r);
+  background: var(--ck-round);
+}
+.cockpit .cockpit-seg > .phone-range, .cockpit .meal-past-pills > .programme-pill {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--ck-round-r);
+  background: none;
+  box-shadow: none;
+  font-family: var(--sans);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--mut);
+}
+.cockpit .cockpit-seg > .phone-range { flex-basis: 0; }
+.cockpit .cockpit-seg > .phone-range[aria-current="page"], .cockpit .meal-past-pills > .programme-pill:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--ink);
+}
+
+/* «Storico alimentazione». */
+.cockpit .nutrition-trend { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.nutrition-trend > .cockpit-h { margin: 8px 0 -8px; letter-spacing: .06em; }
+.balance-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 16px 8px; }
+.balance-tiles > li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.balance-dial { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; font-size: 14px; }
+.balance-dial > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.balance-dial > span { position: relative; }
+.balance-words { min-width: 0; font-size: 15px; line-height: 20px; }
+.cockpit .balance-words > small { display: block; margin: 4px 0 0; font-size: 12px; line-height: 16px; }
+.macro-averages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 16px 8px; text-align: center; }
+.macro-averages > li { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.macro-average-name { margin-top: 4px; font-size: 12px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); }
+.macro-average-figure { font-size: 18px; line-height: 24px; white-space: nowrap; }
+
+/* «Registra un pasto», the sheet of /diet: the camera is a viewfinder. */
+.cockpit .meal-row-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.cockpit label.meal-photo.is-scan {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: auto;
+  height: auto;
+  padding: 24px;
+  border: 1px solid var(--ck-edge);
+  border-radius: var(--ck-stage);
+  background: var(--ck-face);
+  box-shadow: none;
+  text-align: center;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.is-scan > svg { grid-area: 1 / 1; align-self: center; }
+.is-scan > .meal-scan-ring { --said: var(--accent); width: 72px; height: 72px; }
+.meal-scan-what { margin-top: 8px; font-size: 17px; font-weight: 400; line-height: 24px; color: var(--ink); }
+.cockpit .meal-scan-how { margin: 0; line-height: 16px; }
+.meal-scan-corner { position: absolute; width: 24px; height: 24px; border: 2px solid var(--accent-2); }
+.meal-scan-corner.is-tl { top: 16px; left: 16px; border-right: 0; border-bottom: 0; border-radius: 8px 0 0; }
+.meal-scan-corner.is-tr { top: 16px; right: 16px; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
+.meal-scan-corner.is-bl { bottom: 16px; left: 16px; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; }
+.meal-scan-corner.is-br { right: 16px; bottom: 16px; border-left: 0; border-top: 0; border-radius: 0 0 8px; }
+.cockpit .meal-past { display: grid; gap: 8px; }
+.cockpit .meal-past-choice { margin: 0; }
+.cockpit .meal-past:has(input[value="today"]:checked) .meal-past-says { display: none; }
+@media (scripting: enabled) { .cockpit label.meal-past-today { display: inline-flex; } }
+
+/* ---------- inside «Dettagli alimentazione» ----------
+   A meal is an instrument: how much of what can be eaten today it took. Its name has three lines, because it is what was eaten. */
+.meal-card .record-tile.meal-row { margin: 0; border: 1px solid var(--ck-edge); border-radius: var(--ck-row); background: var(--ck-face); box-shadow: none; }
+.meal-card .meal-list { display: grid; gap: 8px; }
+.meal-card .meal-row > .record-open { padding: 8px 0 8px 8px; }
+.meal-card .meal-row .record-what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; font-size: 16px; line-height: 20px; }
+.meal-card .meal-row .record-sub { font-family: var(--sans); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--mut); }
+/* The hour and the share, on two lines where they do not fit: each dot stands in the gap before its word, and the one that would
+   open a line falls outside and is cut. */
+.meal-card .meal-row .record-sub { height: auto; column-gap: 16px; }
+.meal-card .meal-row .record-sub > :not(.sr-only) { margin-left: -16px; padding-left: 16px; position: relative; }
+.meal-card .meal-row .meal-source::before { content: "\00b7"; position: absolute; left: 6px; }
+.nutrition-fold .meal-card { margin: 0; }
+.food-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.food-tile { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px; color: var(--ink); text-decoration: none; }
+.food-tile:only-child { grid-column: 1 / -1; }
+.food-tile-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 72px; }
+.food-tile-rings { display: flex; gap: 4px; }
+.food-tile-rings > svg { flex: 0 1 40px; width: 40px; height: 40px; min-width: 0; }
+.balance-peek { display: block; width: 100%; height: 40px; }
+.food-tile-figure { font-size: 22px; line-height: 24px; }
+.food-tile .food-tile-figure > small { display: block; margin: 4px 0 0; line-height: 16px; }
+.food-tile-waits { font-size: 14px; line-height: 20px; color: var(--mut); }
+
+@media (max-width: 380px) {
+  .meal-dial .cockpit-dial { --dial: 132px; }
+  .cockpit-leads { height: 132px; }
+  .goal-kcal .cockpit-dial { --dial: 164px; }
+  .goal-row { gap: 4px; }
+  .goal-row .condition-dial { width: 44px; height: 44px; }
+  .goal-row .condition-dial-ring { width: 44px; height: 44px; }
+  .balance-dial { width: 56px; height: 56px; }
+}

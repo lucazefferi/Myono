@@ -40,7 +40,8 @@ class TheFoodPageTakesAFingerTest {
         for (Cascade.Context where : List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
             List<Cascade.El> tile = row("li.record-tile.meal-row");
             assertThat(Cascade.px(css.winner(tile, "padding-top", where))).isZero();
-            assertThat(Cascade.px(css.winner(with(tile, "a.record-open"), "padding-top", where))).isEqualTo(16);
+            assertThat(Cascade.px(css.winner(with(tile, "a.record-open"), "padding-top", where)))
+                    .as("otto sopra e sotto a uno strumento da 52: la riga resta un bersaglio largo (01/01)").isEqualTo(8);
             List<Cascade.El> erase = with(tile, "form.record-erase.meal-erase");
             assertThat(css.winner(erase, "align-self", where).value()).isEqualTo("stretch");
             List<Cascade.El> x = with(erase, "button.rbtn.delete-x.orb-x");

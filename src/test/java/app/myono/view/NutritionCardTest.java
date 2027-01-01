@@ -92,10 +92,9 @@ class NutritionCardTest {
         assertThat(it).as("la chiave se ne va con la frase").doesNotContainKey("nutrition.log.cost");
         assertThat(bundle("/messages.properties")).doesNotContainKey("nutrition.log.cost");
         assertThat(it.getProperty("nutrition.entry.edit.hint"))
-                .as("correcting is no longer free, so the hint has to say what it does and when "
-                        + "it costs nothing")
-                .contains("ricalcolati")
-                .contains("non costa nulla");
+                .as("one line beside the microphone (Davide, 01/01, the approved mock): what happens to the words. That a meal "
+                        + "already logged costs nothing was the second sentence of a paragraph nobody read")
+                .contains("ricalcolo io");
         // Dal 04/11 il «?» dice a cosa serve, non le regole (Luca: «non dobbiamo spiegare all'utente le logiche ma solo a cosa
         // gli serve»): il prezzo della correzione lo dicono le due frasi sopra, dove si spende.
         assertThat(it.getProperty("explain.nutrition.cost"))

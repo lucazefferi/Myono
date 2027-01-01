@@ -25,7 +25,7 @@ import app.myono.util.SmoothPath;
  * <p>Gli stessi periodi della pagina dell'andamento del telefono ({@link Range}, {@link Unit}): S gli ultimi sette giorni
  * uno per uno, M le ultime quattro settimane con la media al giorno di ognuna, All tutto, a settimane o a mesi. Oggi resta
  * fuori: è ancora in corso. <b>Niente obiettivi</b>, come nella tabella di prima: quelli di oggi non sono quelli di un mese
- * fa. Una media conta solo i giorni con pasti.
+ * fa (dal 01/01 la pagina li mette accanto alle medie, e dice «di oggi»). Una media conta solo i giorni con pasti.
  *
  * @param slotFrom il primo giorno dell'asse
  * @param slotTo   l'ultimo punto dell'asse: il giorno, o il primo giorno della settimana o del mese

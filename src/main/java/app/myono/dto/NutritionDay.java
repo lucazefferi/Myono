@@ -19,6 +19,10 @@ import java.util.UUID;
  *                against a figure invented from nothing
  */
 public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) {
+
+    /** How many meals are in view before «e altri N». */
+    private static final int IN_VIEW = 2;
+
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public NutritionDay {
         entries = entries == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(entries));
@@ -52,17 +56,14 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
             return new Entry(id, description, kcal, carbsG, proteinG, fatG, source, reused, loggedAt, found);
         }
 
-        /**
-         * La riga «Totale» sotto l'elenco: la somma degli alimenti, che e' anche il totale del pasto
-         * ({@link MealEstimate#withItems}). Null senza alimenti.
-         */
-        public MealItem itemsTotal() {
-            if (items.isEmpty()) {
-                return null;
-            }
-            return new MealItem(null, null, items.stream().mapToInt(MealItem::kcal).sum(),
-                    items.stream().mapToInt(MealItem::carbsG).sum(), items.stream().mapToInt(MealItem::proteinG).sum(),
-                    items.stream().mapToInt(MealItem::fatG).sum());
+        /** The meal's macros as the parts of its calories: the dial of «Correggi il pasto». */
+        public MacroSplit split() {
+            return MacroSplit.of(proteinG, carbsG, fatG);
+        }
+
+        /** How much of what can be eaten today this meal took: the instrument on its row. */
+        public Bar ofTheDay(Integer allowedKcal) {
+            return Bar.of(kcal, allowedKcal);
         }
     }
 
@@ -89,6 +90,11 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
 
         public boolean exist() {
             return kcal != null;
+        }
+
+        /** The macro targets as the parts of their calories: the dial of the targets' sheet. */
+        public MacroSplit split() {
+            return MacroSplit.of(proteinG, carbsG, fatG);
         }
 
         /** What the three macro targets are worth in kcal, for the warning that names both numbers. */
@@ -124,22 +130,27 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
     /**
      * How many of the day's entries are behind the fold.
      *
-     * <p>The card shows the newest meal and hides the rest, so the control that reveals them has to
+     * <p>The card shows the newest {@value #IN_VIEW} meals and hides the rest, so the control that reveals them has to
      * say how many there are: "e altri 4" is a reason to press it, "espandi" is not. Zero when there
      * is nothing hidden, and the control is not drawn at all.
      */
     public int hiddenEntries() {
-        return Math.max(0, entries.size() - 1);
+        return Math.max(0, entries.size() - IN_VIEW);
     }
 
-    /** The newest entry, which is the one always on screen. */
+    /** The meals always on screen, newest first: two since 01/01, with the redrawn details of the food. */
+    public List<Entry> entriesInView() {
+        return entries.subList(0, Math.min(IN_VIEW, entries.size()));
+    }
+
+    /** The newest entry. */
     public Entry newestEntry() {
         return entries.isEmpty() ? null : entries.get(0);
     }
 
     /** Everything under it, in the same order. */
     public List<Entry> olderEntries() {
-        return entries.size() <= 1 ? List.of() : entries.subList(1, entries.size());
+        return entries.size() <= IN_VIEW ? List.of() : entries.subList(IN_VIEW, entries.size());
     }
 
     public boolean isEmpty() {
@@ -175,6 +186,16 @@ public record NutritionDay(LocalDate day, List<Entry> entries, Targets targets) 
      *                the bar stops at full, the figure written on the tile does not («51%» in the mock)
      */
     public record Bar(int fill, boolean over, int percent) {
+
+        /** How much of a bar of thirty-three ticks is lit, in its drawing's units: six a tick, one at least for what counts. */
+        public int litTicks() {
+            return percent <= 0 ? 0 : Math.max(1, Math.min(33, Math.round(percent * 33 / 100f))) * 6;
+        }
+
+        /** The dashes of a small instrument lit for this share. */
+        public String lit() {
+            return RingTicks.lit(percent / 100.0);
+        }
 
         /** A quantity against its target; empty and never over when there is no target. */
         public static Bar of(Number amount, Integer target) {

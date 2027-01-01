@@ -89,7 +89,7 @@ importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico
 - **Un punto sta al suo giorno**, non accanto al precedente: con le pesate una accanto all'altra cinque giorni vuoti erano uno.
   **L'asse si adatta ai valori del periodo**, e la linea resta una curva che non inventa (`SmoothPath`).
   **Ogni linea è una curva** (Luca, 02/12: *«I grafici devono sempre mantenere andamento tangenziale, tranne deficit che va bene
-  come è ora»*): `SmoothPath`, anche le serie spente; l'eccezione scritta è il grafico «Deficit e surplus», a segmenti. **Più
+  come è ora»*): `SmoothPath`, anche le serie spente; l'eccezione scritta è il grafico «Deficit e surplus», dal 01/01 a barre sopra e sotto la riga dell'obiettivo di ogni giorno. **Più
   serie con la stessa unità o due unità sullo stesso grafico** (lo storico alimentazione, 02/12): due scale sulle stesse righe,
   la seconda a destra, e una serie si sceglie con un bottone che la accende e spegne le altre, grigie e tratteggiate.
 - **Il dito**: appoggiato sul grafico mostra **sopra** il grafico la data e il valore del punto più vicino, con una riga verticale e

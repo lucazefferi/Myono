@@ -50,7 +50,7 @@ class TheNutritionCardWarnsWhenTargetsDisagreeTest {
 
         assertThat(html).contains("nutrition-apart")
                 .contains("Obiettivo 2000 kcal, ma i tuoi macronutrienti ne fanno 2920.");
-        assertThat(html).as("la carta arriva in fondo").contains("macro-edit-form");
+        assertThat(html).as("la carta arriva in fondo").contains("data-macro-goals");
     }
 
     @Test
@@ -58,7 +58,7 @@ class TheNutritionCardWarnsWhenTargetsDisagreeTest {
     void noWarningWhenTheyAgree() throws Exception {
         assertThat(render(new NutritionDay.Targets(2920, 400, 150, 80, true, false)))
                 .doesNotContain("nutrition-apart")
-                .contains("macro-edit-form");
+                .contains("data-macro-goals");
     }
 
     private static String render(NutritionDay.Targets targets) throws Exception {

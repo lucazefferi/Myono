@@ -155,6 +155,19 @@ public class NutritionCardModel {
         model.addAttribute("nutritionTrend", trends.of(userId, today, range));
         // Il grafico «Deficit e surplus» in cima allo storico (01/12), con lo stesso periodo.
         model.addAttribute("nutritionBalanceTrend", trends.balance(userId, today, range, movementInTheTarget()));
+        // Today's targets, beside the averages of the macros: the page that draws the card has them already.
+        model.addAttribute("nutritionTargetsNow", model.getAttribute("nutrition") instanceof app.myono.dto.NutritionDay day
+                ? day.targets() : nutrition.today(userId).targets());
+    }
+
+    /**
+     * The last days on the tile «Storico» of the home, asked when «Dettagli alimentazione» opens: read with the page they would
+     * be two more statements on every opening of the home, for a fold most visits leave closed.
+     */
+    public void putPeekOn(Model model, UUID userId) {
+        java.time.LocalDate today = app.myono.service.AthleteClock.dayOfEatingAt(athlete.now().moment());
+        model.addAttribute("nutritionBalanceTrend", trends.balance(userId, today,
+                app.myono.dto.PhoneHistoryView.Range.WEEK, movementInTheTarget()));
     }
 
     /**
@@ -206,6 +219,7 @@ public class NutritionCardModel {
         // estimate as each placeholder, so they can see the number they are replacing. Without it they
         // would see their own value as the placeholder and have no way to know what they were replacing.
         model.addAttribute("nutritionEstimate", card.estimate());
+        model.addAttribute("nutritionFloors", app.myono.service.NutritionTargets.Floors.of(athlete.profile().orElse(null)));
         model.addAttribute("macroTargets", model.getAttribute("macroTyped") instanceof MacroTargetForm typed
                 ? typed : users.getMacroTargets(userId));
         List<app.myono.dto.NutritionHistoryDay> before = nutrition.recentDays(userId);
