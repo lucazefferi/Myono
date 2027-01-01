@@ -1306,7 +1306,7 @@
             </div>
             <div class="chart-touch" data-chart-touch>
             <div th:replace="~{fragments/chart-touch :: bubble}"></div>
-            <svg class="trend-chart nutrition-chart balance-chart" viewBox="0 0 320 160" role="img" data-when-seen tabindex="0"
+            <svg class="trend-chart nutrition-chart balance-chart" viewBox="0 0 320 166" role="img" data-when-seen tabindex="0"
                  th:attr="aria-label=#{nutrition.balance.chart}">
                 <path class="trend-grid" d="M8 22H312M8 49H312M8 103H312M8 130H312"/>
                 <path class="balance-zero" d="M8 76H312"/>
@@ -1318,7 +1318,7 @@
                     <rect th:if="${bar.today()}" class="balance-today" y="68" height="16" rx="5"
                           th:attr="x=${bar.x() - bar.width() / 2}, width=${bar.width()}"/>
                 </th:block>
-                <text class="trend-grid-label" y="156" text-anchor="middle" th:each="tick : ${b.ticks()}"
+                <text class="trend-grid-label" y="162" text-anchor="middle" th:each="tick : ${b.ticks()}"
                       th:classappend="${tick.today()} ? 'is-today'" th:attr="x=${tick.x()}"
                       th:text="${tick.today()} ? #{nutrition.log.past.today} : ${#strings.toUpperCase(when.formatDate(tick.from(), b.tickPattern()))}">MAR</text>
                 <line class="chart-guide" hidden x1="0" x2="0" y1="14" y2="140"/>
