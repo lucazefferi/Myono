@@ -58,10 +58,11 @@ class TheCoachsWeekStaysOnThePlanIT extends DatabaseIntegrationTestBase {
                 + " WHERE macro_cycle_id = ? AND planned_on >= ? ORDER BY planned_on, sport_type", String.class, plan, FROM);
     }
 
+    /** The days of a sport in the coach's weeks: every other one, since the days turn in between (01/01). */
     private List<Integer> weekdays(UUID plan, SportType sport) {
         return jdbc.queryForList("SELECT DISTINCT extract(isodow FROM planned_on)::int AS day FROM planned_sessions"
-                + " WHERE macro_cycle_id = ? AND planned_on >= ? AND sport_type = ? ORDER BY day", Integer.class, plan, FROM,
-                sport.name());
+                + " WHERE macro_cycle_id = ? AND planned_on >= ? AND (planned_on - ?) / 7 % 2 = 0 AND sport_type = ? ORDER BY day",
+                Integer.class, plan, FROM, FROM, sport.name());
     }
 
     @Test

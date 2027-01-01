@@ -69,6 +69,9 @@ public class FinishedPlans {
      * @param gym      whether it had the gym: then there are cards to make again
      */
     public record Finished(UUID id, int weeks, int due, int done, List<Progress> progress, boolean gym) {
+        public Finished {
+            progress = List.copyOf(progress);
+        }
     }
 
     /**
