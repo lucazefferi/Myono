@@ -95,6 +95,19 @@ public record SportLoad(Intensity lower, Intensity upper, Intensity core, boolea
     }
 
     /**
+     * What a session of it costs the days around it, for the week of a plan (01/01): a hard session leaves heavy every region it
+     * loads at least moderately, the ones it {@link #wantsFresh}.
+     */
+    public SessionLoads.Load inAPlan() {
+        Map<Region, Intensity> regions = new EnumMap<>(Region.class);
+        regions.putAll(load().regions());
+        if (hard) {
+            wantsFresh().forEach(region -> regions.put(region, Intensity.HEAVY));
+        }
+        return new SessionLoads.Load(regions, Map.of(), List.of(), true);
+    }
+
+    /**
      * I distretti che una seduta dura di questo sport vuole freschi: quelli che carica almeno «medio». Un distretto
      * caricato leggero non è un motivo per dire che la palestra del giorno prima gli pesa.
      */

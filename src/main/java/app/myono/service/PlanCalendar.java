@@ -105,6 +105,13 @@ public class PlanCalendar {
      * 4). Nulla nelle prove che non le chiedono: lì una seduta resta la riga generica.
      */
     private final CatalogCards catalogCards;
+    /** What a sport written by hand loads, for its days in the week (01/01). Null in the tests that do not ask. */
+    private NamedSports namedSports;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setNamedSports(NamedSports namedSports) {
+        this.namedSports = namedSports;
+    }
 
     public PlanCalendar(MacroCycleRepository plans, MacroCycleService cycles, PlannedSessionRepository sessions,
             PlannedSessionService agenda, UserDisciplineRepository disciplines, MacroCycleDayRepository days,
@@ -468,12 +475,12 @@ public class PlanCalendar {
             DisciplineMix mix = plan.disciplineMix().isMixed() ? plan.disciplineMix()
                     : spec.discipline() == null ? DisciplineMix.NONE
                     : new DisciplineMix(List.of(new DisciplineMix.Part(spec.discipline(), spec.sessionsPerWeek())));
-            List<PlanWriter.Session> pinned = new ArrayList<>(pinned(userId, mix, today, plan.getRaceOn()));
+            List<PlanWriter.Session> pinned = new ArrayList<>(pinned(userId, plan, mix, today, plan.getRaceOn()));
             pinned.addAll(testsOf(marked, mix));
             Set<SportType> mine = mix.parts().stream().map(DisciplineMix.Part::sport).collect(Collectors.toSet());
             // Quelle scritte a mano nelle discipline del piano no: sono già fra le fissate (pinned), che il piano conta.
             List<PlanWriter.Session> aside = sessionsOf(userId, others.beside().stream()
-                    .filter(one -> one.getMacroCycleId() != null || !mine.contains(one.getSport())).toList());
+                    .filter(one -> one.getMacroCycleId() != null || !mine.contains(one.getSport()) || !isOfThePlan(one, plan)).toList());
             Map<UUID, String> names = new java.util.HashMap<>();
             List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
             // Quello che l'atleta ha scritto sotto la proposta del piano (05/11): l'incastro di MixedWeeks lo sa tenere.
@@ -491,7 +498,9 @@ public class PlanCalendar {
                 // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
                 // in coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
                 MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards, wishes,
-                        alikeSaidNo(userId), aside, others.hardOk(), keptSessions, review);
+                        alikeSaidNo(userId), aside, others.hardOk(), keptSessions, review, plan.getSportName() == null ? null
+                                : new MixedWeeks.OwnSport(ownLoadOf(userId, plan.getSportName()),
+                                        PlanWriter.ownMinutes(PlanWriter.Family.of(plan.getSportName()))));
                 int keptCounted = 0;
                 for (MixedWeeks.Week week : MixedWeeks.write(spec, mix, extras)) {
                     asWritten.add(week);
@@ -720,13 +729,14 @@ public class PlanCalendar {
      * la disciplina, il tipo, e per la palestra il carico della sua scheda - o «non si sa», senza scheda. Una query per le
      * sedute e una per tutte le loro schede.
      */
-    private List<PlanWriter.Session> pinned(UUID userId, DisciplineMix mix, LocalDate from, LocalDate to) {
+    private List<PlanWriter.Session> pinned(UUID userId, MacroCycle plan, DisciplineMix mix, LocalDate from, LocalDate to) {
         if (mix.parts().isEmpty() || to.isBefore(from)) {
             return List.of();
         }
         List<SportType> sports = mix.parts().stream().map(DisciplineMix.Part::sport).toList();
         List<PlanWriter.Session> done = doneThisWeek(userId, mix, from);
-        List<PlannedSession> mine = sessions.handWrittenBetween(userId, from, to, sports);
+        List<PlannedSession> mine = sessions.handWrittenBetween(userId, from, to, sports).stream()
+                .filter(one -> isOfThePlan(one, plan)).toList();
         if (mine.isEmpty()) {
             return done;
         }
@@ -734,11 +744,13 @@ public class PlanCalendar {
                 .map(PlannedSession::getPlanId).collect(Collectors.toSet());
         java.util.Map<UUID, SessionLoads.Load> read = cards.isEmpty() ? java.util.Map.of() : loads.ofPlans(userId, cards);
         return mine.stream().map(one -> {
-            SessionLoads.Load load = one.getSport() != SportType.STRENGTH ? null
+            SessionLoads.Load load = one.getSport() == SportType.OTHER ? ownLoadOf(userId, plan.getSportName())
+                    : one.getSport() != SportType.STRENGTH ? null
                     : one.getPlanId() == null ? SessionLoads.Load.UNKNOWN
                     : read.getOrDefault(one.getPlanId(), SessionLoads.Load.UNKNOWN);
             return new PlanWriter.Session(one.getPlannedOn(), one.getSport(), one.getSessionKind(),
-                    MixedWeeks.workoutOf(one.getSport(), one.getSessionKind()), one.getDistanceKm(),
+                    one.getSport() == SportType.OTHER ? PlanWriter.Workout.OTHER_OWN
+                            : MixedWeeks.workoutOf(one.getSport(), one.getSessionKind()), one.getDistanceKm(),
                     one.getDurationMin() == null ? null : Integer.valueOf(one.getDurationMin()), List.of(), load,
                     one.getPlanId());
         }).collect(Collectors.collectingAndThen(Collectors.toList(), handWritten -> {
@@ -746,6 +758,18 @@ public class PlanCalendar {
             all.addAll(handWritten);
             return List.copyOf(all);
         }));
+    }
+
+    /** Whether a session of a sport of the plan is its own: one of «Altro» is where its name is the plan's sport. */
+    private static boolean isOfThePlan(PlannedSession one, MacroCycle plan) {
+        return one.getSport() != SportType.OTHER || plan.getSportName() != null
+                && java.util.Objects.equals(NamedSports.keyOf(one.getSportName()), NamedSports.keyOf(plan.getSportName()));
+    }
+
+    /** What a session of a written sport loads, read once from its name ({@link NamedSports}). */
+    private SessionLoads.Load ownLoadOf(UUID userId, String name) {
+        return namedSports == null || name == null ? SessionLoads.Load.UNKNOWN
+                : namedSports.of(userId, name).map(SportLoad::inAPlan).orElse(SessionLoads.Load.UNKNOWN);
     }
 
     /**
@@ -760,13 +784,17 @@ public class PlanCalendar {
         Set<UUID> cards = others.stream().filter(one -> one.getSport() == SportType.STRENGTH && one.getPlanId() != null)
                 .map(PlannedSession::getPlanId).collect(Collectors.toSet());
         java.util.Map<UUID, SessionLoads.Load> read = cards.isEmpty() ? java.util.Map.of() : loads.ofPlans(userId, cards);
-        return others.stream().map(one -> new PlanWriter.Session(one.getPlannedOn(), one.getSport(), one.getSessionKind(),
-                workoutOf(one), one.getDistanceKm(),
-                one.getDurationMin() == null ? null : Integer.valueOf(one.getDurationMin()), List.of(),
-                one.getSport() != SportType.STRENGTH ? null
-                        : one.getPlanId() != null ? read.getOrDefault(one.getPlanId(), SessionLoads.Load.UNKNOWN)
-                        : Boolean.FALSE.equals(one.getHard()) ? null : SessionLoads.Load.UNKNOWN,
-                null)).toList();
+        return others.stream().map(one -> {
+            SportLoad named = namedSports == null || one.getSport() != SportType.OTHER || one.getSportName() == null ? null
+                    : namedSports.of(userId, one.getSportName()).orElse(null);
+            return new PlanWriter.Session(one.getPlannedOn(), one.getSport(), one.getSessionKind(),
+                    named != null ? PlanWriter.Workout.OTHER_OWN : workoutOf(one), one.getDistanceKm(),
+                    one.getDurationMin() == null ? null : Integer.valueOf(one.getDurationMin()), List.of(),
+                    named != null ? named.inAPlan() : one.getSport() != SportType.STRENGTH ? null
+                            : one.getPlanId() != null ? read.getOrDefault(one.getPlanId(), SessionLoads.Load.UNKNOWN)
+                            : Boolean.FALSE.equals(one.getHard()) ? null : SessionLoads.Load.UNKNOWN,
+                    null);
+        }).toList();
     }
 
     /**
@@ -816,7 +844,8 @@ public class PlanCalendar {
         List<PlanWriter.Session> done = new ArrayList<>();
         agenda.doneSportsBetween(userId, monday, today).forEach((day, recorded) -> {
             for (DisciplineMix.Part part : mix.parts()) {
-                if (recorded.stream().anyMatch(part.sport()::recordedAs)) {
+                // «Altro» recorded does not say which sport it was: a yoga is not their football.
+                if (part.sport() != SportType.OTHER && recorded.stream().anyMatch(part.sport()::recordedAs)) {
                     done.add(new PlanWriter.Session(day, part.sport(), null, MixedWeeks.workoutOf(part.sport(), null), null,
                             null, List.of(), part.sport() == SportType.STRENGTH ? SessionLoads.Load.UNKNOWN : null, null));
                 }
@@ -1840,9 +1869,11 @@ public class PlanCalendar {
         return note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note;
     }
 
-    /** The title and the numbers of a session, in English, for the coach that reads the plan: «Long run · 12 km at 6:00/km». */
-    String inShort(PlanWriter.Session one) {
-        String note = note(one.workout(), one.args(), Locale.ENGLISH);
+    /** The title and the numbers of a session, in English, for the coach that reads the plan: «Long run · 12 km at 6:00/km».
+     *
+     * @param sportName the plan's written sport, or null */
+    String inShort(PlanWriter.Session one, String sportName) {
+        String note = note(one.workout(), one.args(), Locale.ENGLISH, sportName);
         int title = note.indexOf(" · ");
         int numbers = title < 0 ? -1 : note.indexOf(" · ", title + 3);
         String said = numbers < 0 ? note : note.substring(0, numbers);

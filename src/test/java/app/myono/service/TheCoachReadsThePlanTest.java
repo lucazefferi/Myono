@@ -151,7 +151,7 @@ class TheCoachReadsThePlanTest {
         when(pains.openFor(ATHLETE)).thenReturn(List.of());
         when(history.openInjuries(ATHLETE)).thenReturn(List.of());
         when(plans.withIds(any(), any())).thenReturn(List.of());
-        when(calendar.inShort(any())).thenAnswer(call -> "Session of " + call.<PlanWriter.Session>getArgument(0).workout());
+        when(calendar.inShort(any(), any())).thenAnswer(call -> "Session of " + call.<PlanWriter.Session>getArgument(0).workout());
         when(proposals.toReview(any(), any(), any())).thenReturn(new PlanProposals.ToReview(weeks(Set.of()),
                 List.of(UUID.randomUUID(), UUID.randomUUID())));
         when(budget.tryAcquireCallSlot(any())).thenReturn(true);

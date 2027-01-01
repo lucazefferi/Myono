@@ -82,6 +82,18 @@ class ThePlanSaysWhyItIsSoTest {
     }
 
     @Test
+    @DisplayName("uno sport scritto a mano ha il suo nome, e «il giorno prima niente gambe» si dice solo quando è così")
+    void theirSportSaysItsName() {
+        var match = new ProposedWeek.Session(SportType.OTHER, "sport-other", "Calcio", null, "90 min", null, null, null, null, true, "other");
+        PlanPage.View rested = view(null, null, new PlanWeek(1, 1, false, 90, week(1, Map.of(DayOfWeek.MONDAY, gym(LEGS), DayOfWeek.THURSDAY, match))));
+        assertThat(keys(rested)).containsExactly("sport", "sport", "own");
+        assertThat(rested.why()).filteredOn(why -> why.key().endsWith("own")).allSatisfy(why -> assertThat(why.args()).containsExactly("Calcio"));
+        assertThat(rested.why()).filteredOn(why -> why.key().endsWith(".sport")).anySatisfy(why -> assertThat(why.args()).contains("Calcio"));
+        assertThat(keys(view(null, null, new PlanWeek(1, 1, false, 90, week(1, Map.of(DayOfWeek.MONDAY, gym(LEGS), DayOfWeek.TUESDAY, match))))))
+                .containsExactly("sport", "sport");
+    }
+
+    @Test
     @DisplayName("le barre: la più alta è piena, la più leggera non sparisce, e la prima settimana corta non appiattisce le altre")
     void theBarsTellTheWeeksApart() {
         ProposedWeek week = week(1, MIXED);

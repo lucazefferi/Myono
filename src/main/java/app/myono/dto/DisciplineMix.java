@@ -28,6 +28,13 @@ public record DisciplineMix(List<Part> parts) implements java.io.Serializable {
     public static final Set<SportType> MIXABLE = EnumSet.of(SportType.RUNNING, SportType.TRAIL, SportType.STRENGTH, SportType.SWIMMING,
             SportType.WALKING, SportType.HIKING, SportType.HYROX, SportType.CROSSFIT);
 
+    /** What a stored mix can hold: those, and the sport written by hand (01/01), whose sessions Myono counts and does not write. */
+    private static final Set<SportType> WEEKLY = EnumSet.copyOf(MIXABLE);
+
+    static {
+        WEEKLY.add(SportType.OTHER);
+    }
+
     /** Al più una seduta al giorno: sette in tutto, e una disciplina da una a cinque volte. */
     public static final int MOST_IN_A_WEEK = 7;
     public static final int MOST_PER_DISCIPLINE = 5;
@@ -41,6 +48,11 @@ public record DisciplineMix(List<Part> parts) implements java.io.Serializable {
     /** Più di una disciplina: un piano che si incastra. */
     public boolean isMixed() {
         return parts.size() > 1;
+    }
+
+    /** Whether this sport has its sessions in the week. */
+    public boolean has(SportType sport) {
+        return parts.stream().anyMatch(part -> part.sport() == sport);
     }
 
     public int total() {
@@ -70,7 +82,7 @@ public record DisciplineMix(List<Part> parts) implements java.io.Serializable {
             try {
                 SportType sport = SportType.valueOf(pair[0].trim());
                 int times = Integer.parseInt(pair[1].trim());
-                if (MIXABLE.contains(sport) && times >= 1 && times <= MOST_PER_DISCIPLINE && seen.add(sport)) {
+                if (WEEKLY.contains(sport) && times >= 1 && times <= MOST_PER_DISCIPLINE && seen.add(sport)) {
                     parts.add(new Part(sport, times));
                 }
             } catch (IllegalArgumentException unreadable) {

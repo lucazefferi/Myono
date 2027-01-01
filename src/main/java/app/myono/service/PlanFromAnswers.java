@@ -85,10 +85,10 @@ public final class PlanFromAnswers {
         int most = Math.min(days.size(), sessionsOf(answers, change, trained, goal, mine));
         Set<DayOfWeek> off = EnumSet.allOf(DayOfWeek.class);
         off.removeAll(days);
-        List<DisciplineMix.Part> share = trained.written() != null || goal != null ? List.of()
+        List<DisciplineMix.Part> share = trained.alone() || goal != null ? List.of()
                 : shareOf(answers, trained, words, days, most, runOf(answers, date) != null, sport -> yearsOf(sport, mine));
         boolean mixed = share.size() > 1;
-        int perWeek = trained.written() != null
+        int perWeek = trained.alone()
                 ? Math.min(change.times().getOrDefault(SportType.OTHER, OF_THEIR_SPORT), most)
                 : goal != null ? most
                 : share.stream().mapToInt(DisciplineMix.Part::times).sum();
@@ -96,7 +96,8 @@ public final class PlanFromAnswers {
         boolean newRace = race && answers.eventId() == null;
         Integer weeks = race ? null : change.weeks() == null ? Integer.valueOf(WEEKS) : change.weeks();
         return new PlanBookService.Request(Set.of(reason.purpose()), null,
-                goal != null || trained.written() != null ? null : share.get(0).sport(), trained.written(), weeks, null,
+                goal != null || trained.alone() || share.get(0).sport() == SportType.OTHER ? null : share.get(0).sport(),
+                trained.alone() || share.stream().anyMatch(part -> part.sport() == SportType.OTHER) ? trained.written() : null, weeks, null,
                 answers.eventId(), newRace ? raceNameOf(answers) : null, newRace ? raceDayOf(answers, today) : null, goal,
                 (short) perWeek, change.km() != null ? BigDecimal.valueOf(change.km())
                         : answers.shape().km() != null && runs(trained) ? BigDecimal.valueOf(answers.shape().km()) : goal == null ? null : kmOf(mine, runKm),
@@ -124,7 +125,7 @@ public final class PlanFromAnswers {
      */
     public static PlanNoteReader.Read takenBy(PlanNoteReader.Read said, Trained trained, RaceGoal goal, boolean race) {
         PlanNoteReader.Read read = onTheRunItHas(said, trained);
-        boolean written = trained.written() != null;
+        boolean written = trained.alone();
         boolean block = goal != null;
         boolean gym = !block && !written && trained.sports().contains(SportType.STRENGTH);
         boolean runs = !written && runs(trained);
@@ -258,7 +259,7 @@ public final class PlanFromAnswers {
 
     /** The sports of the plan with no session in its week: the days are too few for them, and the proposal says so. */
     public static List<SportType> leftOut(Trained trained, PlanBookService.Request plan) {
-        return plan.goal() != null || trained.written() != null ? List.of()
+        return plan.goal() != null || trained.alone() ? List.of()
                 : trained.sports().stream().filter(sport -> timesOf(sport, plan) == 0).toList();
     }
 
@@ -302,14 +303,20 @@ public final class PlanFromAnswers {
     }
 
     /**
-     * The sports a plan trains: the ones written by hand, or ours.
+     * The sports a plan trains.
      *
+     * @param sports  ours, with {@link SportType#OTHER} for the one written by hand beside them; empty when it is alone
      * @param written the name of a sport the app does not have, or null
      */
     public record Trained(List<SportType> sports, String written) {
 
         public Trained {
             sports = List.copyOf(sports);
+        }
+
+        /** A plan of the written sport only: Myono puts a run and the gym beside it. */
+        public boolean alone() {
+            return written != null && sports.isEmpty();
         }
     }
 
@@ -344,8 +351,15 @@ public final class PlanFromAnswers {
                     .filter(SportType.declarable()::contains).orElse(null);
             // Not for a race that is run: a 10 km was prepared with football, and without a run.
             if (run == null && ours == null && written != null && !written.isBlank()) {
-                // Its plan already runs and lifts on the other days: the other sports ticked beside it are in there.
-                return new Trained(List.of(), written);
+                // Beside others it has its part of the week like them (01/01); until then they were dropped for it.
+                LinkedHashSet<SportType> week = new LinkedHashSet<>(chosen);
+                week.removeIf(one -> one != SportType.OTHER && !SportType.declarable().contains(one));
+                if (answers.reason() == PlanReason.STRONGER && answers.sports().isEmpty() && week.size() > 1
+                        && Collections.disjoint(week, LIFTS)) {
+                    week.add(SportType.STRENGTH);
+                }
+                // An obstacle race has a plan of its own, that shares no week.
+                return new Trained(week.size() == 1 || week.contains(SportType.OCR) ? List.of() : List.copyOf(week), written);
             }
             LinkedHashSet<SportType> known = new LinkedHashSet<>(chosen);
             known.remove(SportType.OTHER);

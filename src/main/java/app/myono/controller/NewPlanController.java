@@ -26,6 +26,7 @@ import app.myono.model.UsedFeature;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AthleteEventService;
 import app.myono.service.FeatureUses;
+import app.myono.service.NamedSports;
 import app.myono.service.PlanBookService;
 import app.myono.service.PlanFeatures;
 import app.myono.service.PlanFromAnswers;
@@ -57,6 +58,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -142,6 +144,14 @@ public class NewPlanController {
         this.runsOf = runsOf;
         this.gymPage = gymPage;
         this.eventsPerHour = eventsPerHour;
+    }
+
+    /** What a sport written by hand loads; null in the tests that do not ask. */
+    private NamedSports namedSports;
+
+    @Autowired(required = false)
+    public void setNamedSports(NamedSports namedSports) {
+        this.namedSports = namedSports;
     }
 
     /**
@@ -399,7 +409,7 @@ public class NewPlanController {
     /** The sports the page ticks: the ones chosen, also when the plan makes one of them, or the ones the plan would train. */
     private static List<SportType> tickedOf(PlanAnswers answers, PlanFromAnswers.Trained trained, List<SportType> choices) {
         return !answers.sports().isEmpty() && choices.equals(SportType.declarable()) ? answers.sports()
-                : trained.written() != null ? List.of(SportType.OTHER) : trained.sports();
+                : trained.alone() ? List.of(SportType.OTHER) : trained.sports();
     }
 
     /** Calisthenics is the gym with its place (GymPlace): its tile is ticked in the place of the gym's. */
@@ -454,6 +464,10 @@ public class NewPlanController {
         // Sent as it was found it is no change: a 10 km shows two sports of three, and the third is there for the next plan.
         PlanFromAnswers.Trained shown = PlanFromAnswers.trainedFor(before, users.getDisciplines(userId), date);
         String name = chosen.contains(SportType.OTHER) ? written : null;
+        // Read while they answer the next screens: what it loads decides the days around it.
+        if (name != null && namedSports != null) {
+            namedSports.readSoon(userId, name);
+        }
         boolean asFound = chosen.equals(Set.copyOf(tickedOf(before, shown, choices)))
                 && (name == null || name.equals(writtenIn(before, shown)));
         PlanAnswers after = asFound ? before : before.training(List.copyOf(chosen), name);
@@ -483,7 +497,7 @@ public class NewPlanController {
         int sessions = answers.shape().sessions() == null ? suggested : answers.shape().sessions();
         SportType chosen = PlanFromAnswers.mainOf(answers, PlanFromAnswers.trainedFor(answers, mine, date));
         model.addAttribute("sports", sports.stream().map(sport -> new MainSport(sport, keyOf(sport, bodyweight), sport == chosen, weeksOf(sports, sport))).toList());
-        model.addAttribute("written", answers.sportName());
+        model.addAttribute("written", PlanFromAnswers.trainedFor(answers, mine, date).written());
         model.addAttribute("sessions", sessions);
         model.addAttribute("fewest", fewest);
         model.addAttribute("most", PlanShape.MOST);
@@ -526,7 +540,7 @@ public class NewPlanController {
     /** The sports the next questions are about: the ones of the plan, and none for a race that has its own block. */
     private static List<SportType> sportsOf(PlanAnswers answers, List<AthleteDiscipline> mine, AthleteEventView date) {
         PlanFromAnswers.Trained trained = PlanFromAnswers.trainedFor(answers, mine, date);
-        return trained.written() != null ? List.of(SportType.OTHER) : trained.sports();
+        return trained.alone() ? List.of(SportType.OTHER) : trained.sports();
     }
 
     /** «Da quanto ti alleni?», a row for each sport, and the kilometres of who runs. */

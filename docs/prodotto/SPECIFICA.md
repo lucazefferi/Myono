@@ -1963,6 +1963,10 @@ informativo senza vendor lock-in.
 > carta mostra luogo, chilometri e dislivello, e il foglio della data li corregge. **I dettagli li legge il coach**: nei blocchi di mezza
 > e maratona sceglie solo il giro delle corse dure, e la proposta dice cosa ne è stato (`docs/DECISIONI.md`, 2026-12-29 (2)).
 > Sostituisce la schermata «Quale gara?» della v4.918, che resta l'elenco per chi ha già una gara in calendario.
+> **[v4.953] (2027-01-01)** **«Altro» sta nella settimana del piano come gli altri sport**: ha la sua parte delle sedute, può essere
+> lo sport principale, e quanto carica gambe e braccia viene dalla lettura del suo nome; senza lettura conta come pesante. Il giorno
+> prima niente gambe pesanti in palestra, e «Perché questo piano» lo dice. Da solo tiene il piano di prima.
+>
 > **[v4.952] (2027-01-01)** **La proposta di un piano è «Il tuo piano»**: tutte le settimane a scorrimento, con una barra ciascuna (le verdi
 > sono le settimane di scarico) e una riga al giorno, «Mese» con lo stesso piano a calendario, in cima per cosa ci si allena e «Perché
 > questo piano». Un tocco su una palestra apre «Le tue schede», un carosello con il contatore che c'è anche in «Nuova scheda» al posto delle
