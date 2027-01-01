@@ -35,3 +35,4 @@ Voce (31/12): tutto il testo riletto in una volta sola con tono propositivo, che
 cad/: il secondo reel, «164 o 180?» (solo la cadenza, notte, 20 secondi). Dalla cartella corsa: cad/voce2.py, cad/suono2.py, cad/monta2.sh uscita .5 23 (anteprima) o 1 14 (finale). La musica la batte il passo.
 Maglietta giallo fluo e scarpe bianche; MAGLIA=ciano o MAGLIA=nera davanti a cad/monta2.sh per gli altri colori. cad/suole.py mostra le scarpe in tutti i fotogrammi, per vedere se restano buchi o verde.
 voce2.py: titolo, articolazioni, tendini e rapporto verticale sono in una lettura sola di Giulio, diretta e decisa. Regola di Davide: si doppia solo su suo ordine; una frase nuova si prova prima con la voce locale gratuita (esempio in voce2-v17.py). gambe.py, punti.py e testa.py misurano gamba e testa del runner (luci e frecce).
+copertina2.py: la copertina di questo reel, sul modello bianco (cad/copertina2.py 2 uscita.jpg).
