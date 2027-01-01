@@ -281,4 +281,66 @@ class TheCardsOfAWeekLiveTogetherTest {
         assertThat(week).as("«quadricipiti zero»")
                 .anyMatch(one -> one.primaryMuscles().contains(CatalogExercise.Muscle.QUADRICEPS));
     }
+
+    /** The four cards Davide was given on 01/01, beside two runs a week. */
+    private static final List<List<String>> NO_LEGS = List.of(
+            List.of("Dumbbell_Shoulder_Press", RAISE, CURL, "Triceps_Pushdown"),
+            List.of(ROW, BENCH, PULLDOWN, INCLINE),
+            List.of("Barbell_Curl", "Hammer_Curls", "Dips_-_Triceps_Version", "Plank"),
+            List.of("Bent_Over_Barbell_Row", "Pullups", "Concentration_Curls", "Face_Pull"));
+
+    private static String planOf(List<List<String>> cards) {
+        return "{\"cards\":[" + cards.stream().map(card -> "{\"name\":\"Parte alta\",\"trains\":\"-\",\"exercises\":[\""
+                + String.join("\",\"", card) + "\"],\"wanted\":[]}").collect(Collectors.joining(",")) + "]}";
+    }
+
+    private static Map<String, String> writtenAs(List<List<String>> cards) {
+        return java.util.stream.IntStream.range(0, cards.size()).boxed().collect(Collectors.toMap(
+                one -> "NOW DESIGN ONLY CARD " + (one + 1) + ",", one -> card(cards.get(one).toArray(String[]::new))));
+    }
+
+    private static GymBrief four(String words) {
+        return new GymBrief(4, false, null, 60, null, null, words, true).withBeside(List.of(new Part(SportType.RUNNING, 2)));
+    }
+
+    private static boolean isALegCard(List<CatalogExercise> card) {
+        return card.stream().filter(one -> trains(one, Zone.LEGS, Zone.GLUTES)).count() >= 3;
+    }
+
+    @Test
+    @DisplayName("01/01, four cards and no legs: the plan of the week is asked again, and the server makes the card when it is not enough")
+    void aWeekHasTheLegs() {
+        answering(planOf(NO_LEGS), writtenAs(NO_LEGS));
+
+        GymDraft draft = designer.design(ATHLETE, four(null), List.of(), List.of());
+
+        assertThat(asked.stream().filter(one -> one.contains("FIRST STEP"))).as("the week, asked twice").hasSize(2)
+                .last().asString().contains(GymDesigner.LEGS_LEFT_OUT);
+        List<List<CatalogExercise>> cards = cardsOf(draft);
+        assertThat(cards).hasSize(4).filteredOn(TheCardsOfAWeekLiveTogetherTest::isALegCard).hasSize(1);
+        GymCard legs = draft.cards().stream().filter(card -> "Gambe".equals(card.name())).findFirst().orElseThrow();
+        assertThat(legs.summary()).contains("le corse non prendono il posto della forza");
+        List<CatalogExercise> made = cards.get(draft.cards().indexOf(legs));
+        assertThat(isALegCard(made)).isTrue();
+        assertThat(made).as("the quadriceps, the back of the legs").extracting(CatalogExercise::pattern)
+                .contains(CatalogExercise.Pattern.SQUAT, CatalogExercise.Pattern.HINGE);
+        assertThat(cards.stream().flatMap(List::stream).map(CatalogExercise::id)).doesNotHaveDuplicates();
+    }
+
+    @Test
+    @DisplayName("Who asked for a week without legs, or trains them in a card of theirs, gets what they asked")
+    void noLegsWhenTheySaySo() {
+        for (GymBrief brief : List.of(four("niente gambe, ci pensa la corsa"), four("no legs please"))) {
+            asked.clear();
+            answering(planOf(NO_LEGS), writtenAs(NO_LEGS));
+            assertThat(cardsOf(designer.design(ATHLETE, brief, List.of(), List.of()))).as(brief.words())
+                    .noneMatch(TheCardsOfAWeekLiveTogetherTest::isALegCard);
+            assertThat(asked.stream().filter(one -> one.contains("FIRST STEP"))).hasSize(1);
+        }
+        answering(planOf(NO_LEGS), writtenAs(NO_LEGS));
+        assertThat(cardsOf(designer.design(ATHLETE, four(null), List.of(), List.of("legs"))))
+                .noneMatch(TheCardsOfAWeekLiveTogetherTest::isALegCard);
+        assertThat(cardsOf(designer.design(ATHLETE, four("non caricare troppo le gambe"), List.of(), List.of())))
+                .as("few is not none").anyMatch(TheCardsOfAWeekLiveTogetherTest::isALegCard);
+    }
 }

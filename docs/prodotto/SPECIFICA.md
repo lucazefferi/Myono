@@ -2156,6 +2156,9 @@ informativo senza vendor lock-in.
 > anche per un principiante, in un blocco di forza e quando l'atleta lo nomina; torna in due o tre solo se lo dice lui («panca due volte»).
 > Fino ad allora i metodi che ripetono di proposito e gli esercizi nominati tornavano in tutte. Lo stesso muscolo si allena con un altro
 > esercizio e un altro attrezzo, e due schede non hanno più lo stesso nome (`docs/DECISIONI.md`, 2026-12-23 (8)).
+> **[v4.948] (2027-01-01)** **Una settimana di due schede o più ha sempre le gambe**, in una o due schede per chi fa anche uno sport di
+> gambe, se l'atleta non ha detto di no e un dolore non le ferma; e il livello di palestra che manca è quello meno alto degli altri suoi
+> sport. `docs/DECISIONI.md`, 2027-01-01 (2).
 > **[v4.860] (2026-12-23)** **Le schede di palestra di un piano si guardano insieme**: per chi fa anche corsa, trail, bici, Hyrox o OCR le
 > gambe sono in al più due schede della settimana, nessun esercizio è in due schede *(le eccezioni sono uscite con [v4.862])*, e quello
 > che l'atleta dice della settimana vale - con cosa si apre ogni scheda, quante volte un esercizio, per una zona solo quelli che nomina.

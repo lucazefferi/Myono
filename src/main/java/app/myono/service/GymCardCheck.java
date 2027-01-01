@@ -122,6 +122,20 @@ public class GymCardCheck {
             + "concentr\\w*|migliorare|rinforzare|rassodare|sviluppare|more|mainly|bigger|stronger|build|grow)\\s+(?:\\S+\\s+){0,3}"
             + "(glute|femoral|posterior|hamstring|sedere)");
 
+    /** «Niente gambe», «no legs»: a week without them is what the athlete asked. «Non troppe gambe» is a week with few. */
+    private static final Pattern REFUSES_THE_LEGS = Pattern.compile("(?iu)(?!\\S+\\s+(?:\\S+\\s+){0,2}(?:tropp|tant|sol|sempre|ogni|too|much|only|every))\\b(niente|senza|no|non|togli\\w*|leva\\w*|evita\\w*|without|skip|avoid|don't)"
+            + "\\s+(?:\\S+\\s+){0,3}(gambe|legs?)\\b");
+
+    /** Fewer leg exercises than these in a week of two cards or more, and the legs are not trained. */
+    private static final int LEAST_LEG_EXERCISES = 2;
+
+    /** From this many exercises they named, the list is the card (rule 7b), and a list without the legs stays without. */
+    private static final int A_LIST = 3;
+
+    /** What a leg card of the server has, in its order: with these the legs are trained, and half of them is the quadriceps. */
+    private static final List<CatalogExercise.Pattern> A_LEG_CARD = List.of(CatalogExercise.Pattern.SQUAT,
+            CatalogExercise.Pattern.HINGE, CatalogExercise.Pattern.KNEE_ISOLATION, CatalogExercise.Pattern.CALVES);
+
     /** Le serie di un esercizio a cui la risposta non le ha date. */
     static final int DEFAULT_SETS = 3;
     private static final int MOST_REPS = 30;
@@ -331,16 +345,23 @@ public class GymCardCheck {
      *
      * @param legSport the athlete also trains a sport of the legs: they are in at most {@link #MOST_LEG_CARDS} cards
      * @param balanced the week is also balanced for them (28/12, {@link #outOfBalance}): not when they ask for the back of the legs
+     * @param legs     the week has to train the legs ({@link #lacksLegs}): not when the athlete said no, or trains them elsewhere
      */
-    public record WeekRules(boolean legSport, boolean balanced) {
+    public record WeekRules(boolean legSport, boolean balanced, boolean legs) {
 
         /** Who trains only in the gym, and one card. */
-        public static final WeekRules NONE = new WeekRules(false, false);
+        public static final WeekRules NONE = new WeekRules(false, false, false);
 
         /** From the other sports of the athlete and from what they wrote. */
         static WeekRules of(java.util.Collection<app.myono.model.SportType> sports, String words) {
             boolean legs = sports.stream().anyMatch(GymMethod.OF_THE_LEGS::contains);
-            return new WeekRules(legs, legs && (words == null || !ASKS_FOR_THE_BACK_OF_THE_LEGS.matcher(words).find()));
+            return new WeekRules(legs, legs && (words == null || !ASKS_FOR_THE_BACK_OF_THE_LEGS.matcher(words).find()),
+                    words == null || !REFUSES_THE_LEGS.matcher(words).find());
+        }
+
+        /** The same, for cards beside others that already train the legs. */
+        WeekRules legsElsewhere() {
+            return new WeekRules(legSport, balanced, false);
         }
     }
 
@@ -701,6 +722,78 @@ public class GymCardCheck {
     private static Optional<Place> backIn(List<Place> places, Set<Integer> legCards) {
         return places.stream().filter(place -> legCards.contains(place.card()) && isBackOfTheLegs(place.exercise()))
                 .min(Comparator.comparingInt(Place::position));
+    }
+
+    /**
+     * Whether a week of two cards or more leaves the legs out with nobody having asked for it (01/01, Davide, on four cards and
+     * two runs a week: «Non mette mai gambe»). Every rule said at most how many leg cards, and none that there is one. Not when
+     * the athlete limited the cards to other parts, listed the exercises or picked them, and not when a pain closes the legs.
+     */
+    public boolean lacksLegs(Reading reading, GymCatalogue.Allowed allowed) {
+        if (!reading.rules().legs() || reading.sheets().size() < 2 || !reading.only().isEmpty()
+                || !reading.zones().isEmpty() && !trainsAny(reading.zones(), LEG_ZONES)
+                || trainsAny(reading.week().closed(), LEG_ZONES) || reading.wanted().size() >= A_LIST) {
+            return false;
+        }
+        Map<String, CatalogExercise> known = allowed.byId();
+        return legCard(reading, allowed).size() >= LEAST_EXERCISES && reading.sheets().stream()
+                .flatMap(sheet -> sheet.lines().stream()).map(line -> known.get(line.id()))
+                .filter(one -> one != null && isLegWork(one)).count() < LEAST_LEG_EXERCISES;
+    }
+
+    /** The plan of the week, whose cards only have the ids of their exercises, as a reading; null when a card has none yet. */
+    Reading planned(JsonNode skeleton) {
+        List<Sheet> sheets = new ArrayList<>();
+        for (JsonNode card : skeleton.path("cards")) {
+            List<Line> lines = new ArrayList<>();
+            card.path("exercises").forEach(id -> lines.add(new Line(id.asString("").strip(), 0, 0, 0, 0, null)));
+            if (lines.isEmpty()) {
+                return null;
+            }
+            sheets.add(new Sheet(null, null, null, lines));
+        }
+        return new Reading(sheets, ids(skeleton.path("unwanted")), ids(skeleton.path("wanted")), zones(skeleton.path("zones")),
+                Asked.NOTHING, Set.of(), week(skeleton), WeekRules.NONE);
+    }
+
+    /**
+     * The week with a card for the legs, when the coach left them out twice ({@link #lacksLegs}): in the place of the card with
+     * the fewest exercises the athlete asked for, the last of them. What they asked for stays in it, and so does its core.
+     *
+     * @param from the first card the server may change: the ones before have what the athlete gave their day
+     * @param name what the card is called, in the athlete's language
+     * @param why  why it is there, in the athlete's language
+     */
+    public Reading withLegs(Reading reading, GymCatalogue.Allowed allowed, int from, String name, String why) {
+        if (from >= reading.sheets().size() || !lacksLegs(reading, allowed)) {
+            return reading;
+        }
+        Map<String, CatalogExercise> known = allowed.byId();
+        int card = java.util.stream.IntStream.range(from, reading.sheets().size()).boxed()
+                .min(Comparator.comparingLong((Integer one) -> reading.sheets().get(one).lines().stream()
+                        .filter(line -> reading.wanted().contains(line.id())).count()).thenComparing(Comparator.reverseOrder()))
+                .orElseThrow();
+        Sheet before = reading.sheets().get(card);
+        List<Line> lines = new ArrayList<>(legCard(reading, allowed));
+        before.lines().stream().filter(line -> reading.wanted().contains(line.id())).forEach(lines::add);
+        before.lines().stream().filter(line -> !reading.wanted().contains(line.id()) && known.containsKey(line.id())
+                && known.get(line.id()).pattern() == CatalogExercise.Pattern.CORE).findFirst().ifPresent(lines::add);
+        log.info("Gym cards: no legs in the week, card {} of {} made for them by the server", card + 1, reading.sheets().size());
+        List<Sheet> sheets = new ArrayList<>(reading.sheets());
+        sheets.set(card, new Sheet(name, before.day(), why, lines));
+        return new Reading(sheets, reading.unwanted(), reading.wanted(), reading.zones(), reading.asked(), reading.only(),
+                reading.week(), reading.rules());
+    }
+
+    /** The exercises of a leg card this athlete may do and no card has, the easy ones on the machines of their gym first. */
+    private static List<Line> legCard(Reading reading, GymCatalogue.Allowed allowed) {
+        return A_LEG_CARD.stream().flatMap(pattern -> allowed.exercises().stream()
+                .filter(one -> one.pattern() == pattern && one.dose() == Dose.REPS && one.technique() <= 2
+                        && !reading.has(one.id()) && !reading.unwanted().contains(one.id()))
+                .min(Comparator.comparing((CatalogExercise one) -> !GYM_TOOLS.contains(one.equipment().tool()))
+                        .thenComparing(CatalogExercise::technique).thenComparing(CatalogExercise::minPlace)
+                        .thenComparing(one -> one.role() != CatalogExercise.Role.MAIN)).stream())
+                .map(GymCardCheck::byTheServer).toList();
     }
 
     private static boolean isLegWork(CatalogExercise exercise) {

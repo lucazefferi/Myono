@@ -160,6 +160,14 @@ class GymCatalogueTest {
         }
         assertThat(GymCatalogue.ASKS_FIRST).containsExactlyInAnyOrder(app.myono.model.Experience.TWO_TO_FOUR,
                 app.myono.model.Experience.OVER_FIVE);
+
+        // A plan with the gym for who has only the run in their goals: the level of the run, as in the rest of the plan (01/01).
+        org.mockito.Mockito.when(disciplines.findFor(athlete)).thenReturn(List.of(new app.myono.dto.AthleteDiscipline(
+                app.myono.model.SportType.RUNNING, null, 3, new app.myono.dto.AthleteDiscipline.Level(null, null,
+                        null, null, null, null, null, null, null, app.myono.model.Experience.ONE_TO_TWO))));
+        assertThat(catalogue.gymBand(athlete)).isEqualTo(app.myono.model.Experience.ONE_TO_TWO);
+        org.mockito.Mockito.when(disciplines.findFor(athlete)).thenReturn(List.of());
+        assertThat(catalogue.gymBand(athlete)).as("niente detto, niente inventato").isNull();
     }
 
     /**

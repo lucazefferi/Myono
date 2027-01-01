@@ -132,11 +132,13 @@ public class GymCatalogue {
                 .map(discipline -> discipline.level().band()).anyMatch(ASKS_FIRST::contains);
     }
 
-    /** How long the athlete has been in the gym, or null when not said (21/12, {@link GymMethod}). */
+    /**
+     * How long the athlete has been in the gym ({@link GymMethod}): what they said of it, or the least practised of their other
+     * sports, as the rest of the plan reads it ({@link PlanFromAnswers#yearsOf}). Null when they said nothing at all. Until 01/01
+     * a plan with the gym, for who has only the run in their goals, gave a beginner's method to somebody who trains for years.
+     */
     Experience gymBand(UUID userId) {
-        return disciplines == null ? null : disciplines.findFor(userId).stream()
-                .filter(discipline -> discipline.sport() == SportType.STRENGTH && discipline.level() != null)
-                .map(discipline -> discipline.level().band()).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+        return disciplines == null ? null : PlanFromAnswers.yearsOf(SportType.STRENGTH, disciplines.findFor(userId));
     }
 
     /** The disciplines the athlete trains, from their goals (21/12, {@link GymMethod}). */
