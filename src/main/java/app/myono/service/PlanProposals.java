@@ -43,12 +43,12 @@ public class PlanProposals {
      *
      * @param outcome what the creation answered: a refusal or a question go back to the pages of the plan
      * @param plan    the plan as its page would show it, or null when it is not born
-     * @param week    the week it repeats, the first thing of the page (28/12, {@link ProposedWeek})
-     * @param weeks   all its weeks, at most {@link #MOST_WEEKS}, behind one fold
+     * @param week    the week it repeats (28/12, {@link ProposedWeek})
+     * @param weeks   its weeks with sessions, at most {@link #MOST_WEEKS}, the first thing of the page (01/01)
      * @param beside  the sessions on days with other workouts (30/11): whether they go there, whether they can, and how many
      * @param runMethod the method its runs follow (21/12, {@link RunMethod}); null without running
      */
-    public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, ProposedWeek week, List<PlanWeekView> weeks,
+    public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, ProposedWeek week, List<app.myono.dto.PlanWeek> weeks,
             Beside beside, RunMethod runMethod) {
         /** The lists received, copied (DECISIONI 2026-11-13 (17)). */
         public Proposal {
@@ -65,11 +65,6 @@ public class PlanProposals {
         /** «Saltale» to offer: some sessions are on free days, and skipping the others leaves a plan. */
         public boolean offersSkip() {
             return beside.possible() && beside.sessions() < written();
-        }
-
-        /** The weeks with sessions. */
-        public List<PlanWeekView> writtenWeeks() {
-            return weeks.stream().filter(one -> !one.isEmpty()).toList();
         }
 
         /** Le sedute che il piano ha scritto. */
@@ -202,47 +197,64 @@ public class PlanProposals {
     }
 
     /**
-     * That week, day by day, each session with what a tap opens: the exercises of its gym card, the blocks of a run - those the
+     * The weeks, day by day, each session with what a tap opens: the exercises of its gym card, the blocks of a run - those the
      * first «Inizia» of that session will write ({@link PlannedSessionCards}) -, or its words. Read inside the transaction
      * that is rolled back: a card the plan writes for a session exists only there.
      *
      * @param drafted Myono's gym cards and the ids they were saved with, in the same order
      */
-    private ProposedWeek weekOf(UUID userId, PlanWeekView shown, List<app.myono.model.PlannedSession> rows,
-            app.myono.dto.GymDraft drafted, List<UUID> saved, Integer minutes, Locale locale) {
-        if (shown == null) {
-            return ProposedWeek.NONE;
-        }
+    private List<app.myono.dto.PlanWeek> weeksOf(UUID userId, List<PlanWeekView> shown, List<app.myono.model.PlannedSession> rows,
+            app.myono.dto.GymDraft drafted, List<UUID> saved, java.util.Set<java.time.LocalDate> tests, Integer minutes, Locale locale) {
         Map<UUID, app.myono.dto.GymCard> written = new java.util.HashMap<>();
         for (int i = 0; drafted != null && !drafted.failed() && i < Math.min(saved.size(), drafted.cards().size()); i++) {
             written.put(saved.get(i), drafted.cards().get(i));
         }
         Map<UUID, app.myono.model.PlannedSession> byId = rows.stream().collect(java.util.stream.Collectors.toMap(
                 app.myono.model.PlannedSession::getId, java.util.function.Function.identity(), (one, same) -> one));
+        // The same few cards come back every week: each is read once.
+        Map<UUID, Optional<app.myono.dto.TrainingPlanView>> read = new java.util.HashMap<>();
+        java.util.function.Function<UUID, Optional<app.myono.dto.TrainingPlanView>> cardOf = id -> id == null || plans == null
+                ? Optional.empty() : read.computeIfAbsent(id, one -> plans.find(userId, one));
+        return shown.stream().map(week -> new app.myono.dto.PlanWeek(week.number(), week.total(), week.lighter(), minutesOf(week, byId),
+                weekOf(week, byId, written, cardOf, tests, minutes, locale))).toList();
+    }
+
+    /** About how long a week trains: what each session says, and six minutes for a kilometre where it says only those. */
+    private static int minutesOf(PlanWeekView week, Map<UUID, app.myono.model.PlannedSession> byId) {
+        return week.rows().stream().map(row -> byId.get(row.id())).mapToInt(one -> one == null ? 45
+                : one.getDurationMin() != null ? one.getDurationMin()
+                : one.getDistanceKm() != null ? one.getDistanceKm().intValue() * 6 : 45).sum();
+    }
+
+    private ProposedWeek weekOf(PlanWeekView shown, Map<UUID, app.myono.model.PlannedSession> byId,
+            Map<UUID, app.myono.dto.GymCard> written, java.util.function.Function<UUID, Optional<app.myono.dto.TrainingPlanView>> cardOf,
+            java.util.Set<java.time.LocalDate> tests, Integer minutes, Locale locale) {
         java.time.LocalDate monday = mondayOf(shown);
         List<ProposedWeek.Day> days = new ArrayList<>();
         for (int i = 0; i < 7; i++) {
             java.time.LocalDate day = monday.plusDays(i);
             days.add(new ProposedWeek.Day(day, shown.rows().stream().filter(row -> day.equals(row.on()))
-                    .map(row -> sessionOf(userId, row, byId.get(row.id()), written, minutes, locale)).toList()));
+                    .map(row -> sessionOf(row, byId.get(row.id()), written, cardOf.apply(row.card()), tests, minutes, locale)).toList()));
         }
         return new ProposedWeek(days);
     }
 
-    private ProposedWeek.Session sessionOf(UUID userId, PlanWeekView.Row row, app.myono.model.PlannedSession planned,
-            Map<UUID, app.myono.dto.GymCard> written, Integer minutes, Locale locale) {
+    private ProposedWeek.Session sessionOf(PlanWeekView.Row row, app.myono.model.PlannedSession planned,
+            Map<UUID, app.myono.dto.GymCard> written, Optional<app.myono.dto.TrainingPlanView> card,
+            java.util.Set<java.time.LocalDate> tests, Integer minutes, Locale locale) {
         app.myono.model.SportType sport = planned == null ? null : planned.getSport();
         boolean hard = planned != null && Boolean.TRUE.equals(planned.getHard());
-        Optional<app.myono.dto.TrainingPlanView> card = row.card() == null || plans == null ? Optional.empty()
-                : plans.find(userId, row.card());
+        // A card of Myono's on the day of a test is beside it, not the test.
+        String tint = tests.contains(row.on()) && !written.containsKey(row.card()) ? ProposedWeek.Session.TEST
+                : app.myono.dto.SessionTint.of(sport == null ? null : sport.name().toLowerCase(Locale.ROOT), planned == null ? null : planned.getSessionKind());
         if (sport == app.myono.model.SportType.STRENGTH) {
             app.myono.dto.GymCard exercises = written.getOrDefault(row.card(),
                     card.filter(one -> !one.usesBlocks()).map(app.myono.dto.GymCard::of).orElse(null));
             return new ProposedWeek.Session(sport, row.icon(), null, exercises == null ? null : exercises.name(), row.amount(),
-                    written.containsKey(row.card()) ? minutes : null, exercises, List.of(), row.how(), hard);
+                    written.containsKey(row.card()) ? minutes : null, exercises, List.of(), row.how(), hard, tint);
         }
         return new ProposedWeek.Session(sport, row.icon(), row.name(), null, row.amount(), null, null,
-                planned == null ? List.of() : blocksOf(planned, card, locale), row.how(), hard);
+                planned == null ? List.of() : blocksOf(planned, card, locale), row.how(), hard, tint);
     }
 
     /** The blocks of a session: those of the card the plan gave it (Hyrox and CrossFit), or of its own words. */
@@ -371,6 +383,8 @@ public class PlanProposals {
             java.util.Set<java.time.LocalDate> tests = testsOf(outcome.weeks());
             PlanWeekView typical = typicalWeek(weeks, cycle == null ? null : cycle.getStartedOn(), tests);
             app.myono.dto.GymBrief asked = request.gym() == null ? null : request.gym().asked();
+            List<app.myono.dto.PlanWeek> shown = weeksOf(userId, weeks.stream().filter(week -> !week.isEmpty()).toList(), rows, drafted,
+                    attached.saved(), tests, asked == null ? null : asked.minutes(), locale);
             // Le sedute del piano nei giorni con altri allenamenti (30/11): le ha contate chi le ha scritte (PlanCalendar). Una gara
             // che confluisce nel blocco aperto non sceglie per lui (revisione del 30/11: il bottone tornava uguale a ogni tocco):
             // la proposta dice com'è, e la scelta del blocco si cambia dall'interruttore della sua pagina.
@@ -378,8 +392,9 @@ public class PlanProposals {
             Beside beside = cycle == null ? Beside.NONE
                     : Beside.of(cycle.isBesideOthers(), !cycle.isOfSchedules() && !merged, outcome.alongside(), locale);
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null),
-                    weekOf(userId, typical, rows, drafted, attached.saved(), asked == null ? null : asked.minutes(), locale),
-                    weeks, beside, calendar.runMethodOf(userId, outcome.planId()));
+                    shown.stream().filter(one -> typical != null && one.number() == typical.number()).findFirst()
+                            .map(app.myono.dto.PlanWeek::week).orElse(ProposedWeek.NONE),
+                    shown, beside, calendar.runMethodOf(userId, outcome.planId()));
         });
     }
 

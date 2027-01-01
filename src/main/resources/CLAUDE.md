@@ -764,12 +764,13 @@ lo e' stato dal 25/09 al 03/10, con i passi del programma e un secondo indirizzo
   modulo lungo: le risposte stanno nella sessione (`PlanAnswers`), quindi «Indietro» è la pagina prima, già risposta. **Una domanda
   nuova non si aggiunge: si decide in Java** (`PlanFromAnswers`, `WeekShare`) e si lascia cambiare a parole sotto la proposta. Una
   sigla o un segno di una risposta (`.np-pick`, `.race-pick`) ha le sue regole dopo «fine dell'ingresso» in `app.css`.
-- **La proposta di un piano è la sua settimana** (28/12, `training/plan-proposal.html`, `ProposedWeek`): una riga al giorno, riposi
-  compresi, un riquadro colorato per quelli con una seduta, e un tocco apre la scheda o i blocchi con i disegni di sempre (`plan-create :: gymCardRows`, `plan-blocks ::
-  blockSummary`), mai uno loro. La settimana mostrata è quella che il piano ripete (`PlanProposals.typicalWeek`): intera, senza
-  test né scarico, e la più piena. Le altre stanno in una piega in fondo. Sopra la settimana solo quello che l'atleta deve sapere
-  prima del sì (le sedute che non ci stanno, cosa ha capito Myono), sotto «Cambia qualcosa: scrivilo o dillo». **Quello che le
-  parole chiedono e il piano non sa fare si dice** (`changeLeft`): in silenzio non si perde niente.
+- **La proposta di un piano sta in una schermata** (01/01, `training/plan-proposal.html`, `PlanPage`, `plan-page.js`): le settimane e i mesi
+  sono due piste che scorrono di lato, e a 360 × 640 niente va sotto. Una riga al giorno con il colore del calendario (`SessionTint`); un
+  tocco apre un foglio dal basso, con il carosello delle schede (`fragments/gym-cards`, lo stesso di «Nuova scheda») o i blocchi
+  (`plan-blocks :: blockSummary`), mai una copia loro. Sopra la settimana solo quello che l'atleta deve sapere prima del sì (le sedute e
+  le richieste che non ci stanno); il resto è in «Perché questo piano». **Quello che le parole chiedono e il piano non sa fare si dice**
+  (`changeLeft`): in silenzio non si perde niente. **L'altezza di una barra è una classe `line-N`**: uno `style` la CSP lo scarta in
+  silenzio, e le barre erano alte zero.
 - **La frase di una scelta che manca sta fuori dal gruppo** (Luca, 30/11): sopra un elenco lungo (`data-invalid-above`), sotto una
   fila sola (`data-invalid-below`); senza il segno `app.js` la scrive dopo la casella, che è nascosta dentro alla riga. I passi e
   «Indietro» di chi chiede una cosa alla volta li tiene `steps.js` (`static/CLAUDE.md`).

@@ -746,6 +746,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
 - 2027-01-01 (3) — Nei piani per migliorare il volume cresce di al più un decimo al mese, sui chilometri veri
 - 2027-01-01 (4) — «Nuovo piano» chiede lo sport principale e le sedute, non i giorni, una schermata alla volta
+- 2027-01-01 (6) — «Il tuo piano» mostra tutte le settimane, i mesi, le schede e il perché
 - 2027-01-01 (5) — Le stesse schede per dodici settimane, ma i giorni girano da una settimana all'altra
 - 2026-12-29 (3) — Una gara non ha più l'ora né la durata
 - 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
@@ -67520,3 +67521,24 @@ trovato la corsa di sabato, poi di mercoledì, poi di domenica.
 - **Resta fuori, di proposito:** le schede con il giorno scelto dall'atleta e i giorni scritti a parole, che restano dove sono.
 
 `TheWeekKeepsItsRulesTest`, `TheCoachsDaysAreFollowedTest`.
+
+## 2027-01-01 (6) — «Il tuo piano» mostra tutte le settimane, i mesi, le schede e il perché
+
+Davide, sulla proposta di un piano: *«Non posso vedere le settimane successive, metti anche un collegamento a calendario mensile»*, *«E non
+vedo nemmeno le schede che ha fatto»*, *«Nella schermata non c'è perché è sotto e non è evidente»*, *«Non mette mai gambe»*, *«Ci vuole
+anche una spiegazione in alto»*. La proposta era una settimana sola, e il resto stava in una piega in fondo. Il mock è il suo («Mock ok,
+implementa tutto»).
+
+- **Tutte le settimane, a scorrimento**, in una schermata: il numero e le date, una barra per settimana, una riga al giorno con il suo
+  colore. «Mese» mostra le stesse sedute come un calendario. Le barre verdi sono lo scarico, e c'è scritto («Settimane di scarico»).
+- **La riga in cima dice per cosa ci si allena** e perché le gambe sono una volta sola; toccata apre «Perché questo piano»: quante volte
+  ogni sport, lo sport principale, da quanti chilometri, le gambe, i giorni che girano, lo scarico, la gara. Una frase compare solo
+  quando è vera di quel piano (`PlanPage`): le scrive Java dai suoi numeri, non il modello.
+- **Le schede sono un carosello con il contatore** (`GymCarousel`), nella proposta e in «Nuova scheda», al posto delle linguette: una riga
+  per esercizio con il disegno e le serie. Le ripetizioni serie per serie si leggono e si cambiano con la matita. Il test di forza non è
+  fra le schede: la sua riga è gialla come nel calendario.
+- **La barra più bassa è la settimana intera più leggera**, non la prima, che può cominciare di venerdì e appiattiva tutte le altre.
+- **Resta fuori, di proposito:** nelle settimane di scarico la durata di una scheda resta la stessa, perché cambiano i carichi e non gli
+  esercizi, e la riga lo dice («carichi più leggeri»). Da qui non si sposta un giorno: lo si scrive, o lo si fa dopo dal calendario.
+
+`ThePlanSaysWhyItIsSoTest`, `TheProposalIsTheWeekTest`, `AProposalOfManyCardsShowsItsExercisesTest`.

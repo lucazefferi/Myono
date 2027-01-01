@@ -76,7 +76,7 @@ class NothingIsBoldButTitlesTest {
             // One question a screen (28/12, the try-out «Myono snello», approved): the number one is setting, the four answers with
             // their photo, the question inside a page, what the days add up to, the week's name, and the guide's title.
             ".onboarding .onboarding-big input", ".onboarding .step-ask", ".onboarding .day-said",
-            ".onboarding .all-weeks-h", ".plan-guide-card h2.plan-guide-h", ".card-day-what",
+            ".plan-guide-card h2.plan-guide-h", ".card-day-what",
             // A screen each (01/01, Davide, the approved mock): an answer, the title of a card, the number one is setting.
             ".np-pick", ".np-card h2", ".np-dial input", ".np-sum b", ".np-years legend", ".np-other b", ".gw-h", ".gw-said b",
             ".gw-ticks > .is-now", ".gw-choice b",

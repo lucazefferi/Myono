@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<!--/*
+  «Le tue schede» (01/01): the gym cards side by side, a swipe each, with how many they are above. The next one peeks, so that
+  the swipe needs no words. Only the exercises of a card scroll when they do not fit. The cards are GymCarousel.Item; editable
+  adds the pencil that opens a card in the editor («Nuova scheda»). gym-cards.js keeps the counter on the card in view.
+
+  once: the legs are once in the week, and the card says it.
+*/-->
+<div class="gc" th:fragment="carousel(cards, editable, once)" data-gym-cards
+     th:attr="data-gc-at=${proposalTab ?: 0}">
+    <p class="gc-count" aria-live="polite" th:if="${#lists.size(cards) > 1}">
+        <span class="gc-dots" aria-hidden="true"><i th:each="card, at : ${cards}" th:classappend="${at.index == (proposalTab ?: 0)} ? 'is-on'"></i></span>
+        <span><b data-gc-now th:text="${(proposalTab ?: 0) + 1}">1</b> <th:block th:text="#{plan.gymCards.of(${#lists.size(cards)})}">of 3</th:block></span>
+    </p>
+    <ol class="gc-track" data-gc-track tabindex="0" th:attr="aria-label=#{plan.gymCards.heading}">
+        <li class="gc-card" th:each="item, at : ${cards}" th:attr="data-gc-card=${at.index}">
+            <div class="gc-top">
+                <h3 class="gc-name" th:text="${item.card().name()}">Push</h3>
+                <button class="gc-edit" type="submit" formnovalidate th:if="${editable}"
+                        th:formaction="@{'/plans/new/proposal/' + ${at.index} + '/edit'}"
+                        th:hx-post="@{'/plans/new/proposal/' + ${at.index} + '/edit'}"
+                        hx-target="#plan-create-steps" hx-swap="outerHTML"
+                        th:attr="aria-label=#{plan.brief.editCard}"><span th:replace="~{fragments/icons :: icon('edit')}"></span></button>
+            </div>
+            <p class="gc-said" th:if="${item.day() != null or item.minutes() != null or !item.zones().isEmpty()}">
+                <span th:if="${item.day() != null or item.minutes() != null}"
+                      th:with="long=${item.minutes() == null ? null : #messages.msg('plan.week.minutes', item.minutes())}"><th:block
+                        th:if="${item.day() != null}"><b data-gc-day th:text="${item.day()}">Mon</b><th:block th:if="${long != null}"> · </th:block></th:block><th:block
+                        th:text="${long}">60 min</th:block></span>
+                <span th:if="${item.legs() and once}" th:text="#{plan.gymCards.once}">Once a week</span>
+                <span th:unless="${item.legs() and once or item.zones().isEmpty()}"
+                      th:text="${#lists.size(item.zones()) == 1 ? #messages.msg(item.zones()[0])
+                              : #messages.msg('plan.gymCards.zones', #messages.msg(item.zones()[0]), #strings.toLowerCase(#messages.msg(item.zones()[1])))}">Chest and back</span>
+            </p>
+            <ol class="gc-list">
+                <li th:each="exercise : ${item.card().exercises()}">
+                    <span class="exercise-thumb-slot" th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.name())}"><th:block
+                            th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block></span>
+                    <span class="gc-what" th:text="${exercise.name()}">Bench press</span>
+                    <span class="gc-much" th:with="reps=${exercise.sets().isEmpty() ? null : exercise.sets()[0].reps()}"
+                          th:text="${#strings.isEmpty(reps)} ? #{plan.brief.setsOnly(${#lists.size(exercise.sets())})}
+                                   : #{plan.brief.sets(${#lists.size(exercise.sets())}, ${reps})}">4 × 8</span>
+                </li>
+                <!--/* Why this card, and its warm-up: after the exercises, where the list scrolls. */-->
+                <li class="gc-why" th:if="${!#strings.isEmpty(item.card().summary())}" th:text="${item.card().summary()}">Why.</li>
+            </ol>
+        </li>
+    </ol>
+    <script th:src="@{/js/gym-cards.js}" defer></script>
+</div>
+</body>
+</html>

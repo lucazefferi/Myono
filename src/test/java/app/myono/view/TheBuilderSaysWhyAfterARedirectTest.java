@@ -59,7 +59,7 @@ class TheBuilderSaysWhyAfterARedirectTest {
                 intake,
                 mock(GymBuilder.class),
                 mock(app.myono.service.ScheduleTemplates.class), mock(app.myono.service.PlanBookService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class),
-                app.myono.controller.GymWishesForTests.page(mock(UserService.class)));
+                app.myono.controller.GymWishesForTests.page(mock(UserService.class)), app.myono.controller.PlanPagesForTests.carousel());
     }
 
     /** La pagina di là: il frammento, con nel modello quello che il redirect ha portato. */

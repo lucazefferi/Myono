@@ -1575,7 +1575,7 @@ la guida è in cache; e 15-20 secondi in più di attesa, stimati.
 dice e l'atleta riprova (`plan.write.error.*`): la scheda di Java di prima era la scheda che non piaceva, e tenerla viva
 per quel caso voleva dire poterla ancora ricevere. In un piano le palestre restano senza scheda, come già succedeva.
 
-**I giorni.** Il giorno che il modello sceglie per ogni scheda si legge sulle linguette della proposta; se non li scrive
+**I giorni.** Il giorno che il modello sceglie per ogni scheda si legge sulle schede della proposta; se non li scrive
 tutti, o ne ripete uno, nessuna scheda ha il giorno. Quando le schede entrano in un piano i giorni li decide ancora il
 calendario del piano, e al modello non si chiedono.
 

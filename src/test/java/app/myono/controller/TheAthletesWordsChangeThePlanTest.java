@@ -278,7 +278,7 @@ class TheAthletesWordsChangeThePlanTest {
         plan.runTheJobs();
         ExtendedModelMap joined = page();
         assertThat(joined.get("canChange")).isEqualTo(false);
-        assertThat(joined.get("startKm")).as("i chilometri, i giorni e le regole sono del piano già aperto, non di queste risposte").isNull();
+        assertThat(startKm(joined)).as("i chilometri, i giorni e le regole sono del piano già aperto, non di queste risposte").isNull();
         assertThat(joined.get("daysUsed").toString()).isEqualTo("0");
         assertThat(joined.get("understood")).isEqualTo(List.of());
         assertThat(say("mercoledì no")).containsEntry("changeError", "plan.change.notHere");
@@ -346,18 +346,24 @@ class TheAthletesWordsChangeThePlanTest {
         assertThat(busy.get("fewerThanAsked")).isEqualTo(false);
     }
 
+    /** The kilometres «Perché questo piano» says it starts from, or null. */
+    private static Object startKm(ExtendedModelMap page) {
+        return ((PlanPage.View) page.get("planPage")).why().stream().filter(why -> why.key().endsWith(".km"))
+                .map(why -> why.args().get(2)).findFirst().orElse(null);
+    }
+
     @Test
     @DisplayName("«parto da 20 km a settimana» si dice per il blocco di una gara, e non più quando i chilometri li ha detti lui")
     void theKilometresItStartsFrom() {
-        assertThat(page().get("startKm")).as("senza una gara non c'è un blocco").isNull();
+        assertThat(startKm(page())).as("senza una gara non c'è un blocco").isNull();
         plan.because("RACE");
         plan.runs("MARATHON", null, "6", null);
         plan.on("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY");
-        assertThat(page().get("startKm")).asInstanceOf(InstanceOfAssertFactories.BIG_DECIMAL).isPositive()
+        assertThat(startKm(page())).asInstanceOf(InstanceOfAssertFactories.BIG_DECIMAL).isPositive()
                 .isEqualByComparingTo(plan.request().baselineKm());
         reads(PlanWishes.NONE, new PlanChange(null, null, null, null, null, null, false, 40), false);
         say("corro già 40 km");
-        assertThat(page().get("startKm")).isNull();
+        assertThat(startKm(page())).isNull();
         assertThat(said()).containsExactly("km");
     }
 

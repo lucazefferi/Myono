@@ -39,10 +39,10 @@ import app.myono.service.GymBuilder;
  * o una singola scheda o più schede in base ai giorni selezionati»</i>).
  *
  * <p>Fino al 04/10 la creazione guidata chiedeva un giorno solo, perché ogni scheda in più sarebbe nata senza
- * che nessuno l'avesse vista. La garanzia resta, cambiata di forma: più schede arrivano nelle linguette, una
+ * che nessuno l'avesse vista. La garanzia resta, cambiata di forma: più schede arrivano nel carosello, una
  * per giorno, e si creano solo dal comando sotto di loro; una sola arriva nell'editor di sempre. Il controller
  * è quello vero ({@link GymPages}), le pagine sono rese. Dal 28/11 le schede le progetta il coach, che qui è il
- * builder finto, e il giorno di ogni linguetta è quello che lui ha proposto per la scheda ({@code GymCard.day}).
+ * builder finto, e il giorno di ogni scheda è quello che lui ha proposto ({@code GymCard.day}).
  */
 class TheBuilderShowsEveryCardFirstTest {
 
@@ -85,7 +85,7 @@ class TheBuilderShowsEveryCardFirstTest {
     }
 
     @Test
-    @DisplayName("tre giorni, una scheda per giorno: tre linguette con il giorno, niente scritto, la casella del calendario")
+    @DisplayName("tre giorni, una scheda per giorno: tre schede nel carosello con il giorno, niente scritto, la casella del calendario")
     void threeCardsAreShownBeforeAnythingIsWritten() {
         GymPages.Server server = new GymPages.Server();
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
@@ -104,25 +104,25 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(session.getAttribute("gymBuilderProposal")).as("la proposta aspetta in sessione").isNotNull();
 
         String page = steps(model);
-        assertThat(count(page, "class=\"gym-tab\"")).isEqualTo(3);
-        assertThat(count(page, "class=\"gym-card card\"")).isEqualTo(3);
-        assertThat(page).contains("<small>mar</small>").contains("<small>gio</small>").contains("<small>sab</small>")
+        assertThat(count(page, "class=\"gc-card\"")).isEqualTo(3);
+        assertThat(page).contains("data-gc-day>mar</b>").contains("data-gc-day>gio</b>").contains("data-gc-day>sab</b>")
+                .contains("data-gc-now>1</b> di 3").contains("Petto")
                 .contains("Perché Trazione.").contains("2 × 8")
                 .contains("Mettile anche in calendario: dopo apro «Nuovo piano» con la palestra e queste schede già"
                         + " scelte.")
-                .contains("Crea le 3 schede")
+                .contains("Salva le schede")
                 .contains("formaction=\"/plans/new/all\"")
                 .as("l'editor della scheda singola non c'è: si apre una scheda alla volta, con «Modifica o integra»")
                 .doesNotContain("data-plan-create-step=\"2\"");
     }
 
     /**
-     * Una scheda senza il suo giorno: un giorno su una linguetta e non sull'altra non dice una settimana, quindi niente
+     * Una scheda senza il suo giorno: un giorno su una scheda e non sull'altra non dice una settimana, quindi niente
      * giorni su nessuna. La casella del calendario c'è (03/11): le schede vanno nel piano dell'atleta, e lì il giorno lo
      * decide il piano - fino ad allora niente calendario, perché una scheda per giorno andava sul giorno sbagliato.
      */
     @Test
-    @DisplayName("una scheda senza il suo giorno: niente giorni sulle linguette, e la casella del piano c'è")
+    @DisplayName("una scheda senza il suo giorno: niente giorni sulle schede, e la casella del piano c'è")
     void aCardWithoutItsDayLeavesTheTabsWithoutDays() {
         GymPages.Server server = new GymPages.Server();
         when(server.builder.propose(eq(GymPages.ATHLETE), any()))
@@ -133,8 +133,8 @@ class TheBuilderShowsEveryCardFirstTest {
                 "true", model, new MockHttpSession(), new MockHttpServletResponse());
 
         String page = steps(model);
-        assertThat(count(page, "class=\"gym-tab\"")).isEqualTo(2);
-        assertThat(page).doesNotContain("<small>").contains("name=\"gymCalendar\"");
+        assertThat(count(page, "class=\"gc-card\"")).isEqualTo(2);
+        assertThat(page).doesNotContain("data-gc-day").contains("name=\"gymCalendar\"");
     }
 
     @Test
@@ -392,7 +392,7 @@ class TheBuilderShowsEveryCardFirstTest {
         server.controller.backToProposal(null, "true", tabs, session, new RedirectAttributesModelMap(),
                 new org.springframework.mock.web.MockHttpServletRequest(), new MockHttpServletResponse());
         String page = steps(tabs);
-        assertThat(count(page, "Modifica o integra questa scheda")).isEqualTo(2);
+        assertThat(count(page, "aria-label=\"Modifica o integra questa scheda\"")).isEqualTo(2);
         assertThat(page).contains("formaction=\"/plans/new/proposal/1/edit\"");
 
         ExtendedModelMap model = new ExtendedModelMap();
@@ -421,7 +421,7 @@ class TheBuilderShowsEveryCardFirstTest {
 
         String page = steps(model);
         assertThat(page).contains("Trazione e spalle").contains("Alzate laterali")
-                .containsPattern("value=\"1\"[^>]*checked|checked[^>]*value=\"1\"");
+                .contains("data-gc-at=\"1\"").contains("data-gc-now>2</b>");
         when(server.builder.createAll(eq(GymPages.ATHLETE), any()))
                 .thenReturn(new GymBuilder.Created(List.of(UUID.randomUUID(), UUID.randomUUID()), null));
         server.controller.createProposed(new GymBriefForm(), session, new RedirectAttributesModelMap());

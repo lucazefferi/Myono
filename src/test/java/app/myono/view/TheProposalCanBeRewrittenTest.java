@@ -93,8 +93,8 @@ class TheProposalCanBeRewrittenTest {
         String page = steps(model);
         assertThat(page).contains("Vuoi aggiungere o modificare qualcosa? Scrivilo qua").contains("name=\"change\"")
                 .contains("formaction=\"/plans/new/revise\"").contains("hx-post=\"/plans/new/revise\"");
-        assertThat(page.indexOf("name=\"change\"")).as("sopra la casella del calendario")
-                .isLessThan(page.indexOf("name=\"gymCalendar\""));
+        assertThat(page.indexOf("name=\"change\"")).as("subito sopra «Salva le schede», come nella proposta del piano (01/01)")
+                .isGreaterThan(page.indexOf("name=\"gymCalendar\"")).isLessThan(page.indexOf("formaction=\"/plans/new/all\""));
     }
 
     /**

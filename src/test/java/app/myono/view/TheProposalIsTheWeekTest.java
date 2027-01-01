@@ -19,7 +19,7 @@ import app.myono.dto.GymCard;
 import app.myono.dto.PlanBlocksForm;
 import app.myono.dto.PlanCard;
 import app.myono.dto.PlanNoteSaid;
-import app.myono.dto.PlanWeekView;
+import app.myono.dto.PlanWeek;
 import app.myono.dto.ProposedWeek;
 import app.myono.dto.ScannedSchedule;
 import app.myono.model.EventKind;
@@ -32,9 +32,9 @@ import app.myono.service.PlannedSessionService;
 import app.myono.service.RunMethod;
 
 /**
- * «Ecco la tua settimana» (28/12, Davide: <i>«dobbiamo snellire al massimo»</i>; the testers: which weekday does what): the plan
- * before the yes is one row a day, a tap opens what the session is, and everything else is behind one fold. Until then it was the
- * plan's cards, the months, a legend and the weeks in two carousels.
+ * «Il tuo piano» (01/01): the plan before the yes, every week a row a day, the months, and why it is so. Until then it was the one
+ * week it repeats (28/12), and the others were behind a fold (Davide: <i>«Non posso vedere le settimane successive»</i>, <i>«E non
+ * vedo nemmeno le schede che ha fatto»</i>).
  */
 class TheProposalIsTheWeekTest {
 
@@ -77,15 +77,12 @@ class TheProposalIsTheWeekTest {
                 true, false, false, false, 1, weeks, List.of());
     }
 
-    private static PlanWeekView.Row row(int day, String sport, String title, String amount) {
-        return new PlanWeekView.Row(UUID.randomUUID(), "mer 6", sport, sport, title, null, false, false, null, null, null,
-                MONDAY.plusDays(day), amount);
-    }
-
     /** What the controller puts on the page. */
     private static Map<String, Object> model(PlanProposals.Proposal proposal) {
         Map<String, Object> model = new HashMap<>();
         model.put("proposal", proposal);
+        model.put("planPage", app.myono.controller.PlanPagesForTests.of(proposal, null, null));
+        model.put("planFor", "plan.page.for.STRONGER");
         model.put("understood", List.of());
         model.put("gymCardsToWrite", 0);
         model.put("changeLeft", false);
@@ -100,9 +97,24 @@ class TheProposalIsTheWeekTest {
         return model;
     }
 
-    private static PlanProposals.Proposal proposal(int written, int dropped, PlanProposals.Beside beside, List<PlanWeekView> weeks) {
+    private static PlanProposals.Proposal proposal(int written, int dropped, PlanProposals.Beside beside, List<PlanWeek> weeks) {
         return new PlanProposals.Proposal(new PlanBookService.Outcome(UUID.randomUUID(), null, null, written, dropped, 0), card(12),
                 WEEK, weeks, beside, RunMethod.POLARIZED);
+    }
+
+    private static List<PlanWeek> only(ProposedWeek week) {
+        return List.of(new PlanWeek(1, 1, false, 200, week));
+    }
+
+    /** The proposal of a week alone, and its page. */
+    private static String pageOf(ProposedWeek week) {
+        return page(model(new PlanProposals.Proposal(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 3, 0, 0), card(1), week,
+                only(week), null, null)));
+    }
+
+    /** What a row opens, from its template. */
+    private static String opened(String page, int day) {
+        return TemplatePages.element(page, "<template id=\"pp-" + MONDAY.plusDays(day) + "-0\"");
     }
 
     private static String page(Map<String, Object> model) {
@@ -112,87 +124,102 @@ class TheProposalIsTheWeekTest {
     }
 
     private static String page() {
-        return page(model(proposal(36, 0, PlanProposals.Beside.NONE, List.of())));
+        return page(model(proposal(36, 0, PlanProposals.Beside.NONE, only(WEEK))));
     }
 
     @Test
-    @DisplayName("sette righe da lunedì a domenica: cosa si fa, quanto, e «Riposo»; un tocco apre gli esercizi o i blocchi")
+    @DisplayName("sette righe da lunedì a domenica: cosa si fa, quanto, e «Riposo»; un tocco apre la scheda o i blocchi")
     void aRowADay() {
         String page = page();
-        String week = TemplatePages.element(page, "<ul class=\"typical-week\"");
+        String week = TemplatePages.element(page, "<ol class=\"pp-track\" data-pp-weeks");
         List<String> days = java.util.regex.Pattern.compile("<abbr title=\"([^\"]+)\">([^<]+)</abbr>").matcher(week).results()
                 .map(found -> found.group(1) + "/" + found.group(2)).toList();
         assertThat(days).containsExactly("Lunedì/Lun", "Martedì/Mar", "Mercoledì/Mer", "Giovedì/Gio", "Venerdì/Ven", "Sabato/Sab",
                 "Domenica/Dom");
         assertThat(week.split(">Riposo<", -1)).as("i giorni senza una seduta lo dicono").hasSize(5);
-        assertThat(week).as("la palestra si chiama palestra, con la sua scheda e quanto dura")
-                .containsPattern("(?s)<summary class=\"typical-row\">(?:(?!</summary>).)*Palestra\\s*<small>Parte alta</small>"
-                        + "(?:(?!</summary>).)*typical-much\">60 min<(?:(?!</summary>).)*</summary>.*?Squat con bilanciere")
-                .as("una corsa il suo nome e i suoi chilometri, con i blocchi dentro")
-                .containsPattern("(?s)Soglia 3 × 8′(?:(?!</summary>).)*typical-much\">9 km<(?:(?!</summary>).)*</summary>"
-                        + "(?:(?!</details>).)*data-block-kind=\"WARMUP\"")
-                .contains("4:38/km");
-        assertThat(week).as("uno sport scritto a mano, con le sue parole")
-                .containsPattern("(?s)Calcio(?:(?!</summary>).)*</summary>\\s*(?:<!--.*?-->\\s*)*<p class=\"typical-how\">90′ · la tua seduta</p>");
+        assertThat(week).as("la palestra dice la sua scheda e quanto dura, e apre il carosello su di lei")
+                .containsPattern("(?s)<button class=\"pp-row\"[^>]*data-pp-card=\"0\"(?:(?!</button>).)*tint-gym(?:(?!</button>).)*Parte alta"
+                        + "(?:(?!</button>).)*pp-much\">60 min<")
+                .as("una corsa il suo nome, i suoi chilometri e il suo colore")
+                .containsPattern("(?s)data-pp-open=\"pp-2027-01-06-0\"(?:(?!</button>).)*Soglia 3 × 8′(?:(?!</button>).)*pp-much\">9 km<");
+        assertThat(opened(page, 2)).contains("data-block-kind=\"WARMUP\"").contains("4:38/km");
+        assertThat(opened(page, 4)).as("uno sport scritto a mano, con le sue parole").contains("<p class=\"typical-how\">90′ · la tua seduta</p>");
+        assertThat(TemplatePages.element(page, "id=\"pp-schede\"")).as("«non vedo nemmeno le schede che ha fatto»")
+                .contains("Squat con bilanciere").contains("data-gc-day>Lun</b>");
     }
 
-    /** A fold with nothing in it is a tap that does nothing. */
+    /** A row with nothing in it is a tap that does nothing. */
     @Test
     @DisplayName("una seduta senza niente da aprire non si apre")
     void nothingToOpenNothingToTap() {
         var bare = new ProposedWeek.Session(SportType.STRENGTH, "sport-strength", null, null, null, null, null, List.of(), null, false);
-        Map<String, Object> model = model(new PlanProposals.Proposal(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 3, 0, 0),
-                card(12), week(Map.of(1, List.of(bare))), List.of(), null, null));
-        String week = TemplatePages.element(page(model), "<ul class=\"typical-week\"");
-        assertThat(week).contains("Palestra").doesNotContain("<details").doesNotContain("<summary");
+        String page = pageOf(week(Map.of(1, List.of(bare))));
+        assertThat(TemplatePages.element(page, "<ol class=\"pp-track\" data-pp-weeks")).contains("Palestra").doesNotContain("<button")
+                .doesNotContain("<template");
+        assertThat(page).as("senza schede, niente carosello").doesNotContain("id=\"pp-schede\"");
     }
 
     @Test
     @DisplayName("due sedute nello stesso giorno: il giorno si dice una volta, e le righe sono due")
     void twoSessionsOnADay() {
-        Map<String, Object> model = model(new PlanProposals.Proposal(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 3, 0, 0),
-                card(12), week(Map.of(1, List.of(run(), gym("Gambe", 45)))), List.of(), null, null));
-        String week = TemplatePages.element(page(model), "<ul class=\"typical-week\"");
+        String week = TemplatePages.element(pageOf(week(Map.of(1, List.of(run(), gym("Gambe", 45))))), "<ol class=\"pp-track\" data-pp-weeks");
         assertThat(week.split("<abbr title=\"Martedì\">", -1)).hasSize(2);
-        assertThat(week.split("<details class=\"typical-session\">", -1)).hasSize(3);
+        assertThat(week.split("<button class=\"pp-row\"", -1)).hasSize(3);
     }
 
     @Test
-    @DisplayName("sotto, quanto dura il piano, o fino a quale gara e che giorno è; e quanti dei suoi giorni usa")
-    void howLongItIs() {
-        assertThat(TemplatePages.element(page(), "<p class=\"typical-said\"")).contains("12 settimane, un po&#39; di più ogni volta.")
-                .doesNotContain("''").as("usa tutti i giorni dati: niente da dire").doesNotContain("Uso");
-        Map<String, Object> race = model(proposal(36, 0, PlanProposals.Beside.NONE, List.of()));
+    @DisplayName("«Perché questo piano»: fino a quale gara e che giorno è, e quanti dei suoi giorni usa")
+    void whyItIsSo() {
+        assertThat(why(page())).as("usa tutti i giorni dati: niente da dire").doesNotContain("Uso ").doesNotContain("Fino alla gara")
+                .contains("Palestra una volta a settimana.");
+        assertThat(TemplatePages.element(page(), "<button class=\"pp-why\"")).contains("Ti alleni per diventare più forte.")
+                .contains("3 sedute a settimana.").contains("data-sheet-open=\"pp-perche\"");
+        Map<String, Object> race = model(proposal(36, 0, PlanProposals.Beside.NONE, only(WEEK)));
         race.put("planRace", new AthleteEventView(UUID.randomUUID(), LocalDate.of(2027, 3, 28), EventKind.RACE, "Mezza maratona", null,
                 SportType.RUNNING, 90, null, false));
         race.put("daysGiven", 5);
-        assertThat(TemplatePages.element(page(race), "<p class=\"typical-said\""))
-                .as("per «fra 3 mesi» la domenica la sceglie Myono: la proposta la dice")
+        assertThat(why(page(race))).as("per «fra 3 mesi» la domenica la sceglie Myono: la proposta la dice")
                 .contains("Fino alla gara: Mezza maratona, domenica 28 marzo.")
-                .contains("Uso 3 dei tuoi 5 giorni: gli altri sono per recuperare.").doesNotContain("settimane");
+                .contains("Uso 3 dei tuoi 5 giorni: gli altri sono per recuperare.");
         race.put("daysGiven", 4);
-        assertThat(TemplatePages.element(page(race), "<p class=\"typical-said\"")).as("one day left is one")
-                .contains("Uso 3 dei tuoi 4 giorni: l&#39;altro è per recuperare.");
+        assertThat(why(page(race))).as("one day left is one").contains("Uso 3 dei tuoi 4 giorni: l&#39;altro è per recuperare.");
+        race.put("gymMethod", GymMethod.CONCURRENT);
+        assertThat(why(page(race))).contains("Corsa: polarizzato 80/20").contains("Palestra: allenamento concorrente");
     }
 
-    /** Davide, 28/12: <i>«Tutte le settimane sono identiche»</i>; Luca, 21/12: «Metodo nel piano». */
+    private static String why(String page) {
+        return TemplatePages.element(page, "id=\"pp-perche\"");
+    }
+
+    /** Davide, 01/01: <i>«Le barre verdi sono le settimane di scarico»</i>, <i>«Deve esserci scritto così»</i>. */
     @Test
-    @DisplayName("le altre settimane stanno in una piega chiusa: il numero di ogni corsa, la settimana più leggera, il metodo")
-    void theOtherWeeksAreBehindOneFold() {
-        var week = new PlanWeekView(3, 8, 1, "4 gen", "10 gen", List.of(row(2, "running", "Lungo", "9 km"),
-                row(5, "strength", "Gambe", null)));
-        Map<String, Object> model = model(proposal(36, 0, PlanProposals.Beside.NONE, List.of(week, week.lighter(true),
-                new PlanWeekView(5, 8, 1, "18 gen", "24 gen", List.of()))));
-        model.put("gymMethod", GymMethod.CONCURRENT);
-        String page = page(model);
-        String fold = TemplatePages.element(page, "<details class=\"card all-weeks\"");
-        assertThat(fold).startsWith("<details class=\"card all-weeks\">").contains("Tutte le settimane")
-                .contains("Corsa: polarizzato 80/20").contains("Palestra: allenamento concorrente")
-                .contains(">Settimana 3<").contains(">Settimana 3 · più leggera<")
-                .as("una settimana senza sedute non si elenca").doesNotContain("Settimana 5")
-                .containsPattern("(?s)>Lungo</span>\\s*<span class=\"typical-much\">9 km</span>");
-        assertThat(fold.split("typical-much", -1)).as("il numero solo sulle corse").hasSize(3);
-        assertThat(page.indexOf("all-weeks")).as("dopo la settimana e il riquadro").isGreaterThan(page.indexOf("plan-change-words"));
+    @DisplayName("ogni settimana ha la sua barra e la sua pagina; quelle verdi sono le settimane di scarico, e c'è scritto")
+    void everyWeekIsThere() {
+        List<PlanWeek> weeks = List.of(new PlanWeek(1, 3, false, 200, WEEK), new PlanWeek(2, 3, false, 300, later(1)),
+                new PlanWeek(3, 3, true, 150, later(2)));
+        String page = page(model(proposal(36, 0, PlanProposals.Beside.NONE, weeks)));
+        String section = TemplatePages.element(page, "<section class=\"pp-weeks\"");
+        assertThat(section).contains("Settimana 1 di 3").contains("data-title=\"Settimana 3 di 3\" data-dates=\"18-24 gennaio\" data-lighter=\"true\"")
+                .contains("aria-label=\"Settimana 3 di 3, scarico\"").contains(">Settimane di scarico</p>")
+                .as("la politica di sicurezza rifiuta uno style: le altezze sono classi").contains("line-100").doesNotContain("style=");
+        assertThat(section.split("class=\"pp-bar is-light\"", -1)).hasSize(2);
+        assertThat(section.split("carichi più leggeri", -1)).as("solo la palestra della settimana di scarico").hasSize(2);
+        assertThat(page()).as("senza una settimana di scarico non si nomina").doesNotContain("Settimane di scarico").doesNotContain("barre verdi");
+    }
+
+    /** Davide, 31/12: <i>«metti anche un collegamento a calendario mensile»</i>. */
+    @Test
+    @DisplayName("il mese: un giorno con una seduta si tocca e ha il suo colore, gli altri no")
+    void theMonthsAreThere() {
+        String months = TemplatePages.element(page(), "<section class=\"pp-months\"");
+        assertThat(months).contains("data-title=\"Gennaio 2027\" data-weeks=\"Settimana 1\"")
+                .containsPattern("class=\"pp-cell tint-gym\"\\s+data-pp-day=\"2027-01-04\"").contains("<span class=\"pp-cell\">5</span>");
+        assertThat(months.split("data-pp-day=", -1)).hasSize(4);
+    }
+
+    /** The same sessions some weeks later. */
+    private static ProposedWeek later(int weeks) {
+        return new ProposedWeek(WEEK.days().stream().map(day -> new ProposedWeek.Day(day.on().plusWeeks(weeks), day.sessions())).toList());
     }
 
     /**
@@ -253,48 +280,54 @@ class TheProposalIsTheWeekTest {
     }
 
     @Test
-    @DisplayName("cosa ha capito delle parole, una riga per cosa, sopra la settimana che hanno cambiato")
+    @DisplayName("cosa ha capito delle parole nel perché, e quello che non ci sta sopra la settimana")
     void whatItUnderstoodIsAboveTheWeek() {
-        Map<String, Object> model = model(proposal(36, 0, PlanProposals.Beside.NONE, List.of()));
+        Map<String, Object> model = model(proposal(36, 0, PlanProposals.Beside.NONE, only(WEEK)));
         model.put("understood", List.of(new PlanNoteSaid("trainingPlan.note.rule.never", "Domenica", "sport.strength", List.of(), null),
                 new PlanNoteSaid("trainingPlan.note.rule.runs", null, null, List.of("run.write.kind.THRESHOLD", "run.write.kind.INTERVALS"), null),
                 new PlanNoteSaid("trainingPlan.note.rule.times", null, "sport.running", List.of(), 1),
                 new PlanNoteSaid("trainingPlan.note.rule.total", null, null, List.of(), 3),
                 new PlanNoteSaid("trainingPlan.note.rule.on", "Sabato", null, List.of(), null, false)));
         String page = page(model);
-        String list = TemplatePages.element(page, "<ul class=\"plan-understood-list\"");
+        String list = why(page);
         assertThat(list).contains(">Domenica: mai Palestra<").contains(">Corsa, le sedute dure a turno: Soglia, Ripetute<")
                 .contains(">Corsa: una volta a settimana<").contains(">3 allenamenti a settimana<").doesNotContain("null");
-        assertThat(list.split("non ci sta in questo piano", -1)).as("solo quello che la settimana non tiene").hasSize(2);
-        assertThat(list).containsPattern("(?s)<li class=\"is-out\">(?:(?!</li>).)*Sabato: ti alleni</span>\\s*<small>non ci sta in questo piano</small>");
-        assertThat(page.indexOf("plan-understood-list")).isLessThan(page.indexOf("typical-week"));
+        assertThat(list).doesNotContain("non ci sta in questo piano");
+        String out = TemplatePages.element(page, "<ul class=\"plan-understood-list\" role=\"status\"");
+        assertThat(out.split("<li", -1)).as("sopra la settimana solo quello che non tiene").hasSize(2);
+        assertThat(out).containsPattern("(?s)<li class=\"is-out\">(?:(?!</li>).)*Sabato: ti alleni</span>\\s*<small>non ci sta in questo piano</small>");
+        assertThat(page.indexOf("plan-understood-list")).isLessThan(page.indexOf("pp-weeks"));
         assertThat(page()).as("senza parole niente").doesNotContain("plan-understood-list");
     }
 
     /** The review of 28/12: three runs asked in three days took the gym out of the week, and the page did not say it. */
     @Test
-    @DisplayName("sotto la settimana, quello che non ci sta e da dove si parte; un piano unito a quello aperto non ha «Cambia qualcosa»")
+    @DisplayName("in cima, quello che non ci sta; un piano unito a quello aperto non ha «Cambia qualcosa»")
     void whatHasNoRoomIsSaid() {
         Map<String, Object> model = model(proposal(36, 0, PlanProposals.Beside.NONE, List.of()));
         model.put("leftOut", List.of("sport.strength", "sport.crossfit"));
-        model.put("startKm", new java.math.BigDecimal("20"));
-        assertThat(TemplatePages.element(page(model), "class=\"typical-said\""))
-                .contains("Con 3 allenamenti a settimana resta fuori: Palestra, CrossFit.")
-                .contains("Parto da 20 km di corsa a settimana.").doesNotContain("Ne hai chiesti di più")
-                .doesNotContain("corse dure").doesNotContain("nota della gara");
+        assertThat(said(page(model))).contains("Con 3 allenamenti a settimana resta fuori: Palestra, CrossFit.").doesNotContain("Ne hai chiesti di più");
+        assertThat(why(page(model))).doesNotContain("corse dure").doesNotContain("nota della gara");
         model.put("raceRuns", List.of("run.write.kind.HILLS", "run.write.kind.THRESHOLD"));
-        assertThat(TemplatePages.element(page(model), "class=\"typical-said\"")).contains("Nelle settimane centrali le corse dure per questa gara sono: salite, soglia.");
+        assertThat(why(page(model))).contains("Nelle settimane centrali le corse dure per questa gara sono: salite, soglia.");
         model.put("raceRuns", List.of());
         model.put("raceNote", true);
-        assertThat(TemplatePages.element(page(model), "class=\"typical-said\"")).contains("I dettagli che hai scritto vanno nella nota della gara.");
+        assertThat(why(page(model))).contains("I dettagli che hai scritto vanno nella nota della gara.");
         model.put("sessionsAWeek", (short) 1);
         model.put("leftOut", List.of("sport.running"));
         model.put("fewerThanAsked", true);
         model.put("canChange", false);
         String page = page(model);
-        assertThat(page).contains("Con un allenamento a settimana resta fuori: Corsa.").contains("Ne hai chiesti di più: con i giorni che hai")
+        assertThat(page).contains("Con un allenamento a settimana resta fuori: Corsa.")
                 .doesNotContain("class=\"plan-change\"");
-        assertThat(TemplatePages.element(page(), "class=\"typical-said\"")).doesNotContain("resta fuori").doesNotContain("Parto da");
+        model.put("leftOut", List.of());
+        assertThat(said(page(model))).contains("Ne hai chiesti di più: con i giorni che hai");
+        assertThat(said(page())).doesNotContain("resta fuori").doesNotContain("Ne hai chiesti");
+    }
+
+    /** The line on top. */
+    private static String said(String page) {
+        return TemplatePages.element(page, "<button class=\"pp-why\"");
     }
 
     /** What was asked and could not be read stays in its box, with why (16/12: «alterna soglia e ripetute» dropped in silence). */
@@ -303,7 +336,7 @@ class TheProposalIsTheWeekTest {
     void theWordsCanBeSaid() {
         String form = TemplatePages.element(page(), "<form class=\"plan-change\"");
         assertThat(form).contains("action=\"/piani/proposta/cambia\"").contains("maxlength=\"1000\"").contains("data-dictate")
-                .contains("placeholder=\"Cambia qualcosa: scrivilo o dillo\"").contains("data-waiting=\"plan-change-wait\"")
+                .contains("placeholder=\"Scrivi cosa vuoi cambiare\"").contains("data-waiting=\"plan-change-wait\"")
                 .contains("Leggo cosa vuoi cambiare…").doesNotContain("role=\"status\" data-arrive-here");
         Map<String, Object> refused = model(proposal(36, 0, PlanProposals.Beside.NONE, List.of()));
         refused.put("changeError", "plan.change.notUnderstood");
@@ -368,8 +401,6 @@ class TheProposalIsTheWeekTest {
                 .isEqualTo("Non ho inserito nessuna delle 8 sedute: in quei giorni hai già altri allenamenti.");
         assertThat(messages.getMessage("trainingPlan.created.droppedAll", new Object[] {1}, it))
                 .isEqualTo("Non ho inserito la seduta: quel giorno hai già un altro allenamento.");
-        assertThat(messages.getMessage("plan.week.length", new Object[] {1}, it)).isEqualTo("Una settimana.");
-        assertThat(messages.getMessage("plan.week.length", new Object[] {12}, it)).isEqualTo("12 settimane, un po' di più ogni volta.");
     }
 
     @Test

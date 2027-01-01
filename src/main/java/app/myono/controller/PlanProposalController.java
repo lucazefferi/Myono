@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * «Ecco la tua settimana» (28/12): the plan of the two questions, shown before it is written (06/11, Davide: «"visiona proposta
+ * «Il tuo piano» (28/12, every week of it since 01/01): the plan of the questions, shown before it is written (06/11, Davide: «"visiona proposta
  * del piano" [...] "conferma e metti a calendario"»), corrected with the athlete's own words, and put on the calendar by the
  * yes. Nothing is saved before.
  */
@@ -51,6 +51,7 @@ public class PlanProposalController {
 
     private final PlanBookService book;
     private final PlanProposals proposals;
+    private final PlanPage planPage;
     private final PendingPlans pendings;
     private final PlanWords words;
     private final GymBuilder gymBuilder;
@@ -58,10 +59,11 @@ public class PlanProposalController {
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
 
-    public PlanProposalController(PlanBookService book, PlanProposals proposals, PendingPlans pendings, PlanWords words,
+    public PlanProposalController(PlanBookService book, PlanProposals proposals, PlanPage planPage, PendingPlans pendings, PlanWords words,
             GymBuilder gymBuilder, Welcome welcome, CurrentUserProvider currentUser, CurrentAthlete athlete) {
         this.book = book;
         this.proposals = proposals;
+        this.planPage = planPage;
         this.pendings = pendings;
         this.words = words;
         this.gymBuilder = gymBuilder;
@@ -130,6 +132,9 @@ public class PlanProposalController {
         PlanChange written = PlanFromAnswers.asWritten(taken.change(), proposal.week());
         List<SportType> leftOut = PlanFromAnswers.leftOut(trains.trained(), plan.request());
         model.addAttribute("proposal", proposal);
+        model.addAttribute("planPage", planPage.of(proposal, joined ? null : answers.shape().main(),
+                joined || taken.change().km() != null ? null : plan.request().baselineKm(), locale));
+        model.addAttribute("planFor", PlanPage.reasonKey(answers.reason()));
         model.addAttribute("planRace", raceOf(proposal, answers));
         // What became of the words on the race: the hard runs the coach chose for it, or its note in the calendar (29/12).
         RaceBrief race = plan.request().race();
@@ -146,8 +151,6 @@ public class PlanProposalController {
         model.addAttribute("leftOut", leftOut.stream().map(sport -> "sport." + sport.name().toLowerCase(Locale.ROOT)).toList());
         model.addAttribute("fewerThanAsked", leftOut.isEmpty() && proposal.dropped() == 0
                 && taken.change().asksMoreThan(written));
-        // Said when it was not asked: a race block grows from here, and the athlete can correct it.
-        model.addAttribute("startKm", joined || trains.goal() == null || taken.change().km() != null ? null : plan.request().baselineKm());
         // The guide keeps days of rest, two for who is starting: said when the plan uses fewer days than it was given, and not
         // when what empties a day is another workout, which the page says by itself.
         model.addAttribute("daysUsed", joined || proposal.dropped() > 0 ? 0

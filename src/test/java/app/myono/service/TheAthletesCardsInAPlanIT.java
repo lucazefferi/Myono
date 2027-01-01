@@ -100,14 +100,14 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 .as("il tocco la apre, e la durata è della scheda: non la dice Myono")
                 .allSatisfy(one -> assertThat(one.card()).isNotNull()).allSatisfy(one -> assertThat(one.minutes()).isNull());
         assertThat(proposal.weeks()).as("una settimana di scarico c'è, e non lo sono tutte")
-                .anyMatch(app.myono.dto.PlanWeekView::lighter).anyMatch(week -> !week.lighter());
-        assertThat(proposal.weeks().get(0).rows()).filteredOn(row -> "running".equals(row.sportKey()))
-                .as("ogni corsa dice il suo numero").isNotEmpty().allMatch(row -> row.amount() != null);
+                .anyMatch(app.myono.dto.PlanWeek::lighter).anyMatch(week -> !week.lighter());
+        assertThat(proposal.weeks().get(0).sessions()).filteredOn(one -> one.sport() == SportType.RUNNING)
+                .as("ogni corsa dice il suo numero").isNotEmpty().allMatch(one -> one.amount() != null);
         assertThat(jdbc.queryForObject(counts, String.class, athlete, athlete, athlete))
                 .as("piani, sedute e schede come prima").isEqualTo(before);
 
         var confirmed = book.create(athlete, runAndGym(List.of(legs), null));
-        long shown = proposal.weeks().stream().mapToLong(week -> week.rows().size()).sum();
+        long shown = proposal.weeks().stream().mapToLong(week -> week.sessions().size()).sum();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ?", Long.class,
                 confirmed.planId())).as("le sedute della proposta").isEqualTo(shown);
 
@@ -155,7 +155,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         assertThat(gymsOf(proposals.propose(athlete, asked, null, java.util.Locale.ITALIAN)))
                 .as("senza scheda lo dicono le parole, e il loro numero è un altro («60 min» e «65'» sulla stessa riga)")
                 .isNotEmpty().allSatisfy(gym -> assertThat(gym.how()).containsPattern("\\d+['′]")).allSatisfy(gym -> assertThat(gym.minutes()).isNull());
-        assertThat(proposal.weeks().stream().flatMap(week -> week.rows().stream()).map(app.myono.dto.PlanWeekView.Row::name))
+        assertThat(proposal.weeks().stream().flatMap(week -> week.sessions().stream()).map(app.myono.dto.ProposedWeek.Session::detail))
                 .contains("Gambe e tirata", "Parte alta");
 
         var confirmed = book.create(athlete, runAndGym(List.of(), null));
@@ -221,8 +221,8 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
 
     /** The same, as the weeks of a proposal say them. */
     private static List<LocalDate> daysShown(PlanProposals.Proposal proposal, String card) {
-        return proposal.weeks().stream().flatMap(week -> week.rows().stream()).filter(row -> card.equals(row.name()))
-                .map(app.myono.dto.PlanWeekView.Row::on).sorted().toList();
+        return proposal.weeks().stream().flatMap(week -> week.week().days().stream())
+                .filter(day -> day.sessions().stream().anyMatch(one -> card.equals(one.detail()))).map(app.myono.dto.ProposedWeek.Day::on).sorted().toList();
     }
 
     private static app.myono.dto.GymCard aCard(String name, String... exercises) {
