@@ -17,7 +17,7 @@ for n,(t,q) in enumerate(C):
     z=ts(.32); met(B,lp(sg.square(2*np.pi*ch[(n*2)%3]*(2 if q else 1)*z,.3),2200)*np.exp(-z*11)*np.minimum(1,z/.004),t+pas/2,-27 if q else -31)
     if n%8==0: d=8*pas+.4; u=ts(d); met(B,lp(sum(sg.sawtooth(2*np.pi*f*u*(1+k)) for f in ch for k in (-.003,.003)),800 if q else 520)*np.minimum(1,u/.4)*np.minimum(1,(d-u)/.4),t,-25)
 met(E,sof(kB-S1[0]+.3,300,5000),S1[0]-.1,-16); met(E,sub(110,36,.9),kB,-8); [met(E,nota(v),kB+.05*i,-20) for i,v in enumerate((587.3,880,1174.7))]
-for a in (3,9): met(E,sub(100,44,.4),w('b2',a),-13)
+for a in (9,15): met(E,sub(100,44,.4),w('b2',a),-13)
 for a in (w('b3',6),w('b3',9),w('b4',0)): met(E,nota(880),a,-22); met(E,nota(1174.7),a+.07,-24)
 [met(E,nota(v),w('b4',5)+.06*i,-21) for i,v in enumerate((880,1174.7,1396.9))]
 met(E,sof(.7,300,4500),S2[0]-.05,-15); met(E,sof(.7,700,5500),w('x1',0)+.55,-17); met(E,sof(.7,300,5000),S3[0]-.05,-14); met(E,sub(100,36,.9),S3[1]-.05,-9); met(E,nota(1174.7),S3[1]+.05,-19)

@@ -59,7 +59,7 @@ def scena1(t,who,G,dy=0,righe=0.,male=0.):
             y=P['py']+78+94*i; s=b_ if who else a_; n=min(38,38*400*K/font(38).getlength(s)); fo=font(n).getlength(s)/K; testo(f,[(s,BI)],520+fo/2,y,n,a=e,bordo=6); pill(f,710,y+44,380,28,(70,50,58),e); v=(v1 if who else v0)*380*e; pill(f,520+max(v,28)/2,y+44,max(v,28),28,c,e)
     return f
 def mix(A,B,h): return {k:lp_(A[k],B[k],h) for k in A}
-CAP=dict(h1='STAI CORRENDO *MALE*@3',b1='CADENZA *TROPPO BASSA*@3',b2='IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3',b4='*MENO CARICO*@2|E LE *GINOCCHIA*@3|*RINGRAZIANO*@1',x1='*MANDALO*@1|A CHI *SBAGLIA*@3|LA *CADENZA*@2')
+CAP=dict(h1='STAI CORRENDO *MALE*@3',b2='SE LA CADENZA@3|È *TROPPO BASSA*@3|IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3',b4='*MENO CARICO*@2|E LE *GINOCCHIA*@3|*RINGRAZIANO*@1',x1='*MANDALO*@1|A CHI *SBAGLIA*@3|LA *CADENZA*@2')
 CA2=[]
 for k,s in CAP.items():
     i=0
@@ -67,7 +67,7 @@ for k,s in CAP.items():
     assert i==len(W[k]),(k,i,len(W[k]))
 CA2.sort(key=lambda c:c[0]); CA2[0][0]=-1      # il titolo si legge dal primo istante, anche senza audio
 def frame2(t):
-    h=mo((t-S1[0])/(S1[1]-S1[0]))-mo((t-S2[0])/(S2[1]-S2[0])); z=mo((t-S3[0])/(S3[1]-S3[0])); b2=w('b2',9)
+    h=mo((t-S1[0])/(S1[1]-S1[0]))-mo((t-S2[0])/(S2[1]-S2[0])); z=mo((t-S3[0])/(S3[1]-S3[0])); b2=w('b2',15)
     male=mo((t-b2)/.2)*(1-mo((t-S1[0]+.25)/.25))+mo((t-S2[1])/.25)+1-mo((t-T['h1'][1]-.05)/.3)      # si apre gia' sul ginocchio che fa male
     su_=scena1(t,0,mix(PIENO,MEZZO[0],h),0,h,male) if z<1 else None
     if h>0 or z>0:
@@ -86,7 +86,7 @@ def frame2(t):
     if h>.5: testo(f,[('Lenhart 2014: +10% di cadenza, -14% di carico sulla rotula',BI)],480,1672,27,bordo=4,a=mo((t-w('b4',0))/.2)*h**8)
     e=t-S3[1]+.12
     if e>0:
-        s=el(e); b=1+.03*math.exp(-((uB(t)*2)%1)*5); logo(f,540,1462,400,max(.05,s)); alone(f,540,1580,190,RO,.35); pill(f,540,1580,740*s*b,150*s*b,RO,1,BI); testo(f,[('BETA GRATUITA',BI)],540,1575,70,sc=max(.1,s*b),bordo=0); testo(f,[('LINK IN BIO',BI)],540,1698,60,a=mo((t-w('f2',2)+.05)/.2),bordo=8)
+        s=el(e); b=1+.03*math.exp(-((uB(t)*2)%1)*5); logo(f,540,1462,400,max(.05,s)); alone(f,540,1580,190,RO,.35); pill(f,540,1580,740*s*b,150*s*b,RO,1,BI); testo(f,[('BETA GRATUITA',BI)],540,1575,70,sc=max(.1,s*b),bordo=0); testo(f,[('LINK IN BIO',BI)],540,1698,60,a=mo((t-w('f2',5)+.05)/.2),bordo=8)
     return np.clip(f,0,255).astype(np.uint8)
 if __name__=='__main__':
     if OUT.endswith('.png'): cv2.imwrite(OUT,np.hstack([frame2(float(t)) for t in sys.argv[6].split(',')])); sys.exit()
