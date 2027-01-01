@@ -123,6 +123,24 @@
                 <ul class="pp-days is-chosen" data-pp-chosen aria-live="polite"></ul>
             </section>
 
+            <!--/* The gym cards, in sight under the week (01/01, Davide: «è cruciale vedere le schede prima di approvarle», «ci metti 3
+                 schede per il tuo piano con la freccina per aprirle [...] con l'anteprima della silhouette»). */-->
+            <section class="pp-cards" aria-labelledby="pp-cards-title" th:unless="${planPage.cards().isEmpty()}">
+                <h2 class="pp-cards-title" id="pp-cards-title" th:text="#{plan.gymCards.heading}">Your cards</h2>
+                <div class="pp-cards-row">
+                    <button class="pp-card" type="button" th:each="item, at : ${planPage.cards()}"
+                            th:with="map=${cardMuscles == null or cardMuscles.size() <= at.index ? null : cardMuscles[at.index]}"
+                            th:attr="data-pp-card=${at.index}, data-day=${item.day()}">
+                        <span class="pp-card-body" aria-hidden="true"><th:block th:if="${map != null}"
+                                th:insert="~{fragments/muscle-map :: mini(${map}, false)}"></th:block><th:block th:if="${map == null}"><span
+                                th:replace="~{fragments/icons :: icon('sport-strength')}"></span></th:block></span>
+                        <span class="pp-card-name" th:text="${item.card().name()}">Push</span>
+                        <span class="pp-card-open"><span th:text="#{plan.exerciseCount(${#lists.size(item.card().exercises())})}">5 exercises</span><span
+                                th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+                    </button>
+                </div>
+            </section>
+
             <form class="plan-change" id="cambia" th:action="@{/piani/proposta/cambia}" method="post" data-send-once
                   data-waiting="plan-change-wait" th:if="${canChange}">
                 <p class="alert alert-notice" role="status" data-arrive-here th:if="${changeError != null}"

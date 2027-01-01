@@ -126,7 +126,7 @@ class TheCoachDesignsTheGymCardsTest {
 
         ArgumentCaptor<String> system = ArgumentCaptor.forClass(String.class);
         ArgumentCaptor<String> user = ArgumentCaptor.forClass(String.class);
-        // «almeno una volta»: anche preparare il modello finto passa da qui, e l'ultima è la chiamata vera.
+        // «almeno una volta»: anche preparare il modello finto passa da qui, e l'ultima è la seconda lettura (01/01), con la richiesta.
         verify(client.prompt().options(any()), atLeastOnce()).system(system.capture());
         verify(client.prompt().options(any()).system(anyString()), atLeastOnce()).user(user.capture());
         assertThat(system.getValue()).contains("HOW MYONO TRAINS IN THE GYM").contains("THE EXERCISE CATALOGUE")
@@ -135,8 +135,9 @@ class TheCoachDesignsTheGymCardsTest {
                 .contains("about 60 minutes").doesNotContain("ADVANCED OR EXPERT IN THE GYM")
                 .contains("THE METHOD Myono chose for these cards").contains("SIMPLE PROGRESSION");
         assertThat(draft.method()).isEqualTo(GymMethod.LINEAR);
-        verify(budget).reserve(ATHLETE, "gym-plan");
-        verify(budget).releaseCallSlot(ATHLETE);
+        // The cards, and the second look at what they wrote (01/01).
+        verify(budget, times(2)).reserve(ATHLETE, "gym-plan");
+        verify(budget, times(2)).releaseCallSlot(ATHLETE);
     }
 
     private static String doc(String name) throws java.io.IOException {
@@ -200,9 +201,9 @@ class TheCoachDesignsTheGymCardsTest {
                 .containsExactly("Barbell_Deadlift", "Seated_Cable_Rows", "Plank");
         ArgumentCaptor<String> user = ArgumentCaptor.forClass(String.class);
         verify(client.prompt().options(any()).system(anyString()), atLeastOnce()).user(user.capture());
-        assertThat(user.getValue()).contains("card 1, position 2")
-                .contains(GymCardCheck.Reason.NOT_IN_THE_CATALOGUE.said()).contains("2.Rematore_Inventato");
-        verify(budget, times(2)).reserve(ATHLETE, "gym-plan");
+        assertThat(user.getAllValues()).anySatisfy(one -> assertThat(one).contains("card 1, position 2")
+                .contains(GymCardCheck.Reason.NOT_IN_THE_CATALOGUE.said()).contains("2.Rematore_Inventato"));
+        verify(budget, times(2 + 1)).reserve(ATHLETE, "gym-plan");
     }
 
     /**
@@ -224,7 +225,7 @@ class TheCoachDesignsTheGymCardsTest {
         assertThat(draft.cards().get(0).exercises()).extracting(ScannedExercise::catalogId)
                 .containsExactly("Barbell_Deadlift", "Plank", "Seated_Cable_Rows");
         assertThat(draft.cards().get(0).summary()).doesNotContain("Inventato");
-        verify(budget, times(2 + GymDesigner.REPAIRS)).reserve(ATHLETE, "gym-plan");
+        verify(budget, times(2 + GymDesigner.REPAIRS + 1)).reserve(ATHLETE, "gym-plan");
     }
 
     @Test

@@ -1947,6 +1947,23 @@ button.pp-cell[class][aria-pressed="true"] { outline: 2px solid var(--ink); outl
 .pp-when { font-size: 16px; color: var(--ink-2); }
 .typical-how { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink); }
 
+/* «Le tue schede» under the week: three fill the line, and with more the fourth peeks. */
+.pp-cards { display: grid; gap: 4px; min-width: 0; }
+.pp-cards-title { margin: 0; font-size: 16px; font-weight: 400; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.pp-cards-row { display: flex; gap: 8px; min-width: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.pp-cards-row::-webkit-scrollbar { display: none; }
+button.pp-card[class] { display: grid; grid-template-rows: 64px 1fr auto; gap: 4px; flex: 1 0 calc((100% - 16px) / 3); min-width: 0; min-height: 0; padding: 8px;
+  border: 1.5px solid color-mix(in srgb, var(--tint-gym) 60%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--tint-gym) 22%, transparent);
+  box-shadow: none; scroll-snap-align: start; font-family: inherit; font-size: 15px; font-weight: 400; line-height: 16px; letter-spacing: 0;
+  text-align: center; text-transform: none; color: var(--ink); }
+.pp-cards-row:has(> :nth-child(4)) > button.pp-card[class] { flex-basis: calc((100% - 24px) / 3.4); }
+.pp-card-body { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.pp-card-body > svg { display: block; width: auto; height: 64px; }
+.pp-card-body > .ico { width: 32px; height: 32px; }
+.pp-card-name { align-self: center; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.pp-card-open { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; white-space: nowrap; color: var(--ink-2); }
+.pp-card-open > .ico { flex: none; width: 12px; height: 12px; color: var(--ink); }
+
 .step-body.pp .plan-change-field textarea { border: 1.5px solid var(--accent-2); background: color-mix(in srgb, var(--accent-2) 12%, transparent); }
 /* A page with nothing under its command: the room kept for the bar goes to the week. */
 .onboarding:has(> .pp) { min-height: calc(100dvh - 96px - var(--safe-top, 0px)); margin-bottom: -40px; }
@@ -19526,26 +19543,27 @@ html[data-writing-meal="3"] .macro-rings { display: none; }
 .nutrition-details > .card-head { cursor: default; }
 .nutrition-actions > .nutrition-fold { padding: 0 8px; }
 /* Chiusa, dal 07/12 la tessera sta accanto a «Come sto andando?», alta quanto lei, con la scritta della domanda: 15 punti. */
-.nutrition-actions > .nutrition-fold:not([open]) > .nutrition-fold-sum { min-height: var(--azione-cibo); font-size: 15px; line-height: 1.25; }
+.nutrition-actions > .nutrition-fold:not([open]) > .nutrition-fold-sum { justify-content: space-between; min-height: var(--azione-cibo); padding: 0 8px; font-size: 15px; line-height: 1.25; }
 /* APERTA INGLOBA «COME STO ANDANDO?» (07/12, Luca con il riquadro sulla cattura: «Dettagli alimentazione si apre così inglobando
    il bottone del parere, rimanendo scritto come nel bottone»). La tessera prende tutta la riga dei due e la domanda le sta sopra,
-   nella stessa cella, otto punti dentro al suo filo; la scritta della tessera resta nella metà destra, dov'era da chiusa, e
+   nella stessa cella, otto punti dentro al suo filo; la scritta della tessera resta nella metà sinistra (dal 01/01, scambiate), dov'era da chiusa, e
    alta quanto la domanda. La riga e' scritta: la seconda dopo la casella del pasto, la prima senza. Il parere, quando c'e',
    viene dopo. */
 .nutrition-actions:has(> .nutrition-fold[open]) > :is(.nutrition-ask, .nutrition-fold) { grid-row: 1; }
 /* La colonna scritta anche lei: con la riga scritta e la colonna libera la griglia non trova una cella vuota e ne apre una terza
    (vista nel banco: la tessera stretta in una colonna, la domanda in una nuova). */
 .nutrition-actions:has(> .nutrition-fold[open]) > .nutrition-ask {
-  grid-column: 1;
+  grid-column: 2;
   position: relative;
   z-index: 1;
   align-self: start;
-  margin: 8px 0 0 8px;
+  margin: 8px 8px 0 0;
 }
 .nutrition-actions > .nutrition-fold[open] > .nutrition-fold-sum {
   justify-content: space-between;
   min-height: var(--azione-cibo);
-  margin: 8px 0 16px calc((100% + 16px) / 2 + 8px);
+  margin: 8px calc((100% + 16px) / 2 + 8px) 16px 0;
+  padding: 0 8px;
   font-size: 15px;
   line-height: 1.25;
 }

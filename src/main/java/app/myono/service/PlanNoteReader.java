@@ -170,10 +170,7 @@ public class PlanNoteReader {
         } finally {
             budget.releaseCallSlot(userId);
         }
-        Read read = parse(reply, now.sports(), now.cards());
-        // «Devo recuperare forza sulla gamba destra» is for the gym cards also when the model did not say so (01/01).
-        return read.failed() || read.change().gym() || !now.sports().contains(SportType.STRENGTH) || !WeakerSide.ofTheLegs(words)
-                ? read : new Read(read.wishes(), read.change().ofTheGym(), read.left(), null);
+        return parse(reply, now.sports(), now.cards());
     }
 
     /** The plan as it is, in the words the answer may use: its sports by their English name, the days, the numbers. */
@@ -277,8 +274,8 @@ public class PlanNoteReader {
             - "place": where they lift, only when they say it: "full_gym", "home_dumbbells" (at home with dumbbells),
               "bodyweight" (no equipment), "calisthenics" (bar, dips, rings), or null.
             - "gym": true when they ask something about what is inside the gym sessions: an exercise to have or to leave
-              out, a muscle to train more or less, one side or one leg weaker than the other ("devo recuperare forza sulla gamba
-              destra"), exercises on one leg, how the days are split. Their words are then given to who writes those
+              out, a muscle to train more or less, how the days are split; or when they say anything about themselves that a good
+              coach would train differently for, of whatever kind. In doubt, true. Their words are then given to who writes those
               sessions.
             - "cards": what the gym session of a given weekday is, when they say it for that day: one of THEIR CARDS, with
               its name copied exactly ("lunedì la scheda A" is monday with that card's name), or in at most eight words what
