@@ -31,7 +31,7 @@ public class FinishedPlanController {
         this.athlete = athlete;
     }
 
-    @GetMapping(PAGE + "{planId}")
+    @GetMapping("/piani/finito/{planId}")
     public String page(@PathVariable UUID planId, Locale locale, Model model, RedirectAttributes redirect) {
         var plan = finished.of(currentUser.get().id(), planId, athlete.now(), locale);
         if (plan.isEmpty()) {
@@ -46,7 +46,7 @@ public class FinishedPlanController {
     }
 
     /** «Prepara le schede nuove»: the proposal, from the answers of the plan that ended. */
-    @PostMapping(PAGE + "{planId}")
+    @PostMapping("/piani/finito/{planId}")
     public String again(@PathVariable UUID planId, HttpSession session, RedirectAttributes redirect) {
         return finished.answersAfter(currentUser.get().id(), planId, athlete.now())
                 .map(answers -> creation.propose(answers, session, redirect)).orElseGet(() -> gone(redirect));
