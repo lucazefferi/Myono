@@ -44,3 +44,10 @@ Il testo sui Pro che partono a 3:43 è scartato: «se tu dici stai rovinando il 
 - `testa.py`: la testa col codino del vogatore su wall ball, affondi e runner, e le scarpe ciano ovunque (Davide).
 - `muse-slitta.mp4` (Muse) e `spinge.py`: la spinta con il busto basso. La slitta è ferma nella clip e si ritaglia con una maschera fissa; il pavimento scorre quanto arretra il piede. È la sled push: il suo distacco è 1:29, non i quasi 3 minuti dello sled pull. Sta solo in apertura, senza dato.
 - La prima testa aveva un bordo grigio attorno alla coda (Davide: «fatta male»): ora viene dal fotogramma 81, e `bordo()` toglie il colore dello sfondo dall'orlo.
+
+## Vogatore e affondi fluidi, e il palazzetto (Davide, 01/01/2027)
+- `muse-vogatore-2.mp4` e `muse-affondi.mp4` (Muse, 60 fotogrammi al secondo) sostituiscono le clip di prima: `vogata.py`, `rema_t.npy` e `passi_sul_posto.py` non servono più al reel e restano solo per rifare le versioni vecchie.
+- `muse2.py m2` e `muse2.py a2` ritagliano le due clip, dopo averle estratte in `hyrox/m2/%03d.png` e `hyrox/a2/%03d.png`. Gli affondi erano 24 disegni al secondo mischiati in 60 fotogrammi: lo script torna ai disegni veri, senza doppie immagini, e il reel ne usa uno per fotogramma. Così il movimento va a 1,25 volte la clip e non scatta. Il pavimento arretra di 7,33 punti a disegno, quanto il piede appoggiato.
+- La testa col codino è anche sugli affondi nuovi, e le scarpe sono ciano.
+- `arena.py` è lo sfondo: via case e palazzi, dentro due file di pubblico che tifa e le transenne a grata, che scorrono quando l'atleta avanza. Davide lo voleva nero, «ma nero su nero non si vede un cazzo»: nero ai bordi e un faro grigio dietro l'atleta. Nessun marchio Hyrox nel disegno.
+- `foglio.py` stampa i ritagli in fila, per cercare scarpe bucate e macchie prima di montare.

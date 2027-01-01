@@ -5,22 +5,24 @@ from film import *
 DA,A,PS,U=int(AR[1]),int(AR[2]),int(AR[3]),AR[5]
 def carica(nome,fine):       # le due animazioni, prese dai loro file: qui si monta soltanto
     s=open(f'hyrox/{nome}.py').read(); s=s[:s.index(fine)].replace("F.logo(f,175,250,190); ","").replace("F.logo(f,990,240,190,destra=True); ",""); v=sys.argv; sys.argv=[nome,SC_,'0','1','x']; d={'__name__':nome}; exec(s,d); sys.argv=v; return d
-WB=carica('wall','if A==0'); AF=carica('passi_sul_posto',"if U.endswith('.png'): cv2")
+WB=carica('wall','if A==0')
 J=json.load(open('hyrox/tempi.json')); T,W,FI=J['T'],J['W'],J['FINE']; w=lambda k,i:W[k][i]; PK=(190,70,255); CI=(254,205,57); G=WB['G']
 TA=[T[k][0]-.28 for k in 'bcdefg']; DU=.34      # i passaggi: una riga bianca che scorre, mai uno stacco secco. Corsa quando si parla di corsa, l'esercizio quando arriva la stazione (Davide)
 COLPO=[G[i][0]+G[i][4][2] for i in (2,5,8,11)]      # quando la palla tocca il bersaglio, nel tempo dell'animazione
 IN=dict(c=COLPO[1]-w('c',2)-.1)
-import film2 as C; RU=np.load('hyrox/runner.npz'); RZ=RU['z'].astype(np.float32); RP=RU['p']; RZ[...,:3][RZ[...,3]<10]=255; sys.path.insert(0,'hyrox'); import testa as TT; RZ=np.stack([TT.scarpe(z) for z in RZ]); C.G_.fotogramma=lambda u,m,vel=1:(lambda i:(RZ[i],)+tuple(float(v) for v in RP[i]))(round((u%1)*26)%26)      # il runner vestito come l'uomo degli esercizi (runner.py)
+import film2 as C; RU=np.load('hyrox/runner.npz'); RZ=RU['z'].astype(np.float32); RP=RU['p']; RZ[...,:3][RZ[...,3]<10]=255; sys.path.insert(0,'hyrox'); import testa as TT; import arena; RZ=np.stack([TT.scarpe(z) for z in RZ]); C.G_.fotogramma=lambda u,m,vel=1:(lambda i:(RZ[i],)+tuple(float(v) for v in RP[i]))(round((u%1)*26)%26)      # il runner vestito come l'uomo degli esercizi (runner.py)
 def corsa(t,vel,te,sc):
     f=C.fondo(t*vel,500,te,sc*1.2,(165,25,215)).astype(np.float32); s=t*560*vel
     for j in range(-1,8): pill(f,(j*190-s)%(190*8)-120,te+62,92,14,(150,60,170),.8)
     omb(f,500,te,200,True); corri(f,t*1.42*vel,1,500,te,sc,K,du=.044); return f
-def affondi(t,te,s): AF['TE'],AF['S']=te,s; return AF['scena'](t).astype(np.float32)
+def affondi(t,te=1540,s=1.28):      # un disegno per fotogramma, e il pavimento va indietro quanto il piede appoggiato: 7,33 punti a disegno (muse2.py)
+    i=min(188,max(0,round(t*30)+8)); p=i*7.33*s; f=C.fondo(p*.3/(C.VEL*.22),500,te,1.25,(165,25,215)).astype(np.float32)
+    for j in range(-1,8): pill(f,(j*190-p)%(190*8)-120,te+62,92,14,(150,60,170),.8)
+    omb(f,500,te,250,True); spr(f,cv2.imread(f'hyrox/k_a2/{i:03d}.png',-1).astype(np.float32),615,677,500,te+4,s); return f
 mmss=lambda s:f'{int(s)//60}:{int(s)%60:02d}'
-# il vogatore (rema.py): i tempi li fa vogata.py
-RT=np.load('hyrox/rema_t.npy')
+# il vogatore (muse2.py): 30 fotogrammi al secondo, cosi' come sono
 def vogatore(t):
-    f=C.fondo(0,430,1540,1.25,(165,25,215)).astype(np.float32); omb(f,540,1538,430,True); z=cv2.imread(f'hyrox/r/{int(round(RT[min(len(RT)-1,max(0,int(t*60)))])):03d}.png',-1).astype(np.float32); z=TT.scarpe(z,[(622,500),(690,478),(745,478),(752,505),(660,600),(622,590)]); spr(f,z,655,677,540,1542,.9); return f
+    f=C.fondo(0,430,1540,1.25,(165,25,215)).astype(np.float32); omb(f,540,1538,430,True); spr(f,cv2.imread(f'hyrox/k_m2/{min(237,max(0,round(t*30))):03d}.png',-1).astype(np.float32),641,677,540,1542,.9); return f
 # i distacchi medi fra chi chiude in 60 minuti o meno e tutti gli altri (Sports 2026, 14, 552): vogatore 0,64 min, wall ball 3,4, affondi 2,27, corsa 10,2
 RI=[('b','VOGATORE',38,14),('c','WALL BALL',204,3),('d','AFFONDI',136,2),('e','CORSA',612,2)]
 def barre(f,k,t):
@@ -36,8 +38,8 @@ def slitta(t):      # la spinta (spinge.py): il pavimento scorre quanto il piede
 def scena(k,t):
     if k=='a': f=slitta(t)      # si apre con la slitta, la piu' dinamica (Davide)
     elif k=='c': f=WB['scena'](max(0,t+IN[k])).astype(np.float32)
-    elif k=='b': f=vogatore(t-T['b'][0]+.3)
-    elif k=='d': f=affondi(t-T['d'][0]+.5,1540,1.34)
+    elif k=='b': f=vogatore(t-T['b'][0]+.28)
+    elif k=='d': f=affondi(t-T['d'][0]+.28)
     else: f=corsa(t,.9,1330 if k=='g' else 1540,.86 if k=='g' else 1.05)
     if k in 'bcdef': barre(f,k,t)
     if k=='g':
@@ -55,6 +57,7 @@ for k,s in CAP.items():
     assert i==len(W[k]),(k,i,len(W[k]))
 CA[0][0]=-1
 def quadro(t):
+    arena.ORA[0]=t      # il pubblico si muove anche quando il pavimento sta fermo
     n=sum(t>=q for q in TA); K_='abcdefg'; f=scena(K_[n],t)
     if n and n!=5 and t<TA[n-1]+DU:      # la quinta e' corsa su corsa: continua
         h=mo((t-TA[n-1])/DU); p=scena(K_[n-1],t); d=int(WW*(1-h)); f=np.hstack([p[:,:d],f[:,d:]]); f=np.ascontiguousarray(f); l=max(1,int(5*K)); f[:,max(0,d-l):d+l]=255

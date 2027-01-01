@@ -26,7 +26,7 @@ for a,z in V:
     P0,P1=su(*centro(a)),su(*centro(z)); ts=np.sqrt(2*(P0[1]-BERS)/GR); tg=np.sqrt(2*(P1[1]-BERS)/GR); q=a-7; G.append((t,t+(q-p)/24,p,q,None)); t+=(q-p)/24; G.append((t,t+7/24/1.35,q,a,None)); t+=7/24/1.35; G.append((t,t+ts+tg,a,z,(P0,P1,ts,tg,M[a,3],M[z,3]))); t+=ts+tg; p=z
 G.append((t,t+(206-p)/24,p,206,None)); FINE=G[-1][1]
 def scena(t):
-    f=C.fondo(0,430,TE,1.25,(165,25,215)); F.met(f,np.array((58,17,52)),(F.xx>MU).astype(np.float32)); F.met(f,np.array((200,90,245)),(np.abs(F.xx-MU)<4).astype(np.float32))
+    f=C.fondo(0,430,TE,1.25,(165,25,215)); F.met(f,np.array((34,30,32)),(F.xx>MU).astype(np.float32)); F.met(f,np.array((200,90,245)),(np.abs(F.xx-MU)<4).astype(np.float32))
     for a,b_,c in ((34,92,(255,255,255)),(26,71,F.RO),(17,47,(255,255,255)),(9,25,F.RO)): F.met(f,np.array(c,np.float32),np.clip((1-np.hypot((F.xx-MU)/a,(F.yy-BERS)/b_))*a*K,0,1))
     t0,t1,a,b,v=next((g for g in G if g[0]<=t<g[1]),G[-1]); u=(t-t0)/(t1-t0); F.omb(f,XU+10,TE,150,True)
     if v and t-t0>1e-6:
