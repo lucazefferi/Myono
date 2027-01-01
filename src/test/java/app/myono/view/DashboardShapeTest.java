@@ -54,10 +54,11 @@ class DashboardShapeTest {
      * <p><b>Dal 30/09 l'ordine e' «stato attuale, azione di oggi, nutrizione, pianificazione, statistiche passate»</b>
      * (Luca): sotto «Oggi» le carte delle sedute di oggi, poi l'alimentazione - <i>«l'inserimento dei pasti e' l'azione che
      * l'utente ripete piu' spesso durante la giornata»</i> - poi la settimana, e in fondo l'ultima seduta e i sette giorni.
-     * Quello che si diceva qui sopra sul posto del cibo, sotto l'ultima seduta, non vale piu'.
+     * Quello che si diceva qui sopra sul posto del cibo, sotto l'ultima seduta, non vale piu'. Since 01/01 the order is the
+     * one of the bar: the workouts, the food, the week.
      */
     @Test
-    @DisplayName("testata, «Oggi», gli allenamenti, la settimana, poi il cibo")
+    @DisplayName("testata, «Oggi», gli allenamenti, il cibo, poi la settimana")
     void theCardsAreInDecisionOrder() throws IOException {
         String page = read(DASHBOARD).replaceAll("(?s)<!--.*?-->", "");
 
@@ -68,14 +69,13 @@ class DashboardShapeTest {
                                                 // and beside the ring what it is made of (28/09)
                 "memory-card",                  // what has it noticed: in «Oggi» since 14/12, under its content
                 "class=\"sync-line\"",          // set up once: in «Oggi» too, or it sat under every tab
-                // Since 18/12 the workouts before the plan (Luca: «Inverti queste due sezioni»).
+                // Since 01/01 the workouts, the food, the plan: the order of the bar (Davide).
                 "id=\"sezione-allenamenti\"",
                 "last-session :: lastSession", // what did I just do (i sette giorni hanno una pagina loro dal 02/11)
-                "id=\"sezione-programma\"",    // dal 05/10 sopra al cibo: «sposta intero box piano di allenamento sopra a nutrizione»
-                "next-workout :: nextWorkout",  // cosa tiene la settimana, e dal 06/12 sotto di lei le carte di «In programma»:
+                "nutrition-card :: nutritionCard",
+                "id=\"sezione-programma\"",
+                "next-workout :: nextWorkout"); // cosa tiene la settimana, e dal 06/12 sotto di lei le carte di «In programma»:
                                                 // il check-up, la prossima seduta, il risultato, la gara (week-strip :: upNext)
-                // Since 14/12 night the parts are the slides of the carousel, in the order of the tabs: the food is last.
-                "nutrition-card :: nutritionCard");
 
         int previous = -1;
         for (String marker : expected) {

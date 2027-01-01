@@ -385,11 +385,11 @@ public class TheHomeRendersWholeTest {
     }
 
     /**
-     * Luca, 18/12, with the row of tabs and two arrows: «Inverti queste due sezioni» - the workouts come before the plan. The
-     * tabs, the cards that scroll under them and the list the address is read against say one order.
+     * The tabs, the cards that scroll under them and the list the address is read against say one order; each card is cut
+     * under the tab of its own place (Davide, 01/01: «Home attività recenti editor alimentare calendario feed»).
      */
     @Test
-    @DisplayName("i cartigli e le schede della Home stanno nello stesso ordine: Oggi, Feed, Allenamenti, Piano, Alimentazione")
+    @DisplayName("i cartigli e le schede della Home stanno nello stesso ordine: Oggi, Allenamenti, Alimentazione, Piano, Feed")
     void theTabsAndThePartsKeepOneOrder() throws Exception {
         String main = home();
         java.util.List<String> tabs = new java.util.ArrayList<>();
@@ -402,9 +402,17 @@ public class TheHomeRendersWholeTest {
         while (slide.find()) {
             slides.add(slide.group(1));
         }
-        assertThat(tabs).containsExactly("oggi", "feed", "allenamenti", "piano", "alimentazione");
+        assertThat(tabs).containsExactly("oggi", "allenamenti", "alimentazione", "piano", "feed");
         assertThat(slides).isEqualTo(tabs);
         assertThat(app.myono.controller.DashboardController.HOME_TABS).isEqualTo(tabs);
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
+        for (int i = 0; i < tabs.size(); i++) {
+            assertThat(css).contains(".home-slide[data-slide=\"" + tabs.get(i) + "\"] { --slide-i: " + i + "; }");
+            if (i > 0) {
+                assertThat(css).as("il ritaglio di " + tabs.get(i)).containsPattern("data-slide=\"" + tabs.get(i)
+                        + "\"\\] > \\.home-tab-frame > \\.home-tab-cut::before \\{ clip-path: polygon\\([^,]*, [^,]*, calc\\(" + i * 20 + "% - ");
+            }
+        }
     }
 
     private String home() throws Exception {

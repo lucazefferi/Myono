@@ -960,7 +960,7 @@
             <path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/>
         </svg>
     </a>
-    <a class="bar-icon bar-part only-vetro" th:each="part : ${ {'feed', 'allenamenti'} }"
+    <a class="bar-icon bar-part only-vetro" th:each="part : ${ {'allenamenti', 'alimentazione'} }"
        th:href="@{/dashboard(tab=${part})}"
        th:classappend="${currentPath == '/dashboard' and homeTab == part} ? 'is-on'"
        th:attr="aria-label=#{'home.tab.' + ${part}},data-home-part=${part},aria-current=${currentPath == '/dashboard' and homeTab == part} ? 'location' : null">
@@ -1034,7 +1034,7 @@
             <path d="M12 5v14M5 12h14"/>
         </svg>
     </label>
-    <a class="bar-icon bar-part only-vetro" th:each="part : ${ {'piano', 'alimentazione'} }"
+    <a class="bar-icon bar-part only-vetro" th:each="part : ${ {'piano', 'feed'} }"
        th:href="@{/dashboard(tab=${part})}"
        th:classappend="${currentPath == '/dashboard' and homeTab == part} ? 'is-on'"
        th:attr="aria-label=#{'home.tab.' + ${part}},data-home-part=${part},aria-current=${currentPath == '/dashboard' and homeTab == part} ? 'location' : null">

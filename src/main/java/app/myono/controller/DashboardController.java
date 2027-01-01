@@ -1031,9 +1031,9 @@ public class DashboardController {
 
     /**
      * The home's tabs (14/12), by the word in the address, in their order: «Oggi» first, the one a page opens on. The row of
-     * tabs is drawn from this list; the workouts before the plan since 18/12 (Luca: «Inverti queste due sezioni»).
+     * tabs, the cells of Vetro's bar and the slides follow it; the order is Davide's (01/01).
      */
-    public static final List<String> HOME_TABS = List.of("oggi", "feed", "allenamenti", "piano", "alimentazione");
+    public static final List<String> HOME_TABS = List.of("oggi", "allenamenti", "alimentazione", "piano", "feed");
 
     /**
      * The tab the home opens on: the one the address asks for, or the one that holds the sheet or the fold the address
