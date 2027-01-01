@@ -86,7 +86,7 @@ def frame2(t):
     if h>.5: testo(f,[('Lenhart 2014: +10% di cadenza, -14% di carico sulla rotula',BI)],480,1672,27,bordo=4,a=mo((t-w('b4',0))/.2)*h**8)
     e=t-S3[1]+.12
     if e>0:
-        s=el(e); b=1+.03*math.exp(-((uB(t)*2)%1)*5); logo(f,540,1462,400,max(.05,s)); alone(f,540,1580,190,RO,.35); pill(f,540,1580,740*s*b,150*s*b,RO,1,BI); testo(f,[('COMMENTA BETA',BI)],540,1575,70,sc=max(.1,s*b),bordo=0); testo(f,[('PER AVERE L’APP',BI)],540,1696,46,a=mo((t-w('f2',2)+.05)/.2),bordo=8)
+        s=el(e); b=1+.03*math.exp(-((uB(t)*2)%1)*5); logo(f,540,1462,400,max(.05,s)); alone(f,540,1580,190,RO,.35); pill(f,540,1580,740*s*b,150*s*b,RO,1,BI); testo(f,[('BETA GRATUITA',BI)],540,1575,70,sc=max(.1,s*b),bordo=0); testo(f,[('LINK IN BIO',BI)],540,1698,60,a=mo((t-w('f2',2)+.05)/.2),bordo=8)
     return np.clip(f,0,255).astype(np.uint8)
 if __name__=='__main__':
     if OUT.endswith('.png'): cv2.imwrite(OUT,np.hstack([frame2(float(t)) for t in sys.argv[6].split(',')])); sys.exit()

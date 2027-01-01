@@ -36,6 +36,10 @@ w[0]=0.; W['b4']=w
 t='Stai correndo male.'; f2,T2,cr=di(REGIA+t,'cadenza-h1'); print('h1, crediti',cr); z=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f2,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32); e2=np.sqrt(np.convolve(z**2,np.ones(960)/960,'same')); q=np.flatnonzero(e2>e2.max()*.022); a0=max(0,q[0]-int(.03*SR)); y=z[a0:q[-1]+int(.09*SR)].copy(); y*=rif/rm(y); D['h1']=dict(testo=t); scrivi('h1',y); s2=''.join(T2['c']); c=s2.index(t); w=[]
 for p in t.split(): c=s2.index(p,c); w.append(round(float(max(0,T2['a'][c]-a0/SR)),3)); c+=len(p)
 w[0]=0.; W['h1']=w
+# la chiusura (Davide): non piu' «commenta beta»
+t='Beta gratuita, link in bio.'; f2,T2,cr=di(REGIA+t,'cadenza-f2'); print('f2, crediti',cr); z=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f2,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32); e2=np.sqrt(np.convolve(z**2,np.ones(960)/960,'same')); q=np.flatnonzero(e2>e2.max()*.022); a0=max(0,q[0]-int(.03*SR)); y=z[a0:q[-1]+int(.09*SR)].copy(); y*=rif/rm(y); D['f2']=dict(testo=t); scrivi('f2',y); s2=''.join(T2['c']); c=s2.index(t); w=[]
+for p in t.split(): c=s2.index(p,c); w.append(round(float(max(0,T2['a'][c]-a0/SR)),3)); c+=len(p)
+w[0]=0.; W['f2']=w
 PR=dict(b4=.16,h1=.30,b1=.38,b2=.30,b3=.40,x1=.75,f2=.45); t=0; Z={}
 for k in ('h1','b1','b2','b3','b4','x1','f2'): a=round(t+PR[k],3); t=round(a+D[k]['dur'],3); Z[k]=[a,t]
 json.dump(dict(T=Z,W={k:[round(Z[k][0]+v,3) for v in W[k]] for k in Z},P={k:D[k]['testo'].split() for k in Z},FINE=round(t+1.3,2)),open(Q+'tempi2.json','w'),ensure_ascii=False,indent=0); print(Z,'FINE',t+1.3); print({k:W[k] for k in ('h1','b1','x1')})
