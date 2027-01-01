@@ -36,3 +36,4 @@ cad/: il secondo reel, «164 o 180?» (solo la cadenza, notte, 20 secondi). Dall
 Maglietta giallo fluo e scarpe bianche; MAGLIA=ciano o MAGLIA=nera davanti a cad/monta2.sh per gli altri colori. cad/suole.py mostra le scarpe in tutti i fotogrammi, per vedere se restano buchi o verde.
 voce2.py: titolo, articolazioni, tendini e rapporto verticale sono in una lettura sola di Giulio, diretta e decisa. Regola di Davide: si doppia solo su suo ordine; una frase nuova si prova prima con la voce locale gratuita (esempio in voce2-v17.py). gambe.py, punti.py e testa.py misurano gamba e testa del runner (luci e frecce).
 copertina2.py: la copertina di questo reel, sfondo viola con le case come nel video (Davide) (cad/copertina2.py 2 uscita.jpg).
+prossimo-reel-appoggio.md: il reel in lista sulla meccanica dell'appoggio, testo di Davide, non ancora in lavorazione.
