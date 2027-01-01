@@ -272,24 +272,45 @@ class TheWeekKeepsItsRulesTest {
         }
     }
 
-    /** Who runs once a week ran on a Saturday, then on a Wednesday, then on a Sunday: the days are the athlete's habit. */
+    /**
+     * 01/01, Davide: <i>«stesse schede per 12 settimane va bene ma un po' di rotazione nei giorni»</i>. Until then every week was
+     * the one before, card by card.
+     */
     @Test
-    @DisplayName("la settimana tiene la sua forma: dopo la prima, le stesse discipline negli stessi giorni, anche nello scarico")
-    void theWeekKeepsItsShape() {
+    @DisplayName("le schede cambiano giorno da una settimana all'altra, e quasi sempre dentro agli stessi giorni di allenamento")
+    void theCardsChangeTheirDays() {
+        int sameDays = 0;
+        int alike = 0;
+        int couples = 0;
         for (String mix : MIXES) {
-            for (List<MixedWeeks.Card> cards : List.of(OWN_CARDS, List.<MixedWeeks.Card>of())) {
-                for (boolean saidYes : new boolean[] {true, false}) {
-                    List<MixedWeeks.Week> weeks = plan(mix, Set.of(), cards, false, saidYes);
-                    Map<DayOfWeek, SportType> shape = null;
-                    for (MixedWeeks.Week week : weeks.subList(1, weeks.size() - 1)) {
-                        Map<DayOfWeek, SportType> now = new EnumMap<>(DayOfWeek.class);
-                        week.sessions().forEach(one -> now.put(one.session().day().getDayOfWeek(), one.session().sport()));
-                        assertThat(now).as("%s, settimana %d", mix, week.number()).isEqualTo(shape == null ? now : shape);
-                        shape = now;
-                    }
+            for (Set<DayOfWeek> off : List.of(Set.<DayOfWeek>of(), Set.of(DayOfWeek.WEDNESDAY))) {
+                List<Map<DayOfWeek, UUID>> cards = new ArrayList<>();
+                List<Set<DayOfWeek>> days = new ArrayList<>();
+                List<MixedWeeks.Week> weeks = plan(mix, off, OWN_CARDS, false);
+                for (MixedWeeks.Week week : weeks.subList(1, weeks.size() - 1)) {
+                    Map<DayOfWeek, UUID> gym = new EnumMap<>(DayOfWeek.class);
+                    Set<DayOfWeek> trained = EnumSet.noneOf(DayOfWeek.class);
+                    week.sessions().forEach(one -> {
+                        trained.add(one.session().day().getDayOfWeek());
+                        if (one.session().scheduleId() != null) {
+                            gym.put(one.session().day().getDayOfWeek(), one.session().scheduleId());
+                        }
+                    });
+                    cards.add(gym);
+                    days.add(trained);
+                }
+                for (int w = 1; w < cards.size(); w++) {
+                    boolean turned = !cards.get(w).equals(cards.get(w - 1));
+                    assertThat(turned || !off.isEmpty()).as("%s, settimana %d come quella prima", mix, w + 2).isTrue();
+                    alike += turned ? 0 : 1;
+                    sameDays += days.get(w).equals(days.get(w - 1)) ? 1 : 0;
+                    couples++;
                 }
             }
         }
+        assertThat(alike).as("con un giorno in meno le regole sulle gambe tengono ferma qualche settimana, su %d", couples)
+                .isLessThan(couples / 6);
+        assertThat(sameDays).as("gli stessi giorni di allenamento, su %d", couples).isGreaterThan(couples * 3 / 4);
     }
 
     @Test

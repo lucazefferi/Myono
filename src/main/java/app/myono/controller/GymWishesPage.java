@@ -37,10 +37,16 @@ class GymWishesPage {
 
     /** One small silhouette of a split: the side it shows and what that day trains. */
     public record Day(boolean back, Set<Muscle> muscles) {
+        public Day {
+            muscles = Set.copyOf(muscles);
+        }
     }
 
     /** @param possible the week has the sessions this split needs */
     public record Split(GymSplit split, boolean possible, List<Day> days) {
+        public Split {
+            days = List.copyOf(days);
+        }
     }
 
     /** @param minutes what the slider says, and about how many exercises that is */

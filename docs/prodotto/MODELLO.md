@@ -1562,7 +1562,7 @@ con `{"days":{},"runs":[],"swaps":[]}`, e il server controlla:
 
 | Campo | Cosa vuol dire | Quando vale |
 |---|---|---|
-| `days` | l'ordine della settimana tipo, un tipo di seduta per giorno | le stesse sedute, su giorni dell'atleta; e mai un ordine che rompe una regola che il nostro teneva (`MixedWeeks.COACH_MAY_COST`), o che mette gli stessi muscoli o le gambe in palestra due giorni di fila |
+| `days` | l'ordine della settimana tipo, un tipo di seduta per giorno; vale una settimana sì e una no, nelle altre le sedute cambiano giorno (01/01) | le stesse sedute, su giorni dell'atleta; e mai un ordine che rompe una regola che il nostro teneva (`MixedWeeks.COACH_MAY_COST`), o che mette gli stessi muscoli o le gambe in palestra due giorni di fila |
 | `runs` | il giro delle corse dure, da una a quattro | c'è una corsa dura, e il giro non l'ha scelto l'atleta |
 | `swaps` | un esercizio al posto di un altro, al più cinque | la scheda è di Myono, l'esercizio che entra è fra i permessi e in nessuna scheda, quello che esce non l'ha nominato l'atleta, e la settimana non ha difetti in più (`GymCardCheck.swapped`) |
 

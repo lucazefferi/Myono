@@ -282,7 +282,8 @@ public class PlanReviewer {
 
             ANSWER with one JSON object and nothing else:
             {"days":{},"runs":[],"swaps":[]}
-            - "days": the order of the TYPICAL WEEK, only when it is wrong; it is used for every week. All its codes, each as
+            - "days": the order of the TYPICAL WEEK, only when it is wrong; it is used for every other week, and in the
+              ones between the program changes the days on purpose, which is not a mistake. All its codes, each as
               many times as the typical week has it, every one on its own weekday and never on a day they cannot train:
               {"MONDAY":"strength-upper","WEDNESDAY":"running-hard","THURSDAY":"strength-legs","SUNDAY":"running-long"}.
               {} when the order is right.
