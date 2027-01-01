@@ -27,6 +27,11 @@ f,T,cr=di("[direct, confident, matter-of-fact, firm] "+' '.join(t for _,t in L2)
 for k,t in L2: j=s.index(t,j); P.append((k,t,parole(s,T,t,j))); j+=len(t)
 tg=[0]+[buco(p[2][0]) for p in P[1:]]+[len(z)]
 for n,(k,t,w) in enumerate(P): a,b=tg[n],tg[n+1]; q=a+np.flatnonzero(e[a:b]>so); a0=max(a,q[0]-int(.03*SR)); scrivi(k,t,z[a0:min(b,q[-1]+int(.09*SR))],[v-a0/SR for v in w])
+# «e la corsa guadagna efficienza» (Davide): la coda e' provvisoria (Kokoro, gratis) finche' non ordina il doppiaggio
+from kokoro_onnx import Kokoro
+V_=Q+'../../voce/'; p='e la corsa guadagna efficienza.'; y2,sr=Kokoro(V_+'kokoro.onnx',V_+'voices.bin').create(p,voice='im_nicola',speed=1.08,lang='it'); y2=np.interp(np.arange(int(len(y2)*SR/sr))*sr/SR,np.arange(len(y2)),y2); e2=inv(y2); q=np.flatnonzero(e2>e2.max()*.03); y2=y2[max(0,q[0]-1400):q[-1]+3000]; y2=y2*rif/rm(y2)
+g=wave.open(Q+'voci/b5.wav'); y=np.frombuffer(g.readframes(g.getnframes()),np.int16)/32768; g.close(); ee=inv(y); x=W['b5'][5]; i0,i1=int((x-.3)*SR),int((x+.05)*SR); c=i0+960+int(np.argmin(np.convolve(ee[i0:i1],np.ones(960)/960,'same')[960:-960])); y1=y[:c].copy(); y1[-600:]*=np.linspace(1,0,600); n=c+int(.08*SR); l=[len(v)+1.5 for v in p.split()]
+scrivi('b5',' '.join(D['b5']['testo'].split()[:5])+' '+p,np.r_[y1,np.zeros(int(.08*SR)),y2],W['b5'][:5]+[(n+len(y2)*sum(l[:i])/sum(l))/SR for i in range(len(l))])
 PR=dict(h1=.30,b2=.38,b3=.40,b4=1.05,b5=.35,x1=.75,f2=.45); t=0; Z={}
 for k in PR: a=round(t+PR[k],3); t=round(a+D[k]['dur'],3); Z[k]=[a,t]
 json.dump(dict(T=Z,W={k:[round(Z[k][0]+v,3) for v in W[k]] for k in Z},P={k:D[k]['testo'].split() for k in Z},FINE=round(t+1.3,2)),open(Q+'tempi2.json','w'),ensure_ascii=False,indent=0); print(Z,'FINE',t+1.3)
