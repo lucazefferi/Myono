@@ -18,7 +18,7 @@ def ciano(u,m,vel=1):           # maglietta di un altro colore (Davide, alla fin
     if len(_mc)>200: _mc.clear()
     _mc[k]=(r[0],(z,)+tuple(r[1:])); return _mc[k][1]
 G_.fotogramma=ciano
-M.NOTTE=True; PK=(190,70,255); CI=(254,205,57); lp_=lambda a,b,h:a+(b-a)*h; VEL=560
+M.NOTTE=True; ROSSO=(40,30,255); PK=(190,70,255); CI=(254,205,57); lp_=lambda a,b,h:a+(b-a)*h; VEL=560
 r_=np.random.default_rng(4); TL=2600; TIL=np.zeros((int(700*K),int(TL*K)),np.float32); x=0
 while x<TL-60:
     l=int(r_.uniform(110,230)); h=int(r_.uniform(200,560)); X0,X1,Y0=int(x*K),int(min(TL,x+l)*K),int((700-h)*K); TIL[Y0:,X0:X1]=.55
@@ -88,12 +88,19 @@ def frecce(f,t,u,who,P,c):        # rapporto verticale (Davide): quanto rimbalzi
     for yy_ in (y0-H_,): pill(f,X,yy_-5,92,6,(200,190,200),.6*e)
     elle(f,X,y0-10,(v-10)*e,(L_+50)*e,c,25,e)
     testo(f,[('RIMBALZO',BI)],X+62+118,y0-158,46,a=e,bordo=7); testo(f,[('PASSO',BI)],X+62+118,y0-92,46,a=e,bordo=7)
-def scena1(t,who,G,dy=0,righe=0.,male=0.):
+def rossa(f,t,u,x,te,sc,al):       # le gambe rosse dal ginocchio alla caviglia: il rosso scende, e a ogni appoggio pulsa (Davide)
+    nero=np.clip((92-f.max(2))/28,0,1); base=f.copy(); k=sc*G_.SG; giu=ez((t-w('b2',15))/.45); b=math.exp(-((u*2)%1)*3)
+    for du in (1,0):
+        kx,ky,cx,cy=GL[0][du][int(np.floor((u%1)*26+.5))%26]; q=lambda X,Y:np.array((x+(X-G_.HX)*k,te+(Y-G_.SUO)*k)); g_,c_=q(kx,ky),q(cx,cy); d=c_-g_; L=np.hypot(*d); d=d/L; n=np.array((-d[1],d[0])); pr=[(z,a,h) for z,a,h in ((-.14,24,24),(.12,26,28),(.35,25,34),(.6,22,28),(.85,20,20),(1.06,19,19))]
+        P_=[g_+d*L*z*giu-n*a*k*.9 for z,a,h in pr]+[g_+d*L*z*giu+n*h*k*.9 for z,a,h in pr[::-1]]; m=np.zeros((HH,WW),np.float32); cv2.fillPoly(m,[np.round(np.array(P_)*K*16).astype(np.int32)],1.,cv2.LINE_AA,4); al_=cv2.GaussianBlur(m,(0,0),15*k*K); met(f,ROSSO,al_*(1-nero)*(.30+.25*b)*al); g=cv2.GaussianBlur(m,(0,0),3*k*K)*nero*al; lu=base.mean(2)/42.; f[:]=f*(1-g[...,None])+np.clip(np.dstack([20+22*lu+45*b,10+18*lu+50*b,150+62*lu+35*b]),0,255)*g[...,None]
+        for p,a in ((g_,1),(g_+d*L*giu,giu)): cerchio(f,p[0],p[1],(24+10*(1-b))*k,ROSSO,4.5*k,al*a*(.35+.65*b))
+def scena1(t,who,G,dy=0,righe=0.,male=0.,stin=0.):
     c=CI if who else PK; P=dict(G); 
     for k in ('te','ny','py'): P[k]+=dy
     x,te,sc=P['x'],P['te'],P['sc']; f=fondo(t,x,te,sc,(200,140,20) if who else (165,25,215)); u=uB(t) if who else uA(t); b=math.exp(-((u*2)%1)*5)
     testo(f,[('180' if who else '164',BI)],P['nx'],P['ny'],P['nn'],sc=1+.045*b,bordo=0); pm=t-w('b3' if who else 'b2',5 if who else 2)+.04; pm>0 and testo(f,[('PASSI AL MINUTO',c)],P['px'],P['py'],P['pn'],a=mo(pm/.12),sc=max(.1,el(pm)),bordo=7)      # compare quando la voce dice «cadenza» (Davide)
     impronte(f,t,who,x,te,sc,c); p=corri(f,u,0 if who else 1,x,te,sc,K,du=.044)
+    if stin>0: rossa(f,t,u,x,te,sc,stin)
     if male>0: dolore(f,*p['gin' if (u%1)<.45 else 'gin2'],math.exp(-((u*2)%1)*3),.62*male*sc/1.32)
     if righe>.5: luci(f,t,u,x,te,sc,righe,who,c)
     if righe>.5:
@@ -104,7 +111,7 @@ def scena1(t,who,G,dy=0,righe=0.,male=0.):
         frecce(f,t,u,who,P,c)
     return f
 def mix(A,B,h): return {k:lp_(A[k],B[k],h) for k in A}
-CAP=dict(h1='STAI CORRENDO *MALE*@3',b2='SE LA CADENZA@3|È *TROPPO BASSA*@3|IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3',b4='*MENO CARICO*@2|*GINOCCHIA*@1|*POLPACCI*@1|E *TENDINI*@2|*RINGRAZIANO*@1',b5='*DIMINUISCE* ANCHE@2|IL *RAPPORTO VERTICALE*@3|E LA CORSA@3|PUÒ DIVENTARE@2|*PIÙ EFFICIENTE*@2',x1='*MANDALO*@1|A CHI *SBAGLIA*@3|LA *CADENZA*@2')
+CAP=dict(h1='STAI CORRENDO *MALE*@3',b2='SE LA CADENZA@3|È *TROPPO BASSA*@3|IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E LE *ARTICOLAZIONI*@3|SI *SOVRACCARICANO*@2',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3',b4='*MENO CARICO*@2|*GINOCCHIA*@1|*POLPACCI*@1|E *TENDINI*@2|*RINGRAZIANO*@1',b5='*DIMINUISCE* ANCHE@2|IL *RAPPORTO VERTICALE*@3|E LA CORSA@3|PUÒ DIVENTARE@2|*PIÙ EFFICIENTE*@2',x1='*MANDALO*@1|A CHI *SBAGLIA*@3|LA *CADENZA*@2')
 CA2=[]
 for k,s in CAP.items():
     i=0
@@ -113,8 +120,8 @@ for k,s in CAP.items():
 CA2.sort(key=lambda c:c[0]); CA2[0][0]=-1      # il titolo si legge dal primo istante, anche senza audio
 def frame2(t):
     h=mo((t-S1[0])/(S1[1]-S1[0]))-mo((t-S2[0])/(S2[1]-S2[0])); z=mo((t-S3[0])/(S3[1]-S3[0])); b2=w('b2',15)
-    male=mo((t-b2)/.2)*(1-mo((t-S1[0]+.25)/.25))+mo((t-S2[1])/.25)      # nell'apertura niente rosso (Davide)
-    su_=scena1(t,0,mix(PIENO,MEZZO[0],h),0,h,male) if z<1 else None
+    stin=mo((t-b2)/.2)*(1-mo((t-S1[0]+.25)/.25)); male=mo((t-S2[1])/.25)      # nell'apertura niente rosso (Davide)
+    su_=scena1(t,0,mix(PIENO,MEZZO[0],h),0,h,male,stin) if z<1 else None
     if h>0 or z>0:
         yb=lp_(1920,1035,h) if z==0 else 1920*(1-z); G=MEZZO[1] if z==0 else FINE_; giu=scena1(t,1,G,yb-1035 if z==0 else yb,h if z==0 else 0)
         d=int(np.clip(yb*K,0,HH)); f=giu if su_ is None else np.vstack([su_[:d],giu[d:]]); f=np.ascontiguousarray(f); l=max(1,int(5*K))

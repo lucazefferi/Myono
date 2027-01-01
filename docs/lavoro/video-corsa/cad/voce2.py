@@ -33,6 +33,10 @@ else:
         for p in t.replace(', ',',|').replace(': ',':|').split('|'):       # le parole si stimano dalle lettere, un pezzo fra due virgole alla volta
             y,sr=Kk.create(p,voice='im_nicola',speed=1.05,lang='it'); y=np.interp(np.arange(int(len(y)*SR/sr))*sr/SR,np.arange(len(y)),y); e=inv(y); q=np.flatnonzero(e>e.max()*.03); y=y[max(0,q[0]-1400):q[-1]+3000]; l=[len(x)+1.5 for x in p.split()]; w+=[(n+len(y)*sum(l[:i])/sum(l))/SR for i in range(len(l))]; ys+=[y,np.zeros(int(.12*SR))]; n+=len(y)+int(.12*SR)
         y=np.concatenate(ys[:-1]); scrivi(k,t,y*rif/rm(y),w)
+    def ko(p): y,sr=Kk.create(p,voice='im_nicola',speed=1.05,lang='it'); y=np.interp(np.arange(int(len(y)*SR/sr))*sr/SR,np.arange(len(y)),y); e=inv(y); q=np.flatnonzero(e>e.max()*.03); return y[max(0,q[0]-1400):q[-1]+3000]
+    # «e le articolazioni si sovraccaricano» (Davide): per ora solo la coda di b2 e' provvisoria, l'inizio resta di Giulio
+    g=wave.open(Q+'voci/b2.wav'); y=np.frombuffer(g.readframes(g.getnframes()),np.int16)/32768; g.close(); e=inv(y); x=W['b2'][13]; i0=int((x-.3)*SR); i1=int((x+.05)*SR); c=i0+int(np.argmin(np.convolve(e[i0:i1],np.ones(960)/960,'same')[960:-960]))+960; p='e le articolazioni si sovraccaricano.'; z2=ko(p); z2=z2*rif/rm(z2); l=[len(v)+1.5 for v in p.split()]; y1=y[:c].copy(); y1[-600:]*=np.linspace(1,0,600); n=c+int(.10*SR)
+    scrivi('b2',' '.join(D['b2']['testo'].split()[:13])+' '+p,np.r_[y1,np.zeros(int(.10*SR)),z2],W['b2'][:13]+[(n+len(z2)*sum(l[:i])/sum(l))/SR for i in range(len(l))])
     print('voce provvisoria, 0 crediti')
 PR=dict(h1=.30,b2=.38,b3=.40,b4=.08,b5=.45,x1=.75,f2=.45); t=0; Z={}
 for k in PR: a=round(t+PR[k],3); t=round(a+D[k]['dur'],3); Z[k]=[a,t]
