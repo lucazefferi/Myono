@@ -62,10 +62,8 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(count(before, "<details")).as("il monitor non sta dentro a una piega")
                 .isEqualTo(count(before, "</details>"));
         assertThat(monitor).doesNotContain("nutrition-accordion").doesNotContain("data-remember=\"nutrition\"");
-        // Dal 30/09 subito sotto le carte di oggi e sopra la settimana («sposta i box dei macro subito sotto gli allenamenti odierni»).
-        assertThat(main.indexOf("week-today")).isLessThan(main.indexOf("<div id=\"nutrition\""));
-        // Dal 05/10 sotto al piano di allenamento, non piu' sopra («sposta intero box piano di allenamento sopra a nutrizione»).
-        assertThat(main.indexOf("id=\"sezione-programma\"")).isLessThan(main.indexOf("<div id=\"nutrition\""));
+        // Since 01/01 the food comes before the plan, in the order of the bar (Davide).
+        assertThat(main.indexOf("id=\"sezione-programma\"")).isGreaterThan(main.indexOf("<div id=\"nutrition\""));
     }
 
     /**

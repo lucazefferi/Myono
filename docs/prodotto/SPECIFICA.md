@@ -873,6 +873,8 @@ informativo senza vendor lock-in.
   > d'avviso, in alto a destra dell'anello, apre un foglio con la spiegazione intera e «Va bene»; la carta dell'avviso più giù in Vetro
   > non c'è più, in Bento resta sotto «Oggi». «Ultime osservazioni» mostra le ultime tre abitudini salvate, di qualunque età, e dice
   > quante altre ce ne sono (`docs/DECISIONI.md`, 2026-12-23 (11)).
+  > **[v4.947] (2027-01-01)** **L'ordine è Oggi, Allenamenti, Alimentazione, Piano, Feed**, nei cartigli, nelle schede e nella barra in
+  > basso di Vetro. Sostituisce la [v4.822]. `docs/DECISIONI.md`, 2027-01-01 (1).
   > **[v4.822] (2026-12-18)** **Nella Home i cartigli sono Oggi, Feed, Allenamenti, Piano, Alimentazione**: «Allenamenti» prima di
   > «Piano» (`docs/DECISIONI.md`, 2026-12-18 (8)).
   > **[v4.823] (2026-12-18)** **La cartolina di una palestra fatta in Myono può portare le sagome dei muscoli**, fronte e retro o una
@@ -3524,8 +3526,8 @@ informativo senza vendor lock-in.
   > infortunio ha il bordo bianco. `docs/DECISIONI.md`, 2026-12-24 (7).
   > **[v4.944] (2026-12-31)** **I muscoli hanno cinque colori fissi**, uno ogni quinto di carico, gli stessi in ogni tavolozza: azzurro,
   > blu, viola, rosa, magenta. Sostituisce la miscela della [v4.878]. `docs/DECISIONI.md`, 2026-12-31 (5).
-  > **[v4.945] (2026-12-31)** **I cinque colori dei muscoli sono di ogni tavolozza**, dalla tinta del dettaglio a quella dell'accento, un
-  > po' più spente; non più gli stessi per tutte. Sostituisce la [v4.944]. `docs/DECISIONI.md`, 2026-12-31 (6).
+  > **[v4.946] (2026-12-31)** **I cinque colori dei muscoli sono di ogni tavolozza**, dalla tinta del dettaglio a quella dell'accento, un
+  > po' più spente; non più gli stessi per tutte. Sostituisce la [v4.944]. `docs/DECISIONI.md`, 2026-12-31 (7).
   > **[v4.879] (2026-12-24)** **Via il corpo in 3D dalla Home di Vetro**: il comando accanto a «Dettagli» («HD») mette al posto della
   > sagoma piatta quella anatomica con le fibre, con gli stessi colori, righe e pallini. Sostituisce [v4.866] e [v4.867].
   > `docs/DECISIONI.md`, 2026-12-24 (8).
@@ -4783,8 +4785,8 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-12-28 (9)).
 > **[v4.853] (2026-12-22)** *(sostituisce Galassia, da [v4.540] in poi)* **I due stili sono Bento e Vetro.** Vetro ha preso il posto
 > di Galassia per chi l'aveva scelta (il valore salvato resta `galassia`). Le carte di ogni pagina sono un vetro scuro solo, con le
-> luci dei due colori della tavolozza dietro. La barra in basso porta le parti della Home in due capsule - Oggi, Feed, Allenamenti,
-> il «+», Piano, Alimentazione, menu - e sopra la Home la fila di cartigli non c'è. Il «+» apre quattro tessere due per due
+> luci dei due colori della tavolozza dietro. La barra in basso porta le parti della Home in due capsule - Oggi, Allenamenti, Alimentazione,
+> il «+», Piano, Feed, menu (l'ordine è della v4.947) - e sopra la Home la fila di cartigli non c'è. Il «+» apre quattro tessere due per due
 > (microfono, chat, pasto, attività), il menu è una colonna di tessere, e dietro la pagina si scurisce e si sfoca. Bento è
 > quello di prima, e lo stile di partenza fino al 23/12 (v4.857; `docs/DECISIONI.md`, 2026-12-22 (2)).
 > **[v4.882] (2026-12-24)** **In Vetro le tessere dentro una carta sono di vetro scuro**, nelle cinque tavolozze: le tre della Home

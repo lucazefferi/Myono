@@ -1320,7 +1320,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (12) — In Vetro le tessere sono di vetro scuro, in tutte le tavolozze
 - 2026-12-24 (13) — La sagoma ha un interruttore 2D/HD, e l'account ricorda dove l'atleta l'ha lasciato
 - 2026-12-31 (5) — I muscoli hanno cinque colori fissi, gli stessi in ogni tavolozza
-- 2026-12-31 (6) — I cinque colori dei muscoli li ha ogni tavolozza, più spenti dei suoi
+- 2026-12-31 (7) — I cinque colori dei muscoli li ha ogni tavolozza, più spenti dei suoi
+- 2027-01-01 (1) — La barra e la Home vanno nell'ordine Home, Attività recenti, Alimentazione, Calendario, Feed
 - 2026-12-26 (3) — Nella carta Racing la media del battito sta sotto le calorie, e la linea è più stretta e più alta
 - 2026-12-26 (4) — In fondo alla carta Racing torna il nero sfumato, anche senza foto
 - 2026-12-26 (5) — La carta Racing si allinea anche a destra: sport e km a destra, il resto uguale
@@ -67395,7 +67396,7 @@ Biglietto ed Editoriale in riga con quattro valori.
 Prove: `TheRacingCardTest` (`everythingStartsOnOneEdge`, `timeAndPaceStandBesideTheHeart`, `aRowOfFiguresStaysOnTheCard`) e
 `StoryCardServiceTest`.
 
-## 2026-12-31 (6) — I cinque colori dei muscoli li ha ogni tavolozza, più spenti dei suoi
+## 2026-12-31 (7) — I cinque colori dei muscoli li ha ogni tavolozza, più spenti dei suoi
 
 La scelta B di 2026-12-31 (5) è durata un'ora. Davide, con le sei catture: *«Son tutti uguali»*, e poi *«Intendevo la A scusa, colori fissi ma
 presi da palette»*. In più azzurro e blu, i due colori dei carichi bassi, si somigliavano: sul davanti il corpo sembrava di un colore solo.
@@ -67408,3 +67409,15 @@ presi da palette»*. In più azzurro e blu, i due colori dei carichi bassi, si s
 - Le fasce, dove valgono e «sempre almeno il primo colore» restano quelle della (5). L'etichetta per i lettori di schermo non nomina più i colori.
 
 Prova: `TheVetroHomeTest.theScaleAndTheRadar`, vista rossa con due tavolozze uguali. Guardata nelle cinque tavolozze.
+
+## 2027-01-01 (1) — La barra e la Home vanno nell'ordine Home, Attività recenti, Alimentazione, Calendario, Feed
+
+Davide, 01/01: *«Cambia ordine barra rapida, Home attività recenti editor alimentare calendario feed»*. «Editor alimentare» è la parte Alimentazione.
+
+- **In Vetro** la barra in basso è Home, Attività recenti, Alimentazione, «+», Calendario, Feed, menu. Prima il Feed era secondo e l'alimentazione quinta,
+  oltre il «+»: le due cose che si aprono ogni giorno stanno ora accanto alla Home.
+- **Le schede scorrono nello stesso ordine**: la barra e il dito sono lo stesso carosello. Vale quindi anche per la riga dei cartigli di Bento, dove ogni
+  scheda è ritagliata sotto il suo cartiglio nella posizione nuova.
+- **Non cambia** la barra in basso di Bento, che porta pagine e non parti della Home (Home, Calendario, «+», chat, menu), né il menu all'ultimo posto.
+
+Sostituisce l'ordine di 2026-12-18 (8), e il piano sopra al cibo che Luca aveva chiesto il 05/10, quando la Home era una pagina sola. Prove: `TheHomeRendersWholeTest.theTabsAndThePartsKeepOneOrder` (ora anche i ritagli), `VetroTest`.
