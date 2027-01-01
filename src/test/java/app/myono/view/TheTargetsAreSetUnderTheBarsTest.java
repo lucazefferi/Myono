@@ -72,8 +72,10 @@ class TheTargetsAreSetUnderTheBarsTest {
         String monitor = monitor(new HomePages().render(Map.of()));
         assertThat(count(monitor, OPENER)).as("un comando degli obiettivi").isEqualTo(1);
         String fold = TemplatePages.element(monitor, "<details class=\"nutrition-fold\"");
-        assertThat(fold).contains(OPENER).contains("href=\"/dashboard?obiettivi=true#obiettivi\"")
-                .contains("Imposta i miei obiettivi");
+        assertThat(fold).contains(OPENER).contains("href=\"/dashboard?obiettivi=true#obiettivi\"");
+        String tile = TemplatePages.whole(fold, fold.lastIndexOf("<a class=\"food-tile\""));
+        assertThat(tile).as("la tessera si legge per intero: un aria-label nasconderebbe le calorie (01/01)")
+                .contains(OPENER).contains(">Obiettivi</span>").contains("food-tile-figure").doesNotContain("aria-label");
         // Dal 01/12 sotto i due comandi (il mock del box: «I bottoni portalo sopra e dettagli alimentazione portalo sotto»).
         assertThat(monitor.indexOf(fold)).as("sotto «Registra un pasto» e «Come sto andando?»")
                 .isGreaterThan(monitor.indexOf("class=\"nutrition-actions\""));
@@ -92,7 +94,7 @@ class TheTargetsAreSetUnderTheBarsTest {
         for (String page : List.of(new HomePages().render(Map.of()),
                 BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()))) {
             String sheet = TemplatePages.element(page, "<dialog class=\"checkin-dialog\" id=\"obiettivi\"");
-            String form = TemplatePages.element(sheet, "<form class=\"checkin-form macro-edit-form\"");
+            String form = TemplatePages.element(sheet, "<form class=\"checkin-form cockpit\"");
             assertThat(form).contains("Obiettivo di peso").contains("Si imposta negli obiettivi");
             String row = TemplatePages.whole(form, form.lastIndexOf("<a ", form.indexOf("Obiettivo di peso")));
             assertThat(row).as("un collegamento alla carta del peso, che non invia il modulo")

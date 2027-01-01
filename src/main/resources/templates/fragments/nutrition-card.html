@@ -408,7 +408,7 @@
                 <span class="nutrition-fold-v" aria-hidden="true"></span>
             </summary>
             <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
-            <th:block th:replace="~{fragments/nutrition-card :: targetsRow}"></th:block>
+            <div th:replace="~{fragments/nutrition-card :: homeTiles}"></div>
         </details>
         <div id="nutrition-coach">
             <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
@@ -461,15 +461,18 @@
             th:with="apre=${openSheet == 'obiettivi'}, onMeals=${foodPage == '/diet/pasti'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'obiettivi' : null, aria-label=#{nutrition.targets.edit}">
-        <form class="checkin-form macro-edit-form" th:action="@{/nutrition/targets}" method="post"
-              th:object="${macroTargets}"
+        <form class="checkin-form cockpit" data-macro-goals th:action="@{/nutrition/targets}" method="post"
+              th:object="${macroTargets}" th:with="now=${nutrition.targets()}, split=${now.split()}"
+              th:data-kcal="${nutritionEstimate.kcal()}" th:data-protein="${nutritionEstimate.proteinG()}"
+              th:data-carbs="${nutritionEstimate.carbsG()}" th:data-fat="${nutritionEstimate.fatG()}"
+              th:data-floor-carbs="${nutritionFloors?.carbsG()}" th:data-floor-fat="${nutritionFloors?.fatG()}"
               th:attr="hx-post=${onMeals} ? null : @{/nutrition/targets}, hx-target=${onMeals} ? null : '#nutrition',
                        hx-swap=${onMeals} ? null : 'outerHTML', hx-disabled-elt=${onMeals} ? null : 'find .checkin-submit'">
             <input type="hidden" name="back" th:value="${foodPage}">
             <header class="checkin-dialog-head">
                 <div>
                     <p class="eyebrow" th:text="#{nutrition.targets.eyebrow}">Your targets</p>
-                    <h2 th:text="#{nutrition.targets.edit}">Set my targets</h2>
+                    <h2 tabindex="-1" autofocus th:text="#{nutrition.targets.edit}">Set my targets</h2>
                 </div>
                 <a class="orb-x" data-sheet-close th:href="@{${foodPage}}" th:attr="aria-label=#{records.edit.close}">
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
@@ -481,31 +484,66 @@
                        th:text="#{${nutritionError}}">Those targets are out of range.</p>
                 </div>
 
-                <label for="target-kcal" th:text="#{nutrition.macro.kcal}">Calories</label>
-                <input type="number" id="target-kcal" min="800" max="8000" step="10"
-                       th:field="*{kcal}"
-                       th:attr="placeholder=${nutritionEstimate.kcal()}">
+                <!--/* The four boxes as instruments (01/01, the approved mock). Each is still a number to type, and − and + move it.
+                     An empty box still means «work it out»: its placeholder is the figure in force, and macro-goals.js keeps
+                     the dial, the shares and the placeholders in step with what is typed. Without a script they stay as the
+                     server drew them. */-->
+                <div class="cockpit-stage goal-kcal">
+                    <button type="button" class="cockpit-round" data-goal-step="-50" data-goal-for="target-kcal"
+                            th:attr="aria-label=#{nutrition.targets.less(#{nutrition.macro.kcal})}">&minus;</button>
+                    <div class="cockpit-dial">
+                        <svg th:replace="~{fragments/nutrition-card :: dialRing(${split})}"></svg>
+                        <div class="cockpit-dial-in">
+                            <label class="sr-only" for="target-kcal" th:text="#{nutrition.macro.kcal}">Calories</label>
+                            <input type="number" id="target-kcal" min="800" max="8000" step="10" inputmode="numeric"
+                                   th:field="*{kcal}" data-goal="kcal"
+                                   th:attr="placeholder=${now.kcal()}">
+                            <span class="cockpit-unit" th:text="#{nutrition.targets.perDay}">kcal a day</span>
+                        </div>
+                    </div>
+                    <button type="button" class="cockpit-round" data-goal-step="50" data-goal-for="target-kcal"
+                            th:attr="aria-label=#{nutrition.targets.more(#{nutrition.macro.kcal})}">+</button>
+                </div>
 
-                <label for="target-protein" th:text="#{nutrition.macro.protein}">Protein (g)</label>
-                <input type="number" id="target-protein" min="0" max="500" step="1"
-                       th:field="*{proteinG}"
-                       th:attr="placeholder=${nutritionEstimate.proteinG()}">
-
-                <label for="target-carbs" th:text="#{nutrition.macro.carbs}">Carbohydrate (g)</label>
-                <input type="number" id="target-carbs" min="0" max="1500" step="1"
-                       th:field="*{carbsG}"
-                       th:attr="placeholder=${nutritionEstimate.carbsG()}">
-
-                <label for="target-fat" th:text="#{nutrition.macro.fat}">Fat (g)</label>
-                <input type="number" id="target-fat" min="0" max="400" step="1"
-                       th:field="*{fatG}"
-                       th:attr="placeholder=${nutritionEstimate.fatG()}">
+                <ul class="goal-rows">
+                    <li class="goal-row macro-protein">
+                        <th:block th:replace="~{fragments/nutrition-card :: goalName('protein', ${split})}"></th:block>
+                        <button type="button" class="cockpit-round is-small" data-goal-step="-5" data-goal-for="target-protein"
+                                th:attr="aria-label=#{nutrition.targets.less(#{nutrition.macro.protein})}">&minus;</button>
+                        <span class="goal-figure"><input type="number" id="target-protein" min="0" max="500" step="1" inputmode="numeric"
+                               th:field="*{proteinG}" data-goal="protein"
+                               th:attr="placeholder=${now.proteinG()}"><small>g</small></span>
+                        <button type="button" class="cockpit-round is-small" data-goal-step="5" data-goal-for="target-protein"
+                                th:attr="aria-label=#{nutrition.targets.more(#{nutrition.macro.protein})}">+</button>
+                    </li>
+                    <li class="goal-row macro-carbs">
+                        <th:block th:replace="~{fragments/nutrition-card :: goalName('carbs', ${split})}"></th:block>
+                        <button type="button" class="cockpit-round is-small" data-goal-step="-5" data-goal-for="target-carbs"
+                                th:attr="aria-label=#{nutrition.targets.less(#{nutrition.macro.carbs})}">&minus;</button>
+                        <span class="goal-figure"><input type="number" id="target-carbs" min="0" max="1500" step="1" inputmode="numeric"
+                               th:field="*{carbsG}" data-goal="carbs"
+                               th:attr="placeholder=${now.carbsG()}"><small>g</small></span>
+                        <button type="button" class="cockpit-round is-small" data-goal-step="5" data-goal-for="target-carbs"
+                                th:attr="aria-label=#{nutrition.targets.more(#{nutrition.macro.carbs})}">+</button>
+                    </li>
+                    <li class="goal-row macro-fat">
+                        <th:block th:replace="~{fragments/nutrition-card :: goalName('fat', ${split})}"></th:block>
+                        <button type="button" class="cockpit-round is-small" data-goal-step="-5" data-goal-for="target-fat"
+                                th:attr="aria-label=#{nutrition.targets.less(#{nutrition.macro.fat})}">&minus;</button>
+                        <span class="goal-figure"><input type="number" id="target-fat" min="0" max="400" step="1" inputmode="numeric"
+                               th:field="*{fatG}" data-goal="fat"
+                               th:attr="placeholder=${now.fatG()}"><small>g</small></span>
+                        <button type="button" class="cockpit-round is-small" data-goal-step="5" data-goal-for="target-fat"
+                                th:attr="aria-label=#{nutrition.targets.more(#{nutrition.macro.fat})}">+</button>
+                    </li>
+                </ul>
+                <p class="goal-says" role="status" data-goal-says th:classappend="${now.apart()} ? 'is-apart'" th:hidden="${now.macroKcal() == null}"
+                   th:attr="data-adds=#{nutrition.targets.adds('#')}, data-apart=#{nutrition.targets.addsNot('#')}"
+                   th:text="${now.apart()} ? #{nutrition.targets.addsNot(${now.macroKcal()})} : #{nutrition.targets.adds(${now.macroKcal()})}">
+                    The three macros make 2057 kcal.</p>
 
                 <!--/* Rimossa la casella dell'idratazione insieme alla sua barra: "rimuovi idratazione
                      da monitor nutrizionale". */-->
-                <p class="muted macro-edit-hint" th:text="#{nutrition.targets.hint}">
-                    Leave a box empty to have it worked out from your profile.
-                </p>
                 <!--/* «Obiettivo di peso» (Luca, 06/10: «dopo averlo aperto metti dentro un comando "obiettivo di peso" che
                      rimandi alla sezione apposita»): una riga verso la carta del peso della pagina degli obiettivi,
                      `/goals#goals-weight`, la stessa ancora della riga «Peso obiettivo» di /weight. Senza valore a destra: il
@@ -524,6 +562,9 @@
                         </a>
                     </li>
                 </ul>
+                <p class="muted macro-edit-hint" th:text="#{nutrition.targets.hint}">
+                    Leave a box empty to have it worked out from your profile.
+                </p>
             </div>
             <div class="checkin-save-row">
                 <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
@@ -539,7 +580,7 @@
       LO STORICO (Luca, 30/10, dal mock approvato: «Dettagli alimentazione deve aprire un grafico con storico dei macro
       assunti, con i loro rispettivi colori», S, M, All, e il selettore Macro / Kcal). Era la tabella dei sette giorni prima.
       Quantità e basta, niente obiettivi: quelli di oggi non sono quelli di un mese fa, e una percentuale confronterebbe il
-      tetto di oggi con quello che si è mangiato allora.
+      tetto di oggi con quello che si è mangiato allora. Dal 01/01 le medie dei macro li hanno accanto, e il titolo dice «di oggi».
 
       Il contenuto è un grafico, quindi arriva quando il foglio si apre (hx-get con «intersect once»: dentro un foglio chiuso
       non si vede niente, e il primo momento in cui si vede è l'apertura); senza script l'indirizzo ?settimana lo manda
@@ -550,13 +591,13 @@
             th:with="apre=${openSheet == 'settimana'}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'settimana' : null, aria-label=#{nutrition.trend.title}">
-        <div class="checkin-form" id="storico">
+        <div class="checkin-form cockpit" id="storico">
             <th:block th:if="${nutritionTrend != null}"><th:block th:replace="~{fragments/nutrition-card :: history}"></th:block></th:block>
             <th:block th:if="${nutritionTrend == null}" th:with="da=${foodPage == '/dashboard'} ? 'home' : 'diet'">
                 <header class="checkin-dialog-head">
                     <div>
                         <p class="eyebrow" th:text="#{phone.history.range.s.long}">The last 7 days</p>
-                        <h2 th:text="#{nutrition.trend.title}">Your history</h2>
+                        <h2 tabindex="-1" th:text="#{nutrition.trend.title}">Your history</h2>
                     </div>
                     <a class="orb-x" data-sheet-close th:href="@{${foodPage}}" th:attr="aria-label=#{records.edit.close}">
                         <span th:replace="~{fragments/icons :: icon('remove')}"></span>
@@ -570,6 +611,30 @@
         </div>
     </dialog>
 </div>
+
+
+<!--/* The dial of the food (01/01): seventy-two ticks, a macro's part of the calories each in its colour (MacroSplit). */-->
+<svg th:fragment="dialRing(split)" class="cockpit-ring" viewBox="0 0 124 124" aria-hidden="true">
+    <circle class="cockpit-ring-track" cx="62" cy="62" r="55" stroke-dasharray="1.8 3"/>
+    <circle th:each="m : ${ {'protein', 'carbs', 'fat'} }" class="cockpit-ring-arc" th:classappend="'macro-' + ${m}" cx="62" cy="62" r="55"
+            th:attr="stroke-dasharray=${split.arc(m)}, data-arc=${m}"/>
+    <circle class="cockpit-ring-hub" cx="62" cy="62" r="45"/>
+</svg>
+
+<!--/* A macro's own instrument, its name, and under it its part of the calories. */-->
+<th:block th:fragment="goalName(macro, split)">
+    <span class="condition-dial" aria-hidden="true">
+        <svg class="condition-dial-ring" viewBox="0 0 64 64">
+            <circle class="condition-dial-track" cx="32" cy="32" r="27.5" stroke-dasharray="1.8 3"/>
+            <circle class="condition-dial-lit" cx="32" cy="32" r="27.5" th:attr="stroke-dasharray=${split.lit(macro)}, data-lit=${macro}"/>
+            <circle class="condition-dial-hub" cx="32" cy="32" r="20"/>
+        </svg>
+        <th:block th:replace="~{fragments/icons :: icon(${macro})}"></th:block>
+    </span>
+    <label class="goal-name" th:for="'target-' + ${macro}"><span th:text="#{${'nutrition.macro.' + macro}}">Protein</span><small
+            th:attr="data-share=${macro}, data-says=#{nutrition.targets.share('#')}"
+            th:text="#{nutrition.targets.share(${split.percent(macro)})}">22% of kcal</small></label>
+</th:block>
 
 
 <!--/*
@@ -609,9 +674,11 @@
      th:with="refused=${nutritionSheet == 'pasto'}, oggi=${nutrition.day()}, indietro=${T(app.myono.service.NutritionService).DAYS_BACK},
               scelto=${refused ? mealWhen : null}, giorno=${refused ? mealDay : null},
               aperto=${scelto == 'yesterday' or scelto == 'date' or not #strings.isEmpty(giorno)}"
-     th:class="'meal-past' + (${aperto} ? ' is-open' : '') + (${formId != null} ? ' is-bar' : '')"
+     th:class="'meal-past' + (${aperto or formId == null} ? ' is-open' : '') + (${formId != null} ? ' is-bar' : '')"
      th:data-fold-face="${formId != null} ? '[data-meal-past-toggle]'" th:data-fold-body="${formId != null} ? '.meal-past-choice'">
-    <button type="button" class="btn btn-secondary btn-small meal-past-toggle" data-meal-past-toggle
+    <!--/* Nel foglio dal 01/01 niente bottone: «Quando», con Oggi già scelto, è in vista da subito (il mock approvato). */-->
+    <p class="cockpit-h" th:if="${formId == null}" aria-hidden="true" th:text="#{nutrition.log.when}">When</p>
+    <button type="button" class="btn btn-secondary btn-small meal-past-toggle" data-meal-past-toggle th:if="${formId != null}"
             aria-controls="meal-past-choice" th:attr="aria-expanded=${aperto}">
         <span th:replace="~{fragments/icons :: icon('calendar')}"></span>
         <span class="meal-past-ask" th:text="#{nutrition.log.past}">Log a past meal</span>
@@ -633,7 +700,7 @@
             </label>
             <label class="programme-pill">
                 <input type="radio" name="when" value="date" autocomplete="off" th:form="${formId}" th:checked="${scelto == 'date'}">
-                <span th:text="#{nutrition.log.past.pick}">Pick the date</span>
+                <span th:text="${formId == null} ? #{nutrition.log.past.another} : #{nutrition.log.past.pick}">Pick the date</span>
             </label>
         </div>
         <input type="date" name="day" class="meal-past-date" autocomplete="off" th:form="${formId}" data-meal-past-day
@@ -731,7 +798,7 @@
   the photo stay. Without a script the page comes back with the sheet or the fold open, the words in the field
   (mealTyped), and says the photo has to be chosen again.
 */-->
-<form th:fragment="mealForm(folded)" th:class="${folded} ? 'meal-form' : 'checkin-form meal-form'" th:id="${folded} ? 'pasto-modulo' : null"
+<form th:fragment="mealForm(folded)" th:class="${folded} ? 'meal-form' : 'checkin-form cockpit meal-form'" th:id="${folded} ? 'pasto-modulo' : null"
       th:with="refused=${nutritionSheet == 'pasto'}, photosOff=${aiLimits == null ? null : aiLimits.photos()}"
       th:action="@{/nutrition}" method="post" enctype="multipart/form-data"
       th:hx-post="@{/nutrition}" hx-encoding="multipart/form-data" hx-target="#nutrition" hx-swap="outerHTML"
@@ -743,7 +810,7 @@
     <header class="checkin-dialog-head" th:unless="${folded}">
         <div>
             <p class="eyebrow" th:text="#{nutrition.log.eyebrow}">Today</p>
-            <h2 th:text="#{nutrition.log.heading}">Log a meal</h2>
+            <h2 tabindex="-1" autofocus th:text="#{nutrition.log.heading}">Log a meal</h2>
         </div>
         <a class="orb-x" data-sheet-close th:href="@{${foodPage}}"
            th:attr="aria-label=#{records.edit.close}">
@@ -766,7 +833,8 @@
         <div class="meal-row-fields">
             <!--/* Sulla home (data-scanner, 07/12) con lo script il tocco apre la fotocamera dell'app, mealCamera; senza, o dove il
                  telefono non la da', il selettore di sempre. */-->
-            <label class="meal-photo" for="meal-photo" th:classappend="${photosOff != null} ? 'photo-off'"
+            <!--/* In the sheet of /diet the camera is a viewfinder that says what it takes; on the home it is the square beside the words. */-->
+            <label class="meal-photo" for="meal-photo" th:classappend="(${folded} ? '' : 'is-scan') + (${photosOff != null} ? ' photo-off' : '')"
                    th:attr="aria-label=#{nutrition.log.photo},aria-disabled=${photosOff != null} ? 'true' : null,
                             data-scanner=${folded and photosOff == null} ? 'pasto-camera' : null">
                 <input type="file" id="meal-photo" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).MEAL.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
@@ -776,8 +844,14 @@
                     <path d="M3 8.5A2 2 0 0 1 5 6.5h1.6l1-1.6h4.8l1 1.6H15a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                     <circle cx="10" cy="12.5" r="3"/><path d="M19 9h2M20 8v2"/>
                 </svg>
+                <th:block th:unless="${folded}">
+                    <svg class="meal-scan-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="condition-dial-lit" cx="32" cy="32" r="27.5" stroke-dasharray="1.8 3"/></svg>
+                    <b class="meal-scan-what" th:text="#{nutrition.log.photo}">Photograph the plate</b>
+                    <small class="meal-scan-how" th:text="#{nutrition.log.photo.how(${T(app.myono.controller.PhotoIntake).MEAL.photos()})}">or from the gallery</small>
+                    <i class="meal-scan-corner is-tl"></i><i class="meal-scan-corner is-tr"></i><i class="meal-scan-corner is-bl"></i><i class="meal-scan-corner is-br"></i>
+                </th:block>
             </label>
-            <span class="meal-field">
+            <span class="meal-field" th:classappend="${folded} ? '' : 'cockpit-console'">
                 <!--/* One line that becomes two and three while it is written, then it scrolls inside (29/12, Davide: «si allunga se
                      aumentano le righe, fino a massimo 3 righe»). Enter sends, as it did when this was an input (app.js, data-grows). */-->
                 <textarea name="meal" rows="1" th:maxlength="${T(app.myono.dto.TextLimits).MEAL_TEXT}"
@@ -809,6 +883,7 @@
                         <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
                     </svg>
                 </button>
+                <span class="meal-help" th:unless="${folded}" th:text="#{nutrition.log.help}">With amounts, even by eye.</span>
             </span>
             <button class="meal-send" type="submit" th:if="${folded}" th:attr="aria-label=#{nutrition.log.send}"><span class="ai-mark ai-mark-corner" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
@@ -828,7 +903,6 @@
              frase delle quantità, che sulla home non c'è più («elimina le scritte sopra e sotto»). */-->
         <th:block th:unless="${folded}">
             <div th:replace="~{fragments/nutrition-card :: mealPast(null)}"></div>
-            <p class="muted meal-help" th:text="#{nutrition.log.help}">With amounts, even by eye.</p>
         </th:block>
         <!--/* Qui c'era la frase del costo («Ogni pasto registrato usa una interazione AI…», con i due modi di spenderne meno):
              tolta il 16/11 (Luca, cancellandola con un tratto: «limita quel testo dalla sezione inserire nuovo pasto»). Il
@@ -877,15 +951,15 @@
         th:with="apre=${openSheet == 'fix-' + entry.id()}, refused=${nutritionSheet == 'fix-' + entry.id()}"
         th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                  data-sheet-autoopen-drop=${apre} ? 'correggi' : null, aria-label=#{nutrition.entry.edit}">
-    <form class="checkin-form meal-edit-form"
+    <form class="checkin-form cockpit"
           th:action="@{'/nutrition/' + ${entry.id()} + '/correct'}" method="post"
           th:hx-post="@{'/nutrition/' + ${entry.id()} + '/correct'}"
           hx-target="#nutrition" hx-swap="outerHTML" hx-disabled-elt="find .checkin-submit">
         <input type="hidden" name="back" th:value="${foodPage}">
         <header class="checkin-dialog-head">
             <div>
-                <p class="eyebrow" th:text="${when.format(entry.loggedAt(), 'HH:mm')}">13:20</p>
-                <h2 th:text="#{nutrition.entry.edit}">Correct this meal</h2>
+                <p class="eyebrow" th:text="${when.format(entry.loggedAt(), 'HH:mm')} + ' · ' + #{'nutrition.source.' + ${entry.source().messageSuffix()}}">13:20 · Photo</p>
+                <h2 tabindex="-1" autofocus th:text="#{nutrition.entry.edit}">Correct this meal</h2>
             </div>
             <a class="orb-x" data-sheet-close th:href="@{${foodPage}} + '#pasti'" th:attr="aria-label=#{records.edit.close}">
                 <span th:replace="~{fragments/icons :: icon('remove')}"></span>
@@ -896,30 +970,71 @@
                 <p class="alert alert-error" data-arrive-here th:if="${refused}"
                    th:text="#{${nutritionError}}">That could not be read.</p>
             </div>
+            <!--/* The meal as an instrument (01/01, the approved mock): its calories split by macro, and how much of the day's target
+                 each macro took. The dial is also the total the line «Totale» wrote under the foods. A meal without figures, or
+                 a day without targets, draws what it has. */-->
+            <section class="cockpit-stage meal-dial" th:if="${entry.kcal() != null}" th:with="split=${entry.split()}, goal=${nutrition.targets()}">
+                <div class="cockpit-dial">
+                    <svg th:replace="~{fragments/nutrition-card :: dialRing(${split})}"></svg>
+                    <p class="cockpit-dial-in"><b th:text="${entry.kcal()}">804</b><span class="cockpit-unit">kcal</span></p>
+                </div>
+                <svg class="cockpit-leads" viewBox="0 0 32 156" aria-hidden="true">
+                    <path d="M7 38L18 24H31M19 78H31M7 118L18 132H31"/>
+                    <circle cx="7" cy="38" r="2.5"/><circle cx="19" cy="78" r="2.5"/><circle cx="7" cy="118" r="2.5"/>
+                </svg>
+                <ul class="meal-reads">
+                    <th:block th:each="m : ${ {'protein', 'carbs', 'fat'} }"
+                              th:with="grams=${m == 'protein' ? split.proteinG() : (m == 'carbs' ? split.carbsG() : split.fatG())},
+                                       most=${m == 'protein' ? goal.proteinG() : (m == 'carbs' ? goal.carbsG() : goal.fatG())}">
+                    <li th:classappend="'macro-' + ${m}" th:with="bar=${T(app.myono.dto.NutritionDay.Bar).of(grams, most)}">
+                        <span class="meal-read-name" th:text="#{${'nutrition.macro.' + m}}">Protein</span>
+                        <span class="meal-read-figure"><th:block th:text="${grams}">48</th:block><small>g</small></span>
+                        <th:block th:if="${most != null and most > 0}">
+                            <svg class="tick-bar" viewBox="0 0 198 5" preserveAspectRatio="none" aria-hidden="true">
+                                <path class="tick-bar-track" d="M0 2.5H198"/>
+                                <path class="tick-bar-lit" th:if="${bar.litTicks() > 0}" th:attr="d='M0 2.5H' + ${bar.litTicks()}"/></svg>
+                            <span class="meal-read-share" th:text="#{nutrition.entry.ofDay(${bar.percent()})}">43% of the day</span>
+                        </th:block>
+                    </li>
+                    </th:block>
+                </ul>
+            </section>
             <!--/* Gli alimenti che la stima ha visto, uno per uno (03/11, mock B di Luca): sopra alle parole che li
-                 correggono, cosi' si vede quale grammatura cambiare. Il nome e la quantita' nel corpo, sotto le cifre di
-                 quell'alimento nel condensato maiuscolo delle righe piccole, e in fondo il totale, che e' la loro somma
-                 (MealEstimate.withItems). Un pasto di prima, o uno i cui alimenti non tornavano, non ne ha: niente. */-->
+                 correggono, cosi' si vede quale grammatura cambiare. Un pasto di prima, o uno i cui alimenti non tornavano, non
+                 ne ha: niente. */-->
             <th:block th:if="${!entry.items().isEmpty()}">
-                <p class="microlbl meal-items-h" th:text="#{nutrition.entry.items}">What I estimated</p>
+                <h3 class="cockpit-h"><span th:text="#{nutrition.entry.items}">What I estimated</span><span
+                        th:text="#{nutrition.entry.items.count(${entry.items().size()})}">2 foods</span></h3>
                 <ul class="meal-items">
-                    <li th:each="item : ${entry.items()}">
-                        <span class="meal-item-what" th:text="${item.label()}">Tagliatelle fresche cotte, 250 g</span>
-                        <span class="meal-item-figures"
-                              th:text="#{nutrition.entry.items.figures(${item.kcal()}, ${item.carbsG()}, ${item.proteinG()}, ${item.fatG()})}">400 kcal · C 72 · P 14 · G 5</span>
+                    <li th:each="item : ${entry.items()}" th:with="split=${item.split()}">
+                        <span class="meal-item-line"><span class="meal-item-what" th:text="${item.name()}">Tagliatelle fresche cotte</span><span
+                                class="meal-item-much" th:unless="${#strings.isEmpty(item.quantity())}" th:text="${item.quantity()}">250 g</span></span>
+                        <span class="meal-item-line">
+                            <svg class="meal-item-split" viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true">
+                                <rect class="is-track" width="100" height="5"/>
+                                <rect th:each="m : ${ {'protein', 'carbs', 'fat'} }" th:classappend="'macro-' + ${m}" height="5"
+                                      th:attr="x=${split.start(m)}, width=${split.length(m)}"/></svg>
+                            <span class="meal-item-kcal"><th:block th:text="${item.kcal()}">400</th:block><small>kcal</small></span></span>
+                        <span class="meal-item-figures"><span class="macro-protein" th:text="'P ' + ${item.proteinG()} + ' g'">P 14 g</span><span
+                                class="macro-carbs" th:text="'C ' + ${item.carbsG()} + ' g'">C 72 g</span><span
+                                class="macro-fat" th:text="#{nutrition.entry.items.fat(${item.fatG()})}">G 5 g</span></span>
                     </li>
                 </ul>
-                <p class="meal-items-total" th:with="total=${entry.itemsTotal()}"
-                   th:text="#{nutrition.entry.items.total(${total.kcal()}, ${total.carbsG()}, ${total.proteinG()}, ${total.fatG()})}">Totale 1180 kcal · C 118 · P 52 · G 54</p>
             </th:block>
-            <label th:for="'meal-desc-' + ${entry.id()}"
+            <label class="cockpit-h" th:for="'meal-desc-' + ${entry.id()}"
                    th:text="#{nutrition.entry.description}">What it was</label>
-            <textarea name="description" th:maxlength="${T(app.myono.dto.TextLimits).MEAL_TEXT}" rows="3"
-                      th:id="'meal-desc-' + ${entry.id()}"
-                      th:text="${refused ? fixTyped : entry.description()}">150 g pollo</textarea>
-            <p class="muted meal-edit-hint" th:text="#{nutrition.entry.edit.hint}">
-                The figures are worked out again from these words.
-            </p>
+            <div class="cockpit-console">
+                <textarea name="description" th:maxlength="${T(app.myono.dto.TextLimits).MEAL_TEXT}" rows="3"
+                          th:id="'meal-desc-' + ${entry.id()}"
+                          th:text="${refused ? fixTyped : entry.description()}">150 g pollo</textarea>
+                <p class="meal-edit-hint" th:text="#{nutrition.entry.edit.hint}">
+                    The figures are worked out again from these words.
+                </p>
+                <button type="button" class="meal-mic" data-dictate hidden
+                        th:attr="aria-label=#{nutrition.entry.dictate},data-listening-label=#{nutrition.log.dictateStop}">
+                    <span th:replace="~{fragments/icons :: icon('mic')}"></span>
+                </button>
+            </div>
         </div>
         <div class="checkin-save-row">
             <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
@@ -946,22 +1061,22 @@
        th:attr="data-sheet-open='fix-' + ${entry.id()}">
         <!--/* Where the figures came from: a photograph deserves more scepticism than words the athlete
              typed, and only they can judge. */-->
-        <span class="record-ico" aria-hidden="true">
-            <th:block th:if="${entry.source().name() == 'PHOTO'}"><span th:replace="~{fragments/icons :: icon('camera')}"></span></th:block>
-            <th:block th:unless="${entry.source().name() == 'PHOTO'}"><span th:replace="~{fragments/icons :: icon('edit')}"></span></th:block>
-        </span>
+        <th:block th:with="bar=${entry.ofTheDay(nutritionBalance?.allowedKcal(nutrition.targets().kcal()))}">
+        <span th:replace="~{fragments/condition-sheet :: instrument(${bar.lit()}, ${entry.source().name() == 'PHOTO' ? 'camera' : 'edit'})}"></span>
         <span class="record-head">
             <span class="record-what" th:text="${entry.description()}">150 g pollo</span>
             <!--/* The hour, which never gives way, then where the figures came from, and «riusato»: free,
                  and shown because the athlete is asked to economise on interactions. */-->
             <span class="record-sub">
                 <span th:text="${when.format(entry.loggedAt(), 'HH:mm')}">13:20</span>
-                <span class="meal-source" th:text="#{'nutrition.source.' + ${entry.source().messageSuffix()}}">Photo</span>
+                <span class="sr-only" th:text="#{'nutrition.source.' + ${entry.source().messageSuffix()}}">Photo</span>
                 <span class="meal-source" th:if="${entry.reused()}" th:text="#{nutrition.entry.reused}">reused</span>
+                <span class="meal-source" th:if="${bar.percent() > 0}" th:text="#{nutrition.entry.ofDay(${bar.percent()})}">39% of the day</span>
             </span>
         </span>
         <span class="record-time" th:if="${entry.kcal() != null}"><th:block th:text="${entry.kcal()}">420</th:block><small>kcal</small></span>
         <span class="record-state" th:if="${entry.kcal() == null}">—</span>
+        </th:block>
     </a>
     <!--/* Asked about like every other deletion: this row is an AI estimate the athlete cannot get back
          without spending another interaction on the same photograph. */-->
@@ -1012,7 +1127,7 @@
                     th:text="${nutrition.totalKcal()} + ' kcal'">2885 kcal</span></h3>
             <div class="meal-card" th:unless="${nutrition.isEmpty()}">
                 <ul class="record-list meal-list">
-                    <th:block th:with="entry=${nutrition.newestEntry()}">
+                    <th:block th:each="entry : ${nutrition.entriesInView()}">
                         <th:block th:replace="~{fragments/nutrition-card :: mealRow}"></th:block>
                     </th:block>
                 </ul>
@@ -1052,7 +1167,7 @@
           row - all rows the same height, nothing in a tile wraps (critica della pagina, E9). The targets were
           the row under it until 06/10: they are under the bars now (nutritionCard).
         */-->
-        <div class="nutrition-more" th:if="${nutritionHistory != null}">
+        <div class="nutrition-more" th:if="${nutritionHistory != null and foodPage != '/dashboard'}">
             <ul class="record-list">
                 <li class="record-tile body-row"
                     th:with="yesterday=${nutritionHistory.isEmpty() ? null : nutritionHistory[0]}">
@@ -1072,6 +1187,44 @@
                 </li>
             </ul>
         </div>
+</th:block>
+
+<!--/* «Storico» e «Obiettivi» nella piega della home (01/01, il mock approvato): due strumenti al posto di due righe, che aprono gli
+     stessi due fogli. Le barre arrivano quando la piega si apre (historyPeek): chiusa, la home non legge niente in più. Finché
+     non arrivano, o se non arrivano, resta quello che la riga diceva di ieri. */-->
+<div th:fragment="homeTiles" class="food-tiles" th:with="goal=${nutrition.targets()}, split=${goal.split()}">
+    <a class="food-tile" th:if="${nutritionHistory != null}" th:with="yesterday=${nutritionHistory.isEmpty() ? null : nutritionHistory[0]}"
+       th:href="@{${foodPage}(settimana=true)} + '#settimana'" data-sheet-open="settimana">
+        <span class="cockpit-h" th:text="#{nutrition.tile.history}">History</span>
+        <span class="food-tile-body" th:hx-get="@{/diet/storico/anteprima}" hx-trigger="intersect once" hx-swap="innerHTML">
+            <span class="food-tile-waits" th:text="${yesterday == null or yesterday.isEmpty()} ? #{nutrition.week.yesterdayNothing}
+                    : #{nutrition.week.yesterday(${yesterday.kcal()})}">Yesterday 2150 kcal</span>
+        </span>
+    </a>
+    <a class="food-tile" th:href="@{${foodPage}(obiettivi=true)} + '#obiettivi'" data-sheet-open="obiettivi">
+        <span class="cockpit-h" th:text="#{nutrition.tile.targets}">Targets</span>
+        <span class="food-tile-body">
+            <span class="food-tile-rings" aria-hidden="true"><svg th:each="m : ${ {'protein', 'carbs', 'fat'} }" th:class="'macro-' + ${m}" viewBox="0 0 64 64">
+                <circle class="condition-dial-track" cx="32" cy="32" r="27.5" stroke-dasharray="1.8 3"/>
+                <circle class="condition-dial-lit" cx="32" cy="32" r="27.5" th:attr="stroke-dasharray=${split.lit(m)}"/></svg></span>
+            <span class="food-tile-figure" th:if="${goal.exist()}"><th:block th:text="${goal.kcal()}">2060</th:block><small
+                    th:text="#{nutrition.targets.perDay}">kcal a day</small></span>
+            <span class="food-tile-waits" th:unless="${goal.exist()}" th:text="#{nutrition.targets.sub.none}">Needs your weight</span>
+        </span>
+    </a>
+</div>
+
+<!--/* Gli ultimi giorni sulla tessera «Storico»: le stesse barre del foglio, piccole, e la media. */-->
+<th:block th:fragment="historyPeek" th:with="b=${nutritionBalanceTrend}">
+    <th:block th:if="${b != null and b.hasClosedDays()}">
+        <svg class="balance-peek" viewBox="14 14 294 124" aria-hidden="true">
+            <path class="balance-zero" d="M14 76H308"/>
+            <path th:each="bar : ${b.bars()}" th:unless="${bar.today()}" th:class="'balance-bar ' + (${bar.surplus()} ? 'is-surplus' : 'is-deficit')"
+                  th:attr="d='M' + ${bar.x()} + ' ' + ${bar.start()} + 'V' + ${bar.end()}, stroke-width=${bar.width()}"/></svg>
+        <span class="food-tile-figure"><th:block th:text="(${b.averageIsSurplus()} ? '+' : (${b.averageGap() == 0} ? '' : '−')) + ${b.averageGapKcal()}">−95</th:block><small
+                th:text="#{nutrition.tile.average}">kcal on average</small></span>
+    </th:block>
+    <span class="food-tile-waits" th:unless="${b != null and b.hasClosedDays()}" th:text="#{nutrition.tile.none}">No finished day yet</span>
 </th:block>
 
 <!--/* I pasti del piano di oggi, una piega per pasto con la V (13/10): su «Piano alimentare» (diet/plan, «Oggi mangi»). Sulla
@@ -1107,7 +1260,7 @@
     <header class="checkin-dialog-head" th:classappend="${onPage} ? 'meals-history-head'">
         <div>
             <p class="eyebrow" th:text="#{${'phone.history.range.' + t.range().code() + '.long'}}">The last 7 days</p>
-            <h2 th:text="#{nutrition.trend.title}">Your history</h2>
+            <h2 tabindex="-1" th:text="#{nutrition.trend.title}">Your history</h2>
         </div>
         <a class="orb-x" data-sheet-close th:unless="${onPage}" th:href="@{${foodPage}}" th:attr="aria-label=#{records.edit.close}">
             <span th:replace="~{fragments/icons :: icon('remove')}"></span>
@@ -1115,81 +1268,68 @@
     </header>
     <div class="record-sheet-body nutrition-trend">
         <!--/*
-          ---------- «Deficit e surplus», in cima allo storico (01/12) ----------
-          Il mock approvato da Luca: «un grafico di andamento deficit surplus, con una riga tratteggiata grigia che indica il
-          target (che segue sui andamento se varia il target) e linea che sta sopra o sotto in base a surplus o deficit». Le
-          calorie mangiate ogni giorno con dei pasti contro quelle che quel giorno si potevano mangiare (l'obiettivo e le attive
-          di quel giorno, tenuti da V271, con CalorieBalance): il grafico parte dal 01/12. Il campo fra la linea e l'obiettivo è arancione sopra (surplus) e
-          azzurro sotto (deficit): lo stesso campo disegnato due volte, ritagliato sopra e sotto la linea dell'obiettivo. Le
-          pastiglie del periodo stanno qui e valgono per tutto il foglio. Il dito come su ogni grafico (chart-touch).
+          ---------- «Deficit e surplus», in cima allo storico (01/12; a barre dal 01/01, il mock approvato da Davide) ----------
+          La riga in mezzo è quello che quel giorno si poteva mangiare (l'obiettivo e le attive di quel giorno, tenuti da V271, con
+          CalorieBalance), e ogni barra dice quanto si è andati sopra, arancione, o sotto, azzurra. Oggi si vede e non conta: è in
+          corso. Le pastiglie del periodo stanno qui e valgono per tutto il foglio. Il dito come su ogni grafico (chart-touch).
         */-->
         <section class="balance-trend" th:with="b=${nutritionBalanceTrend}">
+            <nav class="phone-ranges cockpit-seg" th:attr="aria-label=#{phone.history.range}">
+                <a th:each="r : ${T(app.myono.dto.PhoneHistoryView.Range).values()}" class="phone-range"
+                   th:href="@{${foodPage}(settimana=true, vista=${r.code()})}"
+                   hx-target="#storico" hx-swap="innerHTML"
+                   th:attr="hx-get=@{/diet/storico(da=${da}, vista=${r.code()})},
+                            aria-current=${r == t.range()} ? 'page' : null,
+                            aria-label=#{${'phone.history.range.' + r.code() + '.long'}}"
+                   th:text="#{${'phone.history.range.' + r.code()}}">S</a>
+            </nav>
+            <ul class="cockpit-stage balance-tiles" th:if="${b != null and b.hasClosedDays()}">
+                <li><span class="balance-dial"><svg viewBox="0 0 64 64" aria-hidden="true">
+                        <circle class="condition-dial-track" cx="32" cy="32" r="27.5" stroke-dasharray="1.8 3"/>
+                        <circle class="condition-dial-lit" cx="32" cy="32" r="27.5" th:attr="stroke-dasharray=${b.averageBar().lit()}"/></svg><span
+                        th:text="${b.averageBar().percent()} + '%'">95%</span></span>
+                    <span class="balance-words"><span th:text="${b.averageEaten()} + ' kcal'">1965 kcal</span><small
+                            th:text="#{nutrition.balance.averageOf(${b.averageTarget()})}">average, target 2060</small></span></li>
+                <li><span class="balance-dial"><svg viewBox="0 0 64 64" aria-hidden="true">
+                        <circle class="condition-dial-track" cx="32" cy="32" r="27.5" stroke-dasharray="1.8 3"/>
+                        <circle class="condition-dial-lit" cx="32" cy="32" r="27.5" th:attr="stroke-dasharray=${b.deficitBar().lit()}"/></svg><span
+                        th:text="${b.deficitDays()} + '/' + ${b.countedDays()}">4/6</span></span>
+                    <span class="balance-words"><span th:text="#{nutrition.balance.deficitDays}">Days in deficit</span><small
+                            th:text="#{nutrition.balance.surplusDays(${b.surplusDays()})}">2 in surplus</small></span></li>
+            </ul>
+            <div class="cockpit-stage balance-stage" th:if="${b != null and b.hasData()}">
             <div class="balance-trend-top">
                 <h3 class="balance-trend-h" th:text="#{nutrition.balance.title}">Deficit and surplus</h3>
-                <nav class="phone-ranges" th:attr="aria-label=#{phone.history.range}">
-                        <a th:each="r : ${T(app.myono.dto.PhoneHistoryView.Range).values()}" class="phone-range"
-                       th:href="@{${foodPage}(settimana=true, vista=${r.code()})}"
-                       hx-target="#storico" hx-swap="innerHTML"
-                       th:attr="hx-get=@{/diet/storico(da=${da}, vista=${r.code()})},
-                                aria-current=${r == t.range()} ? 'page' : null,
-                                aria-label=#{${'phone.history.range.' + r.code() + '.long'}}"
-                       th:text="#{${'phone.history.range.' + r.code()}}">S</a>
-                </nav>
+                <p class="balance-average" th:if="${b.hasClosedDays()}"><th:block th:text="#{nutrition.balance.average}">Average a day</th:block>
+                    <b th:classappend="${b.averageIsSurplus()} ? 'is-surplus' : 'is-deficit'"
+                       th:text="(${b.averageIsSurplus()} ? '+' : (${b.averageGap() == 0} ? '' : '−')) + ${b.averageGapKcal()} + ' kcal'">−95 kcal</b></p>
             </div>
-            <th:block th:if="${b != null and b.hasData()}">
-            <ul class="trend-tiles is-two balance-tiles">
-                <li><span class="k" th:text="#{nutrition.balance.average}">Average a day</span>
-                    <span class="v" th:classappend="${b.averageIsSurplus()} ? 'is-surplus' : 'is-deficit'"
-                          th:text="(${b.averageIsSurplus()} ? '+' : '−') + ${b.averageGapKcal()} + ' kcal'">−34 kcal</span>
-                    <span class="w" th:text="${b.averageIsSurplus()} ? #{nutrition.balance.surplus} : #{nutrition.balance.deficit}">deficit</span></li>
-                <li><span class="k" th:text="#{nutrition.balance.deficitDays}">Days in deficit</span>
-                    <span class="v"><th:block th:text="${b.deficitDays()}">4</th:block><small
-                            th:text="' ' + #{nutrition.balance.of(${b.countedDays()})}"> of 7</small></span>
-                    <span class="w" th:text="#{nutrition.balance.surplusDays(${b.surplusDays()})}">3 in surplus</span></li>
-            </ul>
-            <!--/* La legenda sopra il grafico, a pallini (la regola dei grafici con più di una serie). */-->
-            <ul class="chart-legend balance-legend">
-                <li class="is-surplus" th:text="#{nutrition.balance.surplus}">surplus</li>
-                <li class="is-deficit" th:text="#{nutrition.balance.deficit}">deficit</li>
-                <li class="is-target" th:text="#{nutrition.balance.targetWord}">target</li>
-            </ul>
             <div class="chart-touch" data-chart-touch>
             <div th:replace="~{fragments/chart-touch :: bubble}"></div>
-            <svg class="trend-chart nutrition-chart balance-chart" viewBox="0 0 320 138" role="img" data-when-seen tabindex="0"
+            <svg class="trend-chart nutrition-chart balance-chart" viewBox="0 0 320 166" role="img" data-when-seen tabindex="0"
                  th:attr="aria-label=#{nutrition.balance.chart}">
-                <defs>
-                    <clipPath id="bilancio-sopra"><path th:attr="d=${b.aboveTarget()}"/></clipPath>
-                    <clipPath id="bilancio-sotto"><path th:attr="d=${b.belowTarget()}"/></clipPath>
-                </defs>
-                <g th:each="rule : ${b.grid()}">
-                    <line class="trend-grid" x1="36" x2="300" th:attr="y1=${rule.y()}, y2=${rule.y()}"/>
-                    <text class="trend-grid-label" x="28" text-anchor="end" dominant-baseline="middle"
-                          th:attr="y=${rule.y()}" th:text="${rule.kcal()}">2500</text>
-                </g>
-                <th:block th:if="${!b.area().isEmpty()}">
-                    <path class="balance-area is-surplus" clip-path="url(#bilancio-sopra)" th:attr="d=${b.area()}"/>
-                    <path class="balance-area is-deficit" clip-path="url(#bilancio-sotto)" th:attr="d=${b.area()}"/>
+                <path class="trend-grid" d="M8 22H312M8 49H312M8 103H312M8 130H312"/>
+                <path class="balance-zero" d="M8 76H312"/>
+                <th:block th:each="bar : ${b.bars()}">
+                    <path th:unless="${bar.today()}" class="balance-bar" th:classappend="(${bar.surplus()} ? 'is-surplus ' : 'is-deficit ') + ${bar.lights()}"
+                          th:attr="d='M' + ${bar.x()} + ' ' + ${bar.start()} + 'V' + ${bar.end()}, stroke-width=${bar.width()}"/>
+                    <text th:if="${bar.labelY() != null}" class="balance-figure" th:classappend="${bar.surplus()} ? 'is-surplus' : 'is-deficit'"
+                          text-anchor="middle" th:attr="x=${bar.x()}, y=${bar.labelY()}" th:text="${bar.label()}">−210</text>
+                    <rect th:if="${bar.today()}" class="balance-today" y="68" height="16" rx="5"
+                          th:attr="x=${bar.x() - bar.width() / 2}, width=${bar.width()}"/>
                 </th:block>
-                <path class="balance-target" th:attr="d=${b.targetLine()}"/>
-                <text class="balance-target-label" x="300" text-anchor="end" th:attr="y=${b.targetLabelY()}"
-                      th:text="#{nutrition.balance.target(${b.lastTargetKcal()})}">target 2600</text>
-                <path class="trend-line balance-line" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"
-                      th:if="${!b.path().isEmpty()}" th:attr="d=${b.path()}"/>
-                <circle class="trend-dot balance-dot" r="4" th:each="dot : ${b.dots()}"
-                        th:classappend="${dot.lights()} + (${dot.surplus()} ? ' is-surplus' : ' is-deficit') + (${dot.today()} ? ' is-today' : '')"
-                        th:attr="cx=${dot.x()}, cy=${dot.y()}"/>
-                <text class="trend-grid-label" y="134" text-anchor="middle" th:each="tick : ${b.ticks()}"
-                      th:classappend="${tick.today()} ? 'is-today'"
-                      th:attr="x=${tick.x()}" th:text="${#strings.toUpperCase(when.formatDate(tick.from(), b.tickPattern()))}">MAR</text>
-                <line class="chart-guide" hidden x1="0" x2="0" y1="6" y2="122"/>
+                <text class="trend-grid-label" y="162" text-anchor="middle" th:each="tick : ${b.ticks()}"
+                      th:classappend="${tick.today()} ? 'is-today'" th:attr="x=${tick.x()}"
+                      th:text="${tick.today()} ? #{nutrition.log.past.today} : ${#strings.toUpperCase(when.formatDate(tick.from(), b.tickPattern()))}">MAR</text>
+                <line class="chart-guide" hidden x1="0" x2="0" y1="14" y2="140"/>
                 <circle class="chart-hit" r="6" hidden cx="0" cy="0"/>
             </svg>
             <!--/* I punti che il dito trova: il giorno (o la settimana, il mese, con «media al giorno»), le calorie mangiate, e
                  quanto sopra o sotto quelle di quel giorno. */-->
             <ol class="chart-points" hidden>
-                <li th:each="dot, at : ${b.dots()}" th:with="p=${b.points()[at.index]},
+                <li th:each="bar, at : ${b.bars()}" th:with="p=${b.points()[at.index]},
                         side=${p.surplus()} ? #{nutrition.balance.surplus} : #{nutrition.balance.deficit}"
-                    th:attr="data-x=${dot.x()}, data-y=${dot.y()}">
+                    th:attr="data-x=${bar.x()}, data-y=${bar.end()}">
                     <span data-when th:text="${when.formatDate(p.from(), b.pointPattern())}
                             + (${b.pointsAreAverages()} ? ' · ' + #{nutrition.trend.rows.average} : '')">mar 01/12</span>
                     <span data-value th:text="${p.eatenKcal()} + ' kcal'">2456 kcal</span>
@@ -1198,10 +1338,31 @@
                 </li>
             </ol>
             </div>
-            </th:block>
+            </div>
             <p class="empty-note trend-empty" th:if="${b == null or !b.hasData()}" th:text="#{nutrition.balance.empty}">
                 The chart starts on 1 December.</p>
         </section>
+
+        <!--/* Le medie dei macro (01/01, il mock approvato). Sono medie di giorni passati accanto agli obiettivi DI OGGI, e il titolo
+             lo dice: quelli di allora per i macro non si tengono (solo le calorie, V271). Senza obiettivi restano i grammi. */-->
+        <th:block th:if="${t.hasData()}" th:with="goal=${nutritionTargetsNow}">
+            <h3 class="cockpit-h"><span th:text="#{nutrition.trend.macros}">Macros, average a day</span><span
+                    th:if="${goal != null and goal.exist()}" th:text="#{nutrition.trend.macros.against}">on today's targets</span></h3>
+            <ul class="cockpit-stage macro-averages">
+                <th:block th:each="m : ${ {'protein', 'carbs', 'fat'} }"
+                    th:with="most=${goal == null ? null : (m == 'protein' ? goal.proteinG() : (m == 'carbs' ? goal.carbsG() : goal.fatG()))}">
+                <li th:class="'macro-' + ${m}" th:with="bar=${T(app.myono.dto.NutritionDay.Bar).of(t.averageOf(m), most)}">
+                    <span class="balance-dial"><svg viewBox="0 0 64 64" aria-hidden="true">
+                        <circle class="condition-dial-track" cx="32" cy="32" r="27.5" stroke-dasharray="1.8 3"/>
+                        <circle class="condition-dial-lit" cx="32" cy="32" r="27.5" th:attr="stroke-dasharray=${bar.lit()}"/></svg><span
+                        th:text="${most == null} ? '—' : ${bar.percent()} + '%'">108%</span></span>
+                    <span class="macro-average-name" th:text="#{${'nutrition.macro.' + m}}">Protein</span>
+                    <span class="macro-average-figure"><th:block th:text="${t.averageOf(m)}">121</th:block><small
+                            th:text="(${most == null} ? '' : '/ ' + ${most} + ' ') + 'g'">/ 112 g</small></span>
+                </li>
+                </th:block>
+            </ul>
+        </th:block>
 
         <!--/*
           ---------- lo storico: un grafico solo, cinque bottoni (02/12, DA-FARE §117) ----------

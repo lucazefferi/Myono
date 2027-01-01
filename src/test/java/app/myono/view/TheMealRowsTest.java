@@ -36,7 +36,7 @@ class TheMealRowsTest {
         assertThat(row).contains("<a class=\"record-open\" href=\"/diet?correggi=" + BodyPages.Food.RISO
                 + "#fix-" + BodyPages.Food.RISO + "\" data-sheet-open=\"fix-" + BodyPages.Food.RISO + "\">");
         assertThat(row).contains("<span class=\"record-what\">Riso, pollo e zucchine</span>")
-                .containsPattern("<span class=\"record-sub\">\\s*<span>13:10</span>\\s*<span class=\"meal-source\">Scritto</span>")
+                .containsPattern("<span class=\"record-sub\">\\s*<span>13:10</span>\\s*<span class=\"sr-only\">Scritto</span>")
                 .containsPattern("<span class=\"record-time\">640<small>kcal</small></span>");
         String link = TemplatePages.element(row, "<a class=\"record-open\"");
         assertThat(link).as("la X non sta dentro al collegamento").doesNotContain("orb-x");
@@ -60,9 +60,12 @@ class TheMealRowsTest {
 
         String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
 
-        assertThat(page).contains("e altri 4");
+        assertThat(page).as("due pasti in vista dal 01/01").contains("e altri 3");
+        assertThat(page.substring(0, page.indexOf("<details class=\"meal-more\""))).contains("Pasto 1");
+        // 301 kcal su un giorno da 2200: lo strumento e le parole dicono la stessa quota.
+        assertThat(page).contains("14% del giorno");
         assertThat(page).containsPattern("<span class=\"record-state\">—</span>");
-        assertThat(page).contains("riusato").contains("<span class=\"meal-source\">Foto</span>");
+        assertThat(page).contains("riusato").contains("<span class=\"sr-only\">Foto</span>");
         assertThat(TemplatePages.element(page, "<details class=\"meal-more\"")).contains("Pasto 4");
     }
 
@@ -73,7 +76,12 @@ class TheMealRowsTest {
     @Test
     @DisplayName("due pasti: «e un altro», non «e altri 1»")
     void oneMoreIsSingular() {
-        String page = BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model());
+        BodyPages.Diet diet = new BodyPages.Diet();
+        NutritionDay day = diet.food.nutrition.today(BodyPages.ATHLETE);
+        NutritionDay.Entry first = day.entries().getFirst();
+        when(diet.food.nutrition.today(BodyPages.ATHLETE))
+                .thenReturn(new NutritionDay(day.day(), List.of(first, first, first), day.targets()));
+        String page = BodyPages.render("diet/index", diet.get(Map.of()).model());
 
         assertThat(TemplatePages.element(page, "<details class=\"meal-more\"")).contains(">e un altro<")
                 .doesNotContain("altri 1");

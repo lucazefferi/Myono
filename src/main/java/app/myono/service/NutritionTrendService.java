@@ -119,11 +119,15 @@ public class NutritionTrendService {
             eaten.put(day.from(), day.kcalRounded());
         }
         java.util.TreeMap<LocalDate, int[]> periods = new java.util.TreeMap<>();
-        for (NutritionDayBalances.Day day : balances.between(userId, from, today)) {
-            Integer kcal = eaten.get(day.day());
-            if (kcal == null || kcal <= 0 || day.targetKcal() == null) {
+        List<NutritionDayBalances.Day> counted = balances.between(userId, from, today).stream()
+                .filter(day -> eaten.getOrDefault(day.day(), 0) > 0 && day.targetKcal() != null).toList();
+        // Inside a week or a month today would weigh as a whole day: it is left out, unless it is all there is.
+        boolean withToday = unit == Unit.DAY || counted.size() == 1;
+        for (NutritionDayBalances.Day day : counted) {
+            if (!withToday && day.day().equals(today)) {
                 continue;
             }
+            int kcal = eaten.get(day.day());
             int allowed = new app.myono.dto.CalorieBalance(kcal, day.activeKcal(), inside).allowedKcal(day.targetKcal());
             LocalDate period = unit == Unit.DAY ? day.day()
                     : unit == Unit.WEEK ? day.day().with(DayOfWeek.MONDAY) : day.day().withDayOfMonth(1);

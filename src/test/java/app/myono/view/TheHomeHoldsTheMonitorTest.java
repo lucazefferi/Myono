@@ -55,7 +55,7 @@ class TheHomeHoldsTheMonitorTest {
         assertThat(monitor).contains("class=\"nutrition-head\"").contains("class=\"macro-rings\"")
                 .contains("id=\"comment-nutrition\"").contains("id=\"pasti\"")
                 .contains("Riso, pollo e zucchine").contains("Yogurt greco, avena e mirtilli")
-                .contains("class=\"nutrition-more\"")
+                .contains("class=\"food-tiles\"")
                 .contains("id=\"obiettivi\"").contains("id=\"settimana\"").contains("id=\"pasto\"");
         // Aperto: non dentro a una piega, e senza la piega di prima del taglio 6 (data-remember="nutrition").
         String before = main.substring(0, main.indexOf("<div id=\"nutrition\""));
@@ -81,7 +81,7 @@ class TheHomeHoldsTheMonitorTest {
         for (String monitor : List.of(home, diet)) {
             String stack = TemplatePages.element(monitor, "<section class=\"nutrition-today\"");
             assertThat(stack).contains("id=\"nutrition-coach\"").contains("id=\"pasti\"")
-                    .contains("class=\"nutrition-more\"").contains("class=\"nutrition-actions\"");
+                    .contains(monitor.equals(home) ? "class=\"food-tiles\"" : "class=\"nutrition-more\"").contains("class=\"nutrition-actions\"");
             assertThat(monitor).as("il contenitore non e' una carta").doesNotContain("class=\"card nutrition-today");
         }
         // Sulla home la cornice della carta sola (04/11: «una card unica che racchiude le altre come "in programma"»), con il
@@ -206,20 +206,23 @@ class TheHomeHoldsTheMonitorTest {
         String header = TemplatePages.element(home, "class=\"card next-planned week-plan nutrition-details\"");
         String details = TemplatePages.element(home, "<details class=\"nutrition-fold\"");
         assertThat(details).contains("Dettagli alimentazione").contains("id=\"pasti\"").contains("data-sheet-open=\"settimana\"");
-        // Gli obiettivi sono l'ultima riga della tessera, e su /diet stanno sotto le barre: si confrontano a parte.
-        String targets = TemplatePages.whole(details, details.lastIndexOf("<div class=\"nutrition-more\""));
-        assertThat(targets).contains("data-sheet-open=\"obiettivi\"");
+        // Dal 01/01 storico e obiettivi sono due tessere in fondo alla piega, e su /diet restano due righe.
+        String targets = TemplatePages.whole(details, details.lastIndexOf("<div class=\"food-tiles\""));
+        assertThat(targets).contains("data-sheet-open=\"obiettivi\"").contains("data-sheet-open=\"settimana\"");
         String inside = details.substring(details.indexOf("</summary>") + "</summary>".length(), details.lastIndexOf("</details>"))
                 .replace(targets, "");
         // Dal 12/10 la carta dei dettagli è in cima alla sezione, sotto il titolo (Luca: «spostalo sotto al titolo»), e su
         // /diet i pasti restano in fondo: il contenuto della piega è quello di /diet, e tolto lui il resto è lo stesso.
-        String flatDiet = flat(withoutBlankLines(diet.replace(sheet, "")));
+        String rowless = diet.replace(sheet, "");
+        for (String row = TemplatePages.element(rowless, "<div class=\"nutrition-more\""); !row.isEmpty();
+                row = TemplatePages.element(rowless, "<div class=\"nutrition-more\"")) {
+            rowless = rowless.replace(row, "");
+        }
+        String flatDiet = flat(withoutBlankLines(rowless));
         String flatInside = flat(withoutBlankLines(toTheFoodPage(inside))).strip();
         assertThat(flatDiet).contains(flatInside);
-        String flatTargets = flat(withoutBlankLines(toTheFoodPage(targets))).strip();
-        assertThat(flatDiet).as("gli obiettivi sono gli stessi").contains(flatTargets);
         assertThat(flat(withoutBlankLines(toTheFoodPage(home.replace(fold, "").replace(past, "").replace(header, "").replace(details, "")))))
-                .isEqualTo(withoutBlankLines(flatDiet.replace(flatInside, "").replace(flatTargets, "")));
+                .isEqualTo(withoutBlankLines(flatDiet.replace(flatInside, "")));
     }
 
     /** I collegamenti della home scritti come quelli di /diet. */

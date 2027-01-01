@@ -180,6 +180,13 @@ public class DietPlanController {
         return "fragments/nutrition-card :: history";
     }
 
+    /** The bars on the tile «Storico» of the home, when its fold opens ({@link NutritionCardModel#putPeekOn}). */
+    @GetMapping("/diet/storico/anteprima")
+    public String historyPeek(Model model) {
+        cardModel.putPeekOn(model, currentUser.get().id());
+        return "fragments/nutrition-card :: historyPeek";
+    }
+
     /**
      * Reads the plan a nutritionist gave the athlete, from a photograph of it.
      *
