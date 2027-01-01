@@ -111,7 +111,8 @@ class APlanSitsBesideTheOthersTest {
         assertThat(together).as("con il sì le stesse ci sono, segnate").isNotEmpty()
                 .allSatisfy(one -> assertThat(one.session().workout().hard()).isTrue());
         assertThat(together.stream().map(one -> one.session().day()).toList())
-                .as("negli stessi giorni che senza il sì si dicevano saltati").containsExactlyInAnyOrderElementsOf(skipped);
+                .as("quante ne saltavano senza il sì, in giorni di una dura d'altri: un test saltato torna la settimana dopo, e sposta il giro")
+                .hasSameSizeAs(skipped).allSatisfy(day -> assertThat(gymDays).contains(day));
         assertThat(with.stream().flatMap(week -> week.hardSkipped().stream())).as("e niente salta").isEmpty();
     }
 

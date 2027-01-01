@@ -4113,6 +4113,9 @@ informativo senza vendor lock-in.
 > **[v4.169] (2026-10-09)** **«Carico che cresce»** in un piano di schede: +7% a settimana sulla distanza o la durata della scheda,
 > la quarta di scarico, un tetto a +25% (+30% in vasca); la palestra resta con la progressione per esercizio. La pagina del piano dice
 > il carico della settimana e il «(+1)» di ogni seduta (V151; `docs/DECISIONI.md`, 2026-10-09 (4)).
+> **[v4.951] (2027-01-01)** **Le sedute girano fra i giorni di allenamento da una settimana all'altra**, con le stesse schede: il lungo
+> resta nel fine settimana, e mai gambe il giorno prima di una corsa dura o lunga. I giorni corretti dal coach valgono una settimana
+> sì e una no (`docs/DECISIONI.md`, 2027-01-01 (5)).
 > **[v4.949] (2027-01-01)** **Il carico cresce di al più il 10% al mese**, non più del 7% a settimana, nei piani per migliorare che
 > scrive Myono e in quelli fatti di schede: 1 · 1,05 · 1,10, lo scarico, poi avanti dall'ultimo picco fino a +33% in tre mesi. Nella
 > corsa il conto è sui chilometri veri della settimana. Le gare restano al 10% a settimana (`docs/DECISIONI.md`, 2027-01-01 (3)).

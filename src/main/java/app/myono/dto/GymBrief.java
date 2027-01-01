@@ -75,7 +75,7 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
                 .distinct().limit(MOST_PICKED).toList());
         onlyPicked = onlyPicked && !picked.isEmpty();
         beside = beside == null ? List.of() : List.copyOf(beside);
-        muscles = muscles == null ? List.of() : muscles.stream().distinct().toList();
+        muscles = muscles == null ? List.of() : List.copyOf(muscles.stream().distinct().toList());
         days = java.util.Collections.unmodifiableMap(new GymDays(null, days, null).asked());
     }
 

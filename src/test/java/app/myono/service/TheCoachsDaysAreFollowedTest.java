@@ -112,7 +112,7 @@ class TheCoachsDaysAreFollowedTest {
     }
 
     @Test
-    @DisplayName("il coach mette le gambe il giorno dopo la seduta dura e il lungo la domenica: ogni settimana piena è così")
+    @DisplayName("il coach mette le gambe il giorno dopo la seduta dura e il lungo la domenica: una settimana sì e una no è così, e le altre girano")
     void theWeeksGoWhereTheCoachPutsThem() {
         List<MixedWeeks.Week> ours = plan("RUNNING:2,STRENGTH:2", Set.of(), PlanReview.NONE);
         Map<DayOfWeek, Slot> wanted = new EnumMap<>(Map.of(DayOfWeek.TUESDAY, HARD, DayOfWeek.WEDNESDAY, LEGS,
@@ -123,13 +123,18 @@ class TheCoachsDaysAreFollowedTest {
         List<MixedWeeks.Week> theirs = plan("RUNNING:2,STRENGTH:2", Set.of(), new PlanReview(wanted, List.of()));
 
         int full = 0;
+        int turned = 0;
         for (MixedWeeks.Week week : theirs.subList(1, theirs.size())) {
             if (counts(days(week)).equals(counts(wanted))) {
-                assertThat(days(week)).as("settimana %d", week.number()).isEqualTo(wanted);
+                if (week.number() % 2 == 0) {
+                    assertThat(days(week)).as("settimana %d", week.number()).isEqualTo(wanted);
+                }
+                turned += days(week).equals(wanted) ? 0 : 1;
                 full++;
             }
         }
         assertThat(full).as("le settimane con le stesse sedute").isGreaterThan(2);
+        assertThat(turned).as("01/01: fra una e l'altra i giorni cambiano").isPositive();
         assertThat(theirs.stream().mapToInt(week -> week.sessions().size()).sum()).as("nessuna seduta persa")
                 .isEqualTo(ours.stream().mapToInt(week -> week.sessions().size()).sum());
     }

@@ -746,6 +746,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
 - 2027-01-01 (3) — Nei piani per migliorare il volume cresce di al più un decimo al mese, sui chilometri veri
 - 2027-01-01 (4) — «Nuovo piano» chiede lo sport principale e le sedute, non i giorni, una schermata alla volta
+- 2027-01-01 (5) — Le stesse schede per dodici settimane, ma i giorni girano da una settimana all'altra
 - 2026-12-29 (3) — Una gara non ha più l'ora né la durata
 - 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
 - 2026-12-29 (5) — «Alimentazione» in un'inquadratura, e la casella del pasto sopra la tastiera
@@ -67500,3 +67501,21 @@ palestra veniva trattato come uno qualunque.
   fondo il luogo, che in un piano viene dal profilo.
 
 `TheDaysAreSharedAmongTheSportsTest`, `ANewPlanAsksWhyAndWhenTest`, `TheGymWishesAreAskedTest`, `TheNewPlanPagesRenderTest`.
+
+## 2027-01-01 (5) — Le stesse schede per dodici settimane, ma i giorni girano da una settimana all'altra
+
+Davide: *«Stesse schede per 12 settimane va bene ma un po' di rotazione nei giorni intendo»*. Ogni settimana era quella prima, scheda
+per scheda: una regola del 28/12 premiava la stessa disciplina nello stesso giorno, perché chi correva una volta sola si era
+trovato la corsa di sabato, poi di mercoledì, poi di domenica.
+
+- **I giorni in cui ci si allena restano quelli** (`A_DAY_THAT_WAS_FREE`), **quello che c'è dentro cambia posto**
+  (`SAME_AS_LAST_WEEK`): la stessa scheda nello stesso giorno della settimana prima è un costo. Il lungo non conta: resta nel fine
+  settimana, e quella regola adesso pesa di più della rotazione.
+- **Le gambe vengono prima**: la rotazione pesa meno di ogni regola sulle gambe, e «gambe in palestra due giorni di fila» pesa di più
+  di prima, perché girando le schede si erano trovate la domenica e il lunedì. Con pochi giorni liberi una settimana può restare
+  uguale a quella prima: è la sola disposizione che le regole lasciano.
+- **I giorni del coach valgono una settimana sì e una no**: il coach legge una settimana e ne corregge l'ordine, e con quell'ordine
+  su tutte non girava niente. Il suo contratto lo dice, così non corregge la rotazione come uno sbaglio.
+- **Resta fuori, di proposito:** le schede con il giorno scelto dall'atleta e i giorni scritti a parole, che restano dove sono.
+
+`TheWeekKeepsItsRulesTest`, `TheCoachsDaysAreFollowedTest`.

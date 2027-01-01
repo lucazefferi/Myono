@@ -535,7 +535,8 @@ gruppo, mai con un peso in mezzo, e `TheWeekKeepsItsRulesTest` la prova su ogni 
 sistemare le singole istanze, devono esserci delle regole»*. **E il coach rilegge ogni piano nuovo** (28/12, `PlanReviewer`, dentro
 `PlanCardDrafts`): risponde con tre elenchi chiusi - giorni, giro delle corse dure, esercizi - e Java tiene quello che regge
 (`MixedWeeks.COACH_MAY_COST`, `GymCardCheck.swapped`). I suoi giorni stanno sul piano (`PlanReview`, `coach_review`, V307): chi scrive le
-settimane da una strada nuova li passa in `MixedWeeks.Extras`, o la prima riscrittura torna all'ordine di prima. Una regola nuova dei
+settimane da una strada nuova li passa in `MixedWeeks.Extras`, o la prima riscrittura torna all'ordine di prima. Valgono una settimana sì e una no: nelle altre le schede cambiano giorno
+(`MixedWeeks.SAME_AS_LAST_WEEK`, 01/01), e una regola nuova fra due giorni pesa più della rotazione, o la rotazione la compra. Una regola nuova dei
 piani va anche nel suo elenco di controlli (`PlanReviewer.CONTRACT`), o correggerebbe quello che Java ha appena fatto. **Di un blocco
 verso una mezza o una maratona sceglie solo il giro delle corse dure** (29/12, `RACE_CONTRACT`), e solo se della gara si è detto qualcosa. Un piano nuovo non scrive sui giorni che hanno già una
 seduta da fare che non è sua - di un altro piano, scritta a mano o una scheda messa in calendario dalla creazione guidata

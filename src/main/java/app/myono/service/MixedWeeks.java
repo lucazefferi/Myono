@@ -137,8 +137,8 @@ final class MixedWeeks {
      *                     {@code planned_sessions.moved_by_hand}): come le fissate restano sul loro giorno e contano fra le
      *                     sedute della settimana da cui sono partite ({@link Kept#from}), ma non fra quelle scritte a mano
      *                     ({@link Week#counted}), perché sono del piano
-     * @param review       the days the coach gave the sessions after reading the plan ({@link PlanReview}, 28/12): the week
-     *                     goes there wherever our rules allow it ({@link #COACH_MAY_COST})
+     * @param review       the days the coach gave the sessions after reading the plan ({@link PlanReview}, 28/12): the first
+     *                     week and every other one after the second go there wherever our rules allow it ({@link #COACH_MAY_COST})
      */
     record Extras(List<PlanWriter.Session> pinned, boolean alikeInARow, List<Card> cards, PlanWishes wishes,
             boolean alikeSaidNo, List<PlanWriter.Session> beside, boolean hardBesideOk, List<Kept> kept, PlanReview review) {
@@ -256,9 +256,9 @@ final class MixedWeeks {
      * Leg work in the gym the day after leg work in the gym, one of the two heavy (28/12: <i>«gambe, richiamo il giorno
      * dopo»</i>): the same muscles two days running. It counts also for who said that two gyms may be in a row, where {@link
      * #ALIKE_REGION_AGAIN} is zero and a quads recall on the Monday after a leg day cost nothing. As {@link
-     * #HARD_TWO_DAYS_APART}, so between one week and the next it counts whole ({@link #acrossTheWeek}).
+     * #HARD_TWO_DAYS_APART} or more, so between one week and the next it counts whole ({@link #acrossTheWeek}).
      */
-    static final double LEGS_IN_THE_GYM_AGAIN = 12;
+    static final double LEGS_IN_THE_GYM_AGAIN = 30;
     /** A hard run and a long one with a single day between them (28/12). */
     static final double KEY_RUNS_TWO_DAYS_APART = 3;
     /**
@@ -327,20 +327,22 @@ final class MixedWeeks {
      */
     static final double OFF_THE_CHOSEN_DAYS = 0.2;
     /** The long run from Monday to Friday (28/12): it takes the time a weekend has, where the week allows it. */
-    static final double LONG_ON_A_WEEKDAY = 8;
+    static final double LONG_ON_A_WEEKDAY = 16;
     /**
      * How much a small clash with the week before counts (28/12): it happens once, the order of the week comes back every
      * week. One that touches the fresh legs counts whole.
      */
     static final double ONCE = 0.3;
     /**
-     * A session on a weekday that had another discipline, or nothing, the week before (28/12): the week keeps its shape, and
-     * what changes from one to the next is inside it. Less than the same muscles again or two hard sessions in a row, more
-     * than how the rest days fall: for that alone who runs once a week ran on a Saturday, then on a Wednesday, then on a Sunday.
+     * A session on a weekday that was free the week before (28/12): the days one trains stay the same, or who runs once a week
+     * ran on a Saturday, then on a Wednesday, then on a Sunday.
      */
-    static final double MOVED_FROM_LAST_WEEK = 3;
-    /** The same discipline as last week on that weekday, but another kind: a long run for a hard one, legs for the back. */
-    static final double ANOTHER_KIND_THAN_LAST_WEEK = 1;
+    static final double A_DAY_THAT_WAS_FREE = 6;
+    /**
+     * The same session on the same weekday as last week (01/01, Davide: <i>«un po' di rotazione nei giorni»</i>): inside the
+     * days one trains the sessions change place. Less than any rule about the legs; the long run and the tests do not count.
+     */
+    static final double SAME_AS_LAST_WEEK = 4;
     /**
      * Una seduta che nella prima settimana viene prima del test della sua disciplina ({@link #testsLate}): più di ogni regola
      * di carico, perché il test misura da dove si parte, e una seduta prima corre con i passi ancora da misurare.
@@ -492,9 +494,10 @@ final class MixedWeeks {
             }
             PlanWriter.Week first = lead.get(w);
             List<PlanWriter.Session> aside = besideByWeek.getOrDefault(w, List.of());
-            List<LocalDate> hardSkipped = new ArrayList<>();
+            List<PlanWriter.Session> skipped = new ArrayList<>();
+            // The coach read one week: every other one is it, and the ones between change its days (01/01).
             List<Placed> placed = place(base, firstMonday.plusWeeks(w), sessions, pinned, extras.alikeWeight(), testsHere,
-                    extras.wishes(), extras.review(), daysOf(extras.cards()), last, aside, extras.hardBesideOk(), hardSkipped);
+                    extras.wishes(), w % 2 == 0 && w > 0 ? PlanReview.NONE : extras.review(), daysOf(extras.cards()), last, aside, extras.hardBesideOk(), skipped);
             List<PlanWriter.Session> testsAsked = sessions.stream().filter(one -> PlanTests.Test.is(one.workout())).toList();
             pendingTests = new ArrayList<>(testsAsked.stream().filter(test -> placed.stream()
                     .noneMatch(one -> one.session().sport() == test.sport() && PlanTests.Test.is(one.session().workout())))
@@ -503,13 +506,17 @@ final class MixedWeeks {
             for (PlanWriter.Session one : pinned) {
                 own[one.day().getDayOfWeek().getValue()] = one;
             }
+            // A session left out keeps its weekday in the turn of the days: a yes or a no to two hard ones gives the same weeks.
+            for (PlanWriter.Session one : skipped) {
+                own[one.day().getDayOfWeek().getValue()] = one;
+            }
             for (Placed one : placed) {
                 own[one.session().day().getDayOfWeek().getValue()] = one.session();
             }
             // Le sedute accanto contano anche per la settimana dopo: una palestra pesante d'altri la domenica pesa sul lunedì.
             last = new LastWeek(own, besides(own, asideOf(aside)));
             weeks.add(new Week(first.number(), first.total(), placed, counted, DELOADS.contains(first.load()),
-                    hardSkipped, kept));
+                    skipped.stream().map(PlanWriter.Session::day).toList(), kept));
         }
         return List.copyOf(weeks);
     }
@@ -761,11 +768,11 @@ final class MixedWeeks {
      *
      * @param hardOk     una dura del piano nel giorno di una dura d'altri, dove la ricerca non ha potuto evitarlo, si scrive
      *                   ({@link Extras#hardBesideOk})
-     * @param hardSkipped dove si annotano i giorni di quelle che, senza {@code hardOk}, non si scrivono
+     * @param skipped dove si annotano i giorni di quelle che, senza {@code hardOk}, non si scrivono
      */
     private static List<Placed> place(PlanWriter.Spec base, LocalDate monday, List<PlanWriter.Session> sessions,
             List<PlanWriter.Session> pinned, double alike, boolean firstWeek, PlanWishes wishes, PlanReview review,
-            Map<DayOfWeek, java.util.UUID> cardDays, LastWeek last, List<PlanWriter.Session> beside, boolean hardOk, List<LocalDate> hardSkipped) {
+            Map<DayOfWeek, java.util.UUID> cardDays, LastWeek last, List<PlanWriter.Session> beside, boolean hardOk, List<PlanWriter.Session> skipped) {
         PlanWriter.Session[] aside = asideOf(beside);
         Set<DayOfWeek> blocked = EnumSet.noneOf(DayOfWeek.class);
         blocked.addAll(base.unavailable() == null ? Set.of() : base.unavailable());
@@ -814,7 +821,7 @@ final class MixedWeeks {
             boolean together = aside[d] != null && hard(aside[d]) && hard(onDay[d]);
             LocalDate day = monday.plusDays(d - 1L);
             if (together && !hardOk) {
-                hardSkipped.add(day);
+                skipped.add(onDay[d].on(day));
                 continue;
             }
             placed.add(new Placed(onDay[d].on(day), why(seen, d), together));
@@ -952,7 +959,7 @@ final class MixedWeeks {
                 PlanWriter.Session[] seen = besides(onDay, aside);
                 double cost = cost(seen, alike, spread) + (firstWeek ? testsLate(sessions, current, days) : 0)
                         + wishCost(onDay, wishes) + offItsDay(onDay, cardDays) + acrossTheWeek(last.seen(), seen, alike) + sameDay(onDay, fixed, aside)
-                        + offTheChosenDays() + movedFromLastWeek(last.own(), onDay);
+                        + offTheChosenDays() + besideLastWeek(last.own(), onDay);
                 if (better(onDay, seen, cost)) {
                     bestCost = cost;
                     best = current.clone();
@@ -1234,25 +1241,30 @@ final class MixedWeeks {
     }
 
     /**
-     * {@link #MOVED_FROM_LAST_WEEK} for each session on a weekday that had another discipline last week, {@link
-     * #ANOTHER_KIND_THAN_LAST_WEEK} when only the kind changed; a test counts for none.
+     * {@link #A_DAY_THAT_WAS_FREE} and {@link #SAME_AS_LAST_WEEK}, for each session of the week; a test counts for none.
      */
-    static double movedFromLastWeek(PlanWriter.Session[] before, PlanWriter.Session[] onDay) {
+    static double besideLastWeek(PlanWriter.Session[] before, PlanWriter.Session[] onDay) {
         if (before == null) {
             return 0;
         }
         double cost = 0;
         for (int d = 1; d <= 7; d++) {
-            PlanWriter.Session was = nextWeekToo(before[d]);
             PlanWriter.Session now = nextWeekToo(onDay[d]);
             if (now == null) {
                 continue;
             }
-            boolean sameKind = was != null && legsHeavy(was) == legsHeavy(now)
-                    && LONG_ONES.contains(was.workout()) == LONG_ONES.contains(now.workout());
-            cost += was == null || was.sport() != now.sport() ? MOVED_FROM_LAST_WEEK : sameKind ? 0 : ANOTHER_KIND_THAN_LAST_WEEK;
+            if (before[d] == null) {
+                cost += A_DAY_THAT_WAS_FREE;
+            } else if (!LONG_ONES.contains(now.workout()) && sameAsLastWeek(before[d], now)) {
+                cost += SAME_AS_LAST_WEEK;
+            }
         }
         return cost;
+    }
+
+    /** The same card, or the same part of the week: a hard run is one whatever its kind, which changes by itself. */
+    private static boolean sameAsLastWeek(PlanWriter.Session was, PlanWriter.Session now) {
+        return now.sport() == SportType.STRENGTH ? sameCard(was, now) : slotOf(was).equals(slotOf(now));
     }
 
     /** Pesa sulle gambe il giorno dopo: dal carico della scheda quando c'è, se no dal tipo di seduta. */
