@@ -75,8 +75,11 @@ class NothingIsBoldButTitlesTest {
             ".lp-question summary",
             // One question a screen (28/12, the try-out «Myono snello», approved): the number one is setting, the four answers with
             // their photo, the question inside a page, what the days add up to, the week's name, and the guide's title.
-            ".onboarding .onboarding-big input", ".why-tile", ".onboarding .step-ask", ".onboarding .day-said",
-            ".onboarding .all-weeks-h", ".plan-guide-card h2.plan-guide-h", ".who-box-what", ".card-day-what",
+            ".onboarding .onboarding-big input", ".onboarding .step-ask", ".onboarding .day-said",
+            ".onboarding .all-weeks-h", ".plan-guide-card h2.plan-guide-h", ".card-day-what",
+            // A screen each (01/01, Davide, the approved mock): an answer, the title of a card, the number one is setting.
+            ".np-pick", ".np-card h2", ".np-dial input", ".np-sum b", ".np-years legend", ".np-other b", ".gw-h", ".gw-said b",
+            ".gw-ticks > .is-now", ".gw-choice b",
             // E i bottoni della vetrina, le chiamate all'azione (Luca, 08/11: «Cta grassettate con alone neon»): l'eccezione
             // ai bottoni pieni senza grassetto del 31/10, solo sulla vetrina.
             ".lp-btn",

@@ -320,7 +320,7 @@ class TheBuilderShowsEveryCardFirstTest {
         // Dal 05/12 lo scopo è in quattro schermate (TheGoalComesInScreensTest), in un contenitore solo.
         String brief = TemplatePages.element(page, "data-gym-brief");
         assertThat(brief).contains("class=\"plan-goal-tile\"")
-                .contains("type=\"range\" id=\"plan-gym-minutes\" name=\"gymMinutes\"")
+                .contains("name=\"gymMinutes\"").contains("name=\"gymMuscles\"")
                 .contains("name=\"gymSplit\"").contains("name=\"gymPlace\"")
                 .contains("name=\"gymPreferences\"").contains("maxlength=\"1000\"")
                 .contains("data-plan-intake-card").contains("id=\"plan-intake-limits\"")

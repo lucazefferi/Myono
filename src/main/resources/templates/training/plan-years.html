@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!--
+  «Da quanto ti alleni?» (01/01, NewPlanController): four answers for each sport of the plan, and the kilometres of a week now for
+  who runs, which the plan grows from. The answers go to the profile: every other page reads the level there.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.years.heading}">New plan</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" th:text="#{plan.years.heading}">New plan</h1>
+        </th:block>
+
+        <div class="step-body">
+            <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
+            <form class="np" id="plan-years" th:action="@{/piani/nuovo/livello}" method="post" autocomplete="off" data-send-once
+                  data-steps-keep data-steps-ends="" th:attr="data-steps-version=${version}"
+                  th:classappend="${sports.size() > 2} ? 'is-tight'">
+                <fieldset class="np-card np-years" th:each="one : ${sports}" th:with="sport=${one.key()}"
+                          th:attr="data-tint=${sport}">
+                    <legend><th:block th:replace="~{fragments/new-plan :: sport(${sport})}"></th:block><span
+                            th:text="${sport == 'other'} ? ${written} : #{'sport.' + ${sport}}">Gym</span></legend>
+                    <div class="np-bands">
+                        <label th:each="band, at : ${bands}">
+                            <input type="radio" th:name="${'da-' + one.sport().name()}" th:value="${band.name()}" th:checked="${band == one.said()}" required>
+                            <span class="np-bars" aria-hidden="true"><i th:each="n : ${#numbers.sequence(0, 3)}"
+                                    th:classappend="${n <= at.index} ? 'is-on'"></i></span>
+                            <span th:text="#{'plan.years.' + ${band.messageSuffix()}}">1-2</span>
+                        </label>
+                    </div>
+                </fieldset>
+                <div class="np-card" th:if="${runs}">
+                    <h2 id="km-h" th:text="#{plan.years.km}">Running km a week</h2>
+                    <div class="np-dial" data-np-dial>
+                        <button type="button" data-step="-1" th:attr="aria-label=#{plan.years.km.fewer}">−</button>
+                        <span class="np-figure"><input type="number" name="km" inputmode="numeric" aria-labelledby="km-h" min="1" th:max="${mostKm}"
+                               th:value="${km}"><small>km</small></span>
+                        <button type="button" data-step="1" th:attr="aria-label=#{plan.years.km.more}">+</button>
+                    </div>
+                    <p class="np-note" th:if="${kmRan}" th:text="#{plan.years.km.ran}">From your last 4 weeks</p>
+                </div>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.race.go}">Next</button>
+            </form>
+            <script th:src="@{/js/plan-main.js}" defer></script>
+        </div>
+    </div>
+</main>
+</body>
+</html>

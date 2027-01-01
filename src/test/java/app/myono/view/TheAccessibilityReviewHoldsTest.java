@@ -70,7 +70,7 @@ class TheAccessibilityReviewHoldsTest {
     @DisplayName("«Nuovo piano» ha il suo titolo per chi legge, e i collegamenti delle pagine legali sono sottolineati")
     void titlesAndLinksAreThere() throws IOException {
         String css = read("src/main/resources/static/css/app.css");
-        for (String page : List.of("plan-why", "plan-race", "plan-sports", "plan-days", "plan-proposal")) {
+        for (String page : List.of("plan-why", "plan-race", "plan-sports", "plan-main", "plan-years", "plan-gym", "plan-words", "plan-proposal")) {
             assertThat(read("src/main/resources/templates/training/" + page + ".html"))
                     .as("il titolo della pagina è la domanda, e lo leggono tutti").contains("<h1 class=\"page-title\"");
         }

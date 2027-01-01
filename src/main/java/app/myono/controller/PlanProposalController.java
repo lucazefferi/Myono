@@ -317,7 +317,7 @@ public class PlanProposalController {
     private static String refused(PlanBookService.Outcome outcome, Pending plan, RedirectAttributes redirect) {
         if (outcome.asks()) {
             redirect.addFlashAttribute("conflict", outcome.conflict());
-            return "redirect:" + NewPlanController.DAYS;
+            return "redirect:" + NewPlanController.lastOf(plan.answers());
         }
         return NewPlanController.refused(outcome.error() == null ? "trainingPlan.error.gone" : outcome.error(), plan.answers(),
                 plan.request(), redirect);

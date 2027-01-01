@@ -33,19 +33,12 @@ class TheDisciplineTileIs64Test {
     }
 
     @Test
-    @DisplayName("le risposte di «Nuovo piano»: una foto 104, una gara 56, un giorno 48, chi divide la settimana 104, una scheda 88, una pastiglia 52")
+    @DisplayName("le risposte di «Nuovo piano»: una gara 56, una scheda 88, una pastiglia 52")
     void theAnswersTakeAThumb() throws IOException {
         Cascade css = Cascade.app();
         List<String> page = List.of("html", "body", "main.app-shell", "div.onboarding", "div.step-body");
         for (Cascade.Context context : PHONES) {
-            assertThat(tall(css, context, page, "form.why-tiles", "button.why-tile")).isGreaterThanOrEqualTo(104);
             assertThat(tall(css, context, page, "form.race-marked", "button.race-pick")).isGreaterThanOrEqualTo(56);
-            // The seven days share the height of the screen: what is written is the least a row can have.
-            List<String> days = new java.util.ArrayList<>(page);
-            days.addAll(List.of("form#plan-days", "div.day-rows"));
-            assertThat(css.winner(Cascade.chain(days.toArray(String[]::new)), "grid-template-rows", context).value())
-                    .contains("repeat(5, minmax(48px, 1fr))", "repeat(2, minmax(48px, 1fr))");
-            assertThat(tall(css, context, page, "form.who-boxes", "button.who-box")).isGreaterThanOrEqualTo(104);
             assertThat(tall(css, context, page, "form#plan-cards", "div.card-days", "button.card-day")).isGreaterThanOrEqualTo(88);
             assertThat(tall(css, context, page, "form", "fieldset.programme-kinds", "label.programme-pill"))
                     .isGreaterThanOrEqualTo(52);

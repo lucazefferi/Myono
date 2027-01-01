@@ -10,11 +10,11 @@ import app.myono.security.CurrentUserProvider;
 import app.myono.dto.AthleteIntakeForm;
 import app.myono.dto.GymBrief;
 import app.myono.dto.GymBriefForm;
+import app.myono.dto.PlanShape;
 import app.myono.dto.GymCard;
 import app.myono.dto.GymDraft;
 import app.myono.model.GymFocus;
 import app.myono.model.GymPlace;
-import app.myono.model.GymSplit;
 import app.myono.model.SportType;
 import app.myono.service.GymBuilder;
 import app.myono.service.UserService;
@@ -196,6 +196,9 @@ public class TrainingPlanController {
         this.muscles = muscles;
     }
 
+    /** «Come vuoi le schede?», as «Nuovo piano» asks it. */
+    private final GymWishesPage gymWishes;
+
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
             ScheduleVisionService vision, UserService users,
@@ -204,7 +207,9 @@ public class TrainingPlanController {
             PhotoIntake intake,
             GymBuilder builder,
             app.myono.service.ScheduleTemplates templates,
-            app.myono.service.PlanBookService book, app.myono.service.TrashService trash) {
+            app.myono.service.PlanBookService book, app.myono.service.TrashService trash,
+            GymWishesPage gymWishes) {
+        this.gymWishes = gymWishes;
         this.trash = trash;
         this.book = book;
         this.builder = builder;
@@ -606,10 +611,8 @@ public class TrainingPlanController {
                 proposals.progressOf(userId).ifPresent(shown -> model.addAttribute("draftProgress", shown));
             }
             model.addAttribute("gymPage", builder.page(userId, LocaleContextHolder.getLocale()));
-            model.addAttribute("gymSplits", GymSplit.values());
             model.addAttribute("gymFocuses", GymFocus.values());
             model.addAttribute("gymPlaces", GymPlace.offered());
-            model.addAttribute("gymMinutes", GymBrief.MINUTES);
             if (!model.containsAttribute("gymForm")) {
                 GymBriefForm form = new GymBriefForm();
                 // «Calisthenics» di «Crea nuova scheda» (12/12): il luogo è già scelto.
@@ -618,6 +621,7 @@ public class TrainingPlanController {
                 }
                 model.addAttribute("gymForm", form);
             }
+            gymWishes.ask(model, userId, model.getAttribute("gymForm") instanceof GymBriefForm asked ? asked.shape() : PlanShape.NONE, 0);
         }
     }
 

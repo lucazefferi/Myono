@@ -257,7 +257,7 @@ public class PlanProposals {
     }
 
     /**
-     * Solo la risposta della creazione, provata e annullata: «Che giorni puoi?», «Cambia» e «Mettile lo stesso» vogliono sapere
+     * Solo la risposta della creazione, provata e annullata: «Che risultato vuoi?», «Cambia» e «Mettile lo stesso» vogliono sapere
      * se il piano nasce, chiede o è rifiutato, e non leggono le settimane (revisione del 29/11: con tutti i mesi erano fino a 28
      * letture buttate a ogni invio). La proposta intera la legge la sua pagina ({@link #propose}).
      */

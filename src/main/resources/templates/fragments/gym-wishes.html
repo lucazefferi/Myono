@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--
+  «Come vuoi le schede?» (01/01, Davide): which muscles, how long, how divided. «Scegli tu, Myono» is already chosen for the minutes
+  and the split, and no muscle is the whole body. The muscles and the splits open from the bottom; the X closes, and what was touched
+  is already in the form around. In «Nuovo piano» and in «Nuova scheda»; the script is gym-wishes.js.
+
+  The controller's model (GymWishesPage): figure, gymMuscles, gymLength, gymLengths, gymDivided, gymSplitChoices.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="ask">
+    <!--/* Each muscle is drawn once, here: the figures below only point at it. */-->
+    <svg class="gw-shapes" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><th:block
+            th:each="view : ${figure.views()}"><path th:each="part : ${view.parts()}"
+            th:attr="id='gw-' + ${view.id()} + '-' + ${part.muscle()}, d=${part.path()}"/></th:block></defs></svg>
+    <div class="gw" data-gym-wishes>
+        <button class="np-card gw-muscles" type="button" data-sheet-open="gw-muscoli">
+            <span class="gw-h" th:text="#{plan.gym.muscles}">Tap the muscles you want to focus on</span>
+            <span class="gw-figures" aria-hidden="true"><th:block th:each="view : ${figure.views()}"><th:block
+                    th:replace="~{fragments/gym-wishes :: seen(${view}, null)}"></th:block></th:block></span>
+            <span class="gw-names"><span class="gw-none" th:text="#{plan.gym.muscles.none}">None: the whole body</span><span
+                    th:each="muscle : ${figure.muscles()}" th:attr="data-muscle=${muscle}"
+                    th:hidden="${!gymMuscles.contains(muscle)}" th:text="#{'musclemap.muscle.' + ${muscle}}">Chest</span></span>
+        </button>
+
+        <div class="np-card gw-length" data-gw-length>
+            <div class="gw-top">
+                <span class="gw-h" id="gw-durata-h" th:text="#{plan.gym.length}">Length</span>
+                <button class="gw-myono" type="button" th:attr="aria-pressed=${gymLength == null}"><span
+                        th:replace="~{fragments/icons :: icon('ai')}"></span><span th:text="#{plan.gym.myono}">You choose, Myono</span></button>
+            </div>
+            <p class="gw-said" aria-live="polite"><th:block th:each="one : ${gymLengths}"><span
+                    th:attr="data-minutes=${one.minutes()}" th:hidden="${one.minutes() != (gymLength ?: 60)}"><b
+                    th:text="#{plan.gym.length.value(${one.minutes()})}">60 min</b><small
+                    th:text="#{plan.gym.length.exercises(${one.exercises()})}">about 6 exercises</small></span></th:block></p>
+            <input type="range" aria-labelledby="gw-durata-h" th:min="${gymLengths[0].minutes()}"
+                   th:max="${gymLengths[gymLengths.size() - 1].minutes()}" step="15" th:value="${gymLength ?: 60}">
+            <input type="hidden" name="gymMinutes" data-steps-kept th:value="${gymLength}">
+            <p class="gw-ticks" aria-hidden="true"><span th:each="one : ${gymLengths}" th:attr="data-minutes=${one.minutes()}"
+                    th:text="${one.minutes()}">60</span></p>
+        </div>
+
+        <button class="np-card gw-split gym-split" type="button" data-sheet-open="gw-divisione">
+            <span class="gw-h" th:text="#{plan.gym.split}">Split</span>
+            <span class="gw-myono is-on"><span class="gw-star" th:hidden="${gymDivided != null}"><span
+                    th:replace="~{fragments/icons :: icon('ai')}"></span></span><span data-gw-split
+                    th:text="${gymDivided == null} ? #{plan.gym.myono} : #{'plan.gym.split.' + ${gymDivided.id()}}">You choose, Myono</span></span>
+            <span class="gw-more" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+        </button>
+
+        <dialog class="checkin-dialog gw-sheet" id="gw-muscoli" th:attr="aria-label=#{plan.gym.muscles}">
+            <div class="checkin-form">
+                <header class="checkin-dialog-head">
+                    <h2 th:text="#{plan.gym.muscles}">Tap the muscles you want to focus on</h2>
+                    <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}"><span
+                            th:replace="~{fragments/icons :: icon('remove')}"></span></button>
+                </header>
+                <div class="record-sheet-body">
+                    <div class="gw-figures is-big">
+                        <figure th:each="view : ${figure.views()}"><th:block
+                                th:insert="~{fragments/gym-wishes :: seen(${view}, null)}"></th:block><figcaption
+                                th:text="#{'musclemap.' + ${view.id()}}">Front</figcaption></figure>
+                    </div>
+                    <!--/* The names are the way in for who does not see or touch the drawing: the ones not chosen are read, not shown. */-->
+                    <div class="gw-names is-big" role="group" th:attr="aria-label=#{plan.gym.muscles}">
+                        <span class="gw-none" aria-hidden="true" th:text="#{plan.gym.muscles.none}">None: the whole body</span>
+                        <label th:each="muscle : ${figure.muscles()}"><input type="checkbox" name="gymMuscles" th:value="${muscle}"
+                                th:checked="${gymMuscles.contains(muscle)}"><span th:text="#{'musclemap.muscle.' + ${muscle}}">Chest</span></label>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog class="checkin-dialog gw-sheet" id="gw-divisione" th:attr="aria-label=#{plan.gym.split.ask}">
+            <div class="checkin-form">
+                <header class="checkin-dialog-head">
+                    <h2 th:text="#{plan.gym.split.ask}">How do I divide the gym?</h2>
+                    <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}"><span
+                            th:replace="~{fragments/icons :: icon('remove')}"></span></button>
+                </header>
+                <div class="record-sheet-body gw-splits">
+                    <label class="gw-choice is-myono"><input type="radio" name="gymSplit" value="" th:checked="${gymDivided == null}"
+                            th:attr="data-name=#{plan.gym.myono}"><span th:replace="~{fragments/icons :: icon('ai')}"></span><b
+                            th:text="#{plan.gym.myono}">You choose, Myono</b></label>
+                    <label class="gw-choice" th:each="one : ${gymSplitChoices}" th:with="key=${'plan.gym.split.' + one.split().id()}"
+                           th:classappend="${one.possible()} ? '' : 'is-not'">
+                        <input type="radio" name="gymSplit" th:value="${one.split().id()}" th:checked="${gymDivided == one.split()}"
+                               th:disabled="${!one.possible()}" th:attr="data-name=#{${key}}">
+                        <span class="gw-what"><b th:text="#{${key}}">Full body</b><small th:text="#{${key + '.line'}}">Every session trains it all</small></span>
+                        <span class="gw-days" aria-hidden="true"><th:block th:each="day : ${one.days()}"><th:block
+                                th:replace="~{fragments/gym-wishes :: seen(${day.back() ? figure.back() : figure.front()}, ${day.muscles()})}"></th:block></th:block></span>
+                    </label>
+                </div>
+            </div>
+        </dialog>
+    </div>
+    <script th:src="@{/js/gym-wishes.js}" defer></script>
+</th:block>
+
+<!--/* One side of the body. lit: the muscles in colour, or null for the ones the athlete chose. */-->
+<th:block th:fragment="seen(view, lit)"><svg xmlns="http://www.w3.org/2000/svg" focusable="false"
+        th:attr="viewBox='0 0 ' + ${view.width()} + ' ' + ${view.height()}"><image
+        th:attr="href=@{'/img/corpo/' + ${view.image()}}, width=${view.width()}, height=${view.height()}"/><use
+        th:each="part : ${view.parts()}" th:if="${lit == null or lit.contains(part.muscle())}"
+        th:attr="href='#gw-' + ${view.id()} + '-' + ${part.muscle()}, data-muscle=${lit == null ? part.muscle() : null}"
+        th:classappend="${lit != null or gymMuscles.contains(part.muscle())} ? 'is-on'"/></svg></th:block>
+
+</body>
+</html>

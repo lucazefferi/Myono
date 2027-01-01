@@ -50,7 +50,7 @@
     <form class="checkin-form" th:action="@{/piani/nuovo/conflitto}" method="post" data-send-once data-waiting="plan-days-wait">
         <header class="checkin-dialog-head">
             <h2 th:text="#{trainingPlan.conflict.title}">You already have a plan towards a race</h2>
-            <a class="orb-x" data-sheet-close th:href="@{/piani/nuovo/chi}" th:attr="aria-label=#{records.edit.close}"><span
+            <a class="orb-x" data-sheet-close th:href="@{/piani/nuovo/come}" th:attr="aria-label=#{records.edit.close}"><span
                     th:replace="~{fragments/icons :: icon('remove')}"></span></a>
         </header>
         <div class="record-sheet-body">

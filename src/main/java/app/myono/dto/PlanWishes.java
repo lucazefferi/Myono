@@ -17,7 +17,7 @@ import app.myono.model.SportType;
  * The model reads the words once for every change ({@code PlanNoteReader}); the plan keeps only this, and keeps to it at every
  * week it writes again. What a change asks of the plan itself is {@link PlanChange}.
  *
- * @param off    i giorni in cui ha detto che non si allena: si tolgono da quelli di «Che giorni puoi?», e il piano li salva con
+ * @param off    i giorni in cui ha detto che non si allena: si tolgono da quelli del piano, e il piano li salva con
  *               i giorni in cui non può
  * @param sports la disciplina che vuole in un giorno, fra quelle del piano
  * @param easy   i giorni senza sedute dure

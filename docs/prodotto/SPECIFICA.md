@@ -1963,6 +1963,11 @@ informativo senza vendor lock-in.
 > carta mostra luogo, chilometri e dislivello, e il foglio della data li corregge. **I dettagli li legge il coach**: nei blocchi di mezza
 > e maratona sceglie solo il giro delle corse dure, e la proposta dice cosa ne è stato (`docs/DECISIONI.md`, 2026-12-29 (2)).
 > Sostituisce la schermata «Quale gara?» della v4.918, che resta l'elenco per chi ha già una gara in calendario.
+> **[v4.950] (2027-01-01)** **«Nuovo piano» chiede lo sport principale e quante sedute, non i giorni.** Le schermate sono «Per cosa ti
+> vuoi allenare?», «Quali sport fai?», «Qual è lo sport principale?», «Da quanto ti alleni?», «Come vuoi le schede?» (con la palestra)
+> e «Che risultato vuoi?»; una gara ha prima le sue due, e non chiede sport principale né sedute. Le sedute si dividono in parti
+> uguali, e quella in più va allo sport principale. «Come vuoi le schede?» chiede muscoli, durata da 30 a 120 minuti e divisione, e
+> c'è anche in «Nuova scheda» (`docs/DECISIONI.md`, 2027-01-01 (4)). Sostituisce «Che giorni puoi?» e «Chi divide la settimana?».
 > **[v4.921] (2026-12-29)** **«Nuovo piano» chiede anche «Cosa vuoi allenare?»**, sempre, fra il motivo (o la gara) e i giorni: gli sport
 > del profilo sono spuntati, e quello che si cambia vale per quel piano. Verso una gara che si corre le tessere sono corsa, trail e
 > palestra, con la sua ferma; una gara con le sue sedute non lo chiede. **Il trail resta trail accanto ad altri sport**, e corsa e trail

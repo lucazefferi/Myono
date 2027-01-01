@@ -278,4 +278,25 @@ class TheGymBuilderTest {
         assertThat(brief.words()).hasSize(app.myono.dto.TextLimits.GYM_PREFERENCES);
         assertThat(brief.daysByThePlan()).as("dal modulo i giorni li sceglie il coach").isFalse();
     }
+
+    /** 01/01: the muscles of the figure, the lengths up to two hours and the split, as «Nuovo piano» asks them. */
+    @Test
+    @DisplayName("«Come vuoi le schede?»: i muscoli toccati, fino a 120 minuti, e vuoto è «Scegli tu, Myono»")
+    void theFigureTheLengthAndTheSplitAreRead() {
+        GymBriefForm typed = new GymBriefForm();
+        typed.setGymTimes("3");
+        typed.setGymMuscles(List.of("LATS", "CHEST", "PIZZA", "LATS"));
+        typed.setGymMinutes("120");
+        typed.setGymSplit("push_pull_legs");
+        GymBrief brief = typed.read().brief();
+        assertThat(brief.muscles()).containsExactly(app.myono.dto.CatalogExercise.Muscle.CHEST, app.myono.dto.CatalogExercise.Muscle.LATS);
+        assertThat(brief.minutes()).isEqualTo(120);
+        assertThat(brief.split()).isEqualTo(GymSplit.PUSH_PULL_LEGS);
+
+        typed.setGymMuscles(null);
+        typed.setGymMinutes("");
+        typed.setGymSplit("");
+        assertThat(typed.shape()).isEqualTo(app.myono.dto.PlanShape.NONE);
+        assertThat(typed.read().brief().minutes()).isEqualTo(GymBrief.DEFAULT_MINUTES);
+    }
 }

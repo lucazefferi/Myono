@@ -17,6 +17,7 @@ import app.myono.dto.GymDays;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanNoteSaid;
+import app.myono.dto.PlanShape;
 import app.myono.dto.PlanSplit;
 import app.myono.dto.PlanWishes;
 import app.myono.dto.ProposedWeek;
@@ -82,7 +83,7 @@ class ThePlanOfTwoAnswersTest {
         assertThat(mix(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, genoa.id(), PlanFromAnswers.raceOf(genoa)).on(days(1), List.of(), null, null), genoa))
                 .as("e così verso una segnata in calendario").isEqualTo(Map.of(SportType.RUNNING, 1));
         assertThat(mix(PlanAnswers.none(ATHLETE).because(PlanReason.FIT).on(days(1), List.of(), null, null), null))
-                .as("senza una gara il giorno solo è della palestra").isEqualTo(Map.of(SportType.STRENGTH, 1));
+                .as("senza una gara, una seduta sola è dello sport principale").isEqualTo(Map.of(SportType.RUNNING, 1));
     }
 
     @Test
@@ -316,9 +317,9 @@ class ThePlanOfTwoAnswersTest {
 
         PlanAnswers marathon = towards(RaceDistance.MARATHON, null).on(List.of(DayOfWeek.values()), List.of(), null, null);
         assertThat(known(marathon, runner, null).pace()).as("il chilometro secco del profilo").isEqualTo((short) 285);
-        assertThat(known(marathon, runner, null).daysPerWeek()).isEqualTo((short) 6);
+        assertThat(known(marathon, runner, null).daysPerWeek()).as("MODULO-CORSA §1: da due a quattro anni, cinque").isEqualTo((short) 5);
         assertThat(known(marathon, List.of(level(SportType.RUNNING, Experience.JUST_STARTED, null)), null).daysPerWeek())
-                .as("chi comincia ha due giorni di riposo anche verso una maratona").isEqualTo((short) 5);
+                .as("chi comincia ne ha tre, anche verso una maratona").isEqualTo((short) 3);
     }
 
     @Test
@@ -402,7 +403,15 @@ class ThePlanOfTwoAnswersTest {
 
     /** The plan of these answers for an athlete with this profile. */
     private static PlanBookService.Request known(PlanAnswers answers, List<AthleteDiscipline> mine, GymPlace place) {
-        return PlanFromAnswers.requestOf(answers, mine, null, place, null, TODAY, null);
+        return PlanFromAnswers.requestOf(counted(answers), mine, null, place, null, TODAY, null);
+    }
+
+    /** As many sessions as the days of these tests, as «Sedute a settimana» would say; seven are «no number said». */
+    private static PlanAnswers counted(PlanAnswers said) {
+        Integer sessions = said.days().isEmpty() || said.days().size() > PlanShape.MOST ? null : said.days().size();
+        return new PlanAnswers(said.userId(), said.reason(), said.race(), said.eventId(), said.days(), said.sports(), said.sportName(),
+                said.cards(), said.split(), said.said(), said.gymDays(), said.gymWords(), said.wishes(), said.change(),
+                said.shape().of(said.shape().main(), sessions));
     }
 
     private static PlanAnswers towards(RaceDistance race, String name) {
@@ -426,7 +435,7 @@ class ThePlanOfTwoAnswersTest {
             new AthleteDiscipline(SportType.STRENGTH, null, null));
 
     private static PlanBookService.Request request(PlanAnswers answers, AthleteEventView date, BigDecimal ran) {
-        return PlanFromAnswers.requestOf(answers, BOTH, date, null, ran, TODAY, null);
+        return PlanFromAnswers.requestOf(counted(answers), BOTH, date, null, ran, TODAY, null);
     }
 
     /** A week as the proposal shows it, with one session on some of its days. */

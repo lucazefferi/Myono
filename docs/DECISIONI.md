@@ -745,6 +745,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
 - 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
 - 2027-01-01 (3) — Nei piani per migliorare il volume cresce di al più un decimo al mese, sui chilometri veri
+- 2027-01-01 (4) — «Nuovo piano» chiede lo sport principale e le sedute, non i giorni, una schermata alla volta
 - 2026-12-29 (3) — Una gara non ha più l'ora né la durata
 - 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
 - 2026-12-29 (5) — «Alimentazione» in un'inquadratura, e la casella del pasto sopra la tastiera
@@ -67471,3 +67472,31 @@ dichiarati in tre corse la terza settimana ne aveva 21, perché riscaldamento e 
   sopra il detto: sotto i 3 km una corsa non si scrive.
 
 `TheVolumeGrowsATenthAMonthTest`, `LoadGrowthTest`.
+
+## 2027-01-01 (4) — «Nuovo piano» chiede lo sport principale e le sedute, non i giorni, una schermata alla volta
+
+Davide: *«Ci basiamo sul nulla ora come ora»*, *«Tolgo la selezione due giorni e chiedi quale è la disciplina principale»*, *«Ogni
+schermata massimo deve stare dentro una schermata del cell»*. Il piano nasceva dai giorni e da un profilo spesso vuoto: con sei
+giorni aveva scelto quattro palestre e due corse senza che nessuno avesse detto cosa conta di più, e chi non aveva un livello in
+palestra veniva trattato come uno qualunque.
+
+- **Le domande**: «Per cosa ti vuoi allenare?», «Quali sport fai?», «Qual è lo sport principale?» con le sedute a settimana (da 2 a
+  6), «Da quanto ti alleni?» per ogni sport con i chilometri di chi corre, «Come vuoi le schede?» se c'è la palestra, «Che risultato
+  vuoi?» con le parole. Ognuna sta in una schermata, anche a 360 × 640, con «Avanti» fermo in fondo. «Che giorni puoi?» e «Chi
+  divide la settimana?» non ci sono più.
+- **La divisione la fa una regola sola** (`WeekShare.even`): *«Pari divisione equità, dispari a favore del principale»*. Due sport:
+  3 sedute sono 2 e 1, 4 sono 2 e 2, 5 sono 3 e 2. Tre sport: 5 sono 3, 1 e 1, 6 sono due ciascuno. La pagina mostra la settimana
+  con gli stessi numeri del piano, mandati dal server.
+- **Gli anni vanno nel profilo** (`UserService.saysHowLong`): li leggono anche il coach e le schede. Una risposta uguale a quella
+  che c'è non scrive niente.
+- **«Come vuoi le schede?»** è la stessa in «Nuovo piano» e in «Nuova scheda» (`GymWishesPage`, `fragments/gym-wishes`): i muscoli si
+  toccano sulla figura grande, in un foglio, e un tocco accanto prende il più vicino perché un bicipite è più stretto di un dito; la
+  durata va da 30 a 120 minuti; «Scegli tu, Myono» è già scelto per la durata e per la divisione. Una divisione che le sedute del
+  piano non reggono si vede e non si tocca. Il coach riceve i muscoli scelti e quanti esercizi stanno in quei minuti.
+- **Calisthenics ha la sua tessera**: è una palestra alla sbarra, e per quel piano decide il luogo, qualunque sia nel profilo.
+- **Una gara tiene le sue sedute**: non chiede sport principale né sedute, le decide il livello.
+- **Resta fuori, di proposito:** i giorni non si scelgono più prima. Chi ne ha uno impossibile lo scrive («mai il mercoledì» è già una
+  pastiglia) o lo cambia nella proposta. In «Nuova scheda» la schermata della palestra scorre: sopra ha il titolo della pagina e in
+  fondo il luogo, che in un piano viene dal profilo.
+
+`TheDaysAreSharedAmongTheSportsTest`, `ANewPlanAsksWhyAndWhenTest`, `TheGymWishesAreAskedTest`, `TheNewPlanPagesRenderTest`.

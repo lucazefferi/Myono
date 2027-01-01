@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+  «Qual è lo sport principale?» and «Sedute a settimana» (01/01, NewPlanController). The week of every main sport and every number
+  is written by the server on its tile (data-weeks), and plan-main.js draws it: the rule is in WeekShare alone.
+
+  sports    the sports of the plan, with the main one
+  sessions  the number the page starts from
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="${sports.size() > 1} ? #{plan.main.heading} : #{plan.main.sessions.ask}">New plan</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" th:text="${sports.size() > 1} ? #{plan.main.heading} : #{plan.main.sessions.ask}">New plan</h1>
+            <p class="page-top-meta" th:if="${sports.size() > 1}" th:text="#{plan.main.line}">With an odd number it has one more.</p>
+        </th:block>
+
+        <div class="step-body">
+            <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
+            <form class="np" id="plan-main" th:action="@{/piani/nuovo/principale}" method="post" autocomplete="off" data-send-once
+                  data-steps-keep data-steps-ends="" th:attr="data-steps-version=${version}">
+                <fieldset class="np-picks" th:classappend="${sports.size() > 4} ? 'is-many' : (${sports.size() > 2} ? 'is-three')" th:hidden="${sports.size() == 1}">
+                    <legend class="sr-only" th:text="#{plan.main.heading}">Which is the main sport?</legend>
+                    <label class="np-pick" th:each="one : ${sports}" th:with="sport=${one.key()}" th:attr="data-tint=${sport}">
+                        <input type="radio" name="principale" th:value="${one.sport().name()}" th:checked="${one.chosen()}"
+                               th:attr="data-weeks=${one.weeks()}">
+                        <span class="np-ico" aria-hidden="true"><th:block th:replace="~{fragments/new-plan :: sport(${sport})}"></th:block></span>
+                        <span class="np-tick" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
+                        <span th:text="${sport == 'other'} ? ${written} : #{'sport.' + ${sport}}">Gym</span>
+                    </label>
+                </fieldset>
+                <div class="np-card">
+                    <h2 id="sedute-h" th:text="#{plan.main.sessions}">Sessions a week</h2>
+                    <div class="np-dial" data-np-dial>
+                        <button type="button" data-step="-1" th:attr="aria-label=#{plan.main.fewer}">−</button>
+                        <input type="number" name="sedute" inputmode="numeric" aria-labelledby="sedute-h" th:min="${fewest}" th:max="${most}"
+                               th:value="${sessions}">
+                        <button type="button" data-step="1" th:attr="aria-label=#{plan.main.more}">+</button>
+                    </div>
+                    <ol class="np-week" aria-hidden="true"><li th:each="n : ${#numbers.sequence(1, 7)}"></li></ol>
+                    <p class="np-sum" aria-live="polite"><span th:each="one : ${sports}" th:with="sport=${one.key()}"
+                            th:attr="data-sport=${one.sport().name()}, data-tint=${sport}" hidden><th:block
+                            th:replace="~{fragments/new-plan :: sport(${sport})}"></th:block><b></b><span
+                            th:text="${sport == 'other'} ? ${written} : #{'sport.' + ${sport}}">Gym</span></span></p>
+                </div>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.race.go}">Next</button>
+            </form>
+            <script th:src="@{/js/plan-main.js}" defer></script>
+        </div>
+    </div>
+</main>
+</body>
+</html>

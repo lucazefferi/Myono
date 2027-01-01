@@ -39,6 +39,17 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
         return sport == SportType.OTHER && sportName != null && !sportName.isBlank() ? sportName : null;
     }
 
+    /** How long they have practised it, or null when they have not said. */
+    public app.myono.model.Experience practised() {
+        return level == null ? null : level.band();
+    }
+
+    /** The same sport, practised for this long. */
+    public AthleteDiscipline practisedFor(app.myono.model.Experience said) {
+        return new AthleteDiscipline(sport, weeklyKm, weeklySessions,
+                (level == null ? Level.NOTHING_DECLARED : level).practisedFor(said), sportName);
+    }
+
     /**
      * Quello che l'atleta dichiara di se' in questa disciplina, e nient'altro.
      *
@@ -87,6 +98,12 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
         /** The band said, or the one the years written at sign-up fall in; null when neither is there. */
         public app.myono.model.Experience band() {
             return experience != null ? experience : app.myono.model.Experience.fromYears(yearsTraining);
+        }
+
+        /** The same, practised for this long. */
+        public Level practisedFor(app.myono.model.Experience said) {
+            return new Level(said.years(), paceOneKm, paceFiveKm, bestSquatKg, bestBenchKg, paceHundredM, hyroxFull, hyroxHalf,
+                    skill, said);
         }
 
         /** Vero quando c'e' almeno una risposta da cui si possa stimare qualcosa. */

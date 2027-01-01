@@ -1,27 +1,36 @@
 <!DOCTYPE html>
 <!--
-  «Perché ti alleni?»: the first question of «Nuovo piano» (28/12, NewPlanController). Four answers, each with its photo, and a
-  tap goes on: there is no command at the bottom. Who comes back finds the answer they gave marked.
+  «Per cosa ti vuoi allenare?»: the first question of «Nuovo piano» (01/01, NewPlanController). Four answers, each with its icon
+  in a colour of its own, and «Avanti». Until 01/01 they were four photographs.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{plan.why.heading}">Why do you train?</title>
+    <title th:text="#{plan.why.heading}">New plan</title>
 </head>
 <body>
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <th:block class="step-heading">
-            <h1 class="page-title" th:text="#{plan.why.heading}">Why do you train?</h1>
-            <p class="page-top-meta" th:text="#{plan.why.line}">Tap an answer.</p>
+            <h1 class="page-title" th:text="#{plan.why.heading}">New plan</h1>
         </th:block>
 
         <div class="step-body">
             <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
-            <form class="why-tiles" th:action="@{/piani/nuovo}" method="post" data-send-once>
-                <button class="why-tile" type="submit" name="perche" th:each="reason : ${reasons}" th:value="${reason.name()}"
-                        th:attr="data-why=${reason.messageSuffix()}, aria-current=${reason == answers.reason()} ? 'true' : null"
-                        th:text="#{'plan.why.' + ${reason.messageSuffix()}}">Stay in shape</button>
+            <form class="np" th:action="@{/piani/nuovo}" method="post" data-send-once>
+                <fieldset class="np-picks">
+                    <legend class="sr-only" th:text="#{plan.why.heading}">What for?</legend>
+                    <label class="np-pick" th:each="reason : ${reasons}"
+                           th:with="why=${reason.messageSuffix()}, icon=${why == 'stronger' ? 'sport-strength' : why == 'leaner' ? 'flame' : why == 'fit' ? 'heart' : 'race-flag'}"
+                           th:attr="data-tint=${why == 'stronger' ? 'gym' : why == 'leaner' ? 'hard' : why == 'fit' ? 'easy' : 'race'}">
+                        <input type="radio" name="perche" th:value="${reason.name()}"
+                               th:checked="${answers.reason() == null ? reason == reasons[0] : reason == answers.reason()}">
+                        <span class="np-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></span>
+                        <span class="np-tick" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
+                        <span th:text="#{'plan.why.' + ${why}}">Stay in shape</span>
+                    </label>
+                </fieldset>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.race.go}">Next</button>
             </form>
         </div>
     </div>

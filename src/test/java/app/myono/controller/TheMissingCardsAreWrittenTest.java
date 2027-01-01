@@ -32,7 +32,7 @@ class TheMissingCardsAreWrittenTest {
 
     private final NewPlanForTests plan = new NewPlanForTests();
 
-    /** Four days with these cards of the athlete's: two gyms and two runs to stay in shape, three and one to get stronger. */
+    /** Four sessions with these cards of the athlete's: two gyms and two runs, whatever the reason. */
     private void with(String why, List<UUID> mine) {
         plan.because(why);
         plan.on(List.of("MONDAY", "TUESDAY", "THURSDAY", "SATURDAY"), null, null, mine.stream().map(UUID::toString).toList(),
@@ -50,11 +50,11 @@ class TheMissingCardsAreWrittenTest {
     void newOnesAreAllWritten() {
         with("STRONGER", List.of());
         plan.runTheJobs();
-        GymBrief brief = asked(3, List.of());
+        GymBrief brief = asked(2, List.of());
         assertThat(brief.focus()).as("«Diventare più forte»").isEqualTo(GymFocus.STRENGTH);
         assertThat(brief.daysByThePlan()).as("i giorni sono quelli del piano").isTrue();
         assertThat(brief.beside()).as("la corsa accanto: di chi sono le gambe (23/12)")
-                .containsExactly(new app.myono.dto.DisciplineMix.Part(SportType.RUNNING, 1));
+                .containsExactly(new app.myono.dto.DisciplineMix.Part(SportType.RUNNING, 2));
     }
 
     @Test

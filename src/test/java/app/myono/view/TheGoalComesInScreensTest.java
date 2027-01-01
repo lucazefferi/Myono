@@ -62,13 +62,13 @@ class TheGoalComesInScreensTest {
     }
 
     @Test
-    @DisplayName("niente esperienza; la divisione e il luogo a tendina, e i luoghi sono quattro")
+    @DisplayName("niente esperienza; le domande di «Nuovo piano», il luogo a tendina, e i luoghi sono quattro")
     void theQuestionsAreFewerAndDropDowns() {
         String page = builder();
         String session = TemplatePages.element(page, "data-plan-create-step=\"brief\"");
         assertThat(page).doesNotContain("name=\"gymExperience\"").doesNotContain("Da quanto ti alleni");
-        assertThat(session).containsPattern("<select[^>]*name=\"gymSplit\"").containsPattern("<select[^>]*name=\"gymPlace\"")
-                .doesNotContain("type=\"radio\" name=\"gymSplit\"").doesNotContain("type=\"radio\" name=\"gymPlace\"");
+        assertThat(session).as("01/01: i muscoli, la durata e la divisione come in «Nuovo piano»").contains("data-gym-wishes", "name=\"gymMuscles\"", "Come vuoi le schede?")
+                .containsPattern("<select[^>]*name=\"gymPlace\"").doesNotContain("type=\"radio\" name=\"gymPlace\"");
 
         String place = TemplatePages.element(session, "name=\"gymPlace\"");
         List<String> places = new ArrayList<>();

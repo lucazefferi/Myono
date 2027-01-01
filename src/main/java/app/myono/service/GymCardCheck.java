@@ -1286,7 +1286,7 @@ public class GymCardCheck {
 
     /** How many exercises a card of this session keeps. */
     static int mostKept(GymBrief brief) {
-        return brief.minutes() >= LONG_SESSION_MINUTES ? MOST_KEPT_LONG : MOST_KEPT;
+        return Math.max(brief.minutes() >= LONG_SESSION_MINUTES ? MOST_KEPT_LONG : MOST_KEPT, GymBrief.exercisesIn(brief.minutes()));
     }
 
     /** Un esercizio della scheda: tante serie uguali, senza carico, con la nota del coach o come si esegue. */

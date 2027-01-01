@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<!--/* The icon of a sport on the pages of «Nuovo piano»: calisthenics has the one of its goal, a written sport the pencil. */-->
+<th:block th:fragment="sport(name)"><span th:replace="~{fragments/icons :: icon(${name == 'calisthenics' ? 'goal-calisthenics' : name == 'other' ? 'edit' : 'sport-' + name})}"></span></th:block>
+</body>
+</html>
