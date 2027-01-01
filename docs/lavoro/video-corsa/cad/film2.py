@@ -47,21 +47,33 @@ MEZZO=(dict(x=270,te=985,sc=.80,nx=720,ny=520,nn=150,px=720,py=622,pn=40),dict(x
 # una gamba per tutto il giro (26 fotogrammi), a occhio dalla tavola di gambe.py: ginocchio e caviglia; l'altra gamba e' la stessa, mezzo giro dopo
 GAM=np.array([(258,505,105,490),(272,515,130,478),(292,515,165,470),(318,500,188,480),(343,485,200,486),(358,468,214,490),(370,455,243,508),(383,452,275,522),(390,447,303,546),(376,448,328,582),(365,455,338,602),(354,468,335,612),(347,476,326,622),(341,482,313,632),(341,488,301,636),(338,490,295,636),(326,498,263,630),(308,502,208,626),(285,505,188,612),(252,500,178,606),(226,484,140,586),(218,478,120,574),(215,478,106,560),(214,482,88,532),(224,492,92,512),(238,498,97,500)],np.float32)
 TES=np.array(json.load(open('cad/testa.json')),np.float32) if os.path.exists('cad/testa.json') else np.zeros((26,2),np.float32)      # cima della testa, fotogramma per fotogramma
-GAM2=np.roll(GAM,-13,0); GAM2[19]=(374,447,272,520); GAM2[20]=(385,440,302,554); GAM2[21]=(386,437,324,575); GAM2[22]=(379,442,337,597)      # l'altra gamba, ritoccata dove il giro non e' identico
+GAM2=np.roll(GAM,-13,0); GAM2[19]=(374,447,272,520); GAM2[20]=(385,440,302,554); GAM2[21]=(386,437,324,575); GAM2[22]=(376,442,329,597); GAM2[21]=(384,438,314,576); GAM2[19]=(374,447,262,524)
+for Z_,q_ in ((GAM2,{3:(335,492,285,632),4:(318,503,250,630),5:(292,510,213,628),6:(262,505,182,615),7:(236,497,157,610),8:(224,487,135,598),9:(217,483,105,564)}),(GAM,{16:(330,500,268,632),17:(306,509,230,630),18:(280,511,194,620),19:(255,507,172,611),20:(232,491,145,597),21:(221,484,124,582)})): [Z_.__setitem__(i_,v_) for i_,v_ in q_.items()]      # l'altra gamba, ritoccata dove il giro non e' identico
 giro=lambda Z,u:(lambda p:Z[int(p)%26]*(1-p%1)+Z[(int(p)+1)%26]*(p%1))((u%1)*26)
-def luci(f,t,u,x,te,sc,h):       # ginocchio, polpaccio, caviglia e tendine d'Achille del 180 si accendono uno dopo l'altro
+def allunga(Z):                  # gli stessi punti sul passo lungo del 164: la figura del 180 e' quella accorciata da correggi(), qui si torna indietro
+    R=Z.copy()
+    for n in range(26):
+        i=G_.A+(n+G_.C0-G_.A)%26; s=G_.RI*max(0,G_.M[i][0]-22-62)
+        if s<1: continue
+        for j in (0,2):
+            X0_,y=Z[n,j],Z[n,j+1]; k=.30*G_.liscia(360,500,y)+.70*np.clip((y-488)/128,0,1)**1.15; d=s*k-9*(s/90)*np.exp(-((y-495)/50)**2); X=X0_
+            for _ in range(8): X=X0_+d*G_.liscia(G_.HX-8,G_.HX+34,X)
+            R[n,j]=X; R[n,j+1]=y-7*(s/90)*G_.liscia(380,640,y)*G_.liscia(G_.HX,G_.HX+40,X0_)
+    return R
+GL=[[allunga(GAM),allunga(GAM2)],[GAM,GAM2]]
+def luci(f,t,u,x,te,sc,h,who,c):       # ginocchia, polpacci, caviglie e tendini d'Achille, tutte e due le gambe: magenta sul 164, ciano sul 180 (Davide)
     k=sc*G_.SG; fine=1-mo((t-w('b5',0)+.3)/.3)
     if t<w('b4',2)-.1 or fine<=0: return
     a=[mo((t-q)/.22)*fine*h for q in (w('b4',2),w('b4',5)+.15,w('b4',3),w('b4',5))]      # ginocchio, caviglia, polpaccio, tendine
-    for du in (.5,0):
-        kx,ky,cx,cy=giro(GAM2 if du else GAM,u); q=lambda X,Y:np.array((x+(X-G_.HX)*k,te+(Y-G_.SUO)*k)); g_,c_=q(kx,ky),q(cx,cy); d=c_-g_; L=np.hypot(*d); d=d/L; die=np.array((-d[1],d[0])); pe=.55 if du else 1.
+    for du in (1,0):
+        kx,ky,cx,cy=GL[who][du][int(np.floor((u%1)*26+.5))%26]      # il disegno scatta al fotogramma piu' vicino, e le luci con lui
+        q=lambda X,Y:np.array((x+(X-G_.HX)*k,te+(Y-G_.SUO)*k)); g_,c_=q(kx,ky),q(cx,cy); d=c_-g_; L=np.hypot(*d); d=d/L; die=np.array((-d[1],d[0]))
         m=np.zeros((HH,WW),np.float32); el_=lambda p,l1,l2,al:al>0 and np.maximum(m,cv2.GaussianBlur(cv2.ellipse(np.zeros((HH,WW),np.float32),tuple(int(v*K) for v in p),(max(1,int(l1*K)),max(1,int(l2*K))),math.degrees(math.atan2(d[1],d[0])),0,360,1.,-1,cv2.LINE_AA),(0,0),2.2*K),out=m)*0 is None
-        el_(g_+d*2,17*k,16*k,a[0]); m0=m.copy(); met(f,CI,m*a[0]*pe); m[:]=0
-        el_(g_+d*L*.36+die*6*k,33*k,12*k,a[2]); met(f,CI,m*a[2]*pe); m[:]=0
-        el_(c_-d*4*k,13*k,12*k,a[1]); met(f,CI,m*a[1]*pe)
-        if a[3]>0: p0,p1=g_+d*L*.62+die*6*k,c_+die*6*k+d*2; linea(f,[p0,p0+(p1-p0)*a[3]],BI,9*k,a[3]*pe); 
-        if not du:
-            for p,al in ((g_,a[0]),(c_,a[1])): alone(f,p[0],p[1],34*k,CI,.55*al); cerchio(f,p[0],p[1],(25+5*math.exp(-((u*2)%1)*5))*k,CI,5*k,al)
+        el_(g_+d*2,17*k,16*k,a[0]); m0=m.copy(); met(f,c,m*a[0]); m[:]=0
+        el_(g_+d*L*.36+die*6*k,33*k,12*k,a[2]); met(f,c,m*a[2]); m[:]=0
+        el_(c_-d*4*k,13*k,12*k,a[1]); met(f,c,m*a[1])
+        if a[3]>0: p0,p1=g_+d*L*.62+die*6*k,c_+die*6*k+d*2; linea(f,[p0,p0+(p1-p0)*a[3]],c,13*k,a[3]); linea(f,[p0,p0+(p1-p0)*a[3]],BI,6*k,a[3],False)
+        for p,al in ((g_,a[0]),(c_,a[1])): alone(f,p[0],p[1],34*k,c,.5*al); cerchio(f,p[0],p[1],(25+5*math.exp(-((u*2)%1)*5))*k,c,5*k,al)
 def elle(f,X,Y,v,l,c,sp,al=1):     # una «L»: due frecce dallo stesso angolo, una in alto e una a destra (disegno di Davide)
     ov=f.copy(); h=sp*1.9; q=lambda *p:np.round(np.array(p)*K*16).astype(np.int32)
     for col,g in ((20,18,22),9),(c,0):
@@ -83,7 +95,7 @@ def scena1(t,who,G,dy=0,righe=0.,male=0.):
     testo(f,[('180' if who else '164',BI)],P['nx'],P['ny'],P['nn'],sc=1+.045*b,bordo=0); testo(f,[('PASSI AL MINUTO',c)],P['px'],P['py'],P['pn'],bordo=7)
     impronte(f,t,who,x,te,sc,c); p=corri(f,u,0 if who else 1,x,te,sc,K,du=.044)
     if male>0: dolore(f,*p['gin' if (u%1)<.45 else 'gin2'],math.exp(-((u*2)%1)*3),.62*male*sc/1.32)
-    if who and righe>.5: luci(f,t,u,x,te,sc,righe)
+    if righe>.5: luci(f,t,u,x,te,sc,righe,who,c)
     if righe>.5:
         for i,(k,a_,b_,v0,v1) in enumerate(((w('b3',6),'PASSI LUNGHI','PASSI PIÙ CORTI',.92,.62),(w('b3',9),'CONTATTO LUNGO','CONTATTO PIÙ BREVE',.92,.55),(w('b4',0),'CARICO ALTO','MENO CARICO',.92,.50))):
             tk=k; e=ez((t-tk)/.3)*(1-mo((t-w('b5',0)+.3)/.3))
