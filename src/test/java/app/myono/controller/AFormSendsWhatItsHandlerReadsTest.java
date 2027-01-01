@@ -92,6 +92,7 @@ class AFormSendsWhatItsHandlerReadsTest {
                 new Pair("training/plan-race.html", null, NewPlanController.class, "which"),
                 new Pair("training/plan-race-kind.html", null, NewPlanController.class, "isOf"),
                 new Pair("training/plan-race-date.html", null, NewPlanController.class, "dated"),
+                new Pair("training/plan-race-target.html", null, NewPlanController.class, "aimed"),
                 new Pair("training/plan-sports.html", null, NewPlanController.class, "training"),
                 new Pair("training/plan-main.html", null, NewPlanController.class, "mainIs"),
                 new Pair("training/plan-gym.html", null, NewPlanController.class, "lifting"),

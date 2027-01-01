@@ -30,6 +30,8 @@ import app.myono.service.NamedSports;
 import app.myono.service.PlanBookService;
 import app.myono.service.PlanFeatures;
 import app.myono.service.PlanFromAnswers;
+import app.myono.service.RaceOutlook;
+import app.myono.service.Durations;
 import app.myono.service.PlanProposals;
 import app.myono.service.RecentRuns;
 import app.myono.service.UserService;
@@ -89,6 +91,8 @@ public class NewPlanController {
     static final String WHY = "/piani/nuovo";
     static final String RACE = "/piani/nuovo/gara";
     static final String RACE_KIND = "/piani/nuovo/gara/tipo";
+    /** «Per questa data è troppo» (01/01): only when it is. */
+    static final String RACE_TARGET = "/piani/nuovo/gara/obiettivo";
     static final String RACE_DATE = "/piani/nuovo/gara/quando";
     static final String SPORTS = "/piani/nuovo/discipline";
     static final String MAIN = "/piani/nuovo/principale";
@@ -264,7 +268,7 @@ public class NewPlanController {
         model.addAttribute("otherSport", race.sport() == null || race.sport() == SportType.OTHER || RACE_SPORTS.contains(race.sport())
                 ? null : race.sport());
         model.addAttribute("distances", RaceDistance.values());
-        model.addAttribute("version", version(race.sport(), race.sportName(), race.distance(), race.km(), race.climb(), race.details()));
+        model.addAttribute("version", version(race.sport(), race.sportName(), race.distance(), race.km(), race.climb(), race.details(), race.targetS()));
         return page("training/plan-race-kind", RACE_KIND, answers, date, model);
     }
 
@@ -272,7 +276,7 @@ public class NewPlanController {
     @PostMapping("/piani/nuovo/gara/tipo")
     public String isOf(@RequestParam(required = false) String sport, @RequestParam(required = false) String altro,
             @RequestParam(required = false) String distanza, @RequestParam(required = false) String km,
-            @RequestParam(required = false) String salita, @RequestParam(required = false) String dettagli,
+            @RequestParam(required = false) String salita, @RequestParam(required = false) String dettagli, @RequestParam(required = false) String tempo,
             HttpSession session, RedirectAttributes redirect) {
         PlanAnswers answers = answersOf(session, currentUser.get().id());
         if (answers.reason() != PlanReason.RACE) {
@@ -292,13 +296,16 @@ public class NewPlanController {
         boolean writesKm = far == RaceDistance.OTHER || which != null && HAVE_A_LENGTH.contains(which);
         RaceCourse course = RaceCourse.typed(writesKm ? km : null, which == SportType.TRAIL ? salita : null, null);
         RaceCourse read = course == null ? RaceCourse.NONE : course;
-        PlanAnswers said = answers.towards(answers.race().is(which, written, far, read.km(), read.climb(),
-                TextLimits.clip(dettagli, TextLimits.EVENT_NOTE)));
+        RaceAnswer race = answers.race().is(which, written, far, read.km(), read.climb(), TextLimits.clip(dettagli, TextLimits.EVENT_NOTE));
+        boolean wantsATime = tempo != null && !tempo.isBlank() && HAVE_A_TIME.contains(which);
+        Integer time = wantsATime ? RaceOutlook.timeOf(tempo, race) : null;
+        PlanAnswers said = answers.towards(race.in(time));
         session.setAttribute(ANSWERS, said);
         String refusal = which == null ? "plan.race.error.sport"
                 : which == SportType.OTHER && (written == null || written.isBlank()) ? "plan.race.error.sportName"
                 : which == SportType.RUNNING && far == null ? "plan.race.error.distance"
-                : course == null || !said.race().knowsWhat() ? "plan.race.error.km" : null;
+                : course == null || !said.race().knowsWhat() ? "plan.race.error.km"
+                : wantsATime && time == null ? "plan.race.error.time" : null;
         return refusal != null ? refused(refusal, said, redirect)
                 : "redirect:" + (said.eventId() == null ? RACE_DATE : afterTheRace(said));
     }
@@ -354,6 +361,104 @@ public class NewPlanController {
 
     /** The races with a length to write: on the road it is touched, and Hyrox and CrossFit have none. */
     private static final Set<SportType> HAVE_A_LENGTH = Set.of(SportType.TRAIL, SportType.OCR, SportType.OTHER);
+
+    /** The races that end with a time of theirs. */
+    private static final Set<SportType> HAVE_A_TIME = EnumSet.of(SportType.RUNNING, SportType.TRAIL, SportType.HYROX);
+
+    /**
+     * One way to have a race that is too much by its day.
+     *
+     * @param key   what the form sends
+     * @param title its title, already written, or null: then it is «Tengo la mia gara»
+     * @param on    the day of the race
+     */
+    public record RaceWay(String key, String title, String on) {
+    }
+
+    /** «Per questa data è troppo»: the same day with what there is time for, or what they want on a later one. */
+    @GetMapping("/piani/nuovo/gara/obiettivo")
+    public String target(Locale locale, HttpSession session, Model model, RedirectAttributes redirect) {
+        PlanAnswers answers = answersOf(session, currentUser.get().id());
+        AthleteEventView date = dateOf(answers);
+        String first = toAnswerFirst(answers, date, redirect);
+        if (first != null) {
+            return first;
+        }
+        LocalDate today = athlete.now().today();
+        RaceOutlook outlook = pending.outlookOf(answers, today);
+        if (!outlook.tooMuch()) {
+            return afterTheYears(answers);
+        }
+        RaceAnswer race = answers.race();
+        java.time.format.DateTimeFormatter whole = java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", locale);
+        String on = whole.format(date == null ? PlanFromAnswers.raceDayOf(answers, today) : date.eventOn());
+        // The day of a race of the calendar is its own, and so is how long it is.
+        String later = date != null || outlook.enoughOn() == null ? null : whole.format(outlook.enoughOn());
+        List<RaceWay> ways = new ArrayList<>();
+        if (outlook.tooFast()) {
+            ways.add(new RaceWay(REACHABLE, Durations.asWritten(roundedUp(outlook.reachable())), on));
+            if (later != null) {
+                ways.add(new RaceWay(LATER, Durations.asWritten(outlook.target()), later));
+            }
+        } else {
+            String called = book.unnamedRace(race.goal(), race.sport(), race.course());
+            ways.add(new RaceWay(AS_IT_IS, null, on));
+            if (later != null) {
+                ways.add(new RaceWay(LATER, called, later));
+            }
+            RaceDistance shorter = date != null ? null : RaceOutlook.shorterThan(race, outlook);
+            if (shorter != null) {
+                ways.add(new RaceWay(SHORTER, book.unnamedRace(shorter.goal(), SportType.RUNNING, new RaceCourse(shorter.km(), null, null)), on));
+            }
+        }
+        model.addAttribute("outlook", outlook);
+        model.addAttribute("now", Durations.asWritten(outlook.now()));
+        model.addAttribute("wanted", Durations.asWritten(outlook.target()));
+        model.addAttribute("ways", ways);
+        return page("training/plan-race-target", RACE_TARGET, answers, date, model);
+    }
+
+    private static final String REACHABLE = "tempo";
+    private static final String LATER = "giorno";
+    private static final String SHORTER = "corta";
+    private static final String AS_IT_IS = "gara";
+
+    /** To ten seconds: a time nobody promises to the second. */
+    private static int roundedUp(int seconds) {
+        return (seconds + 9) / 10 * 10;
+    }
+
+    /** What was not offered is refused by the same sum that offers it. */
+    @PostMapping("/piani/nuovo/gara/obiettivo")
+    public String aimed(@RequestParam(required = false) String scelta, HttpSession session, RedirectAttributes redirect) {
+        PlanAnswers answers = answersOf(session, currentUser.get().id());
+        AthleteEventView date = dateOf(answers);
+        String first = toAnswerFirst(answers, date, redirect);
+        if (first != null) {
+            return first;
+        }
+        RaceOutlook outlook = pending.outlookOf(answers, athlete.now().today());
+        if (!outlook.tooMuch()) {
+            return afterTheYears(answers);
+        }
+        RaceAnswer race = answers.race();
+        RaceDistance shorter = outlook.tooFar() && date == null ? RaceOutlook.shorterThan(race, outlook) : null;
+        RaceAnswer chosen = REACHABLE.equals(scelta) && outlook.tooFast() ? race.in(roundedUp(outlook.reachable()))
+                : LATER.equals(scelta) && date == null && outlook.enoughOn() != null ? race.at(race.name(), race.place(), null, outlook.enoughOn())
+                : SHORTER.equals(scelta) && shorter != null
+                        ? race.is(SportType.RUNNING, null, shorter, null, null, race.details())
+                : AS_IT_IS.equals(scelta) && outlook.tooFar() ? race : null;
+        if (chosen == null) {
+            return "redirect:" + RACE_TARGET;
+        }
+        PlanAnswers said = answers.towards(chosen);
+        session.setAttribute(ANSWERS, said);
+        return afterTheYears(said);
+    }
+
+    private String afterTheYears(PlanAnswers answers) {
+        return "redirect:" + (!answers.cards().isEmpty() && lifts(answers) ? CARDS : lifts(answers) ? GYM : WORDS);
+    }
 
     private List<AthleteEventView> markedRaces(UUID userId) {
         LocalDate today = athlete.now().today();
@@ -618,7 +723,7 @@ public class NewPlanController {
         users.saysHowLong(userId, said);
         answers = answers.shaped(answers.shape().running(number(km, 1, MOST_KM)));
         session.setAttribute(ANSWERS, answers);
-        return "redirect:" + (!answers.cards().isEmpty() && lifts(answers) ? CARDS : lifts(answers) ? GYM : WORDS);
+        return pending.outlookOf(answers, athlete.now().today()).tooMuch() ? "redirect:" + RACE_TARGET : afterTheYears(answers);
     }
 
     /** «Come vuoi le schede?»: the muscles, the minutes and the split of the cards Myono writes. */
@@ -910,6 +1015,9 @@ public class NewPlanController {
             path.add(MAIN);
         }
         path.add(YEARS);
+        if (at.equals(RACE_TARGET) || race && pending.outlookOf(answers, athlete.now().today()).tooMuch()) {
+            path.add(RACE_TARGET);
+        }
         if (lifts(answers)) {
             path.add(GYM);
         }

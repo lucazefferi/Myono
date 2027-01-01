@@ -22,7 +22,7 @@
 
         <div class="step-body">
             <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
-            <form class="race-kind" th:action="@{/piani/nuovo/gara/tipo}" method="post" autocomplete="off" data-send-once data-steps-keep
+            <form class="np race-kind" th:action="@{/piani/nuovo/gara/tipo}" method="post" autocomplete="off" data-send-once data-steps-keep
                   data-steps-ends="" th:attr="data-steps-version=${version}"
                   th:with="chosen=${race.sport() == null} ? null : ${race.sport().id()}">
                 <th:block th:replace="~{fragments/sport-tiles :: tiles(${raceSports}, ${chosen}, ${otherSport}, true, null, false,
@@ -32,7 +32,7 @@
                            th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_SPORT}"></label>
 
                 <fieldset class="programme-kinds race-asked is-distance">
-                    <legend class="step-ask" th:text="#{plan.race.distance}">How long is it?</legend>
+                    <legend class="sr-only" th:text="#{plan.race.distance}">How long is it?</legend>
                     <label class="programme-pill" th:each="length : ${distances}">
                         <input type="radio" name="distanza" th:value="${length.name()}" th:checked="${length == race.distance()}">
                         <span th:text="#{'plan.race.' + ${length.messageSuffix()}}">Half</span>
@@ -45,11 +45,14 @@
                     <label class="race-asked is-climb"><span th:text="#{plan.race.climb}">Climb, in metres</span>
                         <input type="text" name="salita" inputmode="numeric" autocomplete="off" th:value="${race.climb()}"
                                th:maxlength="${T(app.myono.dto.TextLimits).EVENT_CLIMB}"></label>
+                    <label class="race-asked is-time"><span th:text="#{plan.race.time}">Time you want, optional</span>
+                        <input type="text" name="tempo" autocomplete="off" th:value="${T(app.myono.service.Durations).asWritten(race.targetS())}"
+                               th:placeholder="#{plan.race.time.hint}" maxlength="8"></label>
                 </div>
 
-                <label class="step-ask" for="race-details" th:text="#{plan.race.details}">Details of the race</label>
+                <label class="sr-only" for="race-details" th:text="#{plan.race.details}">Details of the race</label>
                 <span class="replan-field replan-field-solo plan-change-field">
-                    <textarea id="race-details" name="dettagli" rows="2" th:text="${race.details()}"
+                    <textarea id="race-details" name="dettagli" rows="1" th:text="${race.details()}"
                               th:maxlength="${T(app.myono.dto.TextLimits).EVENT_NOTE}"
                               th:placeholder="#{plan.race.details.hint}"></textarea>
                     <button type="button" class="replan-mic" data-dictate hidden

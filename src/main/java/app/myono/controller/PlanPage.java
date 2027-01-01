@@ -19,6 +19,7 @@ import app.myono.dto.PlanWeek;
 import app.myono.dto.ProposedWeek;
 import app.myono.model.PlanReason;
 import app.myono.model.SportType;
+import app.myono.service.Durations;
 import app.myono.service.PlanProposals;
 
 /**
@@ -86,6 +87,13 @@ public class PlanPage {
             why = List.copyOf(why);
         }
 
+        /** With one more reason, the first. */
+        View because(Why first) {
+            List<Why> all = new ArrayList<>(why);
+            all.add(0, first);
+            return new View(bars, months, cards, all, deloads, legDays, runs);
+        }
+
         /** Which card of the carousel a session opens, or -1. */
         public int cardOf(ProposedWeek.Session session) {
             for (int i = 0; !session.isTest() && session.card() != null && i < cards.size(); i++) {
@@ -95,6 +103,13 @@ public class PlanPage {
             }
             return -1;
         }
+    }
+
+    /** The page of a plan towards a time: what they want, and what they are worth now where a pace is known. */
+    static View towards(View page, app.myono.service.RaceOutlook race) {
+        return race.target() == null ? page : page.because(race.now() == null
+                ? Why.of("race-flag", "race", "plan.page.why.target.unknown", Durations.asWritten(race.target()))
+                : Why.of("race-flag", "race", "plan.page.why.target", Durations.asWritten(race.target()), Durations.asWritten(race.now())));
     }
 
     /**

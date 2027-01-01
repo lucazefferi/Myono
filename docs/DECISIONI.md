@@ -746,6 +746,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
 - 2027-01-01 (3) — Nei piani per migliorare il volume cresce di al più un decimo al mese, sui chilometri veri
 - 2027-01-01 (4) — «Nuovo piano» chiede lo sport principale e le sedute, non i giorni, una schermata alla volta
+- 2027-01-01 (8) — Una gara chiede il tempo che vuoi, e dice quando per quella data è troppo
 - 2027-01-01 (7) — «Altro» sta nella settimana come gli altri sport, con il peso letto dal suo nome
 - 2027-01-01 (6) — «Il tuo piano» mostra tutte le settimane, i mesi, le schede e il perché
 - 2027-01-01 (5) — Le stesse schede per dodici settimane, ma i giorni girano da una settimana all'altra
@@ -67522,6 +67523,28 @@ trovato la corsa di sabato, poi di mercoledì, poi di domenica.
 - **Resta fuori, di proposito:** le schede con il giorno scelto dall'atleta e i giorni scritti a parole, che restano dove sono.
 
 `TheWeekKeepsItsRulesTest`, `TheCoachsDaysAreFollowedTest`.
+
+## 2027-01-01 (8) — Una gara chiede il tempo che vuoi, e dice quando per quella data è troppo
+
+Davide: *«Per gara se c'è un target…(no incrementi folli per raggiungere per forza target, avvisare se non è possibile)»*. La colonna del tempo
+voluto c'era da sempre (`target_time_seconds`, V82) e nessuno la riempiva: chi voleva 45:00 lo scriveva nei dettagli, e il piano era lo stesso.
+
+- **«Che gara è?» chiede il tempo**, facoltativo, per corsa, trail e Hyrox. «1:45» per una mezza è un'ora e tre quarti.
+- **«Per questa data è troppo»** arriva dopo «Da quanto ti alleni?», dove ci sono gli anni e i chilometri, e solo quando serve. Il conto è di Java
+  (`RaceOutlook`), senza il modello:
+  - *la distanza*: la corsa più lunga parte dal 40% dei chilometri della settimana e cresce del 10% in tre settimane su quattro; serve l'80% di
+    una 5 km, due terzi di una gara più lunga, 32 km al massimo; nel trail cento metri di salita valgono un chilometro;
+  - *il tempo*: quello che vale adesso il suo passo (Riegel, o il ritmo gara del blocco per mezza e maratona), meno una parte al mese: 3% sotto
+    l'anno, 2% fra uno e due, 1,5% fra due e quattro, 1% oltre. **Sono numeri prudenti scelti scrivendo il codice, e li decide Davide.**
+- **Si sceglie**: lo stesso giorno con quello che ci sta, o quello che si vuole in una data più lontana; una distanza si può anche tenere o
+  accorciare. Una gara già in calendario non si sposta e non si accorcia da qui.
+- **Senza un passo misurato non si dice a nessuno che il suo tempo è troppo**: un passo indovinato dagli anni non basta. Lo dice il test.
+- **Nel piano** il ritmo gara di mezza e maratona va dal suo a quello voluto un passo a settimana, mai oltre un decimo. Gli altri ritmi restano
+  quelli del suo passo di adesso, e li sposta il test di corsa. Le settimane crescono come prima, al massimo del 10%.
+- **Non fatto**: un obiettivo in chili per una gara di forza (si scrive nei dettagli), e una stima del tempo nel trail.
+- **«Che gara è?» sta in una schermata**: gli sport su tre colonne, i dettagli in una riga.
+
+Le prove: `ARaceIsNotPromisedByForceTest`, `ANewPlanAsksWhyAndWhenTest`, `TheNewPlanPagesRenderTest`.
 
 ## 2027-01-01 (7) — «Altro» sta nella settimana come gli altri sport, con il peso letto dal suo nome
 

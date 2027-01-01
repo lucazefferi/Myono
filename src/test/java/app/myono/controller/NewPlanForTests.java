@@ -111,6 +111,12 @@ class NewPlanForTests {
                 .map(sport -> new AthleteDiscipline(sport, null, null, null)).toList());
     }
 
+    /** The profile runs only, and a kilometre in this many seconds. */
+    void runsAKilometreIn(int seconds) {
+        when(users.getDisciplines(any())).thenReturn(List.of(new AthleteDiscipline(SportType.RUNNING, null, null,
+                new AthleteDiscipline.Level(1, seconds, null, null, null))));
+    }
+
     /** What the creation answers, on the proposal and at the yes. */
     final void answers(PlanBookService.Outcome outcome) {
         when(proposals.outcomeOf(any(), any())).thenReturn(outcome);
@@ -168,7 +174,12 @@ class NewPlanForTests {
 
     /** «Che gara è?». */
     String race(String sport, String written, String distance, String km, String climb, String details, RedirectAttributesModelMap redirect) {
-        return questions.isOf(sport, written, distance, km, climb, details, session, redirect);
+        return questions.isOf(sport, written, distance, km, climb, details, null, session, redirect);
+    }
+
+    /** The same race on the road, with the time they want. */
+    String raceIn(String distance, String time) {
+        return questions.isOf("RUNNING", null, distance, null, null, null, time, session, new RedirectAttributesModelMap());
     }
 
     /** «Quando e dove?». */

@@ -13,6 +13,7 @@ import app.myono.service.GymBuilder;
 import app.myono.service.PlanBookService;
 import app.myono.service.PlanCardDrafts;
 import app.myono.service.PlanFromAnswers;
+import app.myono.service.RaceOutlook;
 import app.myono.service.PlanReviewer;
 import app.myono.service.ProgrammeService;
 import app.myono.service.ProposalJobs;
@@ -130,6 +131,17 @@ class PendingPlans {
         AthleteEventView date = dateOf(answers, today).orElse(null);
         return new Trains(PlanFromAnswers.trainedFor(answers, users.getDisciplines(answers.userId()), date),
                 PlanFromAnswers.goalOf(answers, date));
+    }
+
+    /** Whether the race of these answers can be had by its day, from the kilometres they said; nothing for a plan without one. */
+    RaceOutlook outlookOf(PlanAnswers answers, LocalDate today) {
+        if (answers.reason() != app.myono.model.PlanReason.RACE) {
+            return RaceOutlook.NONE;
+        }
+        LocalDate on = answers.eventId() == null ? PlanFromAnswers.raceDayOf(answers, today)
+                : dateOf(answers, today).map(AthleteEventView::eventOn).orElse(null);
+        Integer km = answers.shape().km();
+        return RaceOutlook.of(answers.race(), users.getDisciplines(answers.userId()), km == null ? null : java.math.BigDecimal.valueOf(km), today, on);
     }
 
     /** The pending plan of this athlete: one left in the session by another account is nobody's. */

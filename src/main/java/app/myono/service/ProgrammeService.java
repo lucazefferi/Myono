@@ -384,7 +384,14 @@ public class ProgrammeService {
                 cycle.getBaselinePaceSecPerKm() == null ? PACE_IF_UNSAID
                         : cycle.getBaselinePaceSecPerKm(),
                 cycle.getVolumeFactor() == null ? BigDecimal.ONE : cycle.getVolumeFactor(),
-                readDays(cycle.getUnavailableDays()));
+                readDays(cycle.getUnavailableDays()), targetPaceOf(cycle));
+    }
+
+    private static Integer targetPaceOf(MacroCycle cycle) {
+        BigDecimal km = cycle.getGoal() == app.myono.model.RaceGoal.MARATHON ? app.myono.model.RaceDistance.MARATHON.km()
+                : cycle.getGoal() == app.myono.model.RaceGoal.HALF_MARATHON ? app.myono.model.RaceDistance.HALF.km() : null;
+        return km == null || cycle.getTargetTimeSeconds() == null ? null
+                : (int) Math.round(cycle.getTargetTimeSeconds() / km.doubleValue());
     }
 
     /**

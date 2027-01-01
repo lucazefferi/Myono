@@ -33,7 +33,17 @@ public record ProgrammeSetup(
         BigDecimal volumeFactor,
 
         /** I giorni in cui l'atleta ha detto che non può. La seduta si sposta, non sparisce. */
-        Set<DayOfWeek> unavailable) {
+        Set<DayOfWeek> unavailable,
+
+        /** The pace of the time they want on the day of the race, in seconds a kilometre, or null. */
+        Integer targetPaceSecPerKm) {
+
+    /** Without a time to reach. */
+    public ProgrammeSetup(short daysPerWeek, BigDecimal baselineKmPerWeek, int baselinePaceSecPerKm, BigDecimal volumeFactor,
+            Set<DayOfWeek> unavailable) {
+        this(daysPerWeek, baselineKmPerWeek, baselinePaceSecPerKm, volumeFactor, unavailable, null);
+    }
+
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public ProgrammeSetup {
         unavailable = unavailable == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(unavailable));
