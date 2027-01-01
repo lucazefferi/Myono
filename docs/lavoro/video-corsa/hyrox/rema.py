@@ -1,13 +1,11 @@
 # il vogatore di Muse: via il grigio e l'ombra, specchiato; e la sua testa (codino), da mettere sugli altri esercizi.   hyrox/rema.py -> hyrox/r/%03d.png, hyrox/testa.png
-import cv2,numpy as np,os
+import cv2,numpy as np,os,sys; sys.path.insert(0,'hyrox'); import testa as TT
 from concurrent.futures import ThreadPoolExecutor as TP
 cv2.setNumThreads(1); H,W=720,1280; yy,xx=np.mgrid[:H,:W]; VOL=(xx-1058)**2+(yy-395)**2<104**2; os.makedirs('hyrox/r',exist_ok=True)
 def fai(k,salva=True):
     f=cv2.imread(f'hyrox/m/{k+1:03d}.png')[:,::-1].astype(np.float32); L=f.mean(2); S=f.max(2)-f.min(2)
     bg=(S<9)&(((L>143)&(L<170))|((yy>566)&(L>92)&(L<170)))&~VOL
-    n,la,st,_=cv2.connectedComponentsWithStats(bg.astype(np.uint8),connectivity=4); ok=st[:,4]>70; ok[0]=False; bg=ok[la].astype(np.uint8)
-    al=1-cv2.GaussianBlur(cv2.dilate(bg,np.ones((3,3),np.uint8)).astype(np.float32),(0,0),.8)
-    z=np.dstack([f,al*255]).clip(0,255).astype(np.uint8)
+    n,la,st,_=cv2.connectedComponentsWithStats(bg.astype(np.uint8),connectivity=4); ok=(st[:,4]>70)|((st[:,4]>9)&(st[:,1]<330)&(st[:,0]<560)); ok[0]=False; bg=ok[la]; z=TT.bordo(f,bg,np.array((158,158,158),np.float32)); giu=(yy>545)[...,None]; al=1-cv2.GaussianBlur(bg.astype(np.float32),(0,0),.7); z=np.where(giu,np.dstack([f,al*255]),z).clip(0,255).astype(np.uint8)
     if salva: cv2.imwrite(f'hyrox/r/{k:03d}.png',z,[cv2.IMWRITE_PNG_COMPRESSION,1])
     return z
 if __name__=='__main__':

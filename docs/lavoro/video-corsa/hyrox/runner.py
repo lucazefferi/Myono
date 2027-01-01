@@ -5,7 +5,7 @@ OR=json.load(open('hyrox/orli.json'))
 ly=lambda a,b,v:(lambda k:k*k*(3-2*k))(np.clip((v-a)/(b-a),0,1)); BL=lambda z,s:cv2.GaussianBlur(z.astype(np.float32),(0,0),s); EL=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
 LUCE,OMBRA,RIGA=np.array([163,207,250],np.float32),np.array([112,160,214],np.float32),np.array([38,52,78],np.float32)
 # la testa col codino (hyrox/testa.py)
-sys.path.insert(0,'hyrox'); import testa as TT; TE=cv2.imread('hyrox/testa.png',-1).astype(np.float32)
+sys.path.insert(0,'hyrox'); import testa as TT; TE=cv2.imread('hyrox/testa_r.png',-1).astype(np.float32)
 def orecchio(b):        # l'auricolare giallo
     h=cv2.cvtColor(b[:150].clip(0,255).astype(np.uint8),cv2.COLOR_BGR2HSV); q=((h[...,0]>18)&(h[...,0]<34)&(h[...,1]>150)&(h[...,2]>150)).astype(np.uint8); n,l,s,c=cv2.connectedComponentsWithStats(q); j=[i for i in range(1,n) if s[i,4]>12 and c[i][1]<135]; return np.mean([c[i] for i in j],0) if j else None
 B=[C._fo(i/26,1) for i in range(26)]; EA=np.array([orecchio(r[0][...,:3]) if orecchio(r[0][...,:3]) is not None else (np.nan,np.nan) for r in B]); print('orecchio',EA.round().tolist())

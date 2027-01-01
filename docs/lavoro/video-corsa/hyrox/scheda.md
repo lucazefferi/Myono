@@ -39,7 +39,8 @@ Il testo sui Pro che partono a 3:43 è scartato: «se tu dici stai rovinando il 
 - Dato, letto sul testo completo: Sports 2026, 14, 552. 67.370 gare Pro maschili dal 2018 al 2026: 1.639 chiuse in 60 minuti o meno (media 57,94), le altre in 85,07 di media. Distacchi medi: SkiErg 28 secondi, vogatore 38 secondi, sled push 1:29, burpee 1:56, affondi 2:16, sled pull 2:57, wall ball 3:24, corsa 10:12.
 - Limite: il confronto è con una media di 85 minuti. Vicino all'ora il vogatore conta (nello stesso studio ha il rapporto più alto per minuto perso): va detto nella caption.
 - Voce: «Stai rovinando il tuo Hyrox e ti spiego perché. Lavori sul vogatore, ma lì tra chi chiude sotto l'ora e gli altri ballano 38 secondi. Sui wall ball, più di tre minuti. Sugli affondi, più di due. E sulla corsa, dieci. Guarda i tuoi parziali: allena dove perdi minuti, non secondi. Mandalo al tuo compagno di Hyrox. Myono è in beta gratuita, link in bio.»
-- Prima immagine: un esercizio (wall ball). Le barre dei distacchi hanno la stessa scala e si aggiungono una alla volta.
+- Prima immagine: la slitta (Davide: «apri con la slitta che è più dinamica»). Le barre dei distacchi hanno la stessa scala e si aggiungono una alla volta.
 - `muse-vogatore.mp4` (Muse), `rema.py` e `vogata.py`: via il grigio, specchiato; si ripete la prima vogata perché la seconda ha fotogrammi impastati.
 - `testa.py`: la testa col codino del vogatore su wall ball, affondi e runner, e le scarpe ciano ovunque (Davide).
-- La slitta: Davide la rifà con Muse. Consigliato lo sled pull, dove il distacco è quasi 3 minuti.
+- `muse-slitta.mp4` (Muse) e `spinge.py`: la spinta con il busto basso. La slitta è ferma nella clip e si ritaglia con una maschera fissa; il pavimento scorre quanto arretra il piede. È la sled push: il suo distacco è 1:29, non i quasi 3 minuti dello sled pull. Sta solo in apertura, senza dato.
+- La prima testa aveva un bordo grigio attorno alla coda (Davide: «fatta male»): ora viene dal fotogramma 81, e `bordo()` toglie il colore dello sfondo dall'orlo.
