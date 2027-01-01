@@ -832,6 +832,12 @@ più: il lettore, il record, la riga e il caso «quello senza il passo» di `The
 `Live workout … pace of N points, WRITTEN` anche dopo `Live intervals … saved`; `its trail did not hold` vuol dire un passo
 lasciato fuori, e le ripetute salvate lo stesso.
 
+### 6.1sexvicies Un piano ricorda come sono state chieste le schede (V313)
+
+V313 aggiunge a `macro_cycles` la colonna vuota `gym_asked` (400 caratteri): tabella di poche righe per atleta, non si riscrive, niente da
+tenere d'occhio. Resta vuota per i piani di prima. Quanti la usano:
+`SELECT count(*) FILTER (WHERE gym_asked IS NOT NULL), count(*) FROM macro_cycles;`.
+
 ### 6.1quinvicies Una scheda di un piano ha il suo giorno (V310)
 
 V310 aggiunge a `macro_cycle_cards` la colonna vuota `weekday` con il suo controllo, e cambia l'indice che impedisce i doppioni: tabella di

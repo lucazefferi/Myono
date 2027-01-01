@@ -360,7 +360,9 @@ public class DashboardController {
                 || homeAsk == app.myono.model.UserAccount.HomeAsk.PLAN_GUIDE
                 || homeAsk == app.myono.model.UserAccount.HomeAsk.PLAN_GUIDE_AGAIN;
         model.addAttribute("firstDay", firstDay ? homeAsk.name() : null);
-        model.addAttribute("planNudge", !firstDay && welcomeCard == null && planNudge.showsFor(user.id(), athlete.now()));
+        app.myono.service.PlanNudge.Ask planAsk = firstDay || welcomeCard != null ? null : planNudge.asksFor(user.id(), athlete.now());
+        model.addAttribute("planNudge", planAsk != null && planAsk.shown());
+        model.addAttribute("planFinished", planAsk != null && planAsk.finished() != null ? planAsk : null);
         boolean phoneReadsNews = homeAsk == app.myono.model.UserAccount.HomeAsk.PHONE_READS;
         model.addAttribute("phoneReadsNews", phoneReadsNews);
         model.addAttribute("researchAsk", homeAsk == app.myono.model.UserAccount.HomeAsk.RESEARCH);
@@ -946,9 +948,9 @@ public class DashboardController {
      * L'atleta è quello della sessione; il modulo non manda niente oltre al gettone.
      */
     @PostMapping("/dashboard/imposta-piano")
-    public String planNudgeTapped() {
+    public String planNudgeTapped(@RequestParam(required = false) UUID finito) {
         planNudge.tapped(currentUserProvider.get().id(), athlete.now());
-        return "redirect:" + PLAN_EDITOR;
+        return "redirect:" + (finito == null ? PLAN_EDITOR : FinishedPlanController.PAGE + finito);
     }
 
     /**

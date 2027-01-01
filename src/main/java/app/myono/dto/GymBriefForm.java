@@ -53,7 +53,7 @@ public class GymBriefForm implements java.io.Serializable {
         boolean oneCard = "one".equalsIgnoreCase(gymCards == null ? "" : gymCards.strip());
         return new Read(new GymBrief(times, oneCard, GymSplit.fromId(gymSplit), minutes(),
                 GymFocus.fromId(gymFocus), GymPlace.fromId(gymPlace),
-                preferences(gymPreferences), false, gymPicked, gymOnlyPicked, java.util.List.of(), null, shape().muscles()), null);
+                preferences(gymPreferences), false, gymPicked, gymOnlyPicked, java.util.List.of(), null, shape().muscles(), null), null);
     }
 
     /** What «Come vuoi le schede?» was answered (01/01), to read it and to show it again: null is «Scegli tu, Myono». */

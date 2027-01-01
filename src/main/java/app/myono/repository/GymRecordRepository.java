@@ -39,7 +39,7 @@ public class GymRecordRepository {
     }
 
     /** Which exercise a row of a workout is, as {@link app.myono.dto.ExerciseKey} says it: one copy for every query here. */
-    private static final String EXERCISE_KEY = """
+    static final String EXERCISE_KEY = """
             coalesce('v:' || lower(n.variant) || '|', '')
                            || CASE WHEN n.catalog_id IS NOT NULL
                                 THEN 'c:' || n.catalog_id

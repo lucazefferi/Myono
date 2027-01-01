@@ -38,7 +38,7 @@ class TheNoticesOpenOverTheHomeTest {
     @Test
     @DisplayName("con un avviso che chiede qualcosa le carte si aprono sopra la Home, con la X")
     void theyOpenOverTheHome() throws Exception {
-        when(home.planNudge.showsFor(any(), any())).thenReturn(true);
+        when(home.planNudge.asksFor(any(), any())).thenReturn(app.myono.service.PlanNudge.Ask.A_PLAN);
 
         String page = page();
 
@@ -55,7 +55,7 @@ class TheNoticesOpenOverTheHomeTest {
     @Test
     @DisplayName("chiusi con la X restano nella pagina, come carte; e senza niente da chiedere non si apre niente")
     void closedForTodayTheyAreCards() throws Exception {
-        when(home.planNudge.showsFor(any(), any())).thenReturn(true);
+        when(home.planNudge.asksFor(any(), any())).thenReturn(app.myono.service.PlanNudge.Ask.A_PLAN);
         when(marks.taken(BodyPages.ATHLETE, CoachNudges.Kind.CHANGES_SEEN.name(), todaysMark)).thenReturn(true);
 
         String closed = page();
@@ -63,7 +63,7 @@ class TheNoticesOpenOverTheHomeTest {
         assertThat(closed).contains("<div class=\"notices-pop\">").contains("id=\"imposta-piano\"")
                 .doesNotContain("is-pop").doesNotContain("notices-pop-head").doesNotContain("role=\"dialog\"");
 
-        when(home.planNudge.showsFor(any(), any())).thenReturn(false);
+        when(home.planNudge.asksFor(any(), any())).thenReturn(app.myono.service.PlanNudge.Ask.NOTHING);
         when(marks.taken(any(), any(), any())).thenReturn(false);
 
         assertThat(page()).as("nothing asks: the Home is the Home").doesNotContain("is-pop").doesNotContain("notices-pop-head");
@@ -95,7 +95,7 @@ class TheNoticesOpenOverTheHomeTest {
 
         at(java.time.LocalTime.of(1, 28));
         assertThat(page()).as("01:28: the weight of the new day waits").doesNotContain("Pesati oggi");
-        when(home.planNudge.showsFor(any(), any())).thenReturn(true);
+        when(home.planNudge.asksFor(any(), any())).thenReturn(app.myono.service.PlanNudge.Ask.A_PLAN);
         assertThat(page()).as("01:28: closed yesterday evening, still closed").doesNotContain("is-pop");
         home.controller.noticesClosed();
         verify(marks).claim(BodyPages.ATHLETE, CoachNudges.Kind.CHANGES_SEEN.name(), yesterdaysMark);

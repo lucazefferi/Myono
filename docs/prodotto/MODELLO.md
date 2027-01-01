@@ -1470,6 +1470,11 @@ e (7).
 > allena quello che dice il suo nome, niente doppioni, un ordine sensato. Il server tiene sempre e solo il vocabolario chiuso
 > e gli id dei candidati. `docs/DECISIONI.md` 2026-10-14 (1).
 
+**Dopo un piano finito le schede cambiano esercizi (01/01).** La richiesta porta gli esercizi delle schede appena finite
+(`GymBrief.before`): il modello tiene i fondamentali su cui l'atleta cresce e cambia gli altri, partendo dai carichi di adesso. Un
+esercizio di contorno rimasto uguale lo cambia Java con il più vicino (`GymCardCheck.withoutTheLast`), tranne quelli chiesti
+dall'atleta. Nessuna chiamata in più (`docs/DECISIONI.md` 2027-01-01 (9)).
+
 **Le schede di palestra le progetta il modello (28/11).** Fino al 28/11 una scheda la costruiva Java: la divisione, gli
 spazi per schema di movimento, serie, ripetizioni, recuperi e minuti (`GymSkeleton`), gli esercizi in ordine di punteggio
 tagliati a quattro candidati per spazio (`GymCandidates`), e al modello restava da scegliere un id per spazio

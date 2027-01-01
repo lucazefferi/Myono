@@ -76,7 +76,7 @@ class TheFirstHomeLeadsToThePlanTest {
         for (HomeAsk ask : List.of(HomeAsk.PHONE_CHOICE, HomeAsk.PLAN_GUIDE, HomeAsk.PLAN_GUIDE_AGAIN)) {
             HomePages home = new HomePages();
             when(home.users.homeAskOf(eq(BodyPages.ATHLETE), anyBoolean())).thenReturn(ask);
-            when(home.planNudge.showsFor(any(), any())).thenReturn(true);
+            when(home.planNudge.asksFor(any(), any())).thenReturn(app.myono.service.PlanNudge.Ask.A_PLAN);
             String page = home.render(Map.of());
             assertThat(page).as(ask.name()).doesNotContain("id=\"imposta-piano\"").doesNotContain("notices-pop is-pop")
                     .doesNotContain("novita-letture").doesNotContain("consenso-ricerca-chiedi");

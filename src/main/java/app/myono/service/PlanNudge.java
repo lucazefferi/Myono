@@ -54,13 +54,25 @@ public class PlanNudge {
      * uno sulle sedute scritte a mano);
      * un account che non c'è non la vede.
      */
-    public boolean showsFor(UUID userId, AthleteNow now) {
+    public Ask asksFor(UUID userId, AthleteNow now) {
         if (userId == null) {
-            return false;
+            return Ask.NOTHING;
         }
         return nudges.of(userId, now.today())
-                .map(seen -> shows(seen.hasPlan(), seen.tappedAt(), now.moment().toInstant()))
-                .orElse(false);
+                .filter(seen -> shows(seen.hasPlan(), seen.tappedAt(), now.moment().toInstant()))
+                .map(seen -> new Ask(true, seen.finished(), seen.weeks())).orElse(Ask.NOTHING);
+    }
+
+    /**
+     * What the card of the home asks: a first plan, or the new cards after the weeks of a plan (01/01, Davide: «Ogni 12 settimane
+     * le schede vanno rifatte anche in base ai progressi dell'utente»).
+     *
+     * @param finished the plan just finished, or null
+     */
+    public record Ask(boolean shown, UUID finished, int weeks) {
+
+        public static final Ask NOTHING = new Ask(false, null, 0);
+        public static final Ask A_PLAN = new Ask(true, null, 0);
     }
 
     /** Whether the athlete has a plan open, or sessions written by hand still ahead: the first Home's guide stops there (28/12). */

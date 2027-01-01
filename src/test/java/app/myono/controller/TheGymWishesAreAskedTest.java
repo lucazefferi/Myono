@@ -58,7 +58,7 @@ class TheGymWishesAreAskedTest {
     @Test
     @DisplayName("quello che ha scelto torna scelto, e una divisione che le sue sedute non reggono non si tocca")
     void whatWasChosenIsThere() {
-        String page = page(new PlanShape(null, 5, List.of(Muscle.CHEST, Muscle.LATS), 75, GymSplit.UPPER_LOWER, null, null), 2);
+        String page = page(new PlanShape(null, 5, List.of(Muscle.CHEST, Muscle.LATS), 75, GymSplit.UPPER_LOWER, null, null, null), 2);
         assertThat(all("name=\"gymMuscles\" value=\"([A-Z_]+)\"[^>]*checked", page)).containsExactlyInAnyOrder("CHEST", "LATS");
         assertThat(all("data-muscle=\"([A-Z_]+)\" class=\"is-on\"", page)).contains("CHEST", "LATS").doesNotContain("QUADRICEPS");
         assertThat(page).containsPattern("name=\"gymMinutes\" data-steps-kept[^>]*value=\"75\"").contains("circa 7 esercizi");

@@ -298,7 +298,7 @@ public class NewPlanController {
         RaceCourse read = course == null ? RaceCourse.NONE : course;
         RaceAnswer race = answers.race().is(which, written, far, read.km(), read.climb(), TextLimits.clip(dettagli, TextLimits.EVENT_NOTE));
         boolean wantsATime = tempo != null && !tempo.isBlank() && HAVE_A_TIME.contains(which);
-        Integer time = wantsATime ? RaceOutlook.timeOf(tempo, race) : null;
+        Integer time = wantsATime ? RaceOutlook.timeOf(TextLimits.clip(tempo, TextLimits.RACE_TIME), race) : null;
         PlanAnswers said = answers.towards(race.in(time));
         session.setAttribute(ANSWERS, said);
         String refusal = which == null ? "plan.race.error.sport"
@@ -901,6 +901,11 @@ public class NewPlanController {
         }
         pending.propose(session, new PendingPlans.Pending(answers, request, left));
         return "redirect:" + PlanProposalController.PROPOSAL;
+    }
+
+    /** The plan of answers already known, after a finished one: nothing to ask before the proposal. */
+    String propose(PlanAnswers answers, HttpSession session, RedirectAttributes redirect) {
+        return write(answers, PlanBookService.Choice.ASK, false, session, redirect);
     }
 
     /** The page that asked the last question of these answers: where the proposal, and what it refuses, go back to. */

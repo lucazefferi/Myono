@@ -377,7 +377,7 @@ public class GymDesigner {
             }
             reading = check.withEveryAsked(reading, allowed);
         }
-        reading = check.opened(check.balanced(check.withoutRepeats(reading, allowed), allowed), allowed);
+        reading = check.opened(check.balanced(check.withoutTheLast(check.withoutRepeats(reading, allowed), allowed, brief.before()), allowed), allowed);
         List<GymCard> cards = check.finish(reading, allowed, brief, written);
         if (cards.isEmpty()) {
             return GymDraft.problem("plan.write.error.notUsable");
@@ -1152,6 +1152,12 @@ public class GymDesigner {
                     .map(muscle -> muscle.name().toLowerCase(Locale.ROOT).replace('_', ' ')).collect(Collectors.joining(", ")))
                     .append(". Every one of them is trained in the week with more sets than the others, in two cards when there are"
                             + " at least two and first in its card; the other muscles are still trained. This is not \"zones\".\n");
+        }
+        if (!brief.before().isEmpty()) {
+            // Twelve weeks are over (01/01): new cards, from the loads of today.
+            text.append("- They have just finished twelve weeks with these exercises: ").append(String.join(", ", brief.before()))
+                    .append(". Keep the main lifts they progress on, and CHANGE the others for different exercises that train the"
+                            + " same muscles. Start from what they lift today.\n");
         }
         // La divisione che entra nelle schede chieste: «spinta, trazione, gambe» con due schede diventa «decidi tu».
         String split = brief.split().orSomethingThatFits(brief.cards()).instruction();

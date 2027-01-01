@@ -163,6 +163,29 @@ class TheWeekOfTheCardsHoldsTest {
     }
 
     @Test
+    @DisplayName("dopo 12 settimane gli esercizi di contorno cambiano, i fondamentali e quelli chiesti restano")
+    void theCardsAfterTwelveWeeksChange() {
+        Reading reading = week(ONLY_GYM, "\"wanted\":[\"Triceps_Pushdown\"]", card(BENCH, "Dumbbell_Bicep_Curl", "Triceps_Pushdown"));
+        List<String> last = List.of(BENCH, "Dumbbell_Bicep_Curl", "Triceps_Pushdown");
+        Reading changed = CHECK.withoutTheLast(reading, ALLOWED, last);
+
+        assertThat(ids(changed, 0)).startsWith(BENCH).contains("Triceps_Pushdown").doesNotContain("Dumbbell_Bicep_Curl").hasSize(3);
+        assertThat(CHECK.withoutTheLast(reading, ALLOWED, List.of())).as("un piano nuovo").isEqualTo(reading);
+    }
+
+    @Test
+    @DisplayName("un piano ricorda come sono state chieste le schede, e una forma che non riconosce vale come niente")
+    void howTheCardsWereAsked() {
+        var asked = new app.myono.dto.GymBrief(3, false, app.myono.model.GymSplit.UPPER_LOWER, 45, app.myono.model.GymFocus.STRENGTH,
+                app.myono.model.GymPlace.FULL_GYM, "parole", true).focusedOn(List.of(CatalogExercise.Muscle.values()));
+        assertThat(asked.column()).hasSizeLessThanOrEqualTo(app.myono.dto.GymBrief.COLUMN).doesNotContain("parole");
+        assertThat(app.myono.dto.GymBrief.read(asked.column())).extracting("split", "minutes", "focus", "place", "muscles")
+                .containsExactly(asked.split(), 45, asked.focus(), asked.place(), asked.muscles());
+        assertThat(app.myono.dto.GymBrief.read("STRENGTH|45")).isNull();
+        assertThat(app.myono.dto.GymBrief.read(null)).isNull();
+    }
+
+    @Test
     @DisplayName("23/12, tre parti alte uguali: ogni scheda ha i suoi esercizi, vicini a quelli che ripeteva, e un nome suo")
     void threeEqualCardsBecomeThree() {
         String[] same = {"Plank", ROW, "Dumbbell_Bicep_Curl", "Triceps_Pushdown", "Side_Lateral_Raise", "Reverse_Machine_Flyes"};

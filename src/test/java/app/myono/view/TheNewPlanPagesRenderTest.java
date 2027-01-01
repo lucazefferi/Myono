@@ -124,6 +124,22 @@ class TheNewPlanPagesRenderTest {
         assertThat(all("name=\"scelta\" value=\"([a-z]+)\"[^>]*checked", page)).containsExactly("tempo");
     }
 
+    @Test
+    @DisplayName("«12 settimane finite»: gli allenamenti fatti, una carta per progresso, e le schede nuove solo se c'è la palestra")
+    void theWeeksAreOver() {
+        Map<String, Object> model = shell(PlanAnswers.none(ATHLETE), "/dashboard");
+        model.put("finished", new app.myono.service.FinishedPlans.Finished(RACE, 12, 60, 54, List.of(
+                new app.myono.service.FinishedPlans.Progress("Panca", null, "70 kg", "77,5 kg", "+7,5 kg"),
+                new app.myono.service.FinishedPlans.Progress(null, "5k", "26:10", "24:50", "\u22121:20")), true));
+        String page = page("training/plan-finished", model);
+        assertThat(page).contains("12 settimane finite").contains("Hai fatto 54 allenamenti su 60.").contains("da 70 kg a")
+                .contains("action=\"/piani/finito/" + RACE + "\"").contains("partono da questi carichi").contains("Prepara le schede nuove");
+        assertThat(all("<dt>([^<]+)</dt>", page)).containsExactly("Panca", "5 km");
+
+        model.put("finished", new app.myono.service.FinishedPlans.Finished(RACE, 12, 0, 0, List.of(), false));
+        assertThat(page("training/plan-finished", model)).contains("Prepara il piano nuovo").doesNotContain("schede").doesNotContain("<dl");
+    }
+
     /** Davide, 29/12: <i>«una sola schermata per disciplina ed eventuali distanze + box per scrivere dettagli sulla gara»</i>. */
     @Test
     @DisplayName("«Che gara è?»: lo sport a tessere, le distanze della strada, i chilometri e il dislivello, e i dettagli scritti o dettati")

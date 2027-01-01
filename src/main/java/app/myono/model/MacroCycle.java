@@ -175,6 +175,10 @@ public class MacroCycle {
     @Column(name = "coach_review", length = app.myono.dto.PlanReview.COLUMN)
     private String coachReview;
 
+    /** How the gym cards of the plan were asked for (V313), as {@link app.myono.dto.GymBrief#column} writes it; null before then. */
+    @Column(name = "gym_asked", length = app.myono.dto.GymBrief.COLUMN)
+    private String gymAsked;
+
     /**
      * Le sedute del piano vanno anche nei giorni che hanno già altri allenamenti (V264, 30/11): l'atleta l'ha scelto con
      * «Mettile lo stesso» sotto la proposta. Falso, come per ogni piano fino ad allora, il giorno con una seduta d'altro resta
@@ -541,6 +545,16 @@ public class MacroCycle {
 
     public void setWishes(app.myono.dto.PlanWishes wishes) {
         this.athleteWishes = wishes == null ? null : wishes.withoutOff().column();
+        touch();
+    }
+
+    /** How its gym cards were asked for, or null: the plan after this one starts from here. */
+    public app.myono.dto.GymBrief gymAsked() {
+        return app.myono.dto.GymBrief.read(gymAsked);
+    }
+
+    public void setGymAsked(app.myono.dto.GymBrief asked) {
+        this.gymAsked = asked == null ? null : asked.column();
         touch();
     }
 

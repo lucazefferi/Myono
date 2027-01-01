@@ -29,7 +29,7 @@ class ThePlanNudgeIsOnTheHomeTest {
     @DisplayName("senza piano: il modulo POST con titolo, frase e bottone, sotto «Oggi»")
     void theCardIsUnderToday() throws Exception {
         HomePages home = new HomePages();
-        when(home.planNudge.showsFor(eq(BodyPages.ATHLETE), any())).thenReturn(true);
+        when(home.planNudge.asksFor(eq(BodyPages.ATHLETE), any())).thenReturn(app.myono.service.PlanNudge.Ask.A_PLAN);
 
         String page = home.render(Map.of());
 
@@ -50,10 +50,25 @@ class ThePlanNudgeIsOnTheHomeTest {
     }
 
     @Test
+    @DisplayName("finite le settimane di un piano la stessa carta porta ai progressi e alle schede nuove, di quel piano")
+    void theCardAfterTwelveWeeks() throws Exception {
+        HomePages home = new HomePages();
+        java.util.UUID plan = java.util.UUID.randomUUID();
+        when(home.planNudge.asksFor(eq(BodyPages.ATHLETE), any())).thenReturn(new app.myono.service.PlanNudge.Ask(true, plan, 12));
+
+        assertThat(home.render(Map.of())).contains("12 settimane finite").contains("Vedi i progressi")
+                .contains("name=\"finito\" value=\"" + plan + "\"").doesNotContain("Imposta il tuo piano");
+        MockMvcBuilders.standaloneSetup(home.controller).build()
+                .perform(post("/dashboard/imposta-piano").param("finito", plan.toString()))
+                .andExpect(redirectedUrl("/piani/finito/" + plan));
+        verify(home.planNudge).tapped(BodyPages.ATHLETE, BodyPages.NOW);
+    }
+
+    @Test
     @DisplayName("con un piano, o toccata da meno di sette giorni, la carta non c'è")
     void noCardWhenTheServiceSaysNo() throws Exception {
         HomePages home = new HomePages();
-        when(home.planNudge.showsFor(eq(BodyPages.ATHLETE), any())).thenReturn(false);
+        when(home.planNudge.asksFor(eq(BodyPages.ATHLETE), any())).thenReturn(app.myono.service.PlanNudge.Ask.NOTHING);
 
         assertThat(home.render(Map.of())).doesNotContain("imposta-piano").doesNotContain("nudge-card");
     }

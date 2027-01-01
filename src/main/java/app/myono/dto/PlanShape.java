@@ -18,14 +18,15 @@ import java.util.List;
  * @param split    how the gym is divided, or null
  * @param km       the kilometres they run in a week now, or null
  * @param place    where this plan lifts, or null: where the profile says
+ * @param before   the exercises of the cards just finished, which the new ones change; empty for any other plan
  */
 public record PlanShape(SportType main, Integer sessions, List<CatalogExercise.Muscle> muscles, Integer minutes, GymSplit split,
-        Integer km, GymPlace place)
+        Integer km, GymPlace place, List<String> before)
         implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    public static final PlanShape NONE = new PlanShape(null, null, null, null, null, null, null);
+    public static final PlanShape NONE = new PlanShape(null, null, null, null, null, null, null, null);
 
     /** The sessions the page lets ask for: a day of rest always stays. */
     public static final int FEWEST = 2;
@@ -33,21 +34,22 @@ public record PlanShape(SportType main, Integer sessions, List<CatalogExercise.M
 
     public PlanShape {
         muscles = muscles == null ? List.of() : List.copyOf(new LinkedHashSet<>(muscles));
+        before = before == null ? List.of() : List.copyOf(before);
     }
 
     public PlanShape of(SportType sport, Integer times) {
-        return new PlanShape(sport, times, muscles, minutes, split, km, place);
+        return new PlanShape(sport, times, muscles, minutes, split, km, place, before);
     }
 
     public PlanShape at(GymPlace where) {
-        return new PlanShape(main, sessions, muscles, minutes, split, km, where);
+        return new PlanShape(main, sessions, muscles, minutes, split, km, where, before);
     }
 
     public PlanShape running(Integer weeklyKm) {
-        return new PlanShape(main, sessions, muscles, minutes, split, weeklyKm, place);
+        return new PlanShape(main, sessions, muscles, minutes, split, weeklyKm, place, before);
     }
 
     public PlanShape lifting(List<CatalogExercise.Muscle> groups, Integer howLong, GymSplit divided) {
-        return new PlanShape(main, sessions, groups, howLong, divided, km, place);
+        return new PlanShape(main, sessions, groups, howLong, divided, km, place, before);
     }
 }
