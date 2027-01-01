@@ -1,0 +1,15 @@
+{
+  "estimate": {"kcal":2592,"protein":144,"carbs":342,"fat":72,"floorCarbs":240,"floorFat":64},
+  "cases": [
+    { "own": [null,null,null,null], "now": [2592,144,342,72] },
+    { "own": [2400,null,null,null], "now": [2400,144,309,65] },
+    { "own": [1500,null,null,null], "now": [1500,144,240,64] },
+    { "own": [800,200,null,null], "now": [800,200,240,64] },
+    { "own": [null,200,null,null], "now": [2816,200,342,72] },
+    { "own": [null,null,300,null], "now": [2424,144,300,72] },
+    { "own": [2000,150,400,80], "now": [2000,150,400,80] },
+    { "own": [2400,null,300,null], "now": [2400,144,300,69] },
+    { "own": [2400,null,null,70], "now": [2400,144,299,70] },
+    { "own": [3333,151,null,null], "now": [3333,151,463,97] }
+  ]
+}

@@ -36,7 +36,8 @@ import app.myono.service.NutritionService;
  *
  * <p><b>Dal 07/12 sulla home è la barra in fondo al box</b> (Luca: <i>«Attuale comandi dettagli alimentazione diventa
  * "registra un pasto passato"»</i>): fuori dal modulo della casella sempre aperta, con ogni campo legato al modulo
- * dall'attributo {@code form}, così parte con il pasto. Nel foglio di {@code /diet} resta nel modulo, sotto la casella.
+ * dall'attributo {@code form}, così parte con il pasto. Nel foglio di {@code /diet} resta nel modulo, sotto
+ * la casella, e <b>dal 01/01</b> senza il bottone: «Quando» è in vista da subito.
  */
 class APastMealTest {
 
@@ -63,29 +64,24 @@ class APastMealTest {
     }
 
     @Test
-    @DisplayName("nel foglio sotto la casella un bottone vero con il calendario, chiuso; dentro Oggi, Ieri, Scegli la data, il calendario da tre giorni fa a ieri e la frase per giorno")
-    void theButtonUnderTheField() throws Exception {
+    @DisplayName("nel foglio sotto la casella «Quando»: Oggi già scelto, Ieri, Altro giorno, il calendario da tre giorni fa a ieri e la frase per giorno")
+    void theDayUnderTheField() throws Exception {
         String form = TemplatePages.element(sheet(), "<form");
         String past = past(form);
 
         assertThat(past).as("nel modulo del pasto").isNotEmpty();
         assertThat(form.indexOf("class=\"meal-row-fields\"")).as("sotto la casella")
                 .isLessThan(form.indexOf("class=\"meal-past"));
-        assertThat(form.indexOf("class=\"meal-past")).as("sopra al come e al costo").isLessThan(form.indexOf("meal-help"));
-        assertThat(opening(past)).doesNotContain("is-open").doesNotContain("is-bar");
+        assertThat(opening(past)).as("dal 01/01 in vista da subito, con Oggi già scelto (Davide, dal mock approvato)")
+                .contains("is-open").doesNotContain("is-bar");
         assertThat(past).as("nel modulo nessun campo ha bisogno di dire a chi appartiene").doesNotContain(" form=\"");
 
-        String toggle = TemplatePages.element(past, "<button type=\"button\"");
-        assertThat(opening(toggle)).as("un bottone che non spedisce, con la sua materia")
-                .contains("btn btn-secondary").contains("data-meal-past-toggle").contains("aria-expanded=\"false\"")
-                .contains("aria-controls=\"meal-past-choice\"");
-        assertThat(toggle).as("il calendario davanti").contains("<svg class=\"ico\"")
-                .contains("Registra un pasto passato").contains("Pasto di un altro giorno");
+        assertThat(past).as("«Quando», senza il bottone che la apriva").contains(">Quando</p>").doesNotContain("data-meal-past-toggle");
 
         assertThat(past).containsPattern("<input type=\"radio\" name=\"when\" value=\"today\" autocomplete=\"off\" checked")
                 .containsPattern("<input type=\"radio\" name=\"when\" value=\"yesterday\" autocomplete=\"off\">")
                 .containsPattern("<input type=\"radio\" name=\"when\" value=\"date\" autocomplete=\"off\">")
-                .contains(">Oggi<").contains(">Ieri<").contains(">Scegli la data<");
+                .contains(">Oggi<").contains(">Ieri<").contains(">Altro giorno<");
         String day = opening(TemplatePages.element(past, "<input type=\"date\""));
         assertThat(day).contains("name=\"day\"").contains("min=\"2026-09-23\"").contains("max=\"2026-09-25\"")
                 .doesNotContain("is-chosen").doesNotContainPattern("value=\"[^\"]");
@@ -133,7 +129,7 @@ class APastMealTest {
     @Test
     @DisplayName("lo stesso modulo nel foglio di /diet")
     void theSameOnTheFoodPage() {
-        assertThat(past(sheet())).contains("data-meal-past-toggle").contains("name=\"when\"").contains("name=\"day\"");
+        assertThat(past(sheet())).contains("name=\"when\"").contains("name=\"day\"");
     }
 
     /**

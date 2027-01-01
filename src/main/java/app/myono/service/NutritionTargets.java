@@ -143,8 +143,9 @@ public class NutritionTargets {
         // standard per tutti». Carbohydrate used to be floored at zero only, and a heavy athlete
         // cutting was left with 0.7 g/kg. When a floor lifts a macro, the calories follow the macros
         // - which for somebody of 150 kg on a cut takes the estimate from about 2200 to over 4000.
-        int carbFloor = (int) Math.ceil(MIN_CARBS_G_PER_KG * weight);
-        int fatFloor = (int) Math.ceil(MIN_FAT_G_PER_KG * weight);
+        Floors floors = Floors.of(profile);
+        int carbFloor = floors.carbsG();
+        int fatFloor = floors.fatG();
         if (carbs < carbFloor || fat < fatFloor) {
             carbs = Math.max(carbs, carbFloor);
             fat = Math.max(fat, fatFloor);
@@ -194,13 +195,13 @@ public class NutritionTargets {
                     - (carbs == null ? 0 : carbs * KCAL_PER_G_CARB)
                     - (fat == null ? 0 : fat * KCAL_PER_G_FAT);
             double carbShare = carbs != null ? 0 : fat != null ? 1 : shareOfCarbs(estimate);
-            double weight = profile.weightKg().doubleValue();
+            Floors floors = Floors.of(profile);
             if (carbs == null) {
-                carbs = Math.max((int) Math.ceil(MIN_CARBS_G_PER_KG * weight),
+                carbs = Math.max(floors.carbsG(),
                         (int) Math.round(left * carbShare / KCAL_PER_G_CARB));
             }
             if (fat == null) {
-                fat = Math.max((int) Math.ceil(MIN_FAT_G_PER_KG * weight),
+                fat = Math.max(floors.fatG(),
                         (int) Math.round(left * (1 - carbShare) / KCAL_PER_G_FAT));
             }
         } else {
@@ -216,6 +217,22 @@ public class NutritionTargets {
             kcal = estimate.kcal();
         }
         return new Targets(kcal, carbs, protein, fat);
+    }
+
+    /**
+     * The least carbohydrate and fat a calorie target leaves, for this weight; zero without one. The sheet of the targets
+     * reads them too: macro-goals.js splits the calories as they are typed, with the rule of {@link #forAthlete}
+     * (mobile/tests/fixtures/macro-goals.json holds the two together).
+     */
+    public record Floors(int carbsG, int fatG) {
+
+        public static Floors of(AthleteProfile profile) {
+            if (profile == null || profile.weightKg() == null || profile.weightKg().signum() <= 0) {
+                return new Floors(0, 0);
+            }
+            double weight = profile.weightKg().doubleValue();
+            return new Floors((int) Math.ceil(MIN_CARBS_G_PER_KG * weight), (int) Math.ceil(MIN_FAT_G_PER_KG * weight));
+        }
     }
 
     /** Carbohydrate's part of the energy carbohydrate and fat share in the estimate. */

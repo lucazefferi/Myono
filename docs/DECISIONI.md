@@ -1182,6 +1182,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (2) — I 35 esercizi di casa cambiano id nel catalogo: dal prefisso con il nome vecchio dell'app a `own_…`, con il nome di prima
 - 2026-11-14 (2) — Solo Myono: il nome di prima esce dal codice, dai documenti, dal database e dalle prove, tranne quello che la build installata usa ancora
 - 2026-11-16 (2) — In «In programma» il giorno dopo non tocca più la seduta in cima, e sotto «Registra un pasto» non c'è più la frase del costo
+- 2027-01-01 (11) — I fogli dell'alimentazione sono un cockpit: strumenti al posto di elenchi, e lo storico a barre
 - 2027-01-01 (10) — La stanchezza del check-up ha due linee: quella detta e quella stimata da Myono
 - 2026-11-22 (7) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
 - 2026-11-22 (8) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
@@ -67525,6 +67526,33 @@ trovato la corsa di sabato, poi di mercoledì, poi di domenica.
 - **Resta fuori, di proposito:** le schede con il giorno scelto dall'atleta e i giorni scritti a parole, che restano dove sono.
 
 `TheWeekKeepsItsRulesTest`, `TheCoachsDaysAreFollowedTest`.
+
+## 2027-01-01 (11) — I fogli dell'alimentazione sono un cockpit: strumenti al posto di elenchi, e lo storico a barre
+
+Davide, sulla cattura di «Correggi il pasto»: *«Dobbiamo ridisegnare graficamente più bello, elegante, stile mobile e stile cockpit scientifico
+futuristico, tutta la sezione dettagli alimentazione [...] quello che si apre perché fa schifo»*. Il mock nei due stili, poi *«Mi sembra buono, verifica
+che tutto funzioni [...] che non vada in conflitto con altre logiche di prima, e implementa»*. Erano elenchi puntati, caselle vuote e righe di testo.
+
+- **Un materiale solo** (`.cockpit`, app.css), quello del foglio della condizione (30/12): il fondo con i due chiarori in Vetro, tessere piene in Bento.
+- **«Correggi il pasto»**: un anello con le calorie divise fra i tre macro (`MacroSplit`: per calorie, non per grammi) e quanto del giorno ha preso
+  ognuno; gli alimenti a tessere. L'anello è anche il totale, e la riga «Totale» non c'è più. Il microfono è anche qui. Il titolo prende il fuoco: lo prendeva la
+  X, che si apriva con un riquadro attorno.
+- **«Imposta i miei obiettivi»**: − e + accanto ai numeri, che si scrivono ancora. **Un campo vuoto si calcola come prima**, e adesso dice la cifra che vale.
+  Quote, anello e frase si muovono mentre si scrive: `macro-goals.js` rifà la regola di `NutritionTargets.forAthlete`, e le due prove leggono gli stessi casi.
+- **Lo storico a barre**: la riga in mezzo è quello che quel giorno si poteva mangiare. Prima era la curva contro una linea a gradini, e la differenza
+  andava letta fra due linee.
+- **Oggi si vede e non conta** nelle medie e nei giorni in deficit: a mezzogiorno entrava come un deficit di mille calorie. Cambia la regola del 2026-12-01
+  (17), che lo contava.
+- **Le medie dei macro stanno accanto agli obiettivi di oggi, e il titolo lo dice.** Lo storico non aveva obiettivi perché quelli di oggi non sono quelli di
+  un mese fa (2026-11-07), e quelli di allora non si tengono: è un'eccezione scritta sullo schermo.
+- **«Dettagli alimentazione» sulla home**: due pasti in vista invece di uno, con il nome su tre righe e quanto del giorno hanno preso; «Storico» e
+  «Obiettivi» sono due tessere. Le barre della tessera si chiedono quando la piega si apre (`/diet/storico/anteprima`): la home è al suo tetto di letture.
+- **«Registra un pasto» su `/diet`**: la fotocamera è un mirino, e «Quando» è in vista con Oggi già scelto.
+
+**Dove non è il mock.** Le foto per pasto sono 4 e non 5. Sotto i quadranti dello storico restano il grafico con i cinque bottoni e l'elenco dei giorni, chiesti da
+Luca. Il mirino è solo su `/diet`: sulla home la casella del pasto è già sempre aperta. Su `/diet` storico e obiettivi restano due righe.
+
+Le prove: `TheMealSheetListsItsFoodsTest`, `TheBalanceChartTest`, `TheFoodDetailsFoldOnTheHomeTest`, `NutritionTargetsTest`, `mobile/tests/macro-goals.test.mjs`.
 
 ## 2027-01-01 (10) — La stanchezza del check-up ha due linee: quella detta e quella stimata da Myono
 

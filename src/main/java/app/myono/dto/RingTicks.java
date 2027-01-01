@@ -18,4 +18,9 @@ final class RingTicks {
         int ticks = share <= 0 ? 0 : (int) Math.max(1, Math.min(ALL, Math.round(share * ALL)));
         return TICK.repeat(ticks) + "0 200";
     }
+
+    /** The dashes of {@code count} ticks from the {@code from}-th on a dial of seventy-two (radius 55, the same tick). */
+    static String arc(int from, int count) {
+        return "0 " + String.format(java.util.Locale.ROOT, "%.1f", from * 4.8) + " " + TICK.repeat(Math.max(0, count)) + "0 400";
+    }
 }

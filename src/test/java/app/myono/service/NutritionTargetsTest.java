@@ -331,4 +331,33 @@ class NutritionTargetsTest {
 
         assertThat(result).isEqualTo(new NutritionTargets.Targets(null, null, 150, null));
     }
+
+    /**
+     * The sheet of the targets splits the calories as they are typed (macro-goals.js) with the rule written here: the same
+     * cases are read by {@code mobile/tests/macro-goals.test.mjs}, and two rules apart would show one figure and save another.
+     */
+    @Test
+    @DisplayName("il foglio degli obiettivi fa gli stessi conti mentre si scrive: i casi sono gli stessi delle prove del suo script")
+    void theSheetSplitsAsTheServerDoes() throws Exception {
+        var file = new tools.jackson.databind.ObjectMapper()
+                .readTree(java.nio.file.Path.of("mobile/tests/fixtures/macro-goals.json").toFile());
+        // No birth date: an estimate that reads the age would change on a birthday, and the file would not.
+        var ageless = profile("80", "180", null);
+        var estimate = targets.forProfile(ageless, List.of());
+        var floors = NutritionTargets.Floors.of(ageless);
+        assertThat(file.get("estimate")).as("la stima e i minimi di chi pesa ottanta chili").hasToString(String.format(
+                "{\"kcal\":%d,\"protein\":%d,\"carbs\":%d,\"fat\":%d,\"floorCarbs\":%d,\"floorFat\":%d}", estimate.kcal(),
+                estimate.proteinG(), estimate.carbsG(), estimate.fatG(), floors.carbsG(), floors.fatG()));
+        assertThat(file.get("cases")).hasSizeGreaterThan(8).allSatisfy(one -> {
+            var own = one.get("own");
+            var now = targets.forAthlete(ageless, List.of(), new MacroTargetForm(typed(own, 0), typed(own, 1), typed(own, 2),
+                    typed(own, 3)));
+            assertThat(one.get("now")).as("scritti %s", own)
+                    .hasToString("[" + now.kcal() + "," + now.proteinG() + "," + now.carbsG() + "," + now.fatG() + "]");
+        });
+    }
+
+    private static Integer typed(tools.jackson.databind.JsonNode own, int at) {
+        return own.get(at).isNull() ? null : own.get(at).intValue();
+    }
 }

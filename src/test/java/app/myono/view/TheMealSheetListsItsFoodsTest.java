@@ -13,6 +13,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.myono.dto.MacroSplit;
 import app.myono.dto.MealItem;
 import app.myono.dto.NutritionDay;
 import app.myono.model.NutritionSource;
@@ -31,21 +32,45 @@ class TheMealSheetListsItsFoodsTest {
     private static final UUID SNACK = UUID.randomUUID();
 
     @Test
-    @DisplayName("il foglio di un pasto con i suoi alimenti: «Cosa ho stimato», un punto ciascuno, il totale")
+    @DisplayName("il foglio di un pasto con i suoi alimenti: «Cosa ho stimato», uno per uno con la quantità, le calorie e i tre macro")
     void theFoodsAreListed() {
         String page = rendered();
         String sheet = TemplatePages.element(page, "<dialog class=\"checkin-dialog\" id=\"fix-" + LUNCH + "\"");
 
-        assertThat(sheet).containsPattern("<p class=\"microlbl meal-items-h\">Cosa ho stimato</p>\\s*<ul class=\"meal-items\">");
-        assertThat(sheet)
-                .containsPattern("<li>\\s*<span class=\"meal-item-what\">Tagliatelle fresche cotte, 250 g</span>\\s*"
-                        + "<span class=\"meal-item-figures\">400 kcal · C 72 · P 14 · G 5</span>")
-                .contains("<span class=\"meal-item-what\">Carote condite, 150 g</span>")
-                .contains("<span class=\"meal-item-figures\">130 kcal · C 23 · P 2 · G 4</span>");
-        assertThat(sheet).as("il totale e' la somma, senza il punto delle migliaia")
-                .contains("<p class=\"meal-items-total\">Totale 1180 kcal · C 118 · P 52 · G 54</p>");
-        assertThat(sheet.indexOf("meal-items-total")).as("sopra a «Che cosa era»")
-                .isLessThan(sheet.indexOf(">Che cosa era<"));
+        assertThat(sheet).contains("<span>Cosa ho stimato</span>").contains("<span>4 alimenti</span>")
+                .contains("<span class=\"meal-item-what\">Tagliatelle fresche cotte</span>")
+                .containsPattern("<span\\s+class=\"meal-item-much\">250 g</span>")
+                .containsPattern("<span class=\"meal-item-kcal\">400<small>kcal</small>")
+                .contains(">P 14 g<").contains(">C 72 g<").contains(">G 5 g<").contains(">Carote condite<");
+        assertThat(sheet.indexOf("Cosa ho stimato")).as("sopra a «Che cosa era»").isLessThan(sheet.indexOf(">Che cosa era<"));
+    }
+
+    /** The dial took the place of the line «Totale» (01/01): the meal's calories, and how much of the day each macro took. */
+    @Test
+    @DisplayName("lo strumento del pasto dice le calorie e quanto del giorno ha preso ogni macro, senza la riga «Totale»")
+    void theDialIsTheTotal() {
+        String sheet = TemplatePages.element(rendered(), "<dialog class=\"checkin-dialog\" id=\"fix-" + LUNCH + "\"");
+        String dial = TemplatePages.element(sheet, "<section class=\"cockpit-stage meal-dial\"");
+
+        assertThat(dial).contains("<b>1180</b>").contains("43% del giorno").contains("42% del giorno").contains("83% del giorno");
+        assertThat(sheet).doesNotContain("Totale ");
+        assertThat(sheet).as("il titolo prende il fuoco, e la X non si apre con un riquadro attorno")
+                .contains("<h2 tabindex=\"-1\" autofocus>Correggi il pasto</h2>");
+    }
+
+    /** Parts of the calories, not of the grams, and always the whole ring: rounding must not leave a dark tick. */
+    @Test
+    @DisplayName("i tre macro riempiono sempre tutto l'anello e tutta la barra, per calorie e non per grammi")
+    void theThreePartsFillTheWhole() {
+        for (MacroSplit split : List.of(new MacroSplit(48, 84, 30), new MacroSplit(1, 1, 1), new MacroSplit(7, 0, 3),
+                new MacroSplit(0, 0, 9), new MacroSplit(333, 334, 335))) {
+            assertThat(List.of("protein", "carbs", "fat").stream().mapToInt(m -> split.arc(m).split("1\\.8 3 ", -1).length - 1).sum())
+                    .as("%s", split).isEqualTo(MacroSplit.TICKS);
+            assertThat(split.start("fat") + split.length("fat")).isEqualTo(100);
+        }
+        assertThat(new MacroSplit(10, 0, 10).percent("fat")).as("dieci grammi di grassi sono novanta calorie").isEqualTo(69);
+        assertThat(new MacroSplit(0, 0, 0).arc("fat")).doesNotContain("1.8 3");
+        assertThat(MacroSplit.of(null, 3, null).kcal()).isEqualTo(12);
     }
 
     @Test

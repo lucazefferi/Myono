@@ -18,8 +18,13 @@ package app.myono.dto;
  */
 public record MealItem(String name, String quantity, int kcal, int carbsG, int proteinG, int fatG) {
 
-    /** Il nome e la quantita' come li legge il foglio: «Tagliatelle fresche cotte, 250 g». */
+    /** Il nome e la quantita' in una riga: «Tagliatelle fresche cotte, 250 g». */
     public String label() {
         return quantity == null || quantity.isBlank() ? name : name + ", " + quantity;
+    }
+
+    /** Its macros as the parts of its calories, for the bar under its name. */
+    public MacroSplit split() {
+        return new MacroSplit(proteinG, carbsG, fatG);
     }
 }

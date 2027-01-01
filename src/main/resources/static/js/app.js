@@ -4214,6 +4214,7 @@ window.myonoDito = (function () {
       segui(past);
       // Il calendario del telefono subito, dove il browser lo sa aprire da uno script; altrimenti il campo e' li', sotto.
       var giorno = past.querySelector('[data-meal-past-day]');
+      if (event.target.value === 'date' && giorno) giorno.scrollIntoView({ block: 'nearest' });
       if (event.target.value === 'date' && giorno && typeof giorno.showPicker === 'function') {
         try { giorno.showPicker(); } catch (e) { giorno.focus(); }
       }

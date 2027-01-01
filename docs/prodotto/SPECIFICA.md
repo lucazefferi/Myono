@@ -2221,7 +2221,7 @@ informativo senza vendor lock-in.
 > **[v4.396] (2026-11-03)** **Il risultato di un test di forza** chiede chili e ripetizioni della serie migliore di squat, panca
 > e stacco; **quello del nuoto** il tempo sui 400 m e sui 200 m. **I piani per gli altri sport di resistenza** hanno il loro
 > test: venti minuti a tutta, distanza e frequenza media (`docs/DECISIONI.md`, 2026-11-03 (16)).
-> **[v4.395] (2026-11-03)** **Il foglio «Correggi il pasto» elenca gli alimenti che la stima ha visto**, sopra a «Che
+> **[v4.395] (2026-11-03)** *(l'aspetto, e la riga «Totale», sostituiti da [v4.957])* **Il foglio «Correggi il pasto» elenca gli alimenti che la stima ha visto**, sopra a «Che
 > cosa era»: «Cosa ho stimato», un punto per alimento con la quantità e sotto le sue calorie e i suoi macro, e la riga
 > «Totale», che è la loro somma. La stima li chiede nella stessa chiamata, e il server li tiene solo se sommano al pasto
 > (calorie entro il 10%): allora il totale del pasto è la loro somma; altrimenti il pasto resta con il suo totale e senza
@@ -2834,6 +2834,12 @@ informativo senza vendor lock-in.
   > **[v4.766] (2026-12-11)** A seduta finita «Cosa hai fatto» è la scheda corta, spenti gli esercizi non fatti; la scheda di
   > palestra salvata si apre in lettura e si cambia con «Modifica», dove ogni esercizio ha «Braccio singolo» / «Gamba singola»
   > (`docs/DECISIONI.md`, 2026-12-11 (2)).
+  > **[v4.957] (2027-01-01)** **I fogli dell'alimentazione sono strumenti.** «Correggi il pasto» ha un anello con le calorie divise
+  > fra i macro, quanto del giorno ha preso ognuno, e gli alimenti a tessere (senza la riga «Totale»). «Imposta i miei obiettivi» ha
+  > − e + accanto ai numeri; un campo vuoto si calcola, e dice la cifra che vale. Lo storico ha il grafico «Deficit e surplus» a
+  > barre sopra e sotto la riga dell'obiettivo del giorno, **con oggi in vista ma fuori dalle medie**, e le medie dei macro accanto
+  > agli obiettivi di oggi. Sulla home «Dettagli alimentazione» mostra due pasti e le tessere «Storico» e «Obiettivi». Sostituisce
+  > la curva e «oggi compreso» di [v4.669] (`docs/DECISIONI.md`, 2027-01-01 (11)).
   > **[v4.669] (2026-12-01)** **In cima allo storico («Storico alimentazione», era «Il tuo storico») il grafico «Deficit e
   > surplus»**: le calorie effettive di ogni giorno con dei pasti, oggi compreso, contro l'obiettivo di quel giorno, con la
   > linea dell'obiettivo a gradini, il campo arancione sopra e azzurro sotto, la media al giorno e i giorni in deficit; le

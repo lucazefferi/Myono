@@ -92,7 +92,7 @@ class TheTargetsAreSetUnderTheBarsTest {
         for (String page : List.of(new HomePages().render(Map.of()),
                 BodyPages.render("diet/index", new BodyPages.Diet().get(Map.of()).model()))) {
             String sheet = TemplatePages.element(page, "<dialog class=\"checkin-dialog\" id=\"obiettivi\"");
-            String form = TemplatePages.element(sheet, "<form class=\"checkin-form macro-edit-form\"");
+            String form = TemplatePages.element(sheet, "<form class=\"checkin-form cockpit\"");
             assertThat(form).contains("Obiettivo di peso").contains("Si imposta negli obiettivi");
             String row = TemplatePages.whole(form, form.lastIndexOf("<a ", form.indexOf("Obiettivo di peso")));
             assertThat(row).as("un collegamento alla carta del peso, che non invia il modulo")
