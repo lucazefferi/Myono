@@ -743,6 +743,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2027-01-01 (12) — Una gamba più debole si allena una gamba alla volta
 - 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
 - 2027-01-01 (3) — Nei piani per migliorare il volume cresce di al più un decimo al mese, sui chilometri veri
 - 2027-01-01 (4) — «Nuovo piano» chiede lo sport principale e le sedute, non i giorni, una schermata alla volta
@@ -67526,6 +67527,31 @@ trovato la corsa di sabato, poi di mercoledì, poi di domenica.
 - **Resta fuori, di proposito:** le schede con il giorno scelto dall'atleta e i giorni scritti a parole, che restano dove sono.
 
 `TheWeekKeepsItsRulesTest`, `TheCoachsDaysAreFollowedTest`.
+
+## 2027-01-01 (12) — Una gamba più debole si allena una gamba alla volta
+
+Davide, su un piano nuovo: *«io ho scritto che devo recuperare forza su gamba destra e mi ha messo tutti esercizi non monopodalici.
+Deve inserire le varianti anche nelle schede»*. Tre cause, una dietro l'altra: chi legge le parole sul piano passava a chi scrive le
+schede solo «un esercizio, un muscolo, la divisione», e una gamba debole poteva restare fuori; nessuna regola del coach ne parlava,
+anche se il catalogo segna gli esercizi a un lato alla volta; e nessun controllo se ne accorgeva.
+
+- **Il coach ha la regola 7j e il campo `oneSide`**: le parti con un lato più debole, o che l'atleta vuole allenare un lato alla volta.
+- **Il server la fa rispettare** (`GymCardCheck.bothSidesTogether`): in una scheda resta al più un esercizio a due gambe, il primo o
+  quello che l'atleta ha chiesto, e solo accanto a uno a una gamba. Gli altri si richiedono al coach, e quello che resta lo cambia il
+  server con la variante più vicina (`oneSided`): pressa → pressa a una gamba, leg extension → leg extension a una gamba. Dove non
+  c'è una variante per quel muscolo l'esercizio resta. Uno a due gambe resta perché il carico pesante serve a tutte e due; **la misura
+  l'ha scelta Claude, e la può cambiare Davide**.
+- **Non dipende solo dal modello**: `WeakerSide` legge da sé, in italiano e in inglese, una gamba nominata vicino a forza, debole,
+  rinforzare. Un dolore da solo non basta: a quello pensano le regole sul dolore.
+- **Chi rilegge il piano non torna indietro**: `PlanReviewer` non cambia più un esercizio a un lato con uno a due.
+- **Il catalogo sbagliava due esercizi**: leg extension e leg curl sdraiato a una gamba erano «a corpo libero», e potevano finire in
+  una scheda da fare a casa. Sono macchine da palestra, come le loro versioni a due gambe.
+- **«Gambe una volta sola: corri già» non si dice più quando un'altra scheda ha un richiamo per le gambe**: nella stessa cattura c'erano
+  «Gambe» il lunedì e «Trazione e richiamo gambe» il mercoledì. «Perché questo piano» dice il giorno e il richiamo.
+- **Non fatto**: la lettura di Java vale solo per le gambe; un braccio o una spalla più debole li legge il modello. I piani già
+  scritti non cambiano.
+
+Le prove: `AWeakerLegIsTrainedAloneTest`, `TheCardsOfAWeekLiveTogetherTest`, `ThePlanSaysWhyItIsSoTest`.
 
 ## 2027-01-01 (11) — I fogli dell'alimentazione sono un cockpit: strumenti al posto di elenchi, e lo storico a barre
 

@@ -13358,14 +13358,14 @@
     "corpo libero"
    ],
    "pattern": "KNEE_ISOLATION",
-   "equipment": "BODY_ONLY",
+   "equipment": "MACHINE",
    "level": "INTERMEDIATE",
    "role": "ACCESSORY",
    "technique": 2,
    "unilateral": true,
    "load": "LIGHT_LEGS",
    "limb": "LEGS",
-   "minPlace": "BODYWEIGHT",
+   "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
     "QUADRICEPS"
@@ -13392,14 +13392,14 @@
     "corpo libero"
    ],
    "pattern": "KNEE_ISOLATION",
-   "equipment": "BODY_ONLY",
+   "equipment": "MACHINE",
    "level": "INTERMEDIATE",
    "role": "ACCESSORY",
    "technique": 2,
    "unilateral": true,
    "load": "LIGHT_LEGS",
    "limb": "LEGS",
-   "minPlace": "BODYWEIGHT",
+   "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
     "HAMSTRINGS"

@@ -322,6 +322,7 @@ public class GymDesigner {
                 reading = check.withNamed(reading, named, allowed);
             }
             reading = reading.in(rules);
+            reading = WeakerSide.ofTheLegs(brief.words()) ? reading.withOneLeg() : reading;
         }
         // Meno schede di quelle chieste non sono una proposta: quattro sedute con tre schede lasciano un giorno vuoto.
         if (reading == null || reading.sheets().size() != brief.cards()) {
@@ -377,7 +378,8 @@ public class GymDesigner {
             }
             reading = check.withEveryAsked(reading, allowed);
         }
-        reading = check.opened(check.balanced(check.withoutTheLast(check.withoutRepeats(reading, allowed), allowed, brief.before()), allowed), allowed);
+        reading = check.opened(check.oneSided(check.balanced(check.withoutTheLast(check.withoutRepeats(reading, allowed), allowed, brief.before()),
+                allowed), allowed), allowed);
         List<GymCard> cards = check.finish(reading, allowed, brief, written);
         if (cards.isEmpty()) {
             return GymDraft.problem("plan.write.error.notUsable");
@@ -564,12 +566,12 @@ public class GymDesigner {
 
     /** What the first step reads in the athlete's words, for the whole week: the calls after it leave it out. */
     private static final List<String> READ_FROM_THE_WORDS =
-            List.of("unwanted", "wanted", "zones", "asked", "opens", "closed", "times");
+            List.of("unwanted", "wanted", "zones", "asked", "opens", "closed", "times", "oneSide");
 
     /** The same fields in the shape of the answer, empty: one text for the three answers that carry them. */
     private static final String READ_FROM_THE_WORDS_JSON = """
             "unwanted":[],"wanted":[],"zones":[],"asked":{"sets":[],"everySets":null,"restMin":null,"restMax":null},
-             "opens":[],"closed":[],"times":[]}""";
+             "opens":[],"closed":[],"times":[],"oneSide":[]}""";
 
     // ---------- le schede in parallelo ----------
 
@@ -682,7 +684,7 @@ public class GymDesigner {
                 + " each other, so decide here everything that concerns the whole week: the split, each card's name and day"
                 + " (rules 2 and 3), in \"trains\" what it trains and how, in one sentence, and in \"exercises\" the catalogue"
                 + " ids of ITS exercises, in the order they are done, as many as the rules say for this athlete and this time."
-                + " Choose them looking at the week as a whole: what the athlete asked first (rules 7 to 7i); every muscle group"
+                + " Choose them looking at the week as a whole: what the athlete asked first (rules 7 to 7j); every muscle group"
                 + " trained; pulling at least as much as pushing; no exercise in two cards (rule 7h);"
                 + " the legs in one card at least, and in at most two when they also run or ride - running does not take the place"
                 + " of leg work: a week with no squat, no hinge and no card for the legs is wrong, unless the athlete said so or a"
@@ -1050,7 +1052,7 @@ public class GymDesigner {
             {"cards":[{"name":"Spinta","day":"MONDAY","why":"...","exercises":[
                {"id":"Barbell_Bench_Press_-_Medium_Grip","sets":4,"reps":"6-10","rest":150,"rir":2,"note":"..."}]}],
              "unwanted":[],"wanted":[],"zones":[],"asked":{"sets":[],"everySets":null,"restMin":null,"restMax":null},
-             "opens":[],"closed":[],"times":[]}
+             "opens":[],"closed":[],"times":[],"oneSide":[]}
 
             1. CARDS. Exactly as many as the athlete asked, in the order they are trained in the week.
             2. "name": short, what the card trains - "Spinta", "Gambe e core", "Total body A". Never "Giorno 1".
@@ -1126,11 +1128,18 @@ public class GymDesigner {
             7i. "COMPLETE" ("schede complete", "tutti i distretti muscolari") is every muscle group of the week, biceps,
                triceps, side of the shoulders and core included, also for who trains another sport - and the parts in "closed"
                only with the exercises they named.
+            7j. "oneSide": the parts with ONE SIDE WEAKER than the other, or that they want trained one side at a time, with the
+               words of "zones" ("devo recuperare forza sulla gamba destra", "la sinistra è più debole", "esercizi monopodalici"
+               are ["LEGS","GLUTES"]). Not for a pain with nothing said of strength. For those parts choose exercises flagged
+               "1side" - a single-leg press, a split squat, a step up, a single-leg deadlift, a single-leg extension or curl:
+               with both together the strong side does the work. A card keeps at most ONE exercise for both sides of that part,
+               and only beside a "1side" one. In the "note": start with the weaker side, and do no more repetitions with the
+               other. The server checks it.
             8. NEVER A WEIGHT anywhere. You do not know what this person lifts today; they choose the load.
             9. Names, notes and "why" in the athlete's language. Ids stay as they are.
             10. Before answering, check: every id is in the catalogue; every exercise in "wanted" is in a card; with
                 "zones", every exercise trains one of them; the numbers in "asked" are in the cards; every card starts as
-                "opens" says, and nothing else trains a part in "closed"; no exercise is in two cards, but one they asked for
+                "opens" says, and nothing else trains a part in "closed"; the parts in "oneSide" are trained one side at a time; no exercise is in two cards, but one they asked for
                 more than once; the legs are in one card at least, and in at most two when they also run or ride, unless they said how
                 many or said no; no card
                 contradicts what the athlete asked; the fundamentals are there unless the athlete listed the exercises

@@ -152,7 +152,7 @@ tiene il piano com'è. Le parole diventano due elenchi chiusi. **Le regole della
 mai in un giorno, mai due sedute uguali di fila, si parte dalla prossima settimana. **Cosa cambia del piano** (`PlanChange`, dal 28/12):
 giorni in più (`on`), quante sedute in tutto (`total`) o di una disciplina (`times`), minuti di palestra (`minutes`), settimane
 (`weeks`), quanti chilometri corre già a settimana (`km`, da 3 a 150), dove ci si allena (`place`), e se c'è una richiesta sugli esercizi
-(`gym`), che va a chi scrive le schede. **`cards` (29/12) è che cosa ha un giorno in palestra**: chi legge riceve i nomi delle schede
+(`gym`), che va a chi scrive le schede; una gamba più debole lo è sempre, anche quando il modello non lo dice (`WeakerSide`, 01/01). **`cards` (29/12) è che cosa ha un giorno in palestra**: chi legge riceve i nomi delle schede
 dell'atleta (al più 30), e un nome che è uno di quelli dà la sua scheda a quel giorno; tutto il resto, al più 120 caratteri, è il tema
 della scheda che scrive Myono, e arriva a `GymDesigner` come «CARD 1 is Monday's, and trains». Un giorno «no» non ne ha. Un giorno, una disciplina o un numero fuori elenco si buttano. **`left` dice che ha chiesto anche
 altro**, che nessuna di quelle chiavi sa dire, e la pagina lo scrive: una parola non si perde in silenzio. **Lo accende anche il server**,
@@ -1543,6 +1543,7 @@ seconda la proposta si ferma con la frase di sempre. Il modello dice anche cosa 
 | `opens` | con cosa si apre ogni scheda («all'inizio l'addome») | porta in testa l'esercizio che c'è, o ne mette uno di tecnica facile |
 | `closed` | la zona che ha solo gli esercizi nominati («per le gambe stacchi e leg curl») | fa cambiare ogni altro esercizio di quella zona; senza nessun esercizio chiesto per la zona non vale |
 | `times` | quante volte a settimana un esercizio, o le gambe | l'esercizio è in tante schede; le gambe in non di più |
+| `oneSide` | le parti con un lato più debole («devo recuperare forza sulla gamba destra»), dal 01/01 | al più un esercizio a due lati per scheda, accanto a uno a un lato; gli altri li fa cambiare, e poi li cambia lui (`BOTH_SIDES_TOGETHER`, `oneSided`). Le gambe le legge anche da sé (`WeakerSide`) |
 
 Da solo tiene altre due regole: **le gambe in al più due schede** per chi fa anche corsa, trail, bici, Hyrox o OCR
 (`GymCardCheck.MOST_LEG_CARDS`; restano dove il lavoro è di più, e gli esercizi di gambe che l'atleta ha chiesto non si toccano), e

@@ -59,9 +59,9 @@
                         workouts a week there is no room for: Gym.</th:block>
                     <th:block th:if="${leftOut.isEmpty() and fewerThanAsked}"
                               th:text="#{plan.week.fewer}">You asked for more: this is what your days and the rest leave room for.</th:block>
-                    <th:block th:if="${leftOut.isEmpty() and !fewerThanAsked and planPage.legDays() == 1}"
+                    <th:block th:if="${leftOut.isEmpty() and !fewerThanAsked and planPage.legsOnce()}"
                               th:text="#{plan.page.legsOnce}">Legs only once: you already run.</th:block>
-                    <th:block th:if="${leftOut.isEmpty() and !fewerThanAsked and planPage.legDays() != 1}"
+                    <th:block th:if="${leftOut.isEmpty() and !fewerThanAsked and !planPage.legsOnce()}"
                               th:text="#{plan.page.times(${#lists.size(proposal.week().sessions())})}">5 sessions a week.</th:block></span>
                 <span th:replace="~{fragments/icons :: icon('chev-right')}"></span>
             </button>
@@ -204,7 +204,7 @@
                         <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}"><span
                                 th:replace="~{fragments/icons :: icon('remove')}"></span></button></header>
                     <div class="record-sheet-body"><div
-                            th:replace="~{fragments/gym-cards :: carousel(${planPage.cards()}, false, ${planPage.legDays() == 1})}"></div>
+                            th:replace="~{fragments/gym-cards :: carousel(${planPage.cards()}, false, ${planPage.legsOnce()})}"></div>
                         <button class="btn btn-primary btn-block" type="button" data-sheet-close th:text="#{records.edit.close}">Close</button></div>
                 </div>
             </dialog>

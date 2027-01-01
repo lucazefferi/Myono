@@ -328,6 +328,20 @@ class TheCardsOfAWeekLiveTogetherTest {
     }
 
     @Test
+    @DisplayName("01/01, «devo recuperare forza su gamba destra»: the legs one at a time, also when the model did not read it")
+    void aWeakerLegIsTrainedAlone() {
+        List<List<String>> plan = List.of(List.of("Barbell_Squat", "Leg_Press", "Lying_Leg_Curls", "Plank"), List.of(BENCH, INCLINE, RAISE),
+                List.of(ROW, PULLDOWN, CURL), List.of("Dumbbell_Shoulder_Press", "Dumbbell_Flyes", "Crunches"));
+        answering(planOf(plan), writtenAs(plan));
+
+        List<CatalogExercise> legs = cardsOf(designer.design(ATHLETE, four("devo recuperare forza su gamba destra"), List.of(), List.of())).get(0);
+
+        assertThat(legs).extracting(CatalogExercise::id).contains("single-leg-press", "single-leg-lying-leg-curl");
+        assertThat(legs.stream().filter(one -> trains(one, Zone.LEGS, Zone.GLUTES) && !one.unilateral())).as("one for both legs").hasSize(1);
+        assertThat(asked).as("the coach is asked to change them first").anyMatch(one -> one.contains("the athlete has one side to bring back"));
+    }
+
+    @Test
     @DisplayName("Who asked for a week without legs, or trains them in a card of theirs, gets what they asked")
     void noLegsWhenTheySaySo() {
         for (GymBrief brief : List.of(four("niente gambe, ci pensa la corsa"), four("no legs please"))) {

@@ -196,6 +196,9 @@ public class GymCardCheck {
         /** Fewer exercises for the upper body than for the legs (28/12, testers who run: «pochissimo upper»). */
         TOO_LITTLE_UPPER("the week has fewer exercises for the upper body than for the legs - use one for the part of the upper"
                 + " body the week trains least: back, chest, shoulders or arms"),
+        /** Both sides together where one has to catch up (01/01, Davide: «mi ha messo tutti esercizi non monopodalici»). */
+        BOTH_SIDES_TOGETHER("the athlete has one side to bring back and this works both together - use one flagged \"1side\" for the"
+                + " same muscles (rule 7j)"),
         /** The same exercise in two cards (23/12): it is asked to change, and never costs the card an exercise. */
         IN_ANOTHER_CARD("another card of this week has it - use a different exercise for the same job, one that no card has");
 
@@ -207,7 +210,7 @@ public class GymCardCheck {
 
         /** Whether the exercise can still be used as it is: it is better changed, and it stays when nothing takes its place. */
         boolean mayStay() {
-            return this == IN_ANOTHER_CARD || balance();
+            return this == IN_ANOTHER_CARD || this == BOTH_SIDES_TOGETHER || balance();
         }
 
         /** Whether it is about the week as a whole, and not about the exercise ({@link #balanced}). */
@@ -315,22 +318,35 @@ public class GymCardCheck {
      * @param opens  the parts of the body every card starts with
      * @param closed the parts they said the exercises of: nothing else trains them
      * @param times  in how many cards of the week an exercise goes, by id; and the legs, by the name of their part
+     * @param oneSide the parts with one side weaker than the other, trained one side at a time (01/01)
      */
-    public record WeekAsked(Set<Zone> opens, Set<Zone> closed, Map<String, Integer> times) {
+    public record WeekAsked(Set<Zone> opens, Set<Zone> closed, Map<String, Integer> times, Set<Zone> oneSide) {
 
         /** Nothing said about the week. */
-        public static final WeekAsked NOTHING = new WeekAsked(Set.of(), Set.of(), Map.of());
+        public static final WeekAsked NOTHING = new WeekAsked(Set.of(), Set.of(), Map.of(), Set.of());
 
         /** «Gambe» is the legs and the glutes, however the coach wrote it. */
         public WeekAsked {
             opens = Set.copyOf(opens);
+            closed = withTheGlutes(closed);
+            times = Map.copyOf(times);
+            oneSide = withTheGlutes(oneSide);
+        }
+
+        private static Set<Zone> withTheGlutes(Set<Zone> said) {
             Set<Zone> parts = EnumSet.noneOf(Zone.class);
-            parts.addAll(closed);
+            parts.addAll(said);
             if (parts.contains(Zone.LEGS)) {
                 parts.add(Zone.GLUTES);
             }
-            closed = Set.copyOf(parts);
-            times = Map.copyOf(times);
+            return Set.copyOf(parts);
+        }
+
+        /** The same, with one leg weaker than the other. */
+        WeekAsked withOneLeg() {
+            Set<Zone> parts = EnumSet.of(Zone.LEGS);
+            parts.addAll(oneSide);
+            return new WeekAsked(opens, closed, times, parts);
         }
 
         /** In how many cards they want the legs; null when they did not say it. */
@@ -434,6 +450,11 @@ public class GymCardCheck {
         /** The same, in the week Java knows. */
         Reading in(WeekRules known) {
             return new Reading(sheets, unwanted, wanted, zones, asked, only, week, known);
+        }
+
+        /** The same, for an athlete with one leg weaker than the other ({@link WeakerSide}). */
+        Reading withOneLeg() {
+            return new Reading(sheets, unwanted, wanted, zones, asked, only, week.withOneLeg(), rules);
         }
 
         /** La stessa, con un esercizio cambiato. */
@@ -552,7 +573,7 @@ public class GymCardCheck {
                 times.put(LEG_ZONES.stream().map(Zone::name).filter(id::equalsIgnoreCase).findFirst().orElse(id), cards);
             }
         }
-        return new WeekAsked(zones(root.path("opens")), zones(root.path("closed")), times);
+        return new WeekAsked(zones(root.path("opens")), zones(root.path("closed")), times, zones(root.path("oneSide")));
     }
 
     /** Un esercizio della risposta; lo stesso formato per la scheda e per una sostituzione. */
@@ -631,9 +652,92 @@ public class GymCardCheck {
         }
         if (!trainsAny(closed, LEG_ZONES)) {
             faults.addAll(outOfBalance(reading, known, faults, legCards));
-            faults.sort(Comparator.comparingInt(Fault::card).thenComparingInt(Fault::position));
         }
+        faults.addAll(bothSidesTogether(reading, known, faults));
+        faults.sort(Comparator.comparingInt(Fault::card).thenComparingInt(Fault::position));
         return faults;
+    }
+
+    /**
+     * The exercises for two sides where one has to catch up (01/01): with both legs on the press the strong one does the work. A card
+     * keeps one of them, its first or the one the athlete asked for, only beside a one-sided exercise for the same part. What has no
+     * one-sided exercise for its muscle does not count.
+     */
+    private static List<Fault> bothSidesTogether(Reading reading, Map<String, CatalogExercise> known, List<Fault> faults) {
+        Set<Zone> parts = reading.week().oneSide();
+        if (parts.isEmpty() || !reading.only().isEmpty()) {
+            return List.of();
+        }
+        Set<Map.Entry<Integer, Integer>> atFault = faults.stream().map(fault -> Map.entry(fault.card(), fault.position()))
+                .collect(java.util.stream.Collectors.toSet());
+        List<Fault> found = new ArrayList<>();
+        for (int card = 0; card < reading.sheets().size(); card++) {
+            List<Place> both = new ArrayList<>();
+            int oneSided = 0;
+            List<Line> lines = reading.sheets().get(card).lines();
+            for (int position = 0; position < lines.size(); position++) {
+                CatalogExercise exercise = known.get(lines.get(position).id());
+                if (exercise == null || atFault.contains(Map.entry(card, position)) || !trains(exercise, parts)) {
+                    continue;
+                }
+                if (exercise.unilateral()) {
+                    oneSided++;
+                } else if (known.values().stream().anyMatch(one -> oneSideOf(one, exercise))) {
+                    both.add(new Place(card, position, exercise));
+                }
+            }
+            List<Place> change = both.stream().filter(place -> !reading.wanted().contains(place.exercise().id())).toList();
+            boolean mayKeepOne = change.size() == both.size() && oneSided + both.size() > 1;
+            change.stream().skip(mayKeepOne ? 1 : 0).forEach(place -> found.add(place.fault(Reason.BOTH_SIDES_TOGETHER)));
+        }
+        return found;
+    }
+
+    /** Whether the first does, one side at a time, the work of the second: strength on the same main muscle. */
+    private static boolean oneSideOf(CatalogExercise one, CatalogExercise both) {
+        return one.unilateral() && one.dose() == Dose.REPS && one.technique() <= 2 && isStrength(one) && isStrength(both)
+                && !both.primaryMuscles().isEmpty() && one.primaryMuscles().contains(both.primaryMuscles().get(0));
+    }
+
+    private static boolean isStrength(CatalogExercise exercise) {
+        return LEG_WORK.contains(exercise.pattern()) || UPPER_PARTS.stream().anyMatch(part -> part.contains(exercise.pattern()));
+    }
+
+    /**
+     * The cards with one side at a time where the athlete needs it, after the coach was asked to do it ({@link #bothSidesTogether}):
+     * the closest exercise no card has, the single-leg press for the leg press. With nothing close the exercise stays.
+     */
+    public Reading oneSided(Reading reading, GymCatalogue.Allowed allowed) {
+        Reading now = reading;
+        for (Fault fault : faults(reading, allowed)) {
+            if (fault.reason() == Reason.BOTH_SIDES_TOGETHER) {
+                now = oneSideInItsPlace(now, fault, allowed);
+            }
+        }
+        return now;
+    }
+
+    private Reading oneSideInItsPlace(Reading now, Fault fault, GymCatalogue.Allowed allowed) {
+        CatalogExercise both = allowed.byId().get(fault.id());
+        Line line = now.sheets().get(fault.card()).lines().get(fault.position());
+        return allowed.exercises().stream()
+                .filter(one -> oneSideOf(one, both) && !now.has(one.id()))
+                .sorted(Comparator.comparing((CatalogExercise one) -> one.pattern() != both.pattern())
+                        .thenComparing(one -> one.equipment() != both.equipment())
+                        .thenComparing(one -> !one.nameEn().toLowerCase(Locale.ROOT).contains(both.nameEn().toLowerCase(Locale.ROOT)))
+                        .thenComparing(one -> !GYM_TOOLS.contains(one.equipment().tool()))
+                        .thenComparing(CatalogExercise::technique))
+                .map(one -> {
+                    Line numbers = one.role() == both.role() && one.dose() == both.dose() ? line : byTheServer(one);
+                    return now.with(fault.card(), fault.position(), new Line(one.id(), line.sets(), numbers.amount(), numbers.upTo(),
+                            numbers.rest(), null, line.effort()));
+                })
+                .filter(next -> stays(next, allowed, fault.card(), fault.position()))
+                .findFirst().map(next -> {
+                    log.info("Gym card: one side at a time by the server: {} -> {}", fault.id(),
+                            next.sheets().get(fault.card()).lines().get(fault.position()).id());
+                    return next;
+                }).orElse(now);
     }
 
     /** An exercise in its place, for the balance of the week. */
@@ -1255,6 +1359,10 @@ public class GymCardCheck {
         }
         Line line = lines.get(position);
         CatalogExercise out = known.get(swap.out());
+        // One side at a time may be what the athlete needs (01/01): who reads the plan does not put both back.
+        if (out != null && out.unilateral() && !in.unilateral()) {
+            return null;
+        }
         boolean alike = out != null && out.role() == in.role() && out.dose() == in.dose();
         Line numbers = alike ? line : byTheServer(in);
         Line changed = new Line(in.id(), line.sets(), numbers.amount(), numbers.upTo(), numbers.rest(), null,
