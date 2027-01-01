@@ -52,7 +52,7 @@ giro=lambda Z,u:(lambda p:Z[int(p)%26]*(1-p%1)+Z[(int(p)+1)%26]*(p%1))((u%1)*26)
 def luci(f,t,u,x,te,sc,h):       # ginocchio, polpaccio, caviglia e tendine d'Achille del 180 si accendono uno dopo l'altro
     k=sc*G_.SG; fine=1-mo((t-w('b5',0)+.3)/.3)
     if t<w('b4',2)-.1 or fine<=0: return
-    a=[mo((t-q)/.22)*fine*h for q in (w('b4',2)+.05,w('b4',3),w('b4',3)+.35,w('b4',5))]      # ginocchio, caviglia, polpaccio, tendine
+    a=[mo((t-q)/.22)*fine*h for q in (w('b4',2),w('b4',5)+.15,w('b4',3),w('b4',5))]      # ginocchio, caviglia, polpaccio, tendine
     for du in (.5,0):
         kx,ky,cx,cy=giro(GAM2 if du else GAM,u); q=lambda X,Y:np.array((x+(X-G_.HX)*k,te+(Y-G_.SUO)*k)); g_,c_=q(kx,ky),q(cx,cy); d=c_-g_; L=np.hypot(*d); d=d/L; die=np.array((-d[1],d[0])); pe=.55 if du else 1.
         m=np.zeros((HH,WW),np.float32); el_=lambda p,l1,l2,al:al>0 and np.maximum(m,cv2.GaussianBlur(cv2.ellipse(np.zeros((HH,WW),np.float32),tuple(int(v*K) for v in p),(max(1,int(l1*K)),max(1,int(l2*K))),math.degrees(math.atan2(d[1],d[0])),0,360,1.,-1,cv2.LINE_AA),(0,0),2.2*K),out=m)*0 is None
@@ -92,7 +92,7 @@ def scena1(t,who,G,dy=0,righe=0.,male=0.):
         frecce(f,t,u,who,P,c)
     return f
 def mix(A,B,h): return {k:lp_(A[k],B[k],h) for k in A}
-CAP=dict(h1='STAI CORRENDO *MALE*@3',b2='SE LA CADENZA@3|È *TROPPO BASSA*@3|IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3',b4='*MENO CARICO*@2|E *ARTICOLAZIONI*@2|E *TENDINI*@2|*RINGRAZIANO*@1',b5='*DIMINUISCE* ANCHE@2|IL *RAPPORTO VERTICALE*@3|E LA CORSA@3|PUÒ DIVENTARE@2|*PIÙ EFFICIENTE*@2',x1='*MANDALO*@1|A CHI *SBAGLIA*@3|LA *CADENZA*@2')
+CAP=dict(h1='STAI CORRENDO *MALE*@3',b2='SE LA CADENZA@3|È *TROPPO BASSA*@3|IL PIEDE RESTA@3|*PIÙ TEMPO* A TERRA@4|E IL *GINOCCHIO*@3|SI *CARICA* DI PIÙ@4',b3='ALLA *STESSA VELOCITÀ*@3|*AUMENTA* LA CADENZA@3|PASSI *PIÙ CORTI*@3|CONTATTO *PIÙ BREVE*@3',b4='*MENO CARICO*@2|*GINOCCHIA*@1|*POLPACCI*@1|E *TENDINI*@2|*RINGRAZIANO*@1',b5='*DIMINUISCE* ANCHE@2|IL *RAPPORTO VERTICALE*@3|E LA CORSA@3|PUÒ DIVENTARE@2|*PIÙ EFFICIENTE*@2',x1='*MANDALO*@1|A CHI *SBAGLIA*@3|LA *CADENZA*@2')
 CA2=[]
 for k,s in CAP.items():
     i=0

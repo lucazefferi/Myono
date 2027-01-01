@@ -22,7 +22,7 @@ for n,(k,t,j,w) in enumerate(P):
         c=buco(P[n][3][6],.3)-a0; r=int(.01*SR); u,v=y[:c].copy(),y[c:].copy(); u[-r:]*=np.linspace(1,0,r); v[:r]*=np.linspace(0,1,r); y=np.r_[u,np.zeros(int(1.2*SR)),v]; w=[x if i<6 else x+1.2 for i,x in enumerate(w)]
     scrivi(k,t,y,w)
 # le due frasi nuove: finche' Davide non ordina il doppiaggio le legge una voce locale gratuita (Kokoro). Con DOPPIA=si le fa Giulio, e costa crediti
-L2=[('b4','Meno carico, e articolazioni e tendini ringraziano.'),('b5','Diminuisce anche il rapporto verticale, e la corsa può diventare più efficiente.')]
+L2=[('b4','Meno carico: ginocchia, polpacci e tendini ringraziano.'),('b5','Diminuisce anche il rapporto verticale, e la corsa può diventare più efficiente.')]
 if os.environ.get('DOPPIA')=='si':
     f,T,cr=di("[direct, confident, matter-of-fact, firm] "+' '.join(t for _,t in L2),'cadenza-articolazioni'); print('nuove, crediti',cr); z=audio(f); z*=rif/rm(z); e=inv(z); so=e.max()*.022; s=''.join(T['c']); j4,j5=[s.index(t) for _,t in L2]; w4,w5=parole(s,T,L2[0][1],j4),parole(s,T,L2[1][1],j5); c=buco(w5[0])
     for k,t,w,a,b in (('b4',L2[0][1],w4,0,c),('b5',L2[1][1],w5,c,len(z))): q=a+np.flatnonzero(e[a:b]>so); a0=max(a,q[0]-int(.03*SR)); scrivi(k,t,z[a0:min(b,q[-1]+int(.09*SR))],[v-a0/SR for v in w])
@@ -30,7 +30,7 @@ else:
     from kokoro_onnx import Kokoro; V_=Q+'../../voce/'; Kk=Kokoro(V_+'kokoro.onnx',V_+'voices.bin')
     for k,t in L2:
         ys=[]; w=[]; n=0
-        for p in t.replace(', ',',|').split('|'):       # le parole si stimano dalle lettere, un pezzo fra due virgole alla volta
+        for p in t.replace(', ',',|').replace(': ',':|').split('|'):       # le parole si stimano dalle lettere, un pezzo fra due virgole alla volta
             y,sr=Kk.create(p,voice='im_nicola',speed=1.05,lang='it'); y=np.interp(np.arange(int(len(y)*SR/sr))*sr/SR,np.arange(len(y)),y); e=inv(y); q=np.flatnonzero(e>e.max()*.03); y=y[max(0,q[0]-1400):q[-1]+3000]; l=[len(x)+1.5 for x in p.split()]; w+=[(n+len(y)*sum(l[:i])/sum(l))/SR for i in range(len(l))]; ys+=[y,np.zeros(int(.12*SR))]; n+=len(y)+int(.12*SR)
         y=np.concatenate(ys[:-1]); scrivi(k,t,y*rif/rm(y),w)
     print('voce provvisoria, 0 crediti')
