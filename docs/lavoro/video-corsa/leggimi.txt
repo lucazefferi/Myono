@@ -37,3 +37,4 @@ Maglietta giallo fluo e scarpe bianche; MAGLIA=ciano o MAGLIA=nera davanti a cad
 voce2.py: titolo, articolazioni, tendini e rapporto verticale sono in una lettura sola di Giulio, diretta e decisa. Regola di Davide: si doppia solo su suo ordine; una frase nuova si prova prima con la voce locale gratuita (esempio in voce2-v17.py). gambe.py, punti.py e testa.py misurano gamba e testa del runner (luci e frecce).
 copertina2.py: la copertina di questo reel, sfondo viola con le case come nel video (Davide) (cad/copertina2.py 2 uscita.jpg).
 prossimo-reel-appoggio.md: il reel in lista sulla meccanica dell'appoggio, testo di Davide, non ancora in lavorazione.
+hyrox/: il reel Hyrox «Parti troppo forte», scheda e tavola delle scene, in attesa del via di Davide.
