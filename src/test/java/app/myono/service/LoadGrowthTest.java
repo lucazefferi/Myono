@@ -17,22 +17,24 @@ import app.myono.model.SportType;
 class LoadGrowthTest {
 
     @Test
-    @DisplayName("tre settimane salgono del 7%, la quarta scarica al 65%, poi si riparte dalla seconda del blocco prima")
+    @DisplayName("al più +10% al mese, diviso fra le settimane; la quarta scarica al 65%, poi si riparte dal picco")
     void threeUpOneDown() {
-        double[] weeks = IntStream.rangeClosed(1, 12).mapToDouble(n -> LoadGrowth.factor(n, SportType.RUNNING))
+        double[] weeks = IntStream.rangeClosed(1, 12).mapToDouble(n -> LoadGrowth.factor(n))
                 .toArray();
-        assertThat(weeks).containsExactly(1.0, 1.07, 1.14, 0.74, 1.07, 1.14, 1.21, 0.79, 1.14, 1.21, 1.25, 0.81);
+        assertThat(weeks).containsExactly(1.0, 1.05, 1.1, 0.72, 1.14, 1.17, 1.21, 0.79, 1.25, 1.29, 1.33, 0.86);
         assertThat(IntStream.rangeClosed(1, 12).filter(LoadGrowth::isDeload).toArray()).containsExactly(4, 8, 12);
     }
 
     @Test
-    @DisplayName("mai oltre +25% sulla prima settimana, +30% in vasca")
+    @DisplayName("mai oltre tre mesi di crescita, e ogni picco è al più il 10% sopra quello di un mese prima")
     void neverPastTheCap() {
         for (int n = 1; n <= 52; n++) {
-            assertThat(LoadGrowth.factor(n, SportType.RUNNING)).isLessThanOrEqualTo(PlanWriter.IMPROVE_CAP);
-            assertThat(LoadGrowth.factor(n, SportType.SWIMMING)).isLessThanOrEqualTo(PlanWriter.IMPROVE_CAP_SWIM);
+            assertThat(LoadGrowth.factor(n)).isLessThanOrEqualTo(PlanWriter.IMPROVE_CAP);
         }
-        assertThat(LoadGrowth.factor(15, SportType.SWIMMING)).isEqualTo(PlanWriter.IMPROVE_CAP_SWIM);
+        for (int n = 7; n <= 52; n += LoadGrowth.BLOCK_WEEKS) {
+            assertThat(LoadGrowth.factor(n)).as("settimana " + n).isLessThanOrEqualTo(LoadGrowth.factor(n - 4) * 1.1 + 0.005);
+        }
+        assertThat(LoadGrowth.factor(15)).isEqualTo(PlanWriter.IMPROVE_CAP);
     }
 
     @Test

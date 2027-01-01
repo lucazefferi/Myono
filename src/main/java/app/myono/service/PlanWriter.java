@@ -48,17 +48,19 @@ public final class PlanWriter {
     }
 
     // ---------------------------------------------------------------- i numeri delle regole
-    // I quattro della crescita e dello scarico (IMPROVE_STEP, IMPROVE_CAP, IMPROVE_CAP_SWIM, DELOAD) li legge anche
-    // LoadGrowth, per i piani fatti di schede (DA-FARE §37 L3): chi li cambia li cambia per tutti e due.
+    // The numbers of the climb and of the deload: LoadGrowth reads them too, for the plans made of cards.
 
-    /** Quanto sale una settimana di carico sulla precedente, nei piani per migliorare: dentro il 5-10%. */
-    static final double IMPROVE_STEP = 0.07;
+    /**
+     * How much an improving plan climbs in a month, peak to peak (01/01, Davide: «il volume deve crescere del massimo 10% al
+     * mese, suddiviso in settimane»). It was 7% a week: 14% in the first month.
+     */
+    static final double IMPROVE_MONTH = 0.10;
 
-    /** Il tetto del volume rispetto alla settimana di partenza, nei piani per migliorare. */
-    static final double IMPROVE_CAP = 1.25;
+    /** The weeks that month is counted on: three of load and a deload. */
+    static final int MONTH_WEEKS = 4;
 
-    /** Il nuoto regge di piu': l'acqua non da' i colpi della corsa. */
-    static final double IMPROVE_CAP_SWIM = 1.30;
+    /** The ceiling on the first week: three months of climb, the length of a plan. A longer one holds there. */
+    static final double IMPROVE_CAP = 1.33;
 
     /** Lo scarico toglie un terzo del volume e tiene l'intensita'. */
     static final double DELOAD = 0.65;
@@ -372,6 +374,13 @@ public final class PlanWriter {
             this(day, sport, kind, workout, km, minutes, args, null, null);
         }
 
+        /** The same easy run, longer or shorter: its kilometres are the first thing its sentence says. */
+        Session withKm(BigDecimal other) {
+            List<Object> said = new ArrayList<>(args);
+            said.set(0, other);
+            return new Session(day, sport, kind, workout, other, minutes, said, load, scheduleId);
+        }
+
         /** La stessa seduta in un altro giorno. */
         Session on(LocalDate other) {
             return new Session(other, sport, kind, workout, km, minutes, args, load, scheduleId);
@@ -679,23 +688,26 @@ public final class PlanWriter {
         return easier;
     }
 
-    /** Quante sedute dure: una fino a tre sedute a settimana, due da quattro in su. */
+    /** The kilometres a week that carry two hard runs (01/01): at 16 km in four runs they were two thirds of the week. */
+    private static final double TWO_HARD_KM = 25;
+
+    /** Quante sedute dure: una fino a tre sedute a settimana, due da quattro in su; nella corsa, dai {@link #TWO_HARD_KM}. */
     private static int qualityFor(Spec spec) {
-        return spec.sessionsPerWeek() <= 3 ? 1 : 2;
+        return spec.sessionsPerWeek() <= 3 || spec.purpose() == PlanPurpose.IMPROVE_SPORT && runs(spec.discipline())
+                && spec.weeklyKm().doubleValue() < TWO_HARD_KM ? 1 : 2;
     }
 
     /**
      * Migliorare: blocchi di tre settimane di carico e una di scarico (due e una per chi comincia o si
      * allena poco), contati dalla fine come le gare, cosi' l'ultima settimana e' scarico e test; il pezzo di
-     * blocco che avanza in testa e' un avvio al volume di partenza. Il carico sale del 7% a settimana fino al
-     * tetto; dopo uno scarico si riparte dalla seconda settimana del blocco prima. Un test la prima settimana, sempre
+     * blocco che avanza in testa e' un avvio al volume di partenza. Il carico sale di al più il 10% al
+     * mese ({@link #improveFactor}); dopo uno scarico si riparte dall'ultimo picco. Un test la prima settimana, sempre
      * (Luca, 03/11: «il test deve stare sempre anche a inizio piano»), e da tre settimane in su uno l'ultima e in mezzo uno
      * nella settimana di scarico ogni {@link #TEST_EVERY_WEEKS} settimane almeno: quello di fine piano non calibra niente,
      * e allo scarico si arriva riposati (Luca, 03/11, `docs/lavoro/SCHEDE-A-BLOCCHI.md`).
      */
     private static List<Frame> improveFrames(Spec spec, int total, LocalDate firstMonday) {
         int cycle = spec.novice() || spec.sessionsPerWeek() < 3 ? 3 : 4;
-        double cap = spec.discipline() == SportType.SWIMMING ? IMPROVE_CAP_SWIM : IMPROVE_CAP;
         int quality = qualityFor(spec);
         boolean tests = total >= 3;
         // Contati dalla fine, i blocchi lasciano in testa un pezzo di blocco quando le settimane non sono un
@@ -703,7 +715,7 @@ public final class PlanWriter {
         // partenza, senza scarico e senza salire: si sale dal primo blocco intero.
         int intro = (total - 1) % cycle + 1 < cycle ? (total - 1) % cycle + 1 : 0;
         List<Frame> frames = new ArrayList<>(total);
-        int step = 0;
+        int climbed = 0;
         double lastLoad = 1.0;
         int lastTest = 1;
         for (int n = 1; n <= total; n++) {
@@ -722,16 +734,32 @@ public final class PlanWriter {
                 }
                 frames.add(new Frame(n, total, monday, round(lastLoad * DELOAD), load, quality, false, 0,
                         false, 0));
-                step = Math.max(0, step - (cycle - 2));
                 continue;
             }
-            double factor = round(Math.min(cap, 1 + IMPROVE_STEP * step));
+            double factor = improveFactor(climbed, cycle);
             Load load = n == 1 ? Load.START_TEST : n == total && tests ? Load.DELOAD_TEST : Load.LOAD;
             frames.add(new Frame(n, total, monday, factor, load, quality, false, levelOf(factor), false, 0));
             lastLoad = factor;
-            step++;
+            climbed++;
         }
         return frames;
+    }
+
+    /**
+     * The load of an improving plan's loading week on the first one: in blocks of four 1, 1.05, 1.10, then 1.14, 1.17, 1.21,
+     * then 1.25, 1.29, 1.33. After a deload the climb goes on from the last peak, a third of the month at a time; a shorter
+     * block climbs its share of the month.
+     *
+     * @param loads the loading weeks before it, deloads and the opening weeks left out
+     * @param cycle the weeks of a block, its deload included
+     */
+    static double improveFactor(int loads, int cycle) {
+        int inBlock = cycle - 1;
+        double rise = IMPROVE_MONTH * cycle / MONTH_WEEKS;
+        int block = loads / inBlock;
+        int week = loads % inBlock;
+        double climbed = block == 0 ? (double) week / (inBlock - 1) : (double) (week + 1) / inBlock;
+        return round(Math.min(IMPROVE_CAP, Math.pow(1 + rise, block) * (1 + rise * climbed)));
     }
 
     /**
@@ -1047,7 +1075,46 @@ public final class PlanWriter {
             LocalDate day = frame.monday().plusDays(days.get(i).getValue() - 1);
             sessions.add(session(spec, frame, kept.get(i), day));
         }
-        return new Week(frame.number(), frame.total(), frame.load(), List.copyOf(sessions));
+        return new Week(frame.number(), frame.total(), frame.load(), inTheVolume(spec, frame, sessions));
+    }
+
+    /** The runs that give or take the kilometres of a week: the long and the hard ones keep what they are for. */
+    private static final Set<Workout> EASY_KM = EnumSet.of(Workout.RUN_EASY, Workout.RUN_STRIDES, Workout.RUN_RECOVERY);
+
+    /** The shortest easy run, in kilometres, and the longest one as a share of the week's long run. */
+    private static final double LEAST_EASY_KM = 3;
+    private static final double MOST_EASY_OF_LONG = 0.85;
+
+    /**
+     * The week of an improving running plan holds its kilometres (01/01): the easy runs give back what the warm-ups and the
+     * reps of the hard ones add. At 16 km a week the third week was written for 21, and the ten per cent a month was only of
+     * the factor. They never go under {@link #LEAST_EASY_KM}, so a small week in many runs can still be a little over.
+     */
+    private static List<Session> inTheVolume(Spec spec, Frame frame, List<Session> sessions) {
+        List<Session> week = new ArrayList<>(sessions);
+        if (spec.purpose() != PlanPurpose.IMPROVE_SPORT || !runs(spec.discipline())) {
+            return List.copyOf(week);
+        }
+        double longKm = week.stream().filter(one -> one.workout() == Workout.RUN_LONG || one.workout() == Workout.RUN_LONG_BUILD)
+                .mapToDouble(one -> one.km().doubleValue()).max().orElse(0);
+        double over = week.stream().filter(one -> one.km() != null).mapToDouble(one -> one.km().doubleValue()).sum()
+                - spec.weeklyKm().doubleValue() * frame.factor();
+        while (Math.abs(over) >= 0.5) {
+            boolean less = over > 0;
+            Comparator<Session> byKm = Comparator.comparing(Session::km);
+            Session next = week.stream().filter(one -> EASY_KM.contains(one.workout()))
+                    .filter(one -> less ? one.km().doubleValue() > LEAST_EASY_KM
+                            : one.km().doubleValue() + 0.5 <= longKm * MOST_EASY_OF_LONG && frame.load() == Load.LOAD
+                                    && one.workout() == Workout.RUN_EASY)
+                    .max(less ? byKm : byKm.reversed()).orElse(null);
+            if (next == null) {
+                break;
+            }
+            double step = less ? -0.5 : 0.5;
+            week.set(week.indexOf(next), next.withKm(km(next.km().doubleValue() + step, LEAST_EASY_KM, 25)));
+            over += step;
+        }
+        return List.copyOf(week);
     }
 
     /**

@@ -2401,7 +2401,7 @@ informativo senza vendor lock-in.
 > modello, su ogni superficie che consiglia (la chat, i commenti della home, il riepilogo della seduta, il mattino, le schede di
 > palestra), riceve le regole come dati e non le ripete; a chi chiede come decide il coach risponde che pesa l'allenamento, il
 > recupero, i dolori e gli obiettivi. Restano come sono, per scelta di Luca, la pagina «Organizza», la crescita dei piani di
-> schede («+7% a settimana») e le note delle sedute di un programma (`docs/DECISIONI.md`, 2026-11-02 (29);
+> schede («+10% al mese») e le note delle sedute di un programma (`docs/DECISIONI.md`, 2026-11-02 (29);
 > `docs/prodotto/MODELLO.md`, «Come decide Myono resta dentro»).
 > **[v4.359] (2026-11-02)** **Il coach alza il carico come l'atleta l'ha sempre alzato** (punto «Quando il coach consiglia
 > di salire di carico», [v1.4]): il passo è il suo salto abituale per quell'esercizio, letto da ogni scheda, sulla griglia dei
@@ -4108,6 +4108,9 @@ informativo senza vendor lock-in.
 > **[v4.169] (2026-10-09)** **«Carico che cresce»** in un piano di schede: +7% a settimana sulla distanza o la durata della scheda,
 > la quarta di scarico, un tetto a +25% (+30% in vasca); la palestra resta con la progressione per esercizio. La pagina del piano dice
 > il carico della settimana e il «(+1)» di ogni seduta (V151; `docs/DECISIONI.md`, 2026-10-09 (4)).
+> **[v4.949] (2027-01-01)** **Il carico cresce di al più il 10% al mese**, non più del 7% a settimana, nei piani per migliorare che
+> scrive Myono e in quelli fatti di schede: 1 · 1,05 · 1,10, lo scarico, poi avanti dall'ultimo picco fino a +33% in tre mesi. Nella
+> corsa il conto è sui chilometri veri della settimana. Le gare restano al 10% a settimana (`docs/DECISIONI.md`, 2027-01-01 (3)).
 > **[v4.170] (2026-10-09)** **«Sempre», la pausa e «Modifica il piano»** per i piani di schede: in calendario al più quattro
 > settimane, allungate di notte e all'apertura della home; «Sempre» non ha fine e si ferma da solo dopo tre settimane senza sedute
 > fatte; la pausa toglie le sedute da fare e la ripresa le riscrive (la fine si sposta, una gara no); «Modifica il piano» e una

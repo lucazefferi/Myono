@@ -664,7 +664,7 @@ competitor vedano le nostre logiche e gli algoritmi dietro le decisioni che pren
   e un filtro che sa distinguerle non c'è: riconoscerebbe le cifre e lascerebbe passare le parole, o rifiuterebbe i
   consigli buoni. La regola è nel prompt di ogni superficie e nelle frasi di Java; se una risposta la ripete, è un caso
   per `src/test/resources/coach-topic/` prima di una regola nuova. Restano come sono, per scelta di Luca, la pagina
-  «Organizza» (le sue regole sono dette lì), la crescita dei piani di schede («+7% a settimana») e le note delle sedute di
+  «Organizza» (le sue regole sono dette lì), la crescita dei piani di schede («+10% al mese») e le note delle sedute di
   un programma.
 
 ## 4. Il controllo del server, su ogni superficie

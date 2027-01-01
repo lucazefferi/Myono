@@ -1084,11 +1084,11 @@ public class PlanCalendar {
      * Il fattore di una seduta sulla scheda: lo scarico e i giorni facili verso la gara prevalgono; altrimenti la
      * settimana del piano, se il carico cresce (L3), o la scheda com'e'.
      */
-    static double factorOf(ScheduleWeeks.Slot slot, SportType sport, boolean grows) {
+    static double factorOf(ScheduleWeeks.Slot slot, boolean grows) {
         if (slot.raceDay() != LoadGrowth.RaceDay.NORMAL || !grows) {
             return LoadGrowth.raceFactor(slot.raceDay());
         }
-        return LoadGrowth.factor(slot.week(), sport);
+        return LoadGrowth.factor(slot.week());
     }
 
     /**
@@ -1101,7 +1101,7 @@ public class PlanCalendar {
         SportType sport = schedule.sport();
         app.myono.dto.BlockSummary sum = schedule.usesBlocks() ? schedule.blockSummary() : null;
         LoadGrowth.Grown grown = LoadGrowth.grow(sport, sum == null || sum.metres() == 0 ? null : sum.metres(),
-                sum == null ? null : sum.minutes(), factorOf(slot, sport, grows));
+                sum == null ? null : sum.minutes(), factorOf(slot, grows));
         BigDecimal km = grown.metres() == null || grown.metres() < 100 ? null
                 : BigDecimal.valueOf(grown.metres()).divide(BigDecimal.valueOf(1000), 1, java.math.RoundingMode.HALF_UP)
                         .min(BigDecimal.valueOf(500));
