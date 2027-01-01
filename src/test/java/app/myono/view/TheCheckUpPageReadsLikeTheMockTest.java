@@ -118,7 +118,21 @@ class TheCheckUpPageReadsLikeTheMockTest {
         assertThat(ranges).isEqualTo(3);
     }
 
+    @Test
+    @DisplayName("la stanchezza ha due linee, due colori e la legenda; il valore stimato sta accanto al voto")
+    void theTirednessHasTwoLines() {
+        String card = TemplatePages.element(page(null, Map.of(TODAY.minusDays(1), 18, TODAY, 24)), "checkin-trend--fatigue");
+        assertThat(card).contains("Dai tuoi check-up").contains("Stimata da Myono").contains("class=\"chart-line-2\"")
+                .contains("class=\"chart-band-2\"").contains("class=\"checkin-trend-night\">2,4</b>")
+                .contains("2,1</span>").doesNotContain("10h").doesNotContain("0h ");
+        assertThat(TemplatePages.element(page(null), "checkin-trend--fatigue")).doesNotContain("Stimata da Myono");
+    }
+
     static String page(DailyCheckInView today) {
+        return page(today, Map.of());
+    }
+
+    private static String page(DailyCheckInView today, Map<LocalDate, Integer> tired) {
         CoachPages.CheckUp page = new CoachPages.CheckUp();
         when(page.checkIns.today(CoachPages.ATHLETE)).thenReturn(Optional.ofNullable(today));
         List<DailyCheckInView> rows = List.of(
@@ -126,7 +140,7 @@ class TheCheckUpPageReadsLikeTheMockTest {
                 new DailyCheckInView(TODAY.minusDays(2), 4, 2, 3, 2, 4, Set.of(SorenessArea.LEGS), null,
                         Instant.parse("2026-09-24T07:00:00Z")),
                 new DailyCheckInView(TODAY, 3, 3, 2, 3, 3, Set.of(), null, Instant.parse("2026-09-26T07:00:00Z")));
-        when(page.checkIns.history(eq(CoachPages.ATHLETE), anyInt())).thenReturn(DailyCheckInTrendView.of(30, TODAY, rows));
+        when(page.checkIns.history(eq(CoachPages.ATHLETE), anyInt())).thenReturn(DailyCheckInTrendView.of(30, TODAY, rows, List.of(), tired));
         return CoachPages.render(page.get(Map.of()));
     }
 

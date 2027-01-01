@@ -116,6 +116,23 @@ class DailyCheckInTrendViewTest {
         assertThat(none.series().get(0).hasDetected()).as("una notte fuori dal periodo non disegna niente").isFalse();
     }
 
+    /** 01/01, Davide: «voglio che la stanchezza sia fatto con le due linee». */
+    @Test
+    @DisplayName("la stanchezza porta la stima di Myono, sulla stessa scala dei voti")
+    void tirednessCarriesTheEstimate() {
+        LocalDate end = LocalDate.of(2026, 11, 22);
+        var trend = DailyCheckInTrendView.of(30, end, everyDay(end, 36), List.of(), java.util.Map.of(end.minusDays(1), 20, end, 30));
+
+        var tiredness = trend.series().get(1);
+        assertThat(tiredness.estimated()).isTrue();
+        assertThat(tiredness.lastNight()).isEqualTo(30);
+        assertThat(tiredness.meanNight()).isEqualTo(25);
+        assertThat(tiredness.detected().band()).isNotEmpty();
+        assertThat(tiredness.points().get(tiredness.points().size() - 1).y2()).as("3 su 5 sta a metà").isEqualTo("50.00");
+        assertThat(trend.series().get(0).hasDetected()).isFalse();
+        assertThat(trend.series().subList(2, 5)).noneMatch(DailyCheckInTrendView.Series::hasDetected);
+    }
+
     /** Revisione del 22/11: il voto e le ore della stessa settimana stavano su due x, e «settimana del» non era il primo. */
     @Test
     @DisplayName("a 90 giorni una settimana sta a meta', per il voto e per le ore, e si dice dal suo primo giorno")

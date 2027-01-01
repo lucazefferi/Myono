@@ -166,6 +166,19 @@ public class HealthStepsRepository {
                 .stream().filter(java.util.Objects::nonNull).findFirst();
     }
 
+    /** The steps of each day, the newest reading of a day; only on the athlete's own pages, as it asks no consent for the coach. */
+    public java.util.Map<LocalDate, Integer> between(UUID userId, LocalDate from, LocalDate to) {
+        java.util.Map<LocalDate, Integer> days = new java.util.HashMap<>();
+        jdbc.query("""
+                SELECT DISTINCT ON (day) day, steps FROM health_daily_steps
+                 WHERE user_id = ? AND day BETWEEN ? AND ?
+                 ORDER BY day, observed_at DESC
+                """, row -> {
+                    days.put(row.getObject("day", LocalDate.class), row.getInt("steps"));
+                }, userId, from, to);
+        return days;
+    }
+
     /** I passi medi al giorno, e su quanti giorni: una media di tre giorni e una di trenta non dicono la stessa cosa. */
     public record StepsAverage(int steps, int days) {
     }

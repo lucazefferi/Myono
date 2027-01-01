@@ -107,10 +107,20 @@ public record DashboardSummary(
      * giorni con «2 / 1 Palestra», perché la seduta in più valeva il 200% del piano.
      */
     private double deficitAt(Instant now) {
+        return deficitOf(costsInOrder(now), pace, now);
+    }
+
+    /** The same for a moment gone by, without the workouts that came after it: the mornings of {@code FatigueEstimate}. */
+    public static double deficitAt(List<WorkoutCost> costs, RecoveryPace pace, Instant moment) {
+        return deficitOf(counted(costs.stream().filter(cost -> cost.end() != null && !cost.end().isAfter(moment)).toList(), moment),
+                pace, moment);
+    }
+
+    private static double deficitOf(List<WorkoutCost> inOrder, RecoveryPace pace, Instant now) {
         double perHour = pace.pointsPerHour();
         double deficit = 0;
         Instant clock = null;
-        for (WorkoutCost cost : costsInOrder(now)) {
+        for (WorkoutCost cost : inOrder) {
             Instant end = cost.end().isAfter(now) ? now : cost.end();
             if (clock != null) {
                 deficit = Math.max(0, deficit - perHour * hoursBetween(clock, end));
@@ -234,6 +244,10 @@ public record DashboardSummary(
     private List<WorkoutCost> costsInOrder(Instant now) {
         List<WorkoutCost> all = costs != null ? costs
                 : recentActivities.stream().filter(one -> one.startTime() != null).map(WorkoutCost::ofSummary).toList();
+        return counted(all, now);
+    }
+
+    private static List<WorkoutCost> counted(List<WorkoutCost> all, Instant now) {
         return all.stream().filter(cost -> cost.end() != null && !cost.end().isBefore(now.minus(COUNTED)))
                 .sorted(java.util.Comparator.comparing(WorkoutCost::end)).toList();
     }

@@ -1182,6 +1182,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (2) — I 35 esercizi di casa cambiano id nel catalogo: dal prefisso con il nome vecchio dell'app a `own_…`, con il nome di prima
 - 2026-11-14 (2) — Solo Myono: il nome di prima esce dal codice, dai documenti, dal database e dalle prove, tranne quello che la build installata usa ancora
 - 2026-11-16 (2) — In «In programma» il giorno dopo non tocca più la seduta in cima, e sotto «Registra un pasto» non c'è più la frase del costo
+- 2027-01-01 (10) — La stanchezza del check-up ha due linee: quella detta e quella stimata da Myono
 - 2026-11-22 (7) — I grafici: periodi, medie, fasce e il dito, una regola per ogni grafico, anche futuro
 - 2026-11-22 (8) — I grafici, lotto 1: il dito, il peso con i periodi, il check-up con le medie e il sonno rilevato
 - 2026-11-22 (9) — I grafici, lotto 2: il dito su Salute, alimentazione, esami, carichi, schede a blocchi e allenamento
@@ -67524,6 +67525,24 @@ trovato la corsa di sabato, poi di mercoledì, poi di domenica.
 - **Resta fuori, di proposito:** le schede con il giorno scelto dall'atleta e i giorni scritti a parole, che restano dove sono.
 
 `TheWeekKeepsItsRulesTest`, `TheCoachsDaysAreFollowedTest`.
+
+## 2027-01-01 (10) — La stanchezza del check-up ha due linee: quella detta e quella stimata da Myono
+
+Davide, sul grafico della stanchezza con una linea sola: *«voglio che la stanchezza sia fatto con le due linee, colori diversi, con i puntini e le
+ombre [...] basandosi su quello che dichiara nel checkup l'utente e invece quello che rileva l'applicazione»*, e per il numero *«potrebbe essere
+banalmente anche il numero che appare a una determinata ora sulla condizione»*.
+
+- **La stima è la condizione delle 8 di mattina, girata** (`FatigueEstimate`): quello che gli allenamenti dei quattro giorni prima non hanno ancora
+  reso, con il recupero di quell'atleta, più la notte e i passi con i punti di sempre. Da 0 a 90 punti diventa da 1 a 5, con un decimale.
+- **Alla stessa ora ogni giorno**: a fine giornata la linea cambierebbe secondo quando si apre la pagina.
+- **Il check-up non ci entra**, anche se nella condizione pesa: la linea stimata inseguirebbe i voti che le stanno accanto. Nemmeno i dolori, gli
+  infortuni e i pasti, che non sono stanchezza.
+- **Vale anche per i giorni passati**: si ricalcola da quello che è salvato, niente di nuovo si scrive e nessun modello la scrive.
+- **Due settimane senza allenamenti e senza una notte letta non hanno stima**: sono un'app chiusa, non riposo.
+- **Lo stile è quello del sonno**: il colore di dettaglio, la fascia, i puntini, la legenda. L'asse è uno, da 1 a 5, perché la scala è la stessa.
+- **Non fatto**: la stima non va al coach e non cambia la condizione. La qualità del sonno resta con le ore.
+
+Le prove: `TheTirednessIsEstimatedEachMorningTest`, `TheTirednessIsEstimatedEachMorningIT`, `DailyCheckInTrendViewTest`, `TheCheckUpPageReadsLikeTheMockTest`.
 
 ## 2027-01-01 (9) — Finite le 12 settimane, le schede nuove partono dai progressi e da un sì
 

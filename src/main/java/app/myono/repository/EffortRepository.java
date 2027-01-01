@@ -104,6 +104,11 @@ public class EffortRepository {
      * cinquanta, una difesa contro un importatore impazzito e non la finestra.
      */
     public java.util.List<Recent> recentSince(UUID userId, Instant since) {
+        return recentSince(userId, since, 50);
+    }
+
+    /** The same with room for months: {@code most} is the defence. */
+    public java.util.List<Recent> recentSince(UUID userId, Instant since, int most) {
         return jdbc.query("""
                 SELECT a.id, a.start_time, """ + " " + app.myono.model.ActivityTime.SQL_A + " " + """
                  AS seconds, a.sport_type, a.training_load, a.effort, a.distance_m, a.title, a.source,
@@ -120,14 +125,14 @@ public class EffortRepository {
                   ) w ON true
                  WHERE a.user_id = ? AND a.start_time >= ? AND a.start_time <= now()
                  ORDER BY a.start_time, a.id
-                 LIMIT 50
+                 LIMIT ?
                 """,
                 (rs, row) -> new Recent(rs.getObject("id", UUID.class), rs.getTimestamp("start_time").toInstant(),
                         rs.getInt("seconds"), rs.getString("sport_type"), decimal(rs, "training_load"),
                         (Integer) rs.getObject("effort", Integer.class), decimal(rs, "distance_m"),
                         ActivitySourceRepository.asSessionId(rs.getString("session")).orElse(null),
                         rs.getString("title"), rs.getString("source"), decimal(rs, "work_s"), decimal(rs, "work_m")),
-                app.myono.service.WorkoutCosts.WORK_LAP_SHARE, userId, Timestamp.from(since));
+                app.myono.service.WorkoutCosts.WORK_LAP_SHARE, userId, Timestamp.from(since), most);
     }
 
     /**
