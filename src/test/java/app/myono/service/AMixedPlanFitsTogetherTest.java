@@ -105,6 +105,60 @@ class AMixedPlanFitsTogetherTest {
         }
     }
 
+    private static List<MixedWeeks.Week> withTheirSport(SportLoad read) {
+        return withTheirSport(read, EnumSet.noneOf(DayOfWeek.class));
+    }
+
+    private static List<MixedWeeks.Week> withTheirSport(SportLoad read, Set<DayOfWeek> off) {
+        return MixedWeeks.write(spec(off), DisciplineMix.read("STRENGTH:3,OTHER:2"),
+                new MixedWeeks.Extras(List.of(), false, List.of(), null, false, List.of(), false, List.of(), null,
+                        read == null ? null : new MixedWeeks.OwnSport(read.inAPlan(), 90)));
+    }
+
+    @Test
+    @DisplayName("uno sport scritto a mano sta nella settimana: due volte, con la sua durata, e mai gambe pesanti il giorno prima")
+    void theirSportKeepsItsLegsFresh() {
+        SportLoad football = new SportLoad(SessionLoads.Intensity.MODERATE, SessionLoads.Intensity.LIGHT, null, true, SportLoad.Effort.VIGOROUS);
+        for (Set<DayOfWeek> off : List.of(EnumSet.noneOf(DayOfWeek.class), EnumSet.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY),
+                EnumSet.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), EnumSet.of(DayOfWeek.WEDNESDAY, DayOfWeek.SUNDAY))) {
+            PlanWriter.Session before = null;
+            for (MixedWeeks.Week week : withTheirSport(football, off)) {
+                List<PlanWriter.Session> sessions = week.sessions().stream().map(MixedWeeks.Placed::session)
+                        .sorted(java.util.Comparator.comparing(PlanWriter.Session::day)).toList();
+                assertThat(sessions.stream().filter(one -> one.sport() == SportType.OTHER)).hasSize(2)
+                        .allMatch(one -> one.minutes() == 90 && MixedWeeks.hard(one));
+                for (PlanWriter.Session one : sessions) {
+                    if (before != null && one.sport() == SportType.OTHER && one.day().equals(before.day().plusDays(1))) {
+                        assertThat(MixedWeeks.legsHeavy(before)).as(off + " settimana " + week.number() + ": " + before.workout()).isFalse();
+                    }
+                    before = one;
+                }
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("quanto pesa uno sport lo dice la lettura del suo nome: l'arrampicata vuole le braccia fresche, lo yoga niente, e senza lettura pesa")
+    void theReadingDecidesWhatItCosts() {
+        PlanWriter.Session legs = gym(PlanWriter.Workout.GYM_HEAVY_LOWER);
+        PlanWriter.Session arms = gym(PlanWriter.Workout.GYM_HEAVY_UPPER);
+        PlanWriter.Session climbing = their(new SportLoad(SessionLoads.Intensity.LIGHT, SessionLoads.Intensity.MODERATE, null, true, SportLoad.Effort.VIGOROUS));
+        PlanWriter.Session yoga = their(new SportLoad(SessionLoads.Intensity.LIGHT, null, null, false, SportLoad.Effort.LIGHT));
+        assertThat(MixedWeeks.clashCost(arms, climbing)).isGreaterThanOrEqualTo(MixedWeeks.FRESH_UPPER_AFTER_HEAVY);
+        assertThat(MixedWeeks.clashCost(legs, climbing)).isLessThan(MixedWeeks.FRESH_LEGS_AFTER_SOME);
+        assertThat(MixedWeeks.clashCost(legs, yoga)).isZero();
+        assertThat(MixedWeeks.clashCost(legs, their(null))).isGreaterThanOrEqualTo(MixedWeeks.FRESH_LEGS_AFTER_HEAVY);
+    }
+
+    private static PlanWriter.Session gym(PlanWriter.Workout workout) {
+        return new PlanWriter.Session(MONDAY, SportType.STRENGTH, workout.kind(), workout, null, 60, List.of());
+    }
+
+    private static PlanWriter.Session their(SportLoad read) {
+        return withTheirSport(read).get(1).sessions().stream().map(MixedWeeks.Placed::session).filter(one -> one.sport() == SportType.OTHER)
+                .findFirst().orElseThrow();
+    }
+
     @Test
     @DisplayName("con tutti i giorni liberi e quattro sedute, un riposo fra due sedute dove ci sta")
     void restDaysBetweenWhenThereIsRoom() {

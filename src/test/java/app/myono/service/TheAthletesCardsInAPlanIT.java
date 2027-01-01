@@ -125,6 +125,41 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
     }
 
     /**
+     * A sport written by hand beside the gym (01/01): it has its sessions with its name, what it loads comes from the reading of
+     * that name, and a football written by hand counts as one of them, where a yoga does not.
+     */
+    @Test
+    @DisplayName("calcio e palestra: le sedute hanno il nome, mai gambe pesanti il giorno prima, e solo un calcio scritto a mano conta")
+    void aSportWrittenByHandIsInTheWeek() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-own-sport");
+        jdbc.update("""
+                INSERT INTO named_sport_loads (user_id, name_key, recognised, lower_load, upper_load, core_load, hard, effort)
+                VALUES (?, 'calcio', true, 'MODERATE', 'LIGHT', 'LIGHT', true, 'VIGOROUS')""", athlete);
+        LocalDate monday = LocalDate.now().with(java.time.DayOfWeek.MONDAY).plusWeeks(2);
+        for (String name : List.of("calcio", "Yoga")) {
+            jdbc.update("INSERT INTO planned_sessions (id, user_id, sport_type, sport_name, planned_on, status) VALUES (?, ?, 'OTHER', ?, ?, 'PLANNED')",
+                    UUID.randomUUID(), athlete, name, "Yoga".equals(name) ? monday.plusDays(2) : monday.plusDays(1));
+        }
+        var asked = new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null, SportType.STRENGTH, "Calcio", 6, null,
+                null, null, null, null, (short) 5, null, null, false, Set.of(), PlanBookService.Choice.ASK,
+                DisciplineMix.read("STRENGTH:3,OTHER:2"), PlanBookService.Gym.NONE);
+        List<app.myono.dto.PlanWeek> weeks = proposals.propose(athlete, asked, null, java.util.Locale.ITALIAN).weeks();
+        int fullest = weeks.stream().filter(week -> !week.lighter()).mapToInt(app.myono.dto.PlanWeek::minutes).max().orElseThrow();
+        assertThat(weeks).filteredOn(app.myono.dto.PlanWeek::lighter).as("una settimana di scarico, col suo test di forza, è più bassa")
+                .isNotEmpty().allMatch(week -> week.minutes() < fullest);
+        var made = book.create(athlete, asked);
+        String ours = "SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'OTHER' AND sport_name = 'Calcio' "
+                + "AND planned_on BETWEEN ? AND ?";
+        assertThat(jdbc.queryForObject(ours, Long.class, made.planId(), monday, monday.plusDays(6))).as("una è già scritta a mano").isEqualTo(1);
+        assertThat(jdbc.queryForObject(ours, Long.class, made.planId(), monday.plusWeeks(1), monday.plusWeeks(1).plusDays(6))).isEqualTo(2);
+        assertThat(jdbc.queryForList("SELECT hard FROM planned_sessions WHERE macro_cycle_id = ? AND sport_type = 'OTHER'", Boolean.class, made.planId()))
+                .as("dura, come la dice la lettura").containsOnly(true);
+        assertThat(jdbc.queryForObject("SELECT sport_name || '/' || discipline || '/' || discipline_mix FROM macro_cycles WHERE id = ?", String.class, made.planId()))
+                .isEqualTo("Calcio/STRENGTH/STRENGTH:3,OTHER:2");
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /**
      * Myono's gym cards are the first thing of the proposal (23/12, Luca: <i>«le cose principali sono le schede che ora sono in
      * basso»</i>): they are saved and put in the plan inside the transaction that is rolled back, so the proposal says on which
      * day each one falls, the calendar calls the sessions by their names, and the yes writes the same.

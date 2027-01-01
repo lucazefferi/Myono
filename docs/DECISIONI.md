@@ -746,6 +746,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
 - 2027-01-01 (3) — Nei piani per migliorare il volume cresce di al più un decimo al mese, sui chilometri veri
 - 2027-01-01 (4) — «Nuovo piano» chiede lo sport principale e le sedute, non i giorni, una schermata alla volta
+- 2027-01-01 (7) — «Altro» sta nella settimana come gli altri sport, con il peso letto dal suo nome
 - 2027-01-01 (6) — «Il tuo piano» mostra tutte le settimane, i mesi, le schede e il perché
 - 2027-01-01 (5) — Le stesse schede per dodici settimane, ma i giorni girano da una settimana all'altra
 - 2026-12-29 (3) — Una gara non ha più l'ora né la durata
@@ -67521,6 +67522,27 @@ trovato la corsa di sabato, poi di mercoledì, poi di domenica.
 - **Resta fuori, di proposito:** le schede con il giorno scelto dall'atleta e i giorni scritti a parole, che restano dove sono.
 
 `TheWeekKeepsItsRulesTest`, `TheCoachsDaysAreFollowedTest`.
+
+## 2027-01-01 (7) — «Altro» sta nella settimana come gli altri sport, con il peso letto dal suo nome
+
+Davide: *«E deve rimanere bottone "altro" per inserire a mano una disciplina»*, con la divisione fra gli sport che vale per tutti. Prima
+«Altro» scritto accanto alla palestra toglieva gli altri: il piano diventava «due calci a settimana, con palestra e corsa attorno».
+
+- **«Calcio» prende la sua parte**: pari fra gli sport, quella in più al principale, e può essere lui il principale. Da solo resta com'era,
+  con palestra e corsa messe da Myono; anche con l'OCR, che ha un piano suo.
+- **Quanto pesa lo dice la lettura del suo nome** che c'era già (`NamedSports`, 14/11), chiesta appena si preme «Avanti» su «Quali sport fai?»:
+  nessuna chiamata nuova. La settimana la controlla Java (`MixedWeeks`): uno sport duro per le gambe vale come una corsa dura, e il
+  giorno prima non ci sono gambe pesanti in palestra; uno duro per le braccia le vuole fresche. Una seduta dura conta pesante sulle parti che
+  usa (`SportLoad.inAPlan`): una partita vuole le gambe riposate anche se un allenamento qualunque le carica poco.
+- **Senza lettura lo si tratta come pesante**: il modello fermo o il tetto pieno danno un piano prudente, mai uno che mette lo squat il
+  giorno prima della partita.
+- **Un «Altro» già in calendario conta solo se ha lo stesso nome**: uno yoga scritto a mano non è il calcio del piano, e gli resta accanto.
+- **Le barre delle settimane**: la palestra conta la durata chiesta, tre quinti in una settimana di scarico, e il test di forza come le altre.
+  In un piano senza corse le settimane di scarico erano più alte delle altre, perché solo il test diceva i suoi minuti.
+- **Non fatto**: Myono non scrive cosa fare dentro una seduta di «Altro» (sono 90 minuti per uno sport di squadra, 60 per gli altri), e non ha
+  un test per misurarne i progressi.
+
+Le prove: `AMixedPlanFitsTogetherTest`, `ThePlanOfTwoAnswersTest`, `ThePlanSaysWhyItIsSoTest`, `TheAthletesCardsInAPlanIT`.
 
 ## 2027-01-01 (6) — «Il tuo piano» mostra tutte le settimane, i mesi, le schede e il perché
 

@@ -78,11 +78,11 @@ class PlanWords {
                 : List.of(new DisciplineMix.Part(request.discipline() == null ? SportType.OTHER : request.discipline(),
                         request.daysPerWeek()));
         // Every sport they train, also the one the days had no room for: naming it brings it back. Beside a sport of their
-        // own the plan puts a run and a gym by itself, and no word changes them.
-        List<SportType> sports = request.sportName() != null ? List.of(SportType.OTHER) : trains.trained().sports();
+        // own the plan puts a run and a gym by itself when it is alone, and no word changes them.
+        List<SportType> sports = trains.trained().alone() ? List.of(SportType.OTHER) : trains.trained().sports();
         Map<String, UUID> cards = trains.goal() == null && sports.contains(SportType.STRENGTH)
                 ? book.gymCardNames(answers.userId()) : Map.of();
-        return new PlanNoteReader.Now(sports, week, request.sportName(), answers.trainable(),
+        return new PlanNoteReader.Now(sports, week, trains.trained().written(), answers.trainable(),
                 request.gym().asked().minutes(), request.weeks(), cards);
     }
 }

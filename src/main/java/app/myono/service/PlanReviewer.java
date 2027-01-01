@@ -337,7 +337,7 @@ public class PlanReviewer {
         text.append("\nTHE WEEKS\n");
         for (MixedWeeks.Week week : plan.weeks().subList(0, Math.min(MOST_WEEKS, plan.weeks().size()))) {
             text.append("Week ").append(week.number()).append(week.deload() ? " (deload): " : ": ")
-                    .append(week.sessions().stream().map(one -> dayOf(one) + " " + inWords(one.session(), numbers))
+                    .append(week.sessions().stream().map(one -> dayOf(one) + " " + inWords(one.session(), numbers, request.sportName()))
                             .collect(Collectors.joining(" | "))).append('\n');
         }
         if (plan.weeks().size() > MOST_WEEKS) {
@@ -413,9 +413,9 @@ public class PlanReviewer {
     }
 
     /** «strength-legs card 1», «running-long Long run · 12 km at 6:00/km». */
-    private String inWords(PlanWriter.Session one, Map<UUID, Integer> numbers) {
+    private String inWords(PlanWriter.Session one, Map<UUID, Integer> numbers, String sportName) {
         Integer card = one.scheduleId() == null ? null : numbers.get(one.scheduleId());
-        return MixedWeeks.slotOf(one).code() + (card != null ? " card " + card : " " + calendar.inShort(one));
+        return MixedWeeks.slotOf(one).code() + (card != null ? " card " + card : " " + calendar.inShort(one, app.myono.model.PlannedSession.cleanSportName(sportName)));
     }
 
     /** A card as the coach reads it. */

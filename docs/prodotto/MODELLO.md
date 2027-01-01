@@ -172,7 +172,7 @@ verso maratona e mezza il controller le lascia cadere, perché lì le sedute le 
 non riceve né la guida né il campo. La guida è lo stesso testo per tutti gli atleti ed è in testa al prompt, quindi il fornitore
 la tiene in cache; i file si leggono dal classpath all'avvio, e senza di loro l'applicazione non parte (`docs/DECISIONI.md`,
 2026-12-20 (6)). **Dal 14/11 anche
-il nome di uno sport «Altro»** (`SportNameReader`, `service:sport-name`, una chiamata per atleta e per nome): al modello va
+il nome di uno sport «Altro»** (`SportNameReader`, `service:sport-name`, una chiamata per atleta e per nome; dal 01/01 anche la settimana di un piano la usa, `SportLoad.inAPlan`): al modello va
 solo il nome scritto («Motocross»), con la consegna di giudicare lo sforzo vero di una seduta qualunque di quello sport come
 un preparatore esperto, e risponde con valori di un elenco chiuso - per gambe, busto e core `NONE`, `LIGHT`, `MODERATE` o
 `HEAVY`; se la seduta è dura per il giorno dopo; un'intensità generale fra `LIGHT`, `MODERATE`, `VIGOROUS` e

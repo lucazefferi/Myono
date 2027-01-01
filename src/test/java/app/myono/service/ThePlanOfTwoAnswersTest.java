@@ -350,7 +350,9 @@ class ThePlanOfTwoAnswersTest {
         assertThat(PlanFromAnswers.trainedFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, trail.id(), PlanFromAnswers.raceOf(trail)), BOTH, trail).sports())
                 .as("il trail della gara, con la palestra e la corsa del profilo").containsExactly(SportType.TRAIL, SportType.RUNNING, SportType.STRENGTH);
         List<AthleteDiscipline> football = List.of(BOTH.get(0), new AthleteDiscipline(SportType.OTHER, null, null, null, "Calcio"));
-        assertThat(PlanFromAnswers.trainedFor(fit(3), football, null)).isEqualTo(new PlanFromAnswers.Trained(List.of(), "Calcio"));
+        assertThat(PlanFromAnswers.trainedFor(fit(3), football, null)).as("accanto alla corsa del profilo, non al suo posto")
+                .isEqualTo(new PlanFromAnswers.Trained(List.of(SportType.RUNNING, SportType.OTHER), "Calcio"));
+        assertThat(PlanFromAnswers.trainedFor(fit(3), football.subList(1, 2), null).alone()).as("da solo: corsa e palestra le mette Myono").isTrue();
         assertThat(PlanFromAnswers.trainedFor(chosen(SportType.RUNNING, SportType.OCR), BOTH, null).sports()).containsExactly(SportType.OCR);
         assertThat(PlanFromAnswers.trainedFor(chosen(SportType.TRAIL, SportType.STRENGTH), BOTH, null).sports())
                 .containsExactly(SportType.TRAIL, SportType.STRENGTH);
@@ -358,6 +360,24 @@ class ThePlanOfTwoAnswersTest {
         PlanAnswers marathon = towards(RaceDistance.MARATHON, null).on(days(3), List.of(), null, null);
         assertThat(PlanFromAnswers.leftOut(PlanFromAnswers.trainedFor(marathon, BOTH, null), request(marathon, null, null)))
                 .as("il blocco di una maratona ha già la sua palestra: niente «non ci stanno tutti e due»").isEmpty();
+    }
+
+    @Test
+    @DisplayName("«Altro» accanto ad altri sport ha la sua parte della settimana, anche da principale, e il piano ne tiene il nome")
+    void aSportOfTheirsSharesTheWeek() {
+        PlanAnswers three = fit(4).on(List.of(DayOfWeek.values()), List.of(SportType.STRENGTH, SportType.OTHER), "Calcio", null);
+        PlanBookService.Request gymFirst = PlanFromAnswers.requestOf(three.shaped(three.shape().of(SportType.STRENGTH, 5)), BOTH, null,
+                null, null, TODAY, null);
+        assertThat(gymFirst.mix().column()).isEqualTo("STRENGTH:3,OTHER:2");
+        assertThat(gymFirst.discipline()).isEqualTo(SportType.STRENGTH);
+        assertThat(gymFirst.sportName()).isEqualTo("Calcio");
+        PlanBookService.Request footballFirst = PlanFromAnswers.requestOf(three.shaped(three.shape().of(SportType.OTHER, 5)), BOTH, null,
+                null, null, TODAY, null);
+        assertThat(footballFirst.mix().column()).isEqualTo("OTHER:3,STRENGTH:2");
+        assertThat(footballFirst.discipline()).as("il piano porta il nome dello sport scritto").isNull();
+        assertThat(DisciplineMix.read("OTHER:3,STRENGTH:2").total()).isEqualTo(5);
+        PlanAnswers obstacles = fit(4).on(days(4), List.of(SportType.OCR, SportType.OTHER), "Calcio", null);
+        assertThat(PlanFromAnswers.trainedFor(obstacles, BOTH, null).alone()).as("l'OCR non divide la settimana").isTrue();
     }
 
     @Test

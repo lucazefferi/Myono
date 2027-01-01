@@ -1155,12 +1155,12 @@ public class PlanBookService {
         PlanPurpose first = purposes.isEmpty() ? PlanPurpose.RACE
                 : EnumSet.copyOf(purposes).iterator().next();
         String name = say("trainingPlan.purpose." + first.messageSuffix(), locale);
-        if (plan.getSportName() != null) {
-            return name + " · " + plan.getSportName();
-        }
         if (plan.getDiscipline() != null) {
             return name + " · " + say("sport." + plan.getDiscipline().name().toLowerCase(Locale.ROOT),
                     locale);
+        }
+        if (plan.getSportName() != null) {
+            return name + " · " + plan.getSportName();
         }
         return name;
     }

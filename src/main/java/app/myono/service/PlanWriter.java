@@ -1457,7 +1457,7 @@ public final class PlanWriter {
             case SUPPORT_MOBILITY -> gym(day, workout, sport, 25, null);
             case OTHER_TEST -> new Session(day, sport, workout.kind(), workout, null, 35, List.of());
             case OTHER_OWN -> {
-                int own = familyOf(spec) == Family.TEAM ? 90 : 60;
+                int own = ownMinutes(familyOf(spec));
                 yield new Session(day, sport, workout.kind(), workout, null, own, List.of(OWN_SPORT, own));
             }
             case SUPPORT_RUN -> new Session(day, sport, workout.kind(), workout, null, minutes(35 * f),
@@ -1474,6 +1474,11 @@ public final class PlanWriter {
 
     /** The placeholder of the written sport's name in a note: the calendar puts the plan's name there (12/12). */
     public static final String OWN_SPORT = "sport.own";
+
+    /** How long a session of a written sport of this family is taken to last, in minutes. */
+    static int ownMinutes(Family family) {
+        return family == Family.TEAM ? 90 : 60;
+    }
 
     /**
      * The weeks of a written sport are not all alike (12/12, Luca: «non c'è un minimo di variabilità»): the run turns over

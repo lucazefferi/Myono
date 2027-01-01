@@ -139,9 +139,17 @@ final class MixedWeeks {
      *                     ({@link Week#counted}), perché sono del piano
      * @param review       the days the coach gave the sessions after reading the plan ({@link PlanReview}, 28/12): the first
      *                     week and every other one after the second go there wherever our rules allow it ({@link #COACH_MAY_COST})
+     * @param own          the sport written by hand, when the plan has one (01/01)
      */
     record Extras(List<PlanWriter.Session> pinned, boolean alikeInARow, List<Card> cards, PlanWishes wishes,
-            boolean alikeSaidNo, List<PlanWriter.Session> beside, boolean hardBesideOk, List<Kept> kept, PlanReview review) {
+            boolean alikeSaidNo, List<PlanWriter.Session> beside, boolean hardBesideOk, List<Kept> kept, PlanReview review,
+            OwnSport own) {
+
+        /** A plan without a sport of its own. */
+        Extras(List<PlanWriter.Session> pinned, boolean alikeInARow, List<Card> cards, PlanWishes wishes,
+                boolean alikeSaidNo, List<PlanWriter.Session> beside, boolean hardBesideOk, List<Kept> kept, PlanReview review) {
+            this(pinned, alikeInARow, cards, wishes, alikeSaidNo, beside, hardBesideOk, kept, review, OwnSport.UNREAD);
+        }
 
         /** Before the coach has read the plan. */
         Extras(List<PlanWriter.Session> pinned, boolean alikeInARow, List<Card> cards, PlanWishes wishes,
@@ -187,6 +195,7 @@ final class MixedWeeks {
             cards = List.copyOf(cards);
             wishes = wishes == null ? PlanWishes.NONE : wishes;
             review = review == null ? PlanReview.NONE : review;
+            own = own == null ? OwnSport.UNREAD : own;
         }
     }
 
@@ -477,7 +486,8 @@ final class MixedWeeks {
                     if (w < fewer.size()) {
                         long there = java.util.stream.Stream.concat(handWritten.stream(), keptHere.stream())
                                 .filter(one -> one.sport() == SportType.TRAIL).count();
-                        sessions.addAll(!bothRuns ? fewer.get(w).sessions()
+                        sessions.addAll(part.sport() == SportType.OTHER ? ofTheirSport(fewer.get(w).sessions(), extras.own())
+                                : !bothRuns ? fewer.get(w).sessions()
                                 : withTrail(fewer.get(w).sessions(), (int) Math.max(0, onTheTrail - there)));
                     }
                 }
@@ -573,10 +583,30 @@ final class MixedWeeks {
      */
     private static List<PlanWriter.Week> weeksOf(PlanWriter.Spec base, DisciplineMix.Part part, int times,
             Map<Integer, List<PlanWriter.Week>> byTimes) {
-        return byTimes.computeIfAbsent(times, n -> PlanWriter.writeFor(new PlanWriter.Spec(base.purpose(), part.sport(),
+        // The written sport has no weeks of its own: it takes the days of a gym, and its sessions are put there after.
+        SportType sport = part.sport() == SportType.OTHER ? SportType.STRENGTH : part.sport();
+        return byTimes.computeIfAbsent(times, n -> PlanWriter.writeFor(new PlanWriter.Spec(base.purpose(), sport,
                 null, base.planStart(), base.writeFrom(), base.end(), base.raceDay(),
                 Math.max(part.sport().isRun() ? 1 : 2, part.times()), Set.of(),
                 Set.of(), base.weeklyKm(), base.flatPace(), base.novice(), base.tested(), base.levels(), base.hardRuns()), n));
+    }
+
+    /**
+     * The sport of the plan the app does not have.
+     *
+     * @param load    what a session of it costs the days around it, read from its name ({@link SportLoad#inAPlan}); «non si sa»
+     *                until it is read, which counts as heavy
+     * @param minutes how long it is taken to last
+     */
+    record OwnSport(SessionLoads.Load load, int minutes) {
+
+        static final OwnSport UNREAD = new OwnSport(SessionLoads.Load.UNKNOWN, PlanWriter.ownMinutes(null));
+    }
+
+    /** The sessions of the sport written by hand (01/01), one for each of these: Myono counts them, and keeps the legs fresh. */
+    private static List<PlanWriter.Session> ofTheirSport(List<PlanWriter.Session> days, OwnSport own) {
+        return days.stream().map(one -> new PlanWriter.Session(one.day(), SportType.OTHER, Workout.OTHER_OWN.kind(),
+                Workout.OTHER_OWN, null, own.minutes(), List.of(PlanWriter.OWN_SPORT, own.minutes()), own.load(), null)).toList();
     }
 
     /**
@@ -1298,7 +1328,7 @@ final class MixedWeeks {
         if (upperHeavy(before) && INTENSE_SWIM.contains(today.workout())) {
             cost += SWIM_AFTER_UPPER;
         }
-        if (upperHeavy(before) && WANTS_FRESH_UPPER.contains(today.workout())) {
+        if (upperHeavy(before) && wantsFreshUpper(today)) {
             cost += FRESH_UPPER_AFTER_HEAVY;
         }
         if (legsInTheGymAgain(before, today)) {
@@ -1332,9 +1362,14 @@ final class MixedWeeks {
                 : someLegs(today) ? SOME_LEGS_AFTER_A_KEY_RUN : 0;
     }
 
-    /** A session that wants fresh legs and leaves them tired: a hard or a long run, or the same on a trail or a hike. */
+    /** A session that wants fresh legs and leaves them tired: a hard or a long run, the same on a trail or a hike, a match. */
     private static boolean keyRun(PlanWriter.Session one) {
-        return WANTS_FRESH_LEGS.contains(one.workout());
+        return WANTS_FRESH_LEGS.contains(one.workout()) || one.workout() == Workout.OTHER_OWN && legsHeavy(one);
+    }
+
+    /** A session that wants fresh arms: a WOD, or a sport of theirs that loads them («arrampicata»). */
+    private static boolean wantsFreshUpper(PlanWriter.Session one) {
+        return WANTS_FRESH_UPPER.contains(one.workout()) || one.workout() == Workout.OTHER_OWN && upperHeavy(one);
     }
 
     /** One is all legs and the other all upper body, by what they load heavily. */

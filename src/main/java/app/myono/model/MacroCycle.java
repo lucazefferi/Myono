@@ -285,8 +285,8 @@ public class MacroCycle {
      * <p>Un metodo solo, come {@link #startFrom}: sono le risposte di un modulo solo. Gli scopi vuoti
      * non si scrivono - il {@code CHECK} di V130 li rifiuterebbe con un 500 - e restano quelli di
      * prima. La disciplina vale per ogni scopo dal 03/10 - un rientro rientra in qualcosa, e le sue
-     * sedute le scrive {@code PlanWriter} - e lo sport scritto solo se la disciplina non c'e': sono due
-     * risposte alla stessa domanda, e il modulo ne chiede una.
+     * sedute le scrive {@code PlanWriter} - e lo sport scritto solo se la disciplina non c'e', o se e' una delle
+     * discipline del mix (01/01, «Altro» accanto alle altre).
      */
     public void describe(java.util.Set<PlanPurpose> wanted, String name, SportType discipline,
             String sport) {
@@ -295,7 +295,7 @@ public class MacroCycle {
         }
         this.title = name == null || name.isBlank() ? null : name.strip();
         this.discipline = discipline;
-        this.sportName = discipline == null && sport != null && !sport.isBlank() ? sport.strip() : null;
+        this.sportName = (discipline == null || disciplineMix().has(SportType.OTHER)) && sport != null && !sport.isBlank() ? sport.strip() : null;
         touch();
     }
 

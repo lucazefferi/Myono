@@ -215,16 +215,26 @@ public class PlanProposals {
         Map<UUID, Optional<app.myono.dto.TrainingPlanView>> read = new java.util.HashMap<>();
         java.util.function.Function<UUID, Optional<app.myono.dto.TrainingPlanView>> cardOf = id -> id == null || plans == null
                 ? Optional.empty() : read.computeIfAbsent(id, one -> plans.find(userId, one));
-        return shown.stream().map(week -> new app.myono.dto.PlanWeek(week.number(), week.total(), week.lighter(), minutesOf(week, byId),
+        return shown.stream().map(week -> new app.myono.dto.PlanWeek(week.number(), week.total(), week.lighter(), minutesOf(week, byId, minutes),
                 weekOf(week, byId, written, cardOf, tests, minutes, locale))).toList();
     }
 
-    /** About how long a week trains: what each session says, and six minutes for a kilometre where it says only those. */
-    private static int minutesOf(PlanWeekView week, Map<UUID, app.myono.model.PlannedSession> byId) {
-        return week.rows().stream().map(row -> byId.get(row.id())).mapToInt(one -> one == null ? 45
+    /**
+     * About how long a week trains: what each session says, and six minutes for a kilometre where it says only those. A gym
+     * counts the same whichever it is, the test too, and less in a deload week, whose loads are lighter: a plan without runs
+     * had its deloads higher than the other weeks.
+     */
+    static int minutesOf(PlanWeekView week, Map<UUID, app.myono.model.PlannedSession> byId, Integer gym) {
+        int inTheGym = gym == null ? USUAL_MINUTES : gym;
+        int lifting = week.lighter() ? inTheGym * 3 / 5 : inTheGym;
+        return week.rows().stream().map(row -> byId.get(row.id())).mapToInt(one -> one == null ? USUAL_MINUTES
+                : one.getSport() == app.myono.model.SportType.STRENGTH ? lifting
                 : one.getDurationMin() != null ? one.getDurationMin()
-                : one.getDistanceKm() != null ? one.getDistanceKm().intValue() * 6 : 45).sum();
+                : one.getDistanceKm() != null ? one.getDistanceKm().intValue() * 6 : USUAL_MINUTES).sum();
     }
+
+    /** A session that says neither how long nor how far. */
+    private static final int USUAL_MINUTES = 45;
 
     private ProposedWeek weekOf(PlanWeekView shown, Map<UUID, app.myono.model.PlannedSession> byId,
             Map<UUID, app.myono.dto.GymCard> written, java.util.function.Function<UUID, Optional<app.myono.dto.TrainingPlanView>> cardOf,

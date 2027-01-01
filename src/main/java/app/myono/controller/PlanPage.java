@@ -113,6 +113,8 @@ public class PlanPage {
         if (legs > 0) {
             why.add(Why.of("sport-strength", "metcon", legs == 1 ? "plan.page.why.legs" : "plan.page.why.legs.more", legs, runs));
         }
+        typical.sessions().stream().filter(one -> one.sport() == SportType.OTHER && one.hard() && legsRestBefore(weeks, cards)).findFirst()
+                .ifPresent(one -> why.add(Why.of(one.icon(), one.tint(), "plan.page.why.own", one.title())));
         if (daysChange(weeks)) {
             why.add(Why.of("calendar", "test", "plan.page.why.days"));
         }
@@ -120,6 +122,20 @@ public class PlanPage {
             why.add(Why.of("trend-up", "easy", "plan.page.why.deloads"));
         }
         return new View(bars(weeks), months(weeks), cards, why, deloads, legs, runs);
+    }
+
+    /** Whether the plan trains the legs in the gym, and never the day before the sport written by hand (01/01). */
+    private static boolean legsRestBefore(List<PlanWeek> weeks, List<GymCarousel.Item> cards) {
+        List<ProposedWeek.Day> days = weeks.stream().flatMap(week -> week.week().days().stream()).toList();
+        boolean trained = false;
+        for (int i = 0; i < days.size(); i++) {
+            boolean legs = days.get(i).sessions().stream().anyMatch(one -> cards.stream().anyMatch(card -> card.legs() && card.card().equals(one.card())));
+            trained |= legs;
+            if (legs && i + 1 < days.size() && days.get(i + 1).sessions().stream().anyMatch(one -> one.sport() == SportType.OTHER)) {
+                return false;
+            }
+        }
+        return trained;
     }
 
     /** How many times each sport, the one with more sessions first; and why, where there is a why. */
@@ -140,7 +156,7 @@ public class PlanPage {
             String key = isMain && runs ? "plan.page.why.main.km" : isMain ? "plan.page.why.main"
                     : runs ? "plan.page.why.sport.km" : "plan.page.why.sport";
             why.add(Why.of(session.icon(), "strength".equals(one.getKey()) ? "gym" : runs || session.sport() != null && session.sport().isRun()
-                    ? "hard" : session.tint(), key, session.sport() == null ? session.title() : null, one.getValue(), km, "sport." + one.getKey()));
+                    ? "hard" : session.tint(), key, session.sport() == null || session.sport() == SportType.OTHER ? session.title() : null, one.getValue(), km, "sport." + one.getKey()));
         });
         return why;
     }
