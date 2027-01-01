@@ -82,6 +82,19 @@ class DailyCheckInTrendViewTest {
         var whole = DailyCheckInTrendView.of(7, end, everyDay(end, 36)).series().get(0);
         assertThat(whole.checkUps().band()).as("la fascia del primo giorno conosce i sei prima").isNotEqualTo(week.checkUps().band());
         assertThat(week.checkUps().dots()).hasSize(7);
+        assertThat(tops(whole.checkUps().band(), 7)).as("«L'area deve essere ondulata anche in alto»: il bordo sale e scende con la linea")
+                .isGreaterThan(20);
+    }
+
+    /** How far the upper edge of a band goes up and down, over its first {@code points} points. */
+    private static double tops(String band, int points) {
+        List<Double> ys = new java.util.ArrayList<>();
+        String[] arcs = band.substring(2, band.indexOf(" L ")).split(" C ");
+        for (int i = 0; i < points; i++) {
+            String[] numbers = arcs[i].trim().split("[ ,]+");
+            ys.add(Double.parseDouble(numbers[numbers.length - 1]));
+        }
+        return java.util.Collections.max(ys) - java.util.Collections.min(ys);
     }
 
     @Test
