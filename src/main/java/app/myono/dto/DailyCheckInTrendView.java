@@ -27,7 +27,7 @@ import app.myono.util.SmoothPath;
  * regola dei grafici in {@code src/main/resources/CLAUDE.md}, DECISIONI 2026-11-22 (7)). I periodi restano 7, 30 e 90
  * giorni (<i>«check-up rimane con gli intervalli di ora»</i>):
  * <ul>
- *   <li><b>7 giorni</b>: un punto per check-up, e dal 01/01 attorno la fascia, larga quanto cambiano i 7 giorni fino a quel punto;</li>
+ *   <li><b>7 giorni</b>: un punto per check-up, e dal 01/01 dietro la fascia, larga quanto cambiano i giorni vicini;</li>
  *   <li><b>30 giorni</b>: la linea è la media dei 7 giorni fino a ogni check-up, la fascia «dove cadono di solito i voti»
  *       (la media più e meno lo scarto: con voti interi il più basso e il più alto vanno a gradini, provato sul mock), e i
  *       check-up come puntini dietro alla linea;</li>
@@ -188,9 +188,15 @@ public record DailyCheckInTrendView(
     /** Una media per la linea: dove sta, il valore, la fascia, quanti valori e il più basso e il più alto. */
     private record Mean(LocalDate day, double mean, double low, double high, double spread, int count, int min, int max) {
 
-        /** The day's own value with the spread of its seven days around it (01/01): the band moves with the line, as on 30 and 90 days. */
-        Mean at(int value, double floor, double ceiling) {
-            return new Mean(day, value, Math.max(floor, value - spread), Math.min(ceiling, value + spread), spread, count, min, max);
+        /**
+         * The line on the day's own value, the band halfway between it and the days beside it, as wide as they differ (01/01):
+         * around the value alone it copied the line, around the seven days it was flat. Never under half the usual spread, or
+         * three equal days would pinch it to nothing.
+         */
+        Mean at(int value, Mean beside, double floor, double ceiling) {
+            double middle = (value + beside.mean()) / 2;
+            double half = Math.max(beside.spread(), spread / 2);
+            return new Mean(day, value, Math.max(floor, middle - half), Math.min(ceiling, middle + half), half, count, min, max);
         }
     }
 
@@ -214,9 +220,16 @@ public record DailyCheckInTrendView(
                     .filter(o -> !o.getKey().isBefore(first) && !o.getKey().isAfter(e.getKey()))
                     .map(Map.Entry::getValue).toList();
             Mean usual = mean(e.getKey(), week, floor, ceiling);
-            means.add(frame.grain() == Grain.DAY ? usual.at(e.getValue(), floor, ceiling) : usual);
+            means.add(frame.grain() == Grain.DAY ? usual.at(e.getValue(), beside(values, e.getKey()), floor, ceiling) : usual);
         }
         return means;
+    }
+
+    /** The mean of a day, the one before and the one after, of those that have a value. */
+    private static Mean beside(Map<LocalDate, Integer> values, LocalDate day) {
+        List<Integer> days = java.util.stream.Stream.of(day.minusDays(1), day, day.plusDays(1)).map(values::get)
+                .filter(java.util.Objects::nonNull).toList();
+        return mean(day, days, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY);
     }
 
     private static Mean mean(LocalDate day, List<Integer> values, double floor, double ceiling) {

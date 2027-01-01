@@ -67541,9 +67541,10 @@ banalmente anche il numero che appare a una determinata ora sulla condizione»*.
 - **Due settimane senza allenamenti e senza una notte letta non hanno stima**: sono un'app chiusa, non riposo.
 - **Lo stile è quello del sonno**: il colore di dettaglio, la fascia, i puntini, la legenda. L'asse è uno, da 1 a 5, perché la scala è la stessa.
 - **La fascia anche a 7 giorni, su tutti i grafici del check-up** (Davide, sulle catture: *«Perché questo non ha le aree colorate?»*, poi *«Metti
-  anche lo»*). La linea resta quella dei singoli giorni; attorno, la fascia è larga quanto cambiano i valori nei 7 giorni fino a quel punto.
-  Prima non c'era perché a 7 giorni ogni punto è un giorno e non una media (2026-11-22 (7)). Una prima stesura la teneva attorno alla media dei 7
-  giorni, e in alto era piatta: *«Area deve esser ondulata anche in alto»*, quindi segue la linea come negli altri periodi.
+  anche lo»*). La linea resta quella dei singoli giorni; dietro, la fascia sta a metà fra quel giorno e la media con i due accanto, larga quanto cambiano quei giorni.
+  Prima non c'era perché a 7 giorni ogni punto è un giorno e non una media (2026-11-22 (7)). Attorno alla media dei 7
+  giorni in alto era piatta (*«Area deve esser ondulata anche in alto»*), attorno al valore del giorno era la linea spostata (*«Non deve copiarla
+  uguale»*).
 - **Non fatto**: la stima non va al coach e non cambia la condizione. La qualità del sonno resta con le ore.
 
 Le prove: `TheTirednessIsEstimatedEachMorningTest`, `TheTirednessIsEstimatedEachMorningIT`, `DailyCheckInTrendViewTest`, `TheCheckUpPageReadsLikeTheMockTest`.
