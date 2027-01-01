@@ -95,7 +95,7 @@ class TheAthletesWordsChangeThePlanTest {
 
     /** The second change does not undo the first: the last word wins only where they disagree. */
     @Test
-    @DisplayName("una seconda richiesta si aggiunge alla prima, e tornando ai giorni quelli toccati lì sono quelli che valgono")
+    @DisplayName("una seconda richiesta si aggiunge alla prima, e restano anche cambiando le sedute")
     void aSecondChangeJoinsTheFirst() {
         reads(off(DayOfWeek.WEDNESDAY), PlanChange.NONE, false);
         say("mercoledì no");
@@ -104,12 +104,9 @@ class TheAthletesWordsChangeThePlanTest {
         assertThat(plan.request().daysOff()).contains(DayOfWeek.WEDNESDAY);
         assertThat(plan.request().gym().asked().minutes()).isEqualTo(45);
 
-        ExtendedModelMap days = new ExtendedModelMap();
-        plan.questions.days(java.util.Locale.ITALIAN, plan.session, days, new RedirectAttributesModelMap());
-        assertThat(days.get("chosenDays")).as("«Indietro» trova i giorni del piano che si vede")
-                .isEqualTo(List.of("MONDAY", "FRIDAY", "SUNDAY"));
-        plan.on("MONDAY", "WEDNESDAY");
-        assertThat(plan.request().daysOff()).as("toccato di nuovo, il mercoledì c'è").doesNotContain(DayOfWeek.WEDNESDAY);
+        plan.questions.mainIs("STRENGTH", "3", plan.session, new RedirectAttributesModelMap());
+        plan.said("", new RedirectAttributesModelMap());
+        assertThat(plan.request().daysOff()).as("altre sedute, e il mercoledì resta libero").contains(DayOfWeek.WEDNESDAY);
         assertThat(plan.request().gym().asked().minutes()).as("le altre richieste restano").isEqualTo(45);
     }
 

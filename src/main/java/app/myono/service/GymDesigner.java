@@ -1144,7 +1144,15 @@ public class GymDesigner {
         text.append(brief.oneCard()
                 ? "- ONE card, a complete session, repeated " + brief.times() + " time(s) a week. No \"day\".\n"
                 : "- " + brief.times() + " card(s), one per gym session of the week.\n");
-        text.append("- Each session lasts about ").append(brief.minutes()).append(" minutes, warm-up included.\n");
+        text.append("- Each session lasts about ").append(brief.minutes()).append(" minutes, warm-up included: about ")
+                .append(GymBrief.exercisesIn(brief.minutes())).append(" exercises.\n");
+        if (!brief.muscles().isEmpty()) {
+            // Touched on the figure (01/01): more work for them, and the rest of the body stays.
+            text.append("- They want to FOCUS on: ").append(brief.muscles().stream()
+                    .map(muscle -> muscle.name().toLowerCase(Locale.ROOT).replace('_', ' ')).collect(Collectors.joining(", ")))
+                    .append(". Every one of them is trained in the week with more sets than the others, in two cards when there are"
+                            + " at least two and first in its card; the other muscles are still trained. This is not \"zones\".\n");
+        }
         // La divisione che entra nelle schede chieste: «spinta, trazione, gambe» con due schede diventa «decidi tu».
         String split = brief.split().orSomethingThatFits(brief.cards()).instruction();
         appendLine(text, split == null ? null : "How they want the days split: " + split);

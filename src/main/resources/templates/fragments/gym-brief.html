@@ -2,15 +2,15 @@
 <!--
   Le domande della palestra, una volta sola (30/11, Luca: «adatta il builder schede [...] con la stessa interfaccia che c'è sul
   crea schede quando selezioni Myono mi deve creare le schede nella sezione del piano. Devono essere uguali»). Le usano il builder
-  (plan/new.html), una schermata per gruppo come l'ingresso dal 05/12 - l'obiettivo a tessere (goal), la durata a slider con la
-  divisione e il luogo in due menu a tendina (session), gli esercizi sì o no (wishes), e la carta delle tre domande
+  (plan/new.html), una schermata per gruppo come l'ingresso dal 05/12 - l'obiettivo a tessere (goal), i muscoli, la durata e
+  la divisione come in «Nuovo piano» (fragments/gym-wishes, dal 01/01) con il luogo a tendina (session), gli esercizi sì o no (wishes), e la carta delle tre domande
   (fragments/intake :: card). «Nuovo piano» le ha chieste fino al 28/12: adesso le ricava dalle sue due domande, e chi vuole
   scegliere da sé crea le schede qui e le usa nel piano. Dal 05/12 non si chiede più da quanto si allena (Luca: «Togli la
   richiesta da quanti anni ti alleni») e il luogo è uno di tre (GymPlace.offered()). I nomi dei campi sono quelli che
   legge GymBriefForm. Lo script è gym-brief.js, che si aggancia a ogni [data-gym-brief] una volta per
   modulo.
 
-  Il modello che chiede: gymFocuses, gymMinutes, gymSplits, gymPlaces, gymForm e intake.
+  Il modello che chiede: gymFocuses, gymPlaces, gymForm, intake, e quello di fragments/gym-wishes.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -35,43 +35,9 @@
 </fieldset>
 
 <th:block th:fragment="session">
-    <th:block th:replace="~{fragments/gym-brief :: minutes}"></th:block>
-    <th:block th:replace="~{fragments/gym-brief :: split}"></th:block>
+    <th:block th:replace="~{fragments/gym-wishes :: ask}"></th:block>
     <th:block th:replace="~{fragments/gym-brief :: place}"></th:block>
 </th:block>
-
-<!--/* La durata è uno slider vero: un <input type="range"> ha sempre un valore valido, e senza script si sposta lo stesso. I passi
-     sono quelli del builder (GymBrief.MINUTES). */-->
-<div th:fragment="minutes" class="plan-range" th:with="first=${gymMinutes[0]}, last=${gymMinutes[gymMinutes.size() - 1]},
-        stepBy=${gymMinutes[1] - gymMinutes[0]}">
-    <label class="plan-q" for="plan-gym-minutes">
-        <span th:text="#{plan.brief.minutes}">How long a session lasts</span>
-        <output class="plan-range-value" for="plan-gym-minutes" data-plan-range-out
-                th:text="#{plan.brief.minutes.value(${gymForm.gymMinutes ?: '60'})}">60'</output>
-    </label>
-    <input type="range" id="plan-gym-minutes" name="gymMinutes" data-plan-range
-           th:min="${first}" th:max="${last}" th:step="${stepBy}" th:value="${gymForm.gymMinutes ?: '60'}"
-           th:attr="data-format=#{plan.brief.minutes.value('%N%')}">
-    <p class="plan-range-ticks" aria-hidden="true">
-        <span th:each="m : ${gymMinutes}" th:text="#{plan.brief.minutes.value(${m})}">60'</span>
-    </p>
-    <p class="plan-help" th:text="#{plan.brief.minutes.copy}">Warm-up included.</p>
-</div>
-
-<!--/* La divisione e il luogo in un menu a tendina (05/12, Luca: «mettile in menu a tendina, che clicchi, si apre e selezioni, non
-     così a scorrimento»): fino ad allora pastiglie in fila. La freccia è quella di ogni tendina (app.css, `select`). Sotto, la
-     frase della scelta (app.css, .gym-group:has(option:checked)). Con «Una sola» scheda la divisione non si chiede (app.css,
-     .gym-split). */-->
-<div th:fragment="split" class="gym-group gym-split gym-pick">
-    <label for="plan-gym-split" class="plan-q" th:text="#{plan.brief.split}">How to split them</label>
-    <select id="plan-gym-split" name="gymSplit">
-        <option th:each="choice : ${gymSplits}" th:value="${choice.id()}"
-                th:selected="${(gymForm.gymSplit ?: 'coach_decides') == choice.id()}"
-                th:text="#{${'gym.split.short.' + choice.id()}}">Myono</option>
-    </select>
-    <p class="gym-what" th:each="choice : ${gymSplits}" th:attr="data-what=${choice.id()}"
-       th:text="#{${'gym.split.what.' + choice.id()}}">What it means.</p>
-</div>
 
 <div th:fragment="place" class="gym-group gym-pick">
     <label for="plan-gym-place" class="plan-q" th:text="#{plan.brief.place}">Where you train</label>

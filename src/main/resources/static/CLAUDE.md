@@ -575,8 +575,8 @@ sessionStorage, per indirizzo, un giorno al massimo) e tornano comunque si arriv
 il server; finito il giro si buttano (`data-steps-ends`). Un modulo a passi nuovo prende i segni e non scrive una pila sua. La
 freccia di quelle pagine è `a[data-back]`. Un modulo con `data-steps-version` ha anche
 `autocomplete="off"`, o tornando con il tasto del telefono il browser rimette le spunte di prima. **Chi porta indietro da uno script passa da `goBackTo`** (`indietro.js`): un
-`location.assign` aggiunge una voce, e il tasto di Android dopo la freccia riportava avanti. **«Che giorni puoi?» ha `plan-days.js`**: dice quanti giorni, con le parole
-già scritte nella pagina dal server. **«Quale scheda, che giorno?» ha `plan-cards.js`** (29/12): un foglio solo per tutti i giorni, e il campo
+`location.assign` aggiunge una voce, e il tasto di Android dopo la freccia riportava avanti. **«Qual è lo sport principale?» ha `plan-main.js`**: disegna la settimana con le
+divisioni già scritte nella pagina dal server (`data-weeks`), mai rifatte nello script. **«Quale scheda, che giorno?» ha `plan-cards.js`** (29/12): un foglio solo per tutti i giorni, e il campo
 nascosto di ogni riga (`data-steps-kept`) è la risposta; figura e parole della riga si copiano dalla scheda scelta, mai scritte dallo script.
 
 **Le domande della palestra hanno uno script loro, `gym-brief.js`** (30/11): la durata a slider e la carta delle tre domande con

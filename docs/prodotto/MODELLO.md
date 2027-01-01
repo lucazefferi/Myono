@@ -146,8 +146,8 @@ Java (`WeekRequestReader.placeTheWanted`), e un giorno voluto senza una seduta d
 dice. E il `why` dice la ragione, mai i cambi: la settimana la calcola Java dopo di lui, e «ho tolto» poteva essere falso
 (`docs/DECISIONI.md`, 2026-12-06 (9)). **Dal 05/11 anche le parole con cui
 l'atleta cambia un piano** (`PlanNoteReader`), fino al 28/12 nel riquadro di «Nuovo piano», da allora in «Cambia qualcosa: scrivilo o
-dillo» sotto la proposta, e dal 29/12 anche prima, in «Come la vuoi?», per chi risponde «Te lo dico io» a «Chi divide la settimana?»
-(`PlanWords`, la stessa lettura): una chiamata per ogni volta che si scrive, e nessuna per chi dice «Fai tu, Myono», mette le sue schede o
+dillo» sotto la proposta, e dal 29/12 anche prima, nell'ultima domanda di «Nuovo piano», «Che risultato vuoi?» dal 01/01
+(`PlanWords`, la stessa lettura): una chiamata per ogni volta che si scrive, e nessuna per chi la lascia vuota, mette le sue schede o
 tiene il piano com'è. Le parole diventano due elenchi chiusi. **Le regole della settimana** (`PlanWishes`): giorni in cui non ci si allena o senza sedute dure, una disciplina in un giorno,
 mai in un giorno, mai due sedute uguali di fila, si parte dalla prossima settimana. **Cosa cambia del piano** (`PlanChange`, dal 28/12):
 giorni in più (`on`), quante sedute in tutto (`total`) o di una disciplina (`times`), minuti di palestra (`minutes`), settimane
@@ -1507,7 +1507,7 @@ perché. **Riceve**:
   anche dove un dolore, un infortunio o la spalla li toglieva, e il modello riceve una riga che glielo dice; i segnali
   d'allarme del nucleo (§3) lo fermano lo stesso;
 - **il ritratto dell'atleta** (`AthletePortrait`, lo stesso di chi scrive un piano) e le tre domande (intake);
-- **la richiesta così com'è** (`GymBrief`): le scelte del modulo - quante volte, una scheda o più, la divisione, i minuti,
+- **la richiesta così com'è** (`GymBrief`): le scelte del modulo - quante volte, una scheda o più, la divisione, i minuti (da 30 a 120, con quanti esercizi circa ci stanno, dal 01/01), i muscoli toccati sulla figura (`FOCUS`: più serie delle altre, in due schede quando ce ne sono, e il resto del corpo resta),
   lo scopo, l'esperienza, il luogo - e le parole dell'atleta, scritte nel modulo o dette in chat, non più tradotte in un
   vocabolario;
 - **la settimana in cui le schede cadono**: le altre sedute giorno per giorno, con i giorni duri segnati, e i riposi. Dentro a un piano

@@ -2,6 +2,10 @@ package app.myono.service;
 
 
 
+import java.util.Map;
+import java.util.ArrayList;
+import app.myono.model.Experience;
+import app.myono.model.SportType;
 import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.GoalsForm;
 import app.myono.dto.AthleteIntake;
@@ -541,6 +545,30 @@ public class UserService {
         require(userId);
         disciplines.replaceAll(userId, form.selectedDisciplines(), thisMonday(userId), asked);
         dashboard.invalidate(userId);
+    }
+
+    /**
+     * «Da quanto ti alleni?» of «Nuovo piano» (01/01): how long each of these sports has been practised. The rest of the profile
+     * stays; a sport it did not have is added, because its level is read from there every time the plan is written again.
+     */
+    @Transactional
+    public void saysHowLong(UUID userId, Map<SportType, Experience> years) {
+        require(userId);
+        List<AthleteDiscipline> before = disciplines.findFor(userId);
+        List<AthleteDiscipline> all = new ArrayList<>();
+        for (AthleteDiscipline row : before) {
+            Experience said = years.get(row.sport());
+            all.add(said == null ? row : row.practisedFor(said));
+        }
+        years.forEach((sport, said) -> {
+            if (before.stream().noneMatch(row -> row.sport() == sport)) {
+                all.add(new AthleteDiscipline(sport, null, null, null).practisedFor(said));
+            }
+        });
+        if (!all.equals(before)) {
+            disciplines.replaceAll(userId, all, thisMonday(userId), AthleteDiscipline.Asked.LEVEL);
+            dashboard.invalidate(userId);
+        }
     }
 
     /** One source of truth for both the confirmation preview and the committed write. */

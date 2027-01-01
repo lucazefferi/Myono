@@ -14,7 +14,7 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <th:block class="step-heading">
             <h1 class="page-title" th:text="#{plan.sports.heading}">What do you want to train?</h1>
-            <p class="page-top-meta" th:text="${ofTheRace == null} ? #{plan.sports.line} : #{plan.sports.line.race}">Only for this plan.</p>
+            <p class="page-top-meta" th:if="${ofTheRace != null}" th:text="#{plan.sports.line.race}">The sport of the race is in.</p>
         </th:block>
 
         <div class="step-body">
@@ -22,29 +22,37 @@
             <!--/* From the guided creation with «Mettila anche in calendario»: the cards are made, and this plan uses them. */-->
             <div class="alert alert-notice" role="status" data-arrive-here th:if="${successKey}" th:text="#{${successKey}}">Cards created.</div>
 
-            <form class="plan-sports" th:action="@{/piani/nuovo/discipline}" method="post" autocomplete="off" data-send-once data-steps-keep
+            <form class="np plan-sports" th:action="@{/piani/nuovo/discipline}" method="post" autocomplete="off" data-send-once data-steps-keep
                   data-steps-ends="" th:attr="data-steps-version=${version}">
                 <fieldset class="plan-tiles sport-tiles">
                     <legend class="sr-only" th:text="#{plan.sports.heading}">What do you want to train?</legend>
                     <div class="plan-tile-cell" th:each="sport : ${sportChoices}">
                         <label class="plan-tile" th:attr="data-sport=${sport.name().toLowerCase()}">
-                            <input type="checkbox" name="sport" th:value="${sport.name()}" th:checked="${ticked.contains(sport)}"
+                            <input type="checkbox" name="sport" th:value="${sport.name()}" th:checked="${ticked.contains(sport) and !(bodyweight and sport.name() == 'STRENGTH')}"
                                    th:disabled="${sport == ofTheRace}">
                             <span class="plan-tile-name" th:text="#{'sport.' + ${sport.name().toLowerCase()}}">Running</span>
                             <span class="plan-tile-check" aria-hidden="true"></span>
                         </label>
                     </div>
                     <div class="plan-tile-cell" th:if="${canWriteSport}">
-                        <label class="plan-tile" data-sport="other">
-                            <input type="checkbox" name="sport" value="OTHER" th:checked="${written != null}">
-                            <span class="plan-tile-name" th:text="#{sport.other}">Other</span>
+                        <label class="plan-tile" data-sport="calisthenics">
+                            <input type="checkbox" name="sport" value="calisthenics"
+                                   th:checked="${bodyweight and #lists.contains(ticked, T(app.myono.model.SportType).STRENGTH)}">
+                            <span class="plan-tile-name" th:text="#{sport.calisthenics}">Calisthenics</span>
                             <span class="plan-tile-check" aria-hidden="true"></span>
                         </label>
                     </div>
                 </fieldset>
-                <label class="plan-other-name" th:if="${canWriteSport}"><span th:text="#{plan.sports.name}">What is it called?</span>
+                <!--/* «Altro» is a row, not a photograph (01/01): it opens the box where the sport is written. */-->
+                <div class="np-other" th:if="${canWriteSport}">
+                    <label><input type="checkbox" name="sport" value="OTHER" th:checked="${written != null}">
+                    <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+                    <b th:text="#{sport.other}">Other</b><small th:text="#{plan.sports.other}">Write your sport</small>
+                    <span class="np-other-more" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span></label>
                     <input type="text" name="altro" th:value="${written}" autocomplete="off"
-                           th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_SPORT}"></label>
+                           th:attr="aria-label=#{plan.sports.name},placeholder=#{plan.sports.name}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_SPORT}">
+                </div>
 
                 <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.race.go}">Next</button>
             </form>

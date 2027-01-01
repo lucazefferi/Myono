@@ -136,7 +136,7 @@ class TheEntranceTakesAFingerTest {
         assertThat(selectors(".a, .b > .c { x: 1 } .d { y: 2 }")).containsExactly(".a", ".b > .c", ".d");
     }
 
-    private static final String SCOPED = "^\\.(onboarding|auth)([\\s.].*)?$";
+    private static final String SCOPED = "^\\.(onboarding|auth)([\\s.:].*)?$";
 
     /** Ogni selettore delle regole di un pezzo di foglio senza commenti, uno per voce della lista. */
     private static List<String> selectors(String css) {

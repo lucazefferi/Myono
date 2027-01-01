@@ -83,7 +83,8 @@ public final class GymPages {
             when(users.getIntake(ATHLETE)).thenReturn(AthleteIntake.empty());
             when(builder.page(eq(ATHLETE), any())).thenReturn(builderPage());
             controller = new TrainingPlanController(plans, sessions, vision, users, current,
-                    photoLimit, intake, builder, templates, book, trash);
+                    photoLimit, intake, builder, templates, book, trash,
+                app.myono.controller.GymWishesForTests.page(users));
         }
 
         /**

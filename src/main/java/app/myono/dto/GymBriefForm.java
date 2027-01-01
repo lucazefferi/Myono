@@ -12,7 +12,7 @@ import app.myono.model.GymSplit;
  * tutti con {@code gym} perché il modulo è lo stesso dell'editor della scheda (nome, esercizi) e delle tre
  * domande: due campi dello stesso modulo non hanno mai lo stesso nome.
  *
- * <p>Niente si fida di quello che arriva: una durata che non è fra le cinque torna a un'ora, un'opzione sconosciuta
+ * <p>Niente si fida di quello che arriva: una durata che non è fra quelle offerte torna a un'ora, un'opzione sconosciuta
  * torna a «decide Myono». Il solo rifiuto è quello che il modello non può aggiustare: quante volte a settimana, che non
  * è un numero da 1 a 7. Dal 14/10 i giorni non arrivano dal modulo; dal 28/11 li propone il coach che progetta le
  * schede, guardando la settimana ({@code GymDesigner}), e fino ad allora li sceglieva Java dalle volte.
@@ -23,6 +23,7 @@ public class GymBriefForm implements java.io.Serializable {
 
     private String gymTimes;
     private String gymCards;
+    private java.util.List<String> gymMuscles = new java.util.ArrayList<>();
     private String gymSplit;
     private String gymMinutes;
     private String gymFocus;
@@ -50,9 +51,16 @@ public class GymBriefForm implements java.io.Serializable {
             return new Read(null, "plan.brief.error.noTimes");
         }
         boolean oneCard = "one".equalsIgnoreCase(gymCards == null ? "" : gymCards.strip());
-        return new Read(new GymBrief(times, oneCard, GymSplit.fromId(gymSplit), minutes(gymMinutes),
+        return new Read(new GymBrief(times, oneCard, GymSplit.fromId(gymSplit), minutes(),
                 GymFocus.fromId(gymFocus), GymPlace.fromId(gymPlace),
-                preferences(gymPreferences), false, gymPicked, gymOnlyPicked, java.util.List.of(), null), null);
+                preferences(gymPreferences), false, gymPicked, gymOnlyPicked, java.util.List.of(), null, shape().muscles()), null);
+    }
+
+    /** What «Come vuoi le schede?» was answered (01/01), to read it and to show it again: null is «Scegli tu, Myono». */
+    public PlanShape shape() {
+        GymSplit split = GymSplit.fromId(gymSplit);
+        return PlanShape.NONE.lifting(CatalogExercise.Muscle.named(gymMuscles), GymBrief.minutesFrom(gymMinutes),
+                split == GymSplit.COACH_DECIDES ? null : split);
     }
 
     /**
@@ -81,15 +89,9 @@ public class GymBriefForm implements java.io.Serializable {
         return times <= GymBrief.MOST_DAYS ? times : null;
     }
 
-    private static int minutes(String raw) {
-        if (raw != null) {
-            for (int choice : GymBrief.MINUTES) {
-                if (String.valueOf(choice).equals(raw.strip())) {
-                    return choice;
-                }
-            }
-        }
-        return GymBrief.DEFAULT_MINUTES;
+    private int minutes() {
+        Integer asked = GymBrief.minutesFrom(gymMinutes);
+        return asked == null ? GymBrief.DEFAULT_MINUTES : asked;
     }
 
     /** Tagliato e non rifiutato, come le tre domande: chi scrive troppo ha risposto lo stesso. */
@@ -140,6 +142,14 @@ public class GymBriefForm implements java.io.Serializable {
 
     public void setGymCards(String gymCards) {
         this.gymCards = gymCards;
+    }
+
+    public java.util.List<String> getGymMuscles() {
+        return java.util.Collections.unmodifiableList(gymMuscles);
+    }
+
+    public void setGymMuscles(java.util.List<String> gymMuscles) {
+        this.gymMuscles = gymMuscles == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(gymMuscles);
     }
 
     public String getGymSplit() {

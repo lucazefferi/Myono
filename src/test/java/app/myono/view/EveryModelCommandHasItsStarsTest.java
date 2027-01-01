@@ -38,7 +38,6 @@ class EveryModelCommandHasItsStarsTest {
             Map.entry("@{/plans/new/run}", "plan/new.html"),
             Map.entry("@{/plans/new/other}", "plan/new.html"),
             Map.entry("@{/planned/ripianifica}", "training/planned.html"),
-            Map.entry("@{/piani/nuovo/chi}", "training/plan-who.html"),
             Map.entry("@{/piani/nuovo/come}", "training/plan-words.html"),
             Map.entry("@{/piani/nuovo/schede}", "training/plan-cards.html"),
             Map.entry("@{/piani/proposta/cambia}", "training/plan-proposal.html"),

@@ -75,7 +75,8 @@ class TypingSurvivesThePlusTest {
                 mock(PhotoUploadLimit.class),
                 mock(PhotoIntake.class),
                 mock(GymBuilder.class),
-                mock(app.myono.service.ScheduleTemplates.class), mock(app.myono.service.PlanBookService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class));
+                mock(app.myono.service.ScheduleTemplates.class), mock(app.myono.service.PlanBookService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class),
+                app.myono.controller.GymWishesForTests.page(mock(UserService.class)));
     }
 
     /** La carta com'e' sullo schermo quando il comando viene premuto: due serie, una con un carico storto. */

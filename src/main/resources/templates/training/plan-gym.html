@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--
+  «Come vuoi le schede?» (01/01, NewPlanController), only for a plan that lifts. The questions are the ones of «Nuova scheda» too
+  (fragments/gym-wishes).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.gym.heading}">New plan</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" th:text="#{plan.gym.heading}">New plan</h1>
+        </th:block>
+
+        <div class="step-body">
+            <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
+            <form class="np" id="plan-gym" th:action="@{/piani/nuovo/palestra}" method="post" autocomplete="off" data-send-once
+                  data-steps-keep data-steps-ends="" th:attr="data-steps-version=${version}">
+                <th:block th:replace="~{fragments/gym-wishes :: ask}"></th:block>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.race.go}">Next</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -28,6 +28,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
+import app.myono.model.Experience;
+import app.myono.model.GymSplit;
+import app.myono.dto.CatalogExercise;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.RaceCourse;
@@ -36,7 +39,6 @@ import app.myono.dto.PlanChange;
 import app.myono.dto.PlanGymCard;
 import app.myono.dto.PlanWishes;
 import app.myono.dto.TextLimits;
-import app.myono.dto.WeekdayChoice;
 import app.myono.model.EventKind;
 import app.myono.model.GymPlace;
 import app.myono.model.RaceDistance;
@@ -66,58 +68,130 @@ class ANewPlanAsksWhyAndWhenTest {
 
     /** «Indietro» is the page before, with its answer: every page is an address of its own (28/12, from the testers). */
     @Test
-    @DisplayName("tre pagine: perché, cosa e i giorni; ognuna ha la sua risposta quando si torna, e «Indietro» è quella prima")
-    void threePagesAndTheirAnswers() {
+    @DisplayName("perché, gli sport, il principale con le sedute, da quanto, le schede, il risultato: ognuna ha la sua risposta quando si torna, e «Indietro» è quella prima")
+    void thePagesAndTheirAnswers() {
         assertThat(plan.because("STRONGER")).isEqualTo("redirect:/piani/nuovo/discipline");
         ExtendedModelMap what = new ExtendedModelMap();
         assertThat(plan.sports(what)).isEqualTo("training/plan-sports");
         assertThat(what).containsEntry("backTo", "/piani/nuovo").containsEntry("backExact", true)
-                .containsEntry("stepNumber", 2).containsEntry("stepCount", 4)
+                .containsEntry("stepNumber", 2).containsEntry("stepCount", 6)
                 .as("si parte da quelli del profilo").containsEntry("ticked", List.of(SportType.RUNNING, SportType.STRENGTH));
         assertThat(plan.training(List.of("RUNNING", "STRENGTH"), null, new RedirectAttributesModelMap()))
-                .isEqualTo("redirect:/piani/nuovo/giorni");
-        ExtendedModelMap days = new ExtendedModelMap();
-        assertThat(plan.questions.days(Locale.ITALIAN, plan.session, days, new RedirectAttributesModelMap()))
-                .isEqualTo("training/plan-days");
-        assertThat(days).containsEntry("backTo", "/piani/nuovo/discipline").containsEntry("backExact", true)
-                .containsEntry("stepNumber", 3).containsEntry("stepCount", 4);
-        assertThat(days.get("chosenDays")).as("nessun giorno spuntato al posto suo (Luca, 25/11)").isEqualTo(List.of());
+                .isEqualTo("redirect:/piani/nuovo/principale");
 
-        assertThat(plan.on("MONDAY", "THURSDAY")).isEqualTo("redirect:/piani/proposta");
+        ExtendedModelMap main = main();
+        assertThat(main).containsEntry("backTo", "/piani/nuovo/discipline").containsEntry("stepNumber", 3)
+                .as("chi non ha detto il livello parte da quattro").containsEntry("sessions", 4);
+        assertThat(main.get("sports")).asList().extracting("sport", "chosen", "weeks").as("la settimana di ogni scelta la scrive il server")
+                .contains(tuple(SportType.STRENGTH, true, "1=STRENGTH:1;2=STRENGTH:1,RUNNING:1;3=STRENGTH:2,RUNNING:1;4=STRENGTH:2,RUNNING:2;"
+                        + "5=STRENGTH:3,RUNNING:2;6=STRENGTH:3,RUNNING:3"));
+        assertThat(mainIs("RUNNING", "5")).isEqualTo("redirect:/piani/nuovo/livello");
+        assertThat(main()).containsEntry("sessions", 5);
+
+        ExtendedModelMap years = years();
+        assertThat(years).containsEntry("backTo", "/piani/nuovo/principale").containsEntry("runs", true).containsEntry("km", 20);
+        assertThat(practised("18", "RUNNING", "ONE_TO_TWO", "STRENGTH", "TWO_TO_FOUR")).isEqualTo("redirect:/piani/nuovo/palestra");
+        assertThat(years()).containsEntry("km", 18);
+
+        ExtendedModelMap gym = gym();
+        assertThat(gym).containsEntry("backTo", "/piani/nuovo/livello").containsEntry("gymLength", null).containsEntry("gymDivided", null);
+        assertThat(gym.get("gymSplitChoices")).asList().filteredOn("possible", false).extracting("split")
+                .as("con due palestre niente tre giornate e niente un muscolo al giorno")
+                .containsExactlyInAnyOrder(GymSplit.PUSH_PULL_LEGS, GymSplit.BY_MUSCLE_GROUP);
+        assertThat(plan.questions.lifting(List.of("CHEST", "PIZZA", "BICEPS"), "75", "upper_lower", plan.session, new RedirectAttributesModelMap()))
+                .isEqualTo("redirect:/piani/nuovo/come");
+        ExtendedModelMap result = new ExtendedModelMap();
+        plan.questions.how(plan.session, result, new RedirectAttributesModelMap());
+        assertThat(result).containsEntry("backTo", "/piani/nuovo/palestra").containsEntry("stepNumber", 6).containsEntry("stepCount", 6);
+
+        assertThat(plan.said("", new RedirectAttributesModelMap())).as("si può saltare").isEqualTo("redirect:/piani/proposta");
+        PlanBookService.Request asked = plan.request();
+        assertThat(asked.mix().column()).isEqualTo("RUNNING:3,STRENGTH:2");
+        assertThat(asked.daysOff()).as("nessun giorno da scegliere: li sceglie Myono").isEmpty();
+        assertThat(asked.baselineKm()).isEqualByComparingTo("18");
+        assertThat(asked.weeks()).isEqualTo(12);
+        assertThat(asked.gym().asked().muscles()).containsExactlyInAnyOrder(CatalogExercise.Muscle.CHEST, CatalogExercise.Muscle.BICEPS);
+        assertThat(asked.gym().asked().minutes()).isEqualTo(75);
+        assertThat(asked.gym().asked().split()).isEqualTo(GymSplit.UPPER_LOWER);
+        assertThat(asked.gym().days()).as("le schede le scrive Myono").isEqualTo(app.myono.dto.GymDays.NONE);
         ExtendedModelMap why = new ExtendedModelMap();
         plan.questions.why(null, null, Locale.ITALIAN, plan.session, why, new RedirectAttributesModelMap());
         assertThat(((PlanAnswers) why.get("answers")).reason()).as("la risposta di prima c'è ancora").isEqualTo(PlanReason.STRONGER);
         assertThat(why).as("alla prima pagina si torna da dove si era").containsEntry("backExact", false);
-        ExtendedModelMap again = new ExtendedModelMap();
-        plan.questions.days(Locale.ITALIAN, plan.session, again, new RedirectAttributesModelMap());
-        assertThat(again.get("chosenDays")).isEqualTo(List.of("MONDAY", "THURSDAY"));
+    }
+
+    private ExtendedModelMap main() {
+        ExtendedModelMap model = new ExtendedModelMap();
+        assertThat(plan.questions.main(plan.session, model, new RedirectAttributesModelMap())).isEqualTo("training/plan-main");
+        return model;
+    }
+
+    private String mainIs(String sport, String sessions) {
+        return plan.questions.mainIs(sport, sessions, plan.session, new RedirectAttributesModelMap());
+    }
+
+    private ExtendedModelMap years() {
+        ExtendedModelMap model = new ExtendedModelMap();
+        assertThat(plan.questions.years(plan.session, model, new RedirectAttributesModelMap())).isEqualTo("training/plan-years");
+        return model;
+    }
+
+    /** @param said a sport and its years, a sport and its years */
+    private String practised(String km, String... said) {
+        java.util.Map<String, String> typed = new java.util.HashMap<>();
+        for (int i = 0; i < said.length; i += 2) {
+            typed.put("da-" + said[i], said[i + 1]);
+        }
+        return plan.questions.practised(typed, km, plan.session, new RedirectAttributesModelMap());
+    }
+
+    private ExtendedModelMap gym() {
+        ExtendedModelMap model = new ExtendedModelMap();
+        assertThat(plan.questions.gym(plan.session, model, new RedirectAttributesModelMap())).isEqualTo("training/plan-gym");
+        return model;
     }
 
     @Test
-    @DisplayName("i giorni toccati sono quelli del piano, gli altri riposi; una casella che non è un giorno si ignora")
-    void theDaysTappedAreThePlans() {
+    @DisplayName("da quanto ti alleni: va nel profilo sport per sport, uno senza risposta si chiede, e chi ha appena iniziato resta tale")
+    void theYearsGoToTheProfile() {
+        when(plan.users.getDisciplines(NewPlanForTests.ATHLETE)).thenReturn(List.of(new app.myono.dto.AthleteDiscipline(SportType.RUNNING, null,
+                null, app.myono.dto.AthleteDiscipline.Level.NOTHING_DECLARED.practisedFor(Experience.JUST_STARTED))));
         plan.because("FIT");
-        plan.on("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY", "PIZZA");
-        PlanBookService.Request asked = plan.request();
-        assertThat(asked.daysOff()).containsExactlyInAnyOrder(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY);
-        assertThat(asked.daysPerWeek()).isEqualTo((short) 4);
-        assertThat(asked.mix().column()).as("corsa e palestra del profilo, divise da Myono").isEqualTo("RUNNING:2,STRENGTH:2");
-        assertThat(asked.weeks()).isEqualTo(12);
-        assertThat(asked.gym().days()).as("le schede le scrive Myono").isEqualTo(app.myono.dto.GymDays.NONE);
+        plan.training(List.of("RUNNING", "STRENGTH"), null, new RedirectAttributesModelMap());
+        assertThat(years().get("sports")).asList().extracting("sport", "said").containsExactlyInAnyOrder(
+                tuple(SportType.RUNNING, Experience.UNDER_A_YEAR), tuple(SportType.STRENGTH, null));
+        assertThat(practised(null, "RUNNING", "UNDER_A_YEAR")).isEqualTo("redirect:/piani/nuovo/livello");
+        verify(plan.users, never()).saysHowLong(any(), any());
+        practised("900", "RUNNING", "UNDER_A_YEAR", "STRENGTH", "OVER_FIVE");
+        verify(plan.users).saysHowLong(NewPlanForTests.ATHLETE, java.util.Map.of(SportType.STRENGTH, Experience.OVER_FIVE));
+        assertThat(kept().shape().km()).as("entro il massimo della pagina").isEqualTo(NewPlanController.MOST_KM);
     }
 
     @Test
-    @DisplayName("nessun giorno: la frase, e nessun piano; prima di «Perché ti alleni?» si torna a quella domanda")
-    void withoutADayThereIsNoPlan() {
+    @DisplayName("la tessera Calisthenics è la palestra con la sbarra, per questo piano; e chi la fa nel profilo può scegliere la palestra")
+    void calisthenicsIsAGymAtTheBar() {
         plan.because("FIT");
-        RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-        assertThat(plan.on(List.of(), null, null, null, refused)).isEqualTo("redirect:/piani/nuovo/giorni");
-        assertThat(NewPlanForTests.flash(refused)).containsEntry("planError", "trainingPlan.error.noDays");
-        verify(plan.proposals, never()).outcomeOf(any(), any());
+        plan.training(List.of("RUNNING", "calisthenics"), null, new RedirectAttributesModelMap());
+        ExtendedModelMap what = new ExtendedModelMap();
+        plan.sports(what);
+        assertThat(what).containsEntry("bodyweight", true).containsEntry("ticked", List.of(SportType.RUNNING, SportType.STRENGTH));
+        assertThat(main().get("sports")).asList().extracting("key").containsExactlyInAnyOrder("running", "calisthenics");
+        plan.said("", new RedirectAttributesModelMap());
+        assertThat(plan.request().gym().asked().place()).isEqualTo(GymPlace.CALISTHENICS);
 
+        when(plan.users.trainingPlaceOf(NewPlanForTests.ATHLETE)).thenReturn(GymPlace.CALISTHENICS);
+        plan.training(List.of("RUNNING", "STRENGTH"), null, new RedirectAttributesModelMap());
+        plan.said("", new RedirectAttributesModelMap());
+        assertThat(plan.request().gym().asked().place()).isEqualTo(GymPlace.FULL_GYM);
+    }
+
+    @Test
+    @DisplayName("prima di «Per cosa ti vuoi allenare?» ogni pagina torna a quella domanda")
+    void withoutAReasonThereIsNoPlan() {
         NewPlanForTests fresh = new NewPlanForTests();
-        assertThat(fresh.questions.days(Locale.ITALIAN, fresh.session, new ExtendedModelMap(), new RedirectAttributesModelMap()))
-                .isEqualTo("redirect:/piani/nuovo");
+        assertThat(fresh.questions.main(fresh.session, new ExtendedModelMap(), new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo");
+        assertThat(fresh.questions.years(fresh.session, new ExtendedModelMap(), new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo");
+        assertThat(fresh.questions.gym(fresh.session, new ExtendedModelMap(), new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo");
         assertThat(fresh.because("PIZZA")).isEqualTo("redirect:/piani/nuovo");
     }
 
@@ -209,7 +283,7 @@ class ANewPlanAsksWhyAndWhenTest {
         plan.runs("KM10", null, "3", null);
         ExtendedModelMap what = new ExtendedModelMap();
         plan.sports(what);
-        assertThat(what).containsEntry("stepNumber", 4).containsEntry("stepCount", 6).containsEntry("backTo", "/piani/nuovo/gara/quando")
+        assertThat(what).containsEntry("stepNumber", 4).containsEntry("stepCount", 7).containsEntry("backTo", "/piani/nuovo/gara/quando")
                 .containsEntry("ofTheRace", SportType.RUNNING).containsEntry("canWriteSport", false);
         assertThat(plan.on(List.of("MONDAY", "THURSDAY"), List.of(), null, null, new RedirectAttributesModelMap()))
                 .as("la sua tessera è ferma e il browser non la manda").isEqualTo("redirect:/piani/proposta");
@@ -237,10 +311,8 @@ class ANewPlanAsksWhyAndWhenTest {
         plan.because("FIT");
         plan.on("MONDAY", "THURSDAY");
         String before = versionDrawn();
-        plan.session.setAttribute(NewPlanController.ANSWERS, kept().then("sabato sì", PlanWishes.NONE,
-                new PlanChange(Set.of(DayOfWeek.SATURDAY), null, null, null, null, null, false, null)));
-        String saturday = versionDrawn();
-        assertThat(saturday).as("i giorni").isNotEqualTo(before);
+        mainIs("STRENGTH", "5");
+        assertThat(versionDrawn()).as("le sedute").isNotEqualTo(before);
 
         plan.because("RACE");
         Set<String> races = new HashSet<>();
@@ -291,7 +363,7 @@ class ANewPlanAsksWhyAndWhenTest {
 
     private String versionDrawn() {
         ExtendedModelMap model = new ExtendedModelMap();
-        plan.questions.days(Locale.ITALIAN, plan.session, model, new RedirectAttributesModelMap());
+        plan.questions.main(plan.session, model, new RedirectAttributesModelMap());
         return (String) model.get("version");
     }
 
@@ -309,7 +381,7 @@ class ANewPlanAsksWhyAndWhenTest {
         plan.because("FIT");
         plan.on(List.of("MONDAY"), List.of("OTHER"), "y".repeat(5000), null, new RedirectAttributesModelMap());
         assertThat(kept().sportName()).hasSize(TextLimits.TRAINING_PLAN_SPORT);
-        plan.questions.on(List.of("MONDAY"), plan.session, new RedirectAttributesModelMap());
+        plan.counting(List.of("MONDAY"));
         understands(app.myono.dto.GymDays.NONE);
         plan.said("z".repeat(5000), new RedirectAttributesModelMap());
         assertThat(kept().said()).hasSize(TextLimits.PLAN_NOTE);
@@ -322,7 +394,7 @@ class ANewPlanAsksWhyAndWhenTest {
         assertThat(plan.because("RACE")).isEqualTo("redirect:/piani/nuovo/gara");
         assertThat(which(new ExtendedModelMap())).as("niente in calendario: non c'è un elenco da mostrare")
                 .isEqualTo("redirect:/piani/nuovo/gara/tipo");
-        assertThat(kind()).containsEntry("stepNumber", 2).containsEntry("stepCount", 6).containsEntry("backTo", "/piani/nuovo");
+        assertThat(kind()).containsEntry("stepNumber", 2).containsEntry("stepCount", 7).containsEntry("backTo", "/piani/nuovo");
         assertThat(plan.questions.date(Locale.ITALIAN, plan.session, new ExtendedModelMap())).as("prima si dice che gara è")
                 .isEqualTo("redirect:/piani/nuovo/gara/tipo");
 
@@ -337,13 +409,15 @@ class ANewPlanAsksWhyAndWhenTest {
                 .containsExactly(null, SportType.RUNNING, new RaceCourse(new BigDecimal("42.195"), null, null));
         assertThat(when.get("monthNames")).asString().startsWith("GEN FEB").endsWith("NOV DIC");
         assertThat(when).containsEntry("stepNumber", 3).containsEntry("stepCount", 5).containsEntry("backTo", "/piani/nuovo/gara/tipo");
-        assertThat(plan.date("Maratona di Roma", "Roma", "3", null, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo/giorni");
+        assertThat(plan.date("Maratona di Roma", "Roma", "3", null, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo/livello");
         ExtendedModelMap days = new ExtendedModelMap();
-        plan.questions.days(Locale.ITALIAN, plan.session, days, new RedirectAttributesModelMap());
+        plan.questions.years(plan.session, days, new RedirectAttributesModelMap());
         assertThat(days).containsEntry("stepNumber", 4).as("una maratona ha il suo blocco: cosa allenare non si chiede")
                 .containsEntry("backTo", "/piani/nuovo/gara/quando");
-        assertThat(plan.sports(new ExtendedModelMap())).isEqualTo("redirect:/piani/nuovo/giorni");
-        assertThat(plan.training(List.of("CROSSFIT"), null, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo/giorni");
+        assertThat(plan.sports(new ExtendedModelMap())).isEqualTo("redirect:/piani/nuovo/principale");
+        assertThat(plan.questions.main(plan.session, new ExtendedModelMap(), new RedirectAttributesModelMap()))
+                .as("quante volte lo dice la gara").isEqualTo("redirect:/piani/nuovo/livello");
+        assertThat(plan.training(List.of("CROSSFIT"), null, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo/principale");
         assertThat(kept().sports()).isEmpty();
         plan.on("TUESDAY", "THURSDAY", "SUNDAY");
         PlanBookService.Request asked = plan.request();
@@ -402,7 +476,7 @@ class ANewPlanAsksWhyAndWhenTest {
         String to = plan.date("Corsa dei tre laghi", null, when, day, redirect);
         Object why = NewPlanForTests.flash(redirect).get("planError");
         assertThat(to).as("un OCR è il suo piano: cosa allenare non si chiede")
-                .isEqualTo(why != null ? "redirect:/piani/nuovo/gara/quando" : "redirect:/piani/nuovo/giorni");
+                .isEqualTo(why != null ? "redirect:/piani/nuovo/gara/quando" : "redirect:/piani/nuovo/livello");
         return (String) why;
     }
 
@@ -411,7 +485,7 @@ class ANewPlanAsksWhyAndWhenTest {
     void aRaceOfASportOfTheirs() {
         plan.because("RACE");
         plan.race("OTHER", "Duathlon", null, "30", null, "5 di corsa, 20 di bici, 5 di corsa", new RedirectAttributesModelMap());
-        assertThat(plan.date(null, "Pescara", "3", null, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo/giorni");
+        assertThat(plan.date(null, "Pescara", "3", null, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo/livello");
         plan.on("TUESDAY", "THURSDAY", "SUNDAY");
         assertThat(plan.request().sportName()).isEqualTo("Duathlon");
         assertThat(plan.request().raceName()).isEqualTo("Duathlon");
@@ -441,7 +515,7 @@ class ANewPlanAsksWhyAndWhenTest {
         assertThat(plan.questions.date(Locale.ITALIAN, plan.session, new ExtendedModelMap())).as("il suo giorno è in calendario")
                 .isEqualTo("redirect:/piani/nuovo/gara/tipo");
         assertThat(plan.race("RUNNING", null, "HALF", null, null, "Tanti ponti", new RedirectAttributesModelMap()))
-                .isEqualTo("redirect:/piani/nuovo/giorni");
+                .isEqualTo("redirect:/piani/nuovo/livello");
         plan.on("TUESDAY", "THURSDAY", "SUNDAY");
         assertThat(plan.request().eventId()).isEqualTo(half.id());
         assertThat(plan.request().goal()).isEqualTo(RaceGoal.HALF_MARATHON);
@@ -482,7 +556,7 @@ class ANewPlanAsksWhyAndWhenTest {
         when(plan.events.view(eq(NewPlanForTests.ATHLETE), eq(half.id()), any()))
                 .thenReturn(Optional.of(date(EventKind.RACE, "Mezza di Firenze", SportType.RUNNING, -1)));
         RedirectAttributesModelMap past = new RedirectAttributesModelMap();
-        assertThat(plan.questions.days(Locale.ITALIAN, plan.session, new ExtendedModelMap(), past)).isEqualTo("redirect:/piani/nuovo/gara");
+        assertThat(plan.questions.main(plan.session, new ExtendedModelMap(), past)).isEqualTo("redirect:/piani/nuovo/gara");
         assertThat(NewPlanForTests.flash(past)).containsEntry("planError", "trainingPlan.error.event");
         assertThat(which(new ExtendedModelMap())).as("non c'è più: si dice qual è quella nuova").isEqualTo("redirect:/piani/nuovo/gara/tipo");
         assertThat(kept().eventId()).isNull();
@@ -540,33 +614,29 @@ class ANewPlanAsksWhyAndWhenTest {
         return id;
     }
 
-    /** Davide, 29/12: <i>«L'utente che non ne ha voglia gli dice Myono fai te. Quello che vuole invece se le sceglie da solo»</i>. */
     @Test
-    @DisplayName("chi divide la settimana: Myono, le sue parole, o le sue schede se ne ha e il piano ha la palestra; e si torna da dove si è risposto")
-    void whoDividesTheWeek() {
+    @DisplayName("le schede dell'atleta: la pastiglia c'è se ne ha e il piano ha la palestra; e dalla proposta si torna a dove si è risposto")
+    void theirOwnCardsAreOneTapAway() {
         plan.because("FIT");
-        assertThat(plan.questions.who(plan.session, new ExtendedModelMap(), new RedirectAttributesModelMap())).as("prima i giorni")
-                .isEqualTo("redirect:/piani/nuovo/giorni");
         plan.training(List.of("RUNNING", "STRENGTH"), null, new RedirectAttributesModelMap());
-        assertThat(plan.questions.on(List.of("MONDAY", "THURSDAY"), plan.session, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/nuovo/chi");
-        ExtendedModelMap who = new ExtendedModelMap();
-        assertThat(plan.questions.who(plan.session, who, new RedirectAttributesModelMap())).isEqualTo("training/plan-who");
-        assertThat(who).containsEntry("hasCards", false).containsEntry("split", null).containsEntry("backTo", "/piani/nuovo/giorni")
-                .containsEntry("stepNumber", 4).containsEntry("stepCount", 4);
+        assertThat(result()).containsEntry("hasCards", false);
         assertThat(plan.questions.cards(Locale.ITALIAN, plan.session, new ExtendedModelMap(), new RedirectAttributesModelMap()))
-                .as("senza schede non c'è una pagina delle schede").isEqualTo("redirect:/piani/nuovo/chi");
+                .as("senza schede non c'è una pagina delle schede").isEqualTo("redirect:/piani/nuovo/come");
         aCardOfTheirs("Gambe");
-        plan.questions.who(plan.session, who, new RedirectAttributesModelMap());
-        assertThat(who).containsEntry("hasCards", true);
-        assertThat(plan.questions.myonoDoes(plan.session, new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
-        assertThat(plan.request().gym().days()).isEqualTo(app.myono.dto.GymDays.NONE);
+        assertThat(result()).containsEntry("hasCards", true);
+        plan.said(null, new RedirectAttributesModelMap());
         ExtendedModelMap proposal = new ExtendedModelMap();
         plan.runTheJobs();
         plan.page(proposal);
-        assertThat(proposal).containsEntry("backTo", "/piani/nuovo/chi");
+        assertThat(proposal).containsEntry("backTo", "/piani/nuovo/come");
         plan.training(List.of("RUNNING"), null, new RedirectAttributesModelMap());
-        plan.questions.who(plan.session, who, new RedirectAttributesModelMap());
-        assertThat(who).as("un piano di sola corsa non ha schede di palestra").containsEntry("hasCards", false);
+        assertThat(result()).as("un piano di sola corsa non ha schede di palestra").containsEntry("hasCards", false);
+    }
+
+    private ExtendedModelMap result() {
+        ExtendedModelMap model = new ExtendedModelMap();
+        assertThat(plan.questions.how(plan.session, model, new RedirectAttributesModelMap())).isEqualTo("training/plan-words");
+        return model;
     }
 
     @Test
@@ -575,11 +645,7 @@ class ANewPlanAsksWhyAndWhenTest {
         UUID legs = aCardOfTheirs("Gambe");
         plan.because("FIT");
         plan.training(List.of("RUNNING", "STRENGTH"), null, new RedirectAttributesModelMap());
-        plan.questions.on(List.of("MONDAY", "THURSDAY"), plan.session, new RedirectAttributesModelMap());
-        RedirectAttributesModelMap nothing = new RedirectAttributesModelMap();
-        assertThat(plan.said("   ", nothing)).isEqualTo("redirect:/piani/nuovo/come");
-        assertThat(NewPlanForTests.flash(nothing)).containsEntry("planError", "plan.words.error.none");
-
+        plan.counting(List.of("MONDAY", "THURSDAY"));
         app.myono.dto.GymDays gym = new app.myono.dto.GymDays(java.util.Map.of(DayOfWeek.MONDAY, legs), java.util.Map.of(DayOfWeek.FRIDAY, "schiena"), null);
         understands(gym);
         assertThat(plan.said("lunedì gambe, venerdì schiena", new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
@@ -594,8 +660,8 @@ class ANewPlanAsksWhyAndWhenTest {
         verify(plan.reader, org.mockito.Mockito.times(1)).read(any(), any(), any());
         ExtendedModelMap again = new ExtendedModelMap();
         plan.questions.how(plan.session, again, new RedirectAttributesModelMap());
-        assertThat(again).containsEntry("said", "lunedì gambe, venerdì schiena").containsEntry("lifts", true);
-        plan.questions.on(List.of("MONDAY", "SATURDAY"), plan.session, new RedirectAttributesModelMap());
+        assertThat(again).containsEntry("said", "lunedì gambe, venerdì schiena").containsEntry("hasCards", true);
+        plan.counting(List.of("MONDAY", "SATURDAY"));
         plan.said("lunedì gambe, venerdì schiena", new RedirectAttributesModelMap());
         verify(plan.reader, org.mockito.Mockito.times(2)).read(any(), any(), any());
     }
@@ -604,7 +670,7 @@ class ANewPlanAsksWhyAndWhenTest {
     @DisplayName("parole che non si riescono a leggere: si torna alla casella con dentro quello che si era scritto, e nessun piano si scrive al posto loro")
     void wordsThatCannotBeRead() {
         plan.because("FIT");
-        plan.questions.on(List.of("MONDAY", "THURSDAY"), plan.session, new RedirectAttributesModelMap());
+        plan.counting(List.of("MONDAY", "THURSDAY"));
         when(plan.reader.read(any(), any(), any())).thenReturn(new app.myono.service.PlanNoteReader.Read(PlanWishes.NONE, PlanChange.NONE, false, "trainingPlan.note.unread"));
         RedirectAttributesModelMap unread = new RedirectAttributesModelMap();
         assertThat(plan.said("lunedì petto", unread)).isEqualTo("redirect:/piani/nuovo/come");
@@ -619,7 +685,7 @@ class ANewPlanAsksWhyAndWhenTest {
         UUID legs = aCardOfTheirs("Gambe");
         plan.because("FIT");
         plan.training(List.of("STRENGTH"), null, new RedirectAttributesModelMap());
-        plan.questions.on(List.of("MONDAY", "WEDNESDAY", "FRIDAY"), plan.session, new RedirectAttributesModelMap());
+        plan.counting(List.of("MONDAY", "WEDNESDAY", "FRIDAY"));
         assertThat(plan.questions.onTheirDays(List.of("MONDAY:" + legs, "WEDNESDAY:", "FRIDAY:" + legs, "SUNDAY:" + legs, "PIZZA", "MONDAY:boh"), plan.session,
                 new RedirectAttributesModelMap())).isEqualTo("redirect:/piani/proposta");
         assertThat(plan.request().gym().days().cards()).isEqualTo(java.util.Map.of(DayOfWeek.MONDAY, legs, DayOfWeek.FRIDAY, legs));
@@ -665,14 +731,14 @@ class ANewPlanAsksWhyAndWhenTest {
         plan.answers(new PlanBookService.Outcome(null, null, new app.myono.dto.PlanCard(UUID.randomUUID(), "Maratona di Roma",
                 List.of("race"), null, null, "28 set", "21 mar", true, true, false, false, 1, 25, List.of())));
         RedirectAttributesModelMap asks = new RedirectAttributesModelMap();
-        assertThat(plan.on(List.of("MONDAY"), null, null, null, asks)).isEqualTo("redirect:/piani/nuovo/chi");
+        assertThat(plan.on(List.of("MONDAY"), null, null, null, asks)).isEqualTo("redirect:/piani/nuovo/come");
         assertThat(NewPlanForTests.flash(asks)).containsKey("conflict");
         plan.questions.withTheOther("unisci", plan.session, new RedirectAttributesModelMap());
         assertThat(plan.request().choice()).isEqualTo(PlanBookService.Choice.MERGE);
 
         plan.answers(new PlanBookService.Outcome(null, "trainingPlan.error.tooMany", null));
         RedirectAttributesModelMap full = new RedirectAttributesModelMap();
-        assertThat(plan.on(List.of("MONDAY"), null, null, null, full)).isEqualTo("redirect:/piani/nuovo/chi");
+        assertThat(plan.on(List.of("MONDAY"), null, null, null, full)).isEqualTo("redirect:/piani/nuovo/come");
         assertThat(NewPlanForTests.flash(full)).as("il tetto dice il suo numero").containsEntry("planErrorArg", PlanBookService.MOST_OPEN);
     }
 
@@ -699,7 +765,7 @@ class ANewPlanAsksWhyAndWhenTest {
         for (String key : all) {
             assertThat(NewPlanController.pageOf(key, race)).as(key).isEqualTo(
                     "trainingPlan.error.purpose".equals(key) ? NewPlanController.WHY
-                            : aboutTheRace.contains(key) ? NewPlanController.RACE_DATE : NewPlanController.DAYS);
+                            : aboutTheRace.contains(key) ? NewPlanController.RACE_DATE : NewPlanController.WORDS);
         }
     }
 
@@ -726,19 +792,6 @@ class ANewPlanAsksWhyAndWhenTest {
         RedirectAttributesModelMap close = new RedirectAttributesModelMap();
         plan.on(List.of("MONDAY"), null, null, null, close);
         assertThat(NewPlanForTests.flash(close)).containsEntry("planError", "plan.race.error.tooClose");
-    }
-
-    /** The first draft read {@code Locale.getDefault()}, the server's language: «MON, TUE, WED» on the Italian page (03/10). */
-    @Test
-    @DisplayName("i giorni sono nella lingua dell'atleta, sette tasti di una lettera")
-    void theWeekdaysFollowTheRequest() {
-        plan.because("FIT");
-        ExtendedModelMap model = new ExtendedModelMap();
-        plan.questions.days(Locale.ITALIAN, plan.session, model, new RedirectAttributesModelMap());
-        @SuppressWarnings("unchecked")
-        List<WeekdayChoice> days = (List<WeekdayChoice>) model.getAttribute("weekdays");
-        assertThat(days).extracting(WeekdayChoice::letter).containsExactly("L", "M", "M", "G", "V", "S", "D");
-        assertThat(days.get(0).name()).isEqualTo("lunedì");
     }
 
     @Test

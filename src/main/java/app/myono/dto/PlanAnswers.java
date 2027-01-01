@@ -17,23 +17,24 @@ import java.util.UUID;
  * back from the proposal to change a day. Nothing here is saved until the plan is.
  *
  * @param userId    whose answers they are: a session never hands them to another athlete
- * @param reason    «Perché ti alleni?», or null before the first answer
+ * @param reason    «Per cosa ti vuoi allenare?», or null before the first answer
  * @param race      the race, from «Che gara è?» and «Quando e dove?»; {@link RaceAnswer#NONE} for a plan without one
  * @param eventId   the date of the calendar the plan is for: a race already marked, or the return it was opened from
- * @param days      «Che giorni puoi?», in the order of the week
- * @param sports    «Cosa vuoi allenare?», the sports of this plan; empty for the ones of the profile, as they were found there
+ * @param days      the days their words ask for, in the order of the week; empty is every day
+ * @param sports    «Quali sport fai?», the sports of this plan; empty for the ones of the profile, as they were found there
  * @param sportName the name of a sport the app does not have, beside {@link SportType#OTHER} in {@code sports}
  * @param cards     the gym cards just made by the guided creation, that the plan starts from; empty for every other way in
- * @param split     «Chi divide la settimana?», or null before the answer
+ * @param split     who divides the week (Myono, their words, their cards), or null before the answer
  * @param said      how they want it divided, in their words, for the page that asks it
  * @param gymDays   what the gym has on the days they decided, from their cards or from their words
  * @param gymWords  what the athlete asked of the gym sessions under the proposal, in their words, or null
  * @param wishes    the rules of the week they asked there
  * @param change    what their words change of the answers above
+ * @param shape     the main sport, the sessions and the gym cards, from their screens (01/01)
  */
 public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID eventId, List<DayOfWeek> days, List<SportType> sports,
         String sportName, List<UUID> cards, PlanSplit split, String said, GymDays gymDays, String gymWords,
-        PlanWishes wishes, PlanChange change) implements Serializable {
+        PlanWishes wishes, PlanChange change, PlanShape shape) implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -48,11 +49,12 @@ public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID 
         gymDays = gymDays == null ? GymDays.NONE : gymDays;
         wishes = wishes == null ? PlanWishes.NONE : wishes;
         change = change == null ? PlanChange.NONE : change;
+        shape = shape == null ? PlanShape.NONE : shape;
     }
 
     /** Nothing answered yet. */
     public static PlanAnswers none(UUID userId) {
-        return new PlanAnswers(userId, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        return new PlanAnswers(userId, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
     /**
@@ -63,13 +65,13 @@ public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID 
         boolean same = why == reason;
         return new PlanAnswers(userId, why, why == PlanReason.RACE && eventId == null ? race : null, null,
                 same ? days : List.copyOf(trainable()), sports, sportName, cards,
-                same ? split : null, same ? said : null, same ? gymDays : null, same ? gymWords : null, same ? wishes : null, same ? change : null);
+                same ? split : null, same ? said : null, same ? gymDays : null, same ? gymWords : null, same ? wishes : null, same ? change : null, shape);
     }
 
     /** What is said of the race, of the calendar or not. */
     public PlanAnswers towards(RaceAnswer said) {
         return new PlanAnswers(userId, PlanReason.RACE, said, eventId, days, sports, sportName, cards, split, this.said,
-                gymDays, gymWords, wishes, change);
+                gymDays, gymWords, wishes, change, shape);
     }
 
     /**
@@ -80,7 +82,21 @@ public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID 
     public PlanAnswers forTheDate(PlanReason why, UUID event, RaceAnswer known) {
         PlanAnswers one = because(why);
         return new PlanAnswers(userId, why, known, event, one.days, sports, sportName, cards, one.split, one.said, one.gymDays, one.gymWords,
-                one.wishes, one.change);
+                one.wishes, one.change, shape);
+    }
+
+    /** What its screens ask of the week ({@link PlanShape}). The sessions chosen there are the last word on how many. */
+    public PlanAnswers shaped(PlanShape chosen) {
+        boolean sameWeek = Objects.equals(chosen.sessions(), shape.sessions()) && chosen.main() == shape.main();
+        return new PlanAnswers(userId, reason, race, eventId, days, sports, sportName, cards,
+                !sameWeek && split == PlanSplit.WORDS ? null : split, said, gymDays, gymWords, wishes,
+                sameWeek ? change : change.withoutTimes(), chosen);
+    }
+
+    /** The result they want, in their words: who writes the gym cards reads it also when it asks nothing of the week. */
+    public PlanAnswers wanting(String result) {
+        return new PlanAnswers(userId, reason, race, eventId, days, sports, sportName, cards, split, said, gymDays,
+                gymWords == null ? result : gymWords, wishes, change, shape);
     }
 
     /** The sports of this plan. Others than before are another week: the days stay, how many sessions were asked for does not. */
@@ -104,7 +120,7 @@ public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID 
                 && Objects.equals(written, sportName);
         return new PlanAnswers(userId, reason, race, eventId, chosen, trained, written, mine,
                 asFound || split != PlanSplit.WORDS ? split : null, said,
-                gymDays.within(Set.copyOf(chosen)), gymWords, wishes.within(chosen), asFound ? change.withoutOn() : change.withoutDays());
+                gymDays.within(Set.copyOf(chosen)), gymWords, wishes.within(chosen), asFound ? change.withoutOn() : change.withoutDays(), shape);
     }
 
     /** What the athlete asked under the proposal, after what they had asked before: the last word wins. */
@@ -117,7 +133,7 @@ public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID 
     }
 
     private PlanAnswers with(String words, PlanWishes rules, PlanChange asked) {
-        return new PlanAnswers(userId, reason, race, eventId, days, sports, sportName, cards, split, said, gymDays, words, rules, asked);
+        return new PlanAnswers(userId, reason, race, eventId, days, sports, sportName, cards, split, said, gymDays, words, rules, asked, shape);
     }
 
     /** This was already the answer, for these days and these sports: the words are not read, and paid, twice. */
@@ -126,11 +142,11 @@ public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID 
     }
 
     private PlanAnswers having(GymDays decided) {
-        return new PlanAnswers(userId, reason, race, eventId, days, sports, sportName, cards, split, said, decided, gymWords, wishes, change);
+        return new PlanAnswers(userId, reason, race, eventId, days, sports, sportName, cards, split, said, decided, gymWords, wishes, change, shape);
     }
 
     /**
-     * «Chi divide la settimana?». The same answer again keeps what was asked after it, also with other cards on the days; another
+     * Who divides the week. The same answer again keeps what was asked after it, also with other cards on the days; another
      * one starts from the beginning, and what the words of before had changed goes with them.
      *
      * @param words   how they want it, for {@link PlanSplit#WORDS}
@@ -141,16 +157,16 @@ public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID 
             return this;
         }
         if (who == split && who == PlanSplit.CARDS) {
-            return new PlanAnswers(userId, reason, race, eventId, days, sports, sportName, List.of(), who, said, decided, gymWords, wishes, change);
+            return new PlanAnswers(userId, reason, race, eventId, days, sports, sportName, List.of(), who, said, decided, gymWords, wishes, change, shape);
         }
         return new PlanAnswers(userId, reason, race, eventId, List.copyOf(trainable()), sports, sportName, List.of(), who,
-                who == PlanSplit.WORDS ? words : said, decided, null, null, null);
+                who == PlanSplit.WORDS ? words : said, decided, null, null, null, shape);
     }
 
-    /** The days this plan can use: the ones ticked, with the ones added under the proposal and without the ones taken back. */
+    /** The days this plan can use: every day since 01/01, when nobody ticked some; with the ones added under the proposal and without the ones taken back. */
     public Set<DayOfWeek> trainable() {
         Set<DayOfWeek> all = EnumSet.noneOf(DayOfWeek.class);
-        all.addAll(days);
+        all.addAll(days.isEmpty() ? EnumSet.allOf(DayOfWeek.class) : days);
         all.addAll(change.on());
         all.removeAll(wishes.off());
         return all;

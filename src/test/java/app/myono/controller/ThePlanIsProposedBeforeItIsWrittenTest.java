@@ -83,18 +83,15 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
      * indietro»*; 12/12: *«se torno indietro devo sempre essere mandato allo step precedente non all'inizio»*).
      */
     @Test
-    @DisplayName("Indietro dalla proposta: la pagina dei giorni, con i giorni di prima, e niente si scrive")
-    void backIsThePageOfTheDays() {
+    @DisplayName("Indietro dalla proposta: la pagina del risultato, e niente si scrive")
+    void backIsThePageOfTheResult() {
         plan.asked();
         plan.runTheJobs();
         ExtendedModelMap shown = new ExtendedModelMap();
         assertThat(plan.page(shown)).isEqualTo("training/plan-proposal");
-        assertThat(shown).containsEntry("backTo", "/piani/nuovo/chi").containsEntry("backExact", true);
+        assertThat(shown).containsEntry("backTo", "/piani/nuovo/come").containsEntry("backExact", true);
 
-        ExtendedModelMap days = new ExtendedModelMap();
-        assertThat(plan.questions.days(Locale.ITALIAN, plan.session, days, new RedirectAttributesModelMap()))
-                .isEqualTo("training/plan-days");
-        assertThat(days.get("chosenDays")).isEqualTo(List.of("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY"));
+        assertThat(plan.questions.how(plan.session, new ExtendedModelMap(), new RedirectAttributesModelMap())).isEqualTo("training/plan-words");
         verify(plan.book, never()).create(any(), any());
     }
 
@@ -267,13 +264,13 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
         plan.asked();
         plan.runTheJobs();
         plan.answers(new PlanBookService.Outcome(null, "trainingPlan.error.tooMany", null));
-        assertThat(plan.yes()).isEqualTo("redirect:/piani/nuovo/chi");
+        assertThat(plan.yes()).isEqualTo("redirect:/piani/nuovo/come");
         assertThat(waiting()).isNull();
 
         plan.answers(new PlanBookService.Outcome(NewPlanForTests.PLAN, null, null, 16, 0, 0));
         plan.asked();
         plan.answers(new PlanBookService.Outcome(null, "trainingPlan.error.tooMany", null));
-        assertThat(plan.page(new ExtendedModelMap())).isEqualTo("redirect:/piani/nuovo/chi");
+        assertThat(plan.page(new ExtendedModelMap())).isEqualTo("redirect:/piani/nuovo/come");
         assertThat(waiting()).isNull();
     }
 }

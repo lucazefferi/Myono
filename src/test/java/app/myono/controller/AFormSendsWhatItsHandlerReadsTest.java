@@ -93,7 +93,9 @@ class AFormSendsWhatItsHandlerReadsTest {
                 new Pair("training/plan-race-kind.html", null, NewPlanController.class, "isOf"),
                 new Pair("training/plan-race-date.html", null, NewPlanController.class, "dated"),
                 new Pair("training/plan-sports.html", null, NewPlanController.class, "training"),
-                new Pair("training/plan-days.html", null, NewPlanController.class, "on"),
+                new Pair("training/plan-main.html", null, NewPlanController.class, "mainIs"),
+                new Pair("training/plan-gym.html", null, NewPlanController.class, "lifting"),
+                new Pair("training/plan-words.html", null, NewPlanController.class, "asSaid"),
                 new Pair("training/plan-proposal.html", "id=\"cambia\"", PlanProposalController.class, "change"),
                 new Pair("training/plan.html", "th:action=\"@{'/piani/' + ${plan.id()} + '/collega'}\"",
                         PlanBookController.class, "link"),
@@ -145,6 +147,7 @@ class AFormSendsWhatItsHandlerReadsTest {
             String cards = template.substring(template.indexOf("th:fragment=\"cards\""));
             FIELD.matcher(cards).results().map(found -> found.group(1)).forEach(sent::add);
         }
+        sent.addAll(sentIn(wishesIn(form)));
         Set<String> read = new java.util.HashSet<>(readBy(pair.controller(), pair.handler()));
         // I campi del risultato li legge la correzione di una data solo con «withResult» (26/10, un salva solo nel
         // foglio di una gara gia' fatta): un modulo che non lo manda - la piega della correzione nello storico - non li
@@ -165,6 +168,13 @@ class AFormSendsWhatItsHandlerReadsTest {
         assertThat(read)
                 .as("%s: ogni parametro che legge è un campo del modulo", pair)
                 .isSubsetOf(sent);
+    }
+
+    /** «Come vuoi le schede?» (01/01) is a fragment, in «Nuovo piano» and in «Nuova scheda»: its fields are of the form around. */
+    private static String wishesIn(String form) throws IOException {
+        return !form.contains("fragments/gym-wishes :: ask") ? ""
+                : Files.readString(Path.of("src/main/resources/templates/fragments/gym-wishes.html"), StandardCharsets.UTF_8)
+                        .replaceAll("(?s)<!--.*?-->", "");
     }
 
     /** I parametri del risultato che {@code AthleteEventController.edit} legge, con il segno che li chiede. */
@@ -191,6 +201,7 @@ class AFormSendsWhatItsHandlerReadsTest {
             if (pair.controller() == NewPlanController.class || pair.controller() == PlanProposalController.class) {
                 String page = Files.readString(Path.of("src/main/resources/templates", pair.template()),
                         StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+                page += wishesIn(page);
                 assertThat(sentIn(pair.formTag() == null ? page : formAround(page, pair.formTag())))
                         .as("%s: ogni risposta che parte la legge l'indirizzo a cui va", pair)
                         .isNotEmpty()

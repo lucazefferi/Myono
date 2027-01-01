@@ -273,6 +273,12 @@ public record CatalogExercise(String id, String source, String nameIt, String na
             this.areas = EnumSet.of(first, more);
         }
 
+        /** The ones a form names, each once and in our order; what is not a muscle is left out. */
+        public static java.util.List<Muscle> named(java.util.List<String> typed) {
+            return typed == null ? java.util.List.of()
+                    : java.util.Arrays.stream(values()).filter(one -> typed.contains(one.name())).toList();
+        }
+
         /** Le zone del corpo in cui lavora. */
         public Set<BodyArea> areas() {
             return EnumSet.copyOf(areas);

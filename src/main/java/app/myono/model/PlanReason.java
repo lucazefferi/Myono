@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Why the athlete trains: «Perché ti alleni?», the first of the two questions of «Nuovo piano» (28/12, Davide: «dobbiamo
+ * Why the athlete trains: «Per cosa ti vuoi allenare?», the first question of «Nuovo piano» (28/12, Davide: «dobbiamo
  * snellire al massimo»). It took the place of seventeen steps, and says two things to who writes the plan: what the plan is
  * for, and what the gym is for.
  */
@@ -22,7 +22,7 @@ public enum PlanReason {
     HEALED(PlanPurpose.INJURY_RETURN, GymFocus.COMING_BACK);
 
     /** The four answers of the page, in its order. */
-    public static final List<PlanReason> ASKED = List.of(FIT, LEANER, STRONGER, RACE);
+    public static final List<PlanReason> ASKED = List.of(STRONGER, LEANER, FIT, RACE);
 
     private final PlanPurpose purpose;
     private final GymFocus gymFocus;

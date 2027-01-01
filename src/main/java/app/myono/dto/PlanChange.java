@@ -101,6 +101,11 @@ public record PlanChange(Set<DayOfWeek> on, Integer total, Map<SportType, Intege
         return new PlanChange(null, total, times, minutes, weeks, place, gym, km);
     }
 
+    /** The same without how many sessions: they were chosen again on their page. */
+    public PlanChange withoutTimes() {
+        return new PlanChange(on, null, null, minutes, weeks, place, gym, km);
+    }
+
     /** The same without the days and how many: they were chosen again on their page, and those are the ones that count. */
     public PlanChange withoutDays() {
         return new PlanChange(null, null, null, minutes, weeks, place, gym, km);

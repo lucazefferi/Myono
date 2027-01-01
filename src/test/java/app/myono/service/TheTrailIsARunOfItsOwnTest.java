@@ -99,9 +99,9 @@ class TheTrailIsARunOfItsOwnTest {
     @DisplayName("corsa e trail insieme hanno le corse che il livello regge, non quelle di due sport")
     void togetherTheyCarryTheRunsOfOne() {
         List<SportType> both = List.of(SportType.RUNNING, SportType.TRAIL);
-        assertThat(WeekShare.of(both, 6, WeekShare.Lean.EVEN, sport -> Experience.UNDER_A_YEAR, Map.of(), Map.of()))
+        assertThat(WeekShare.towardsARun(both, 6, sport -> Experience.UNDER_A_YEAR, Map.of(), Map.of()))
                 .containsExactly(new DisciplineMix.Part(SportType.RUNNING, 2), new DisciplineMix.Part(SportType.TRAIL, 1));
-        assertThat(WeekShare.of(both, 6, WeekShare.Lean.EVEN, sport -> Experience.OVER_FIVE, Map.of(), Map.of()))
+        assertThat(WeekShare.towardsARun(both, 6, sport -> Experience.OVER_FIVE, Map.of(), Map.of()))
                 .containsExactly(new DisciplineMix.Part(SportType.RUNNING, 3), new DisciplineMix.Part(SportType.TRAIL, 3));
     }
 
