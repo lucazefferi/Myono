@@ -1914,7 +1914,7 @@ button.pp-bar[class] { position: relative; flex: 1; min-width: 0; height: 100%; 
 .pp-row > .pp-what { grid-column: 3; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pp-row > .pp-what small { display: block; font-size: 13px; line-height: 14px; color: var(--ink-2); }
 .pp-row > .pp-much { grid-column: 4; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.pp-days > .pp-row.is-rest { background: none; color: var(--mut); }
+.pp-days > .pp-row.is-rest { min-height: 28px; background: none; color: var(--mut); }
 .pp-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--ink);
   background: color-mix(in srgb, var(--tint, var(--tint-other)) 45%, transparent); }
 .pp-ico .ico { width: 20px; height: 20px; color: inherit; }
@@ -1967,14 +1967,18 @@ button.pp-card[class] { display: grid; grid-template-rows: 64px 1fr auto; gap: 4
 .step-body.pp .plan-change-field textarea { border: 1.5px solid var(--accent-2); background: color-mix(in srgb, var(--accent-2) 12%, transparent); }
 /* A page with nothing under its command: the room kept for the bar goes to the week. */
 .onboarding:has(> .pp) { min-height: calc(100dvh - 96px - var(--safe-top, 0px)); margin-bottom: -40px; }
-@media (max-height: 700px) {
+/* Every phone but the tallest: the week gives its height to the cards under it (01/01, Davide: «abbassa un pelo tutta la settimana»). */
+@media (max-height: 860px) {
   button.pp-why[class] { min-height: 44px; padding: 4px 16px; line-height: 18px; }
   .pp-weeks { gap: 4px; }
   .pp-bars { height: 24px; }
   .pp-row, button.pp-row[class] { min-height: 32px; }
+  .pp-days > .pp-row.is-rest { min-height: 20px; }
   .pp-row > .pp-ico { width: 28px; height: 28px; border-radius: 8px; }
   .pp-month { grid-auto-rows: minmax(36px, 1fr); }
   .pp-cell, button.pp-cell[class] { min-height: 36px; gap: 0; }
+  button.pp-card[class] { grid-template-rows: 48px 1fr auto; padding: 4px; }
+  .pp-card-body > svg { height: 48px; }
   .step-body.pp .plan-change-field textarea { min-height: 44px; padding-block: 8px; }
   .step-body.pp .plan-change-field.replan-field .replan-mic { bottom: 0; }
 }
