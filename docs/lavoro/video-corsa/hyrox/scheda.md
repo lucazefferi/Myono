@@ -51,3 +51,4 @@ Il testo sui Pro che partono a 3:43 è scartato: «se tu dici stai rovinando il 
 - La testa col codino è anche sugli affondi nuovi, e le scarpe sono ciano.
 - `arena.py` è lo sfondo: via case e palazzi, dentro due file di pubblico che tifa e le transenne a grata, che scorrono quando l'atleta avanza. Davide lo voleva nero, «ma nero su nero non si vede un cazzo»: nero ai bordi e un faro grigio dietro l'atleta. Nessun marchio Hyrox nel disegno.
 - `foglio.py` stampa i ritagli in fila, per cercare scarpe bucate e macchie prima di montare.
+- Nelle pose 45, 49 e 51 degli affondi la scarpa bianca si confondeva col grigio della clip: il contorno è ripassato a mano in `muse2.py`.
