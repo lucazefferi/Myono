@@ -19,8 +19,8 @@ for n,(t,q) in enumerate(C):
 met(E,sof(kB-S1[0]+.3,300,5000),S1[0]-.1,-16); met(E,sub(110,36,.9),kB,-8); [met(E,nota(v),kB+.05*i,-20) for i,v in enumerate((587.3,880,1174.7))]
 for a in (9,15): met(E,sub(100,44,.4),w('b2',a),-13)
 for a in (w('b3',6),w('b3',9),w('b4',0)): met(E,nota(880),a,-22); met(E,nota(1174.7),a+.07,-24)
-[met(E,nota(v),w('b4',5)+.06*i,-21) for i,v in enumerate((880,1174.7,1396.9))]
-met(E,sof(.7,300,4500),S2[0]-.05,-15); met(E,sof(.7,700,5500),w('x1',0)+.55,-17); met(E,sof(.7,300,5000),S3[0]-.05,-14); met(E,sub(100,36,.9),S3[1]-.05,-9); met(E,nota(1174.7),S3[1]+.05,-19)
+[met(E,nota(v),w('b4',6)+.06*i,-21) for i,v in enumerate((880,1174.7,1396.9))]
+met(E,nota(587.3),w('b5',0),-22); met(E,nota(880),w('b5',3),-21); met(E,sof(.7,300,4500),S2[0]-.05,-15); met(E,sof(.7,700,5500),w('x1',0)+.55,-17); met(E,sof(.7,300,5000),S3[0]-.05,-14); met(E,sub(100,36,.9),S3[1]-.05,-9); met(E,nota(1174.7),S3[1]+.05,-19)
 for k in T: f=wave.open(f'cad/voci/{k}.wav'); v=np.frombuffer(f.readframes(f.getnframes()),np.int16)/32768; assert f.getframerate()==SR; i=int((g(k)-.05)*SR); m=min(len(v),N-i); V[i:i+m]+=v[:m]
 d=np.clip(np.sqrt(sg.fftconvolve(V**2,np.ones(2400)/2400,'same').clip(0))/.05,0,1); d=sg.fftconvolve(d,np.hanning(9600)/np.hanning(9600).sum(),'same').clip(0,1); r=lambda x:np.sqrt((x**2).mean()); k=np.sqrt((V[np.abs(V)>.02]**2).mean())
 x=V/k*.17+B/r(B)*.055*10**(-8*d/20)+E*10**(-10*d/20)*.6+Mt*10**(-5*d/20)*.75; x=np.tanh(x*1.2)/1.2; a=int(.35*SR); x[-a:]*=np.linspace(1,0,a)
