@@ -63,7 +63,7 @@ class DailyCheckInTrendViewTest {
 
     /** 22/11, Davide: «Troppi valori, diventa un grafico tutto a punte». */
     @Test
-    @DisplayName("a 30 giorni la linea e' la media dei 7 giorni con la fascia e i check-up come puntini; a 7 niente fascia")
+    @DisplayName("a 30 giorni la linea e' la media dei 7 giorni con la fascia e i check-up come puntini; a 7 la linea dei giorni sulla stessa fascia")
     void thirtyDaysAreTheWeeklyMean() {
         LocalDate end = LocalDate.of(2026, 11, 22);
         DailyCheckInTrendView month = DailyCheckInTrendView.of(30, end, everyDay(end, 36));
@@ -77,7 +77,10 @@ class DailyCheckInTrendViewTest {
         assertThat(last.mean()).as("quattro 4 e tre 2 nei sette giorni").isEqualByComparingTo("3.1");
 
         var week = DailyCheckInTrendView.of(7, end, everyDay(end, 7)).series().get(0);
-        assertThat(week.checkUps().band()).as("sette punti non si riassumono").isEmpty();
+        assertThat(week.checkUps().band()).as("01/01, Davide: «Perché questo non ha le aree colorate?»").startsWith("M ").endsWith(" Z");
+        assertThat(week.last().cy()).as("la linea passa dal voto del giorno, 4, non dalla media").isEqualTo("32.00");
+        var whole = DailyCheckInTrendView.of(7, end, everyDay(end, 36)).series().get(0);
+        assertThat(whole.checkUps().band()).as("la fascia del primo giorno conosce i sei prima").isNotEqualTo(week.checkUps().band());
         assertThat(week.checkUps().dots()).hasSize(7);
     }
 
