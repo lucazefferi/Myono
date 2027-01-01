@@ -14,12 +14,12 @@ import app.myono.model.SportType;
 public enum GymMethod {
 
     /** L0-L1, coming back, over 60: simple progression, full body, the easy variants. */
-    LINEAR("SIMPLE PROGRESSION - full body, unless another rule keeps the legs out of a card; the same movements come back"
+    LINEAR("SIMPLE PROGRESSION - full body, unless another rule keeps the legs out of a card, never out of the week; the same movements come back"
             + " in the week (a press, a row, a hinge), each card with its own easy variant; reps climb to the top of the range"
             + " before the load."),
 
     /** Another endurance sport: concurrent training. */
-    CONCURRENT("CONCURRENT - they train an endurance sport too. The legs, in at most two cards of the week: few heavy"
+    CONCURRENT("CONCURRENT - they train an endurance sport too. The legs, in one or two cards of the week, never in none: few heavy"
             + " fundamentals, 3-4 x 4-6, far from failure (2-4 in reserve), and what that sport needs, the quadriceps as much as"
             + " the glutes and the hamstrings. The upper body as for who only trains in the gym, by the goal they chose: chest,"
             + " back, shoulders and arms, at least as many exercises in the week as the legs."),

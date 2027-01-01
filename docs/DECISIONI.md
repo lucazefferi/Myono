@@ -743,6 +743,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
 - 2026-12-29 (3) — Una gara non ha più l'ora né la durata
 - 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
 - 2026-12-29 (5) — «Alimentazione» in un'inquadratura, e la casella del pasto sopra la tastiera
@@ -67421,3 +67422,33 @@ Davide, 01/01: *«Cambia ordine barra rapida, Home attività recenti editor alim
 - **Non cambia** la barra in basso di Bento, che porta pagine e non parti della Home (Home, Calendario, «+», chat, menu), né il menu all'ultimo posto.
 
 Sostituisce l'ordine di 2026-12-18 (8), e il piano sopra al cibo che Luca aveva chiesto il 05/10, quando la Home era una pagina sola. Prove: `TheHomeRendersWholeTest.theTabsAndThePartsKeepOneOrder` (ora anche i ritagli), `VetroTest`.
+
+## 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
+
+Davide, sulla proposta di un piano con quattro palestre e due corse: *«Non mette mai gambe»*. Le schede erano «Spalle e braccia», «Dorso e
+petto», «Braccia e core» e «Dorso e bicipiti», per dodici settimane.
+
+**Perché succedeva.** Tutte le regole dicevano al modello quante gambe **al massimo**: «in al più due schede» (23/12), niente il giorno
+prima di una corsa dura, la parte alta almeno quanto le gambe (28/12). Nessuna diceva che ce ne vogliono. E il controllo del server
+(`GymCardCheck.outOfBalance`) sapeva solo togliere: una settimana con zero esercizi di gambe era equilibrata.
+
+**La regola adesso è «in una o due schede, mai in nessuna»**, nella guida, nel modulo, nel metodo e nella richiesta della settimana. Il
+server la tiene (`GymCardCheck.lacksLegs`, meno di due esercizi di gambe in due schede o più): se manca nel piano della settimana, che
+sceglie gli esercizi, lo richiede una volta dicendo cosa manca; se manca ancora, una scheda la fa Java (`withLegs`): uno squat o una
+pressa, un hinge, un esercizio per il ginocchio e i polpacci, con quello che l'atleta aveva chiesto in quella scheda e il suo core. Si
+chiama «Gambe» e il suo perché dice che le corse non prendono il posto della forza. Vale anche per chi fa solo palestra.
+
+**Non vale quando la settimana senza gambe l'ha voluta l'atleta**: l'ha scritto («niente gambe»; «non caricare troppo le gambe» è
+un'altra cosa), ha limitato le parti del corpo, ha detto cosa allena ogni giorno, ha elencato tre esercizi o più, o le allena già in una
+scheda sua. E non vale quando un dolore toglie dal catalogo gli esercizi per le gambe.
+
+**Il livello di palestra.** La stessa proposta diceva «progressione semplice» con sedute da un'ora: il metodo di chi comincia con i minuti
+di chi non comincia. `GymCatalogue.gymBand` leggeva il livello solo se la palestra è fra gli sport del profilo, mentre il resto del piano,
+senza, prende quello meno alto degli altri sport (`PlanFromAnswers.yearsOf`). Ora la regola è una. *Che sia andata così sul piano di
+Davide è una deduzione da quello che la pagina mostrava: il suo profilo non si legge da qui.*
+
+**Cosa resta aperto.** Il coach vero non si è potuto provare da qui: provati la richiesta, i controlli e la strada intera con un modello
+finto. Un piano già in calendario non cambia da solo. Il livello, gli obiettivi e le sedute di ogni sport da dire prima del piano, il
+perché in cima e le settimane in vista sono un mock a parte.
+
+Prove, viste fallire: `TheCardsOfAWeekLiveTogetherTest`, `GymCatalogueTest`.

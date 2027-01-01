@@ -76,7 +76,7 @@ Forza relativa = 1RM / peso corporeo (U uomini · D donne). La tecnica di ogni e
 - Nessuna alzata pesante per la colonna (stacco, rematore con il bilanciere, stacco rumeno, squat dietro) in due giorni di fila.
 
 **Con un altro sport** (lavoro sulle gambe = ogni lavoro caricato per quadricipiti, femorali, glutei o polpacci):
-- **Chi fa anche uno sport delle gambe (corsa, trail, bici, Hyrox, OCR) in palestra le allena in al più due schede a settimana**, quante che siano le schede: le sue gambe lavorano già in ogni uscita. Le altre schede sono parte alta e core, complete.
+- **Chi fa anche uno sport delle gambe (corsa, trail, bici, Hyrox, OCR) in palestra le allena in una o due schede a settimana, mai in nessuna**, quante che siano le schede: le sue gambe lavorano già in ogni uscita, ma la corsa non prende il posto della forza. Solo se lo chiede lui, o con un dolore che le ferma, la settimana non le ha. Le altre schede sono parte alta e core, complete.
 - **E la sua settimana di palestra è equilibrata**: la parte alta (petto, schiena, spalle, braccia) ha almeno tanti esercizi quanti le gambe; e delle gambe al più metà sono per glutei e femorali, con sempre un esercizio per i quadricipiti (squat, pressa, split squat o leg extension). Solo se chiede lui glutei o femorali questa seconda parte cede.
 - Il giorno prima di una seduta dura di quello sport (ripetute, un lungo, una gara, una partita, una simulazione), niente per i muscoli che usa: prima di corsa o bici niente gambe né polpacci; prima di una simulazione di Hyrox niente spalle pesanti, slitta ed ergometri. E la presa non arriva sfinita.
 - Una scheda va su un giorno libero prima che su un giorno che ha già una seduta; se deve dividerlo, il `why` lo dice.
@@ -211,7 +211,7 @@ Quello che ha scritto o detto su questa scheda viene subito dopo la sicurezza (p
 5. Il numero degli esercizi nel limite di questo atleta.
 6. Quello che ha chiesto ha più serie nella settimana e apre due schede; un esercizio dei suoi record che lo serve c'è.
 7. Nessuna variante troppo facile per i suoi record, nessuna troppo difficile o a una gamba per un principiante o un over 60.
-8. Ogni scheda ha quello che il suo tipo chiede (full body: squat, spinta, trazione, hinge o ponte, core), tranne quando l'atleta ha elencato gli esercizi: allora ci sono tutti, e niente di un'altra zona. Con uno sport delle gambe, le gambe in al più due schede. Nessun esercizio in due schede, se l'atleta non lo vuole più volte.
+8. Ogni scheda ha quello che il suo tipo chiede (full body: squat, spinta, trazione, hinge o ponte, core), tranne quando l'atleta ha elencato gli esercizi: allora ci sono tutti, e niente di un'altra zona. Con uno sport delle gambe, le gambe in una o due schede, mai in nessuna. Nessun esercizio in due schede, se l'atleta non lo vuole più volte.
 9. Il giorno prima di una seduta dura, niente per i muscoli che usa; negli ultimi 7-10 giorni prima di una gara, niente di pesante.
 10. Il tempo entro 5' da quello chiesto.
 11. Ogni frase del `why` e ogni nome sono veri dell'elenco sotto.

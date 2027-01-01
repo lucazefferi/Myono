@@ -680,7 +680,8 @@ tiene in cache, quindi niente dell'atleta va in `GymCatalogue.Allowed.promptBloc
 letti da un personal trainer, non con una prova che fissa gli esercizi (DECISIONI 2026-11-28 (9)). **E la settimana di palestra di chi
 fa anche uno sport di gambe è equilibrata** (28/12, i tester: *«pochissimo upper e quasi tutti esercizi di catena cinetica posteriore»*;
 `GymCardCheck.outOfBalance`): la parte alta almeno quanto le gambe, sempre qualcosa per i quadricipiti, glutei e femorali al più metà. Una
-regola così si chiede prima al coach (`Reason.balance`) e poi la tiene il server (`balanced`), mai sulle schede dell'atleta.
+regola così si chiede prima al coach (`Reason.balance`) e poi la tiene il server (`balanced`), mai sulle schede dell'atleta. **E le gambe ci sono** (01/01, Davide: *«Non mette mai gambe»*; `lacksLegs`): un tetto scritto senza il suo
+minimo si legge anche come zero, quindi chi scrive un «al più» per il modello scrive anche quanto è il meno.
 
 **Quanto è recuperato un muscolo lo dice `MuscleRecovery`, in Java** (22/12, la sagoma della Home di Vetro): le serie fatte per gruppo
 (`MuscleWork.sets`, gli stessi esercizi e gli stessi pesi della mappa dei muscoli), che scendono a zero in 48 ore sui gruppi grandi e in

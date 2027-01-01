@@ -207,7 +207,8 @@ public class GymDesigner {
      */
     public GymDraft design(UUID userId, GymBrief brief, List<String> week, List<String> alongside) {
         String request = requestBlock(brief, week, alongside);
-        return designFrom(userId, brief, request, request, true);
+        boolean theirLegs = alongside != null && alongside.stream().anyMatch(TRAIN_THE_LEGS::contains);
+        return designFrom(userId, brief, request, request, true, theirLegs);
     }
 
     /**
@@ -222,7 +223,7 @@ public class GymDesigner {
      */
     public GymDraft revise(UUID userId, GymBrief brief, List<GymCard> before, String change, List<String> week) {
         String request = requestBlock(brief, week, List.of());
-        return designFrom(userId, brief, request, request + revisionBlock(before, change), false);
+        return designFrom(userId, brief, request, request + revisionBlock(before, change), false, false);
     }
 
     /** Le schede di prima per il coach, una riga per scheda: gli id, le serie, le ripetizioni e il recupero. */
@@ -256,8 +257,9 @@ public class GymDesigner {
      *
      * @param fresh una proposta nuova; una rifatta su quella di prima ({@link #revise}) con una scheda sola resta una chiamata
      *              sola, perché le due metà non vedrebbero insieme la scheda da tenere com'era
+     * @param theirLegs the cards the athlete keeps beside these already train the legs
      */
-    private GymDraft designFrom(UUID userId, GymBrief brief, String request, String firstAsk, boolean fresh) {
+    private GymDraft designFrom(UUID userId, GymBrief brief, String request, String firstAsk, boolean fresh, boolean theirLegs) {
         GymProgress progress = GymProgress.current();
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
@@ -287,12 +289,19 @@ public class GymDesigner {
         Set<SportType> sports = sportsBeside(userId, brief);
         GymMethod method = methodFor(userId, brief, sports);
         athlete.append(method.promptLine());
+        GymCardCheck.WeekRules known = GymCardCheck.WeekRules.of(sports, brief.words());
+        // The athlete said what every card is about, or has the legs in another: the week is theirs.
+        GymCardCheck.WeekRules rules = theirLegs || brief.days().size() >= brief.cards() ? known.legsElsewhere() : known;
         long started = System.nanoTime();
         boolean halves = brief.cards() <= 1 && fresh && singleInParts;
         progress.shape(brief.cards() > 1 || halves, brief.cards() > 1 || halves);
         Answer designed;
         if (brief.cards() > 1) {
-            designed = inParallel(userId, client, system, athlete + firstAsk, brief.cards(), progress);
+            designed = inParallel(userId, client, system, athlete + firstAsk, brief.cards(), progress,
+                    plan -> {
+                        Reading planned = check.planned(plan);
+                        return planned != null && check.lacksLegs(planned.in(rules), allowed);
+                    });
         } else if (halves) {
             designed = inParts(userId, client, system, athlete + firstAsk, progress);
         } else {
@@ -312,12 +321,15 @@ public class GymDesigner {
             if (!brief.onlyPicked()) {
                 reading = check.withNamed(reading, named, allowed);
             }
-            reading = reading.in(GymCardCheck.WeekRules.of(sports, brief.words()));
+            reading = reading.in(rules);
         }
         // Meno schede di quelle chieste non sono una proposta: quattro sedute con tre schede lasciano un giorno vuoto.
         if (reading == null || reading.sheets().size() != brief.cards()) {
             return GymDraft.problem("plan.write.error.notUsable");
         }
+        reading = check.withLegs(reading, allowed, brief.days().size(),
+                messages.getMessage("plan.fixed.name.LEGS", null, written.toLocale()),
+                messages.getMessage(rules.legSport() ? "plan.fixed.why.legs.runs" : "plan.fixed.why.legs", null, written.toLocale()));
         for (int round = 0; round < REPAIRS; round++) {
             List<Fault> faults = check.faults(reading, allowed);
             // Only repeats are left, or nothing: the server changes them by itself, without another call and its wait.
@@ -575,7 +587,7 @@ public class GymDesigner {
      * esattamente le schede chieste si chiede una seconda volta, dicendo quante ne aveva ({@link #skeletonAgain}).
      */
     private Answer inParallel(UUID userId, ChatClient client, String system, String asked, int count,
-            GymProgress progress) {
+            GymProgress progress, java.util.function.Predicate<JsonNode> lacksLegs) {
         long started = System.nanoTime();
         progress.planning();
         progress.say("plan.wait.say.week");
@@ -598,6 +610,12 @@ public class GymDesigner {
             log.info("Gym cards for user {}: the week's skeleton was not usable ({} card(s) of {})", userId,
                     cardsIn(planned.text()), count);
             return new Answer(null, "plan.write.error.notUsable");
+        }
+        if (lacksLegs.test(skeleton)) {
+            log.info("Gym cards for user {}: no legs in the week's skeleton, asking again", userId);
+            Answer again = ask(userId, client, system, asked + skeletonRequest(count) + LEGS_LEFT_OUT, MAX_SKELETON_TOKENS, "skeleton");
+            JsonNode better = again.failed() ? null : skeletonOf(again.text(), count);
+            skeleton = better == null ? skeleton : better;
         }
         log.info("Gym cards for user {}: skeleton in {} ms", userId, (System.nanoTime() - started) / 1_000_000);
         List<List<Integer>> groups = groupsOf(count);
@@ -666,7 +684,9 @@ public class GymDesigner {
                 + " ids of ITS exercises, in the order they are done, as many as the rules say for this athlete and this time."
                 + " Choose them looking at the week as a whole: what the athlete asked first (rules 7 to 7i); every muscle group"
                 + " trained; pulling at least as much as pushing; no exercise in two cards (rule 7h);"
-                + " the legs in at most two cards when they also run or ride. Put in each card's \"wanted\" the ids of the"
+                + " the legs in one card at least, and in at most two when they also run or ride - running does not take the place"
+                + " of leg work: a week with no squat, no hinge and no card for the legs is wrong, unless the athlete said so or a"
+                + " pain closes them. Put in each card's \"wanted\" the ids of the"
                 + " exercises the athlete asked for that are in it. Do not write sets, repetitions or notes yet.\n"
                 + "ANSWER WITH THIS JSON AND NOTHING ELSE, exactly " + count + " cards in the order they are trained:\n"
                 + "{\"cards\":[{\"name\":\"...\",\"day\":\"MONDAY\",\"trains\":\"...\",\"exercises\":[],\"wanted\":[]}],\n "
@@ -683,6 +703,15 @@ public class GymDesigner {
                 + " also when every session trains the whole body: then they are " + count + " different full-body cards."
                 + " Answer again with the JSON, exactly " + count + " cards.\n";
     }
+
+    /** The second ask of a plan of the week with no legs (01/01, {@link GymCardCheck#lacksLegs}). */
+    static final String LEGS_LEFT_OUT = "\nYOUR FIRST PLAN LEFT THE LEGS OUT OF THE WHOLE WEEK. The athlete did not ask for that, and"
+            + " their other sport does not take the place of strength work for the legs. Plan the week again with one card for the"
+            + " legs - a squat or a leg press, a hinge, another exercise for the quadriceps, the calves - and spread the upper"
+            + " body over the others without repeating the same part in most of them. Answer with the same JSON.\n";
+
+    /** The shapes of a card that trains the legs, as {@code GymBuilder} names the cards beside. */
+    private static final Set<String> TRAIN_THE_LEGS = Set.of("full", "legs");
 
     /** Lo scheletro della risposta, o null quando non si legge o non ha esattamente le schede chieste. */
     JsonNode skeletonOf(String reply, int count) {
@@ -1102,7 +1131,8 @@ public class GymDesigner {
             10. Before answering, check: every id is in the catalogue; every exercise in "wanted" is in a card; with
                 "zones", every exercise trains one of them; the numbers in "asked" are in the cards; every card starts as
                 "opens" says, and nothing else trains a part in "closed"; no exercise is in two cards, but one they asked for
-                more than once; the legs are in at most two cards when they also run or ride, unless they said how many; no card
+                more than once; the legs are in one card at least, and in at most two when they also run or ride, unless they said how
+                many or said no; no card
                 contradicts what the athlete asked; the fundamentals are there unless the athlete listed the exercises
                 they want or limited the parts of the body; pushing and pulling are balanced over the week; each card
                 fits its time.
