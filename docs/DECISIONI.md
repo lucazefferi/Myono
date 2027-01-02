@@ -1305,6 +1305,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-30 (5) — «Cosa ho considerato»: l'energia al posto dei passi, e il check-up dice «Fatto»
 - 2026-12-30 (6) — «Energia istantanea»: a pari il contatore è al massimo
 - 2026-12-30 (7) — «Cosa ho considerato» è una plancia attorno al corpo
+- 2027-01-02 (1) — L'anello dice cosa apre, e la sagoma toccata si scansiona
 - 2026-12-30 (3) — Il consiglio di ieri non resta in Home dopo il check-up: l'attesa dei cinque minuti vale solo per quello di oggi
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
@@ -67737,3 +67738,23 @@ Ora la riga di un nuovo utente dice il telefono e, dall'ultimo accesso, dove lo 
 app», o «Web app» dal computer); senza accessi resta il solo telefono. «Iscritti» non cambia.
 
 Prova: `ANewUserSaysSiteOrAppTest`; il frammento `arrival` disegnato con Thymeleaf nei quattro casi.
+
+## 2027-01-02 (1) — L'anello dice cosa apre, e la sagoma toccata si scansiona
+
+**Cosa non andava.** «Cosa ho considerato» si apriva solo toccando l'anello, e niente lo diceva. Davide: *«Aggiungi un bottone piccolo "cosa ho
+considerato" vicino anello così utente capisce che c'è quell'opzione e tocca»*. E toccando la sagoma di Vetro il disegno si stringeva di un quarto: è
+un `svg`, e l'app lo trattava come un'icona. Davide: *«falla proprio appena percettibile e con un effetto tipo scanner in color accento da alto a basso»*.
+
+**Cosa si fa.**
+- Sotto la parola della condizione c'è il bottone «Cosa ho considerato», in Vetro e in Bento, nel colore dell'accento e con una freccia: la prima
+  versione, una pastiglia grigia come «Dettagli», sembrava un'etichetta (Davide: *«rendilo evidente che è un bottone interagibile»*). L'anello si tocca ancora. Senza una
+  condizione (un account appena creato) non c'è, perché non c'è niente da aprire.
+- La parola della condizione è grande quasi il doppio, 22 punti, con «CONDIZIONE» piccolo sopra (Davide: *«font più grande perché ora così si perde»*).
+- La carta di Vetro è 48 punti più alta, quella di Bento 72: a destra «Oggi» e il check-up si dividono l'altezza nuova.
+- **Nel foglio ogni dolore ha la sua linea verso «Dolori»** (Davide: *«tutti i dolori devono essere collegati con una linea alla voce dolori»*): la
+  linea era una sola, verso l'infortunio. Due punti vicini, un ginocchio e il suo polpaccio, dividono una linea che si dirama accanto a loro. Un dolore
+  che si vede solo da dietro ha la linea lo stesso, alla sua altezza. Ogni linea ha il colore del suo strumento: sul corpo si incrociano.
+- La sagoma si muove dell'1%, e in 0,9 secondi una linea dell'accento con la sua scia la percorre dalla testa ai piedi. Con «riduci movimento» niente.
+  Solo in Vetro: la Home di Bento non ha la sagoma.
+
+Prove: `RecoveryFigureTest.theLineOfThePainEndsOnIt`, `condition-lines.test.mjs`, `TheConditionSheetRendersTest.theRingSaysWhatItOpens`, `TheVetroHomeTest.aTapScansTheBody`.

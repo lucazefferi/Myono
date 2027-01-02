@@ -11,7 +11,7 @@
 
 <th:block th:fragment="hero">
     <div class="vetro-hero" th:classappend="${recovery == null} ? 'has-no-figure'">
-        <div class="vetro-left">
+        <div class="vetro-left" th:classappend="${summary.readiness() != null} ? 'has-more'">
             <th:block th:if="${todaySlides != null and !#lists.isEmpty(todaySlides)}">
                 <a th:replace="~{fragments/vetro-hero :: today(${todaySlides})}"></a>
             </th:block>
@@ -26,6 +26,7 @@
                         th:replace="~{fragments/icons :: icon('alert')}"></span></button>
             </div>
             <p th:replace="~{fragments/readiness-hero :: conditionLine}"></p>
+            <button th:replace="~{fragments/readiness-hero :: conditionMore}"></button>
             <th:block th:replace="~{fragments/daily-check-in :: door}"></th:block>
         </div>
         <th:block th:if="${recovery != null}">
@@ -198,6 +199,8 @@
             <th:block th:each="striped : ${ {false, true} }">
                 <svg th:replace="~{fragments/vetro-hero :: drawing(${figure}, ${view}, ${striped}, ${hd}, 'recovery')}"></svg>
             </th:block>
+            <!--/* A tap reads the body from the head down (30/12): app.js lights it. */-->
+            <span class="recovery-scan" aria-hidden="true"></span>
         </figure>
     </div>
     <span class="today-dots recovery-pager" aria-hidden="true"><i class="is-on"></i><i></i></span>

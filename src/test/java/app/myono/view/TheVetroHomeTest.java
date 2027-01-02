@@ -446,6 +446,23 @@ class TheVetroHomeTest {
                 .doesNotContain("class=\"box-chat-ask\"");
     }
 
+    /** 30/12, Davide: «falla proprio appena percettibile e con un effetto tipo scanner in color accento da alto a basso». */
+    @Test
+    @DisplayName("toccata, la sagoma si muove appena e una linea dell'accento la percorre dall'alto in basso")
+    void aTapScansTheBody() throws Exception {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        Cascade sheet = Cascade.app();
+        for (String tapped : List.of("svg.is-tapped-icon", "svg.recovery-solid.is-tapped-icon")) {
+            assertThat(sheet.winner(Cascade.chain("html[data-style=galassia]", "body", "div.recovery", "div.recovery-figures",
+                    "figure.recovery-figure", tapped), "animation-name", Cascade.Context.PHONE).value()).isEqualTo("tap-beat-body");
+        }
+        assertThat(css).contains("@keyframes tap-beat-body { 40% { scale: .99; } }")
+                .containsPattern("@keyframes recovery-scan \\{\\s*0% \\{ transform: translateY\\(-100%\\)[^@]*100% \\{ transform: translateY\\(0\\)")
+                .containsPattern("\\.recovery-scan::before \\{[^}]*border-bottom: 2px solid color-mix\\(in srgb, var\\(--accent\\)");
+        String card = TemplatePages.element(pages.render(VETRO), "class=\"recovery\"");
+        assertThat(card.split("class=\"recovery-scan\"", -1)).as("davanti e dietro").hasSize(3);
+    }
+
     @Test
     @DisplayName("Bento resta com'è: la sua testata, una nota sola, e la sagoma solo nel foglio della condizione")
     void bentoIsAsItWas() throws Exception {

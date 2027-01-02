@@ -257,25 +257,31 @@ class RecoveryFigureTest {
 
     /** The condition sheet has one drawing and a line from each instrument to it (30/12): a line must not point at nothing. */
     @Test
-    @DisplayName("il foglio della condizione mostra il lato dove si vede il dolore, e la linea finisce su di lui")
+    @DisplayName("il foglio della condizione mostra il lato dove si vede il dolore, e da lui parte una linea per ogni dolore")
     void theLineOfThePainEndsOnIt() {
         for (boolean female : new boolean[] {false, true}) {
             RecoveryFigure quiet = new RecoveryFigure(female, List.of(), List.of());
             assertThat(quiet.tellingView()).isEqualTo("front");
-            assertThat(quiet.aim("SLEEP").x()).as("la testa, in mezzo").isBetween(480, 520);
-            assertThat(quiet.aim("SLEEP").y()).as("dall'alto: testa, petto, addome, coscia, polpaccio")
-                    .isLessThan(quiet.aim("CHECK_UP").y());
-            assertThat(quiet.aim("CHECK_UP").y()).isLessThan(quiet.aim("ENERGY").y());
-            assertThat(quiet.aim("ENERGY").y()).isLessThan(quiet.aim("PAIN").y());
-            assertThat(quiet.aim("PAIN").y()).isLessThan(quiet.aim("STEPS").y());
-            assertThat(quiet.aim("PAIN").x()).as("lo strumento dei dolori sta a destra").isGreaterThan(500);
+            assertThat(quiet.aims("SLEEP").get(0).x()).as("la testa, in mezzo").isBetween(480, 520);
+            assertThat(quiet.aims("SLEEP").get(0).y()).as("dall'alto: testa, petto, addome, coscia, polpaccio")
+                    .isLessThan(quiet.aims("CHECK_UP").get(0).y());
+            assertThat(quiet.aims("CHECK_UP").get(0).y()).isLessThan(quiet.aims("ENERGY").get(0).y());
+            assertThat(quiet.aims("ENERGY").get(0).y()).isLessThan(quiet.aims("PAIN").get(0).y());
+            assertThat(quiet.aims("PAIN").get(0).y()).isLessThan(quiet.aims("STEPS").get(0).y());
+            assertThat(quiet.aims("PAIN").get(0).x()).as("lo strumento dei dolori sta a destra").isGreaterThan(500);
         }
         RecoveryFigure back = hurting(new RecoveryFigure.Sore(BodyPlace.LOWER_BACK, Side.NONE, 2, false));
         assertThat(back.tellingView()).as("la schiena si vede solo da dietro").isEqualTo("back");
-        assertThat(back.aim("PAIN").x()).isBetween(495, 505);
+        assertThat(back.aims("PAIN").get(0).x()).isBetween(495, 505);
         RecoveryFigure two = hurting(new RecoveryFigure.Sore(BodyPlace.KNEE, Side.LEFT, 6, false),
                 new RecoveryFigure.Sore(BodyPlace.SHOULDER, Side.RIGHT, 0, true));
-        assertThat(two.aim("PAIN").x()).as("un infortunio prima di un dolore: la spalla destra, a sinistra del disegno").isLessThan(400);
-        assertThat(two.aim("PAIN").y()).isLessThan(300);
+        assertThat(two.aims("PAIN")).as("una linea per ogni dolore, non solo per l'infortunio").hasSize(2)
+                .anySatisfy(knee -> assertThat(knee.x()).isGreaterThan(500))
+                .anySatisfy(shoulder -> assertThat(shoulder.x()).as("la spalla destra, a sinistra del disegno").isLessThan(400));
+        RecoveryFigure bothSides = hurting(new RecoveryFigure.Sore(BodyPlace.KNEE, Side.LEFT, 6, false),
+                new RecoveryFigure.Sore(BodyPlace.LOWER_BACK, Side.NONE, 3, false));
+        assertThat(bothSides.tellingView()).isEqualTo("front");
+        assertThat(bothSides.aims("PAIN")).as("anche quello che si vede solo da dietro").hasSize(2);
+        assertThat(two.aimsOf("PAIN")).matches("\\d+,\\d+ \\d+,\\d+");
     }
 }

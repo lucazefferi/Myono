@@ -181,7 +181,7 @@ la casella che lo porta, del 10%. Le carte di «Oggi» (06/12, il carosello sott
 qualsiasi elemento interagibile dell'app»*; batteva il collegamento dentro alla riga, con la penna, e la cornice restava
 ferma): `a[href]` in `TAPPABLE`, la `.record-tile` al posto del suo `.record-open`, e oltre 200 per 120 il battito della
 carta, del 9% (`is-tapped-card`; era il 4% fino al 10/12). Le voci del menu laterale e il suo pannello non si muovono mai
-(`NEVER_MOVES`), e dal 04/11 nemmeno le icone della barra in basso (Luca: *«le icone devono rimanere immobili col tocco normale»*), che salgono solo col dito tenuto. Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione: **nell'app, su iPhone e su Android,
+(`NEVER_MOVES`), e dal 04/11 nemmeno le icone della barra in basso (Luca: *«le icone devono rimanere immobili col tocco normale»*), che salgono solo col dito tenuto. **La sagoma di Vetro si muove appena** (30/12, Davide: dell'1%, `tap-beat-body`) e una linea dell'accento la percorre dall'alto in basso (`.recovery-scan`). Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione: **nell'app, su iPhone e su Android,
 il comando `haptic` del plugin di casa con lo stile `tap`** (02/11: il tick dell'interruttore in WKWebView non vibra, e gli 8 ms di
 `navigator.vibrate` su molti Android non muovono il motore - *«ora non va»*); nel browser `navigator.vibrate` su Android e su iOS il tick di un
 `<input switch>`; non il plugin di Capacitor, che l'app nativa non porta. Il tic fuori da un tocco su un comando e' `window.myonoTic()`. **Una vibrazione
