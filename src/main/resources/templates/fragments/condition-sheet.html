@@ -5,7 +5,7 @@
 
   Since 30/12 a cockpit around the body (Davide: «Non devono per forza essere così grosse le schede [...] più moderno, più da
   cockpit, biologico, tecnologico», variant B of the mock): the anatomical silhouette in the middle with what each muscle still
-  carries, an instrument for each thing of today at its sides, a line from each to the place of the body it speaks of; under it
+  carries, an instrument for each thing of today at its sides, a line from each to the places of the body it speaks of; under it
   the workouts that still weigh. The lines are drawn by app.js, which alone knows how wide the phone is.
 */-->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
@@ -23,9 +23,8 @@
 
 <ul th:fragment="readouts(tiles, side)" class="condition-tiles" th:classappend="'is-' + ${side}">
     <li class="condition-tile" th:each="tile : ${tiles}"
-        th:with="aim=${recovery == null} ? null : ${recovery.aim(tile.part())}"
         th:classappend="'is-' + ${#strings.toLowerCase(tile.state().name())}"
-        th:attr="data-aim-x=${aim?.x()}, data-aim-y=${aim?.y()}">
+        th:attr="data-aims=${recovery?.aimsOf(tile.part())}">
         <span th:replace="~{fragments/condition-sheet :: instrument(${tile.lit()}, ${tile.icon()})}"></span>
         <span class="condition-tile-name" th:text="#{'condition.tile.' + ${tile.part()}}">Sleep</span>
         <span class="condition-tile-word" th:text="#{'condition.tile.word.' + ${tile.word()}}">All good</span>

@@ -72,10 +72,42 @@ class TheConditionSheetRendersTest {
 
             assertThat(sheet).as(style).contains("mask=\"url(#condition-fibres-front)\"").contains("recovery-load is-load-5")
                     .contains("recovery-pain").doesNotContain(" href=\"/img/corpo");
-            assertThat(sheet.split("data-aim-x=\"\\d+\" data-aim-y=\"\\d+\"", -1)).as(style + ": una linea per strumento").hasSize(4);
+            assertThat(sheet.split("data-aims=\"\\d+,\\d+\"", -1)).as(style + ": una linea per strumento").hasSize(4);
             assertThat(page.split("id=\"recoveryHatch\"", -1)).as(style + ": le righe del dolore una volta sola").hasSize(2);
             assertThat(page.split("id=\"condition-fibres-front\"", -1)).hasSize(2);
         }
+    }
+
+    /** 30/12, Davide: «così utente capisce che c'è quell'opzione e tocca». A tap on the ring alone had to be discovered. */
+    @Test
+    @DisplayName("sotto la parola della condizione «Cosa ho considerato» dice cosa apre l'anello, nei due stili; senza una condizione non c'è")
+    void theRingSaysWhatItOpens() {
+        for (String style : List.of("galassia", "bento")) {
+            for (Double ratio : java.util.Arrays.asList(1.0, null)) {
+                Map<String, Object> model = new HashMap<>();
+                model.put("style", style);
+                model.put("summary", new DashboardSummary(ratio == null ? 0 : 100, ratio, List.of(), List.of(), List.of(),
+                        DashboardSummary.PlannedWeek.none(), ConditionToday.none(), List.of(), RecoveryPace.usual()));
+                model.put("checkInForm", new DailyCheckInForm());
+                model.put("when", new AvailableInTheAppTest.Clock(ROME));
+                model.put("today", LocalDate.now(ROME));
+                String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
+                if (ratio == null) {
+                    assertThat(page).as(style).doesNotContain("condition-more").doesNotContain("has-more");
+                } else {
+                    assertThat(page).as(style).contains(" has-more\"").containsPattern("(?s)class=\"gauge-state [^\"]*\">.{0,300}?</p>\\s*"
+                            + "<button type=\"button\" class=\"condition-more\" data-sheet-open=\"condizione\"><span>Cosa ho considerato</span>\\s*<svg");
+                }
+            }
+        }
+    }
+
+    /** With the chip the column is taller: the check-up to do, alone on the right in Bento, stopped halfway down it (30/12). */
+    @Test
+    @DisplayName("in Bento il check-up da fare è alto quanto la colonna dell'anello e del suo bottone")
+    void theCheckUpToDoFillsTheColumn() throws java.io.IOException {
+        assertThat(Cascade.app().winner(Cascade.chain("html[data-style=bento]", "body", "div.readiness", "div.readiness-left.bento-tile.has-more",
+                "div.readiness-today.only-bento.is-checkup"), "grid-row", Cascade.Context.PHONE).value()).isEqualTo("1 / span 3");
     }
 
     /** The X was cut inside its own ring of focus: four red dots at the corners, on every sheet (30/12). */

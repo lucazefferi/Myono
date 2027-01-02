@@ -66,7 +66,7 @@
     <th:block th:if="${'galassia' == style}"><th:block th:replace="~{fragments/vetro-hero :: hero}"></th:block></th:block>
     <th:block th:unless="${'galassia' == style}">
     <div class="readiness">
-      <div class="readiness-left bento-tile">
+      <div class="readiness-left bento-tile" th:classappend="${summary.readiness() != null} ? 'has-more'">
         <!--/* data-when-seen: il disegno dell'arco e il battito cominciano quando
              l'anello e' inquadrato. "Tutte le animazioni devono partire quando vengono inquadrate,
              non devono mai partire fuori schermo": qui di solito lo e' gia', ma chi rientra su un
@@ -148,6 +148,11 @@
                 <span th:text="#{vetro.condition} + ':'">Condition:</span>
                 <b th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Excellent</b>
             </p>
+            <!--/* What the ring opens, in words (30/12, Davide: «così utente capisce che c'è quell'opzione e tocca»): a tap on the ring
+                 alone had to be discovered. */-->
+            <button th:fragment="conditionMore" type="button" class="condition-more" data-sheet-open="condizione"
+                    th:if="${summary.readiness() != null}"><span th:text="#{condition.sheet.title}">What I counted</span>
+                <span th:replace="~{fragments/icons :: icon('chev-right')}"></span></button>
 
             <!--/*
               Il «?» nell'angolo in alto a destra, come nelle tessere accanto (14/11, mock A): il summary intero sta

@@ -204,10 +204,15 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
 
     /** The dots of the places that hurt and are seen from this side, the injuries on top: where they are on the flat drawing. */
     public List<Spot> spots(String view) {
+        return spots(view, false);
+    }
+
+    /** @param hidden whether the places seen only from the other side are there too, at their height on this one */
+    private List<Spot> spots(String view, boolean hidden) {
         List<Spot> spots = new ArrayList<>();
         for (Sore sore : sores) {
             Place place = PLACES.get(sore.place());
-            if (place == null || !(back(view) ? place.back() : place.front())) {
+            if (place == null || !hidden && !(back(view) ? place.back() : place.front())) {
                 continue;
             }
             int middle = width(view, false) / 2;
@@ -238,20 +243,26 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     }
 
     /**
-     * The place of the body an instrument of that sheet speaks of: the head for the sleep, the chest for the check-up, the
-     * belly for the energy, the calf for the steps, and for the pains the one that hurts nearest to their side, an injury
-     * before a pain, or the thigh with none.
+     * The places of the body an instrument of that sheet speaks of: the head for the sleep, the chest for the check-up, the
+     * belly for the energy, the calf for the steps, and for the pains every one of them (30/12, Davide: «tutti i dolori
+     * devono essere collegati con una linea alla voce dolori»), one seen only from the other side too; the thigh with none.
      */
-    public Aim aim(String part) {
+    public List<Aim> aims(String part) {
         return switch (part) {
-            case "SLEEP" -> aim(BodyPlace.HEAD, -1);
-            case "CHECK_UP" -> aim(BodyPlace.CHEST, 1);
-            case "ENERGY" -> aim(BodyPlace.CORE, -1);
-            case "STEPS" -> aim(BodyPlace.CALF, -1);
-            default -> spots(tellingView()).stream()
-                    .max(java.util.Comparator.comparing(Spot::injury).thenComparingInt(Spot::x))
-                    .map(spot -> aim(spot.x(), spot.y())).orElseGet(() -> aim(BodyPlace.THIGH, 1));
+            case "SLEEP" -> List.of(aim(BodyPlace.HEAD, -1));
+            case "CHECK_UP" -> List.of(aim(BodyPlace.CHEST, 1));
+            case "ENERGY" -> List.of(aim(BodyPlace.CORE, -1));
+            case "STEPS" -> List.of(aim(BodyPlace.CALF, -1));
+            default -> {
+                List<Aim> hurting = spots(tellingView(), true).stream().map(spot -> aim(spot.x(), spot.y())).distinct().toList();
+                yield hurting.isEmpty() ? List.of(aim(BodyPlace.THIGH, 1)) : hurting;
+            }
         };
+    }
+
+    /** {@link #aims} as the page carries them: «480,52 310,790». */
+    public String aimsOf(String part) {
+        return aims(part).stream().map(aim -> aim.x() + "," + aim.y()).collect(java.util.stream.Collectors.joining(" "));
     }
 
     private Aim aim(BodyPlace name, int side) {

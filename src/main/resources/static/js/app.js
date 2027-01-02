@@ -10328,7 +10328,7 @@ window.myonoDito = (function () {
   /* Ognuno si toglie le sue classi quando la sua animazione finisce. */
   document.addEventListener('animationend', function (event) {
     if ((event.animationName === 'tap-beat' || event.animationName === 'tap-beat-soft'
-        || event.animationName === 'tap-beat-card') && event.target.classList) {
+        || event.animationName === 'tap-beat-card' || event.animationName === 'tap-beat-body') && event.target.classList) {
       event.target.classList.remove.apply(event.target.classList, CLASSES);
     }
   }, true);
@@ -14484,7 +14484,12 @@ document.addEventListener('toggle', function (event) {
   // toccando la silouette»); a swipe turns it and sends no click.
   document.addEventListener('click', function (event) {
     var body = event.target instanceof Element ? event.target.closest('[data-recovery-open]') : null;
-    var list = body && body.closest('.recovery').querySelector('.recovery-list');
+    if (!body) return;
+    // The scanner that answers the tap (30/12): the class stays, and a new tap starts it again.
+    body.classList.remove('is-scanned');
+    void body.offsetWidth;
+    body.classList.add('is-scanned');
+    var list = body.closest('.recovery').querySelector('.recovery-list');
     if (list) list.open = !list.open;
   });
   // Its switch puts the anatomical drawing in the place of the flat one, and gives it back (24/12, Luca: «sostituiscilo con
@@ -14513,8 +14518,8 @@ document.addEventListener('toggle', function (event) {
 })();
 
 /*
- * The body in the condition sheet (30/12, the cockpit of «Cosa ho considerato»): a line from each instrument to the place it
- * speaks of. The server says where that place is, in thousandths of the drawing (data-aim-x, data-aim-y); how far away it is
+ * The body in the condition sheet (30/12, the cockpit of «Cosa ho considerato»): a line from each instrument to the places it
+ * speaks of. The server says where they are, in thousandths of the drawing (data-aims, «x,y x,y»); how far away they are
  * depends on the phone, so the lines are measured here, and again at every new size. A closed sheet is as wide as nothing: its
  * first size is its opening, when the two images of the drawing are asked for too (data-href), and not by every home.
  */
@@ -14526,6 +14531,17 @@ document.addEventListener('toggle', function (event) {
     Object.keys(attributes).forEach(function (key) { made.setAttribute(key, attributes[key]); });
     return made;
   }
+  /* Places close to one another share a line, which forks beside them (30/12, as Davide drew it over a knee and a shin): two
+     lines almost on top of each other were one thick one. */
+  function gather(places, near) {
+    var groups = [];
+    places.sort(function (a, b) { return a.y - b.y; }).forEach(function (place) {
+      var last = groups[groups.length - 1];
+      if (last && Math.hypot(place.x - last[0].x, place.y - last[0].y) < near) last.push(place);
+      else groups.push([place]);
+    });
+    return groups;
+  }
   function draw(stage) {
     var links = stage.querySelector('.condition-links'), body = stage.querySelector('.condition-body > svg:not(.recovery-defs)');
     if (!stage.offsetWidth || !links || !body) return;
@@ -14535,15 +14551,29 @@ document.addEventListener('toggle', function (event) {
     });
     var from = links.getBoundingClientRect(), figure = body.getBoundingClientRect();
     var drawn = [];
-    stage.querySelectorAll('.condition-tile[data-aim-x]').forEach(function (tile) {
+    stage.querySelectorAll('.condition-tile[data-aims]').forEach(function (tile) {
       var dial = tile.querySelector('.condition-dial').getBoundingClientRect();
       var way = dial.left < figure.left ? 1 : -1;
       var x = (way > 0 ? dial.right : dial.left) + 2 * way - from.left, y = dial.top + dial.height / 2 - from.top;
-      var toX = figure.left - from.left + figure.width * tile.getAttribute('data-aim-x') / 1000;
-      var toY = figure.top - from.top + figure.height * tile.getAttribute('data-aim-y') / 1000;
+      var bend = x + 14 * way, start = 'M' + x + ' ' + y + 'H' + bend + 'L';
       var colour = window.getComputedStyle(tile.querySelector('.condition-tile-word')).color;
-      drawn.push(piece('path', { d: 'M' + x + ' ' + y + 'H' + (x + 14 * way) + 'L' + toX + ' ' + toY }),
-        piece('circle', { cx: toX, cy: toY, r: 3, stroke: colour }));
+      var places = tile.getAttribute('data-aims').split(' ').map(function (aim) {
+        var at = aim.split(',');
+        return { x: figure.left - from.left + figure.width * at[0] / 1000, y: figure.top - from.top + figure.height * at[1] / 1000 };
+      });
+      gather(places, figure.height * .18).forEach(function (group) {
+        var line = start + group[0].x + ' ' + group[0].y;
+        if (group.length > 1) {
+          var side = Math.max.apply(null, group.map(function (place) { return -way * place.x; })) + 24;
+          var forkX = -way * Math.min(side, -way * bend);
+          var forkY = group.reduce(function (sum, place) { return sum + place.y; }, 0) / group.length;
+          line = start + forkX + ' ' + forkY + group.map(function (place) {
+            return 'M' + forkX + ' ' + forkY + 'L' + place.x + ' ' + place.y;
+          }).join('');
+        }
+        drawn.push(piece('path', { d: line, stroke: colour }));
+        group.forEach(function (place) { drawn.push(piece('circle', { cx: place.x, cy: place.y, r: 3, stroke: colour })); });
+      });
     });
     links.replaceChildren.apply(links, drawn);
   }

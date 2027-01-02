@@ -11,15 +11,15 @@ const box = (left, top, width, height) => ({ getBoundingClientRect: () => ({ lef
 const element = (name, attributes) => ({ name, attributes, getAttribute: key => attributes[key] ?? null,
   setAttribute: (key, to) => { attributes[key] = String(to); }, removeAttribute: key => { delete attributes[key]; } });
 
-function page(width) {
+function page(width, pains = '700,600') {
   let drawn = [], seen;
   const image = element('image', { 'data-href': '/img/corpo/x.png' });
   const links = { ...box(10, 100, width, 400), replaceChildren: (...made) => { drawn = made; } };
   const body = { ...box(150, 120, 100, 300), querySelectorAll: () => 'data-href' in image.attributes ? [image] : [] };
-  const tile = (dial, x, y) => ({ ...element('li', { 'data-aim-x': x, 'data-aim-y': y }),
+  const tile = (dial, aims) => ({ ...element('li', { 'data-aims': aims }),
     querySelector: what => what === '.condition-dial' ? dial : {} });
   const stage = { offsetWidth: width, querySelector: what => what === '.condition-links' ? links : body,
-    querySelectorAll: () => [tile(box(20, 120, 52, 52), 500, 50), tile(box(300, 300, 52, 52), 700, 600)] };
+    querySelectorAll: () => [tile(box(20, 120, 52, 52), '500,50'), tile(box(300, 300, 52, 52), pains)] };
   const document = { createElementNS: (space, name) => element(name, {}), querySelectorAll: () => [stage], body: { addEventListener() {} } };
   const window = { getComputedStyle: () => ({ color: 'red' }), myonoPagina: { quando() {} },
     ResizeObserver: class { constructor(then) { seen = then; } observe() {} disconnect() {} } };
@@ -35,6 +35,14 @@ test('a line leaves the side of the instrument that looks at the body and ends o
   assert.equal(drawn[2].attributes.d, 'M288 226H274L210 200', 'from the right one to the left');
   assert.equal(drawn[3].attributes.stroke, 'red', 'the ring has the colour of the word');
   assert.deepEqual(image, { href: '/img/corpo/x.png' });
+});
+
+test('every pain has its line, and two close to one another share one that forks beside them', () => {
+  const { drawn } = page(380, '200,100 200,700 240,800');
+  const pains = drawn.slice(2);
+  assert.deepEqual(pains.map(one => one.name), ['path', 'circle', 'path', 'circle', 'circle']);
+  assert.equal(pains[0].attributes.d, 'M288 226H274L160 50', 'the one far away has a line of its own');
+  assert.equal(pains[2].attributes.d, 'M288 226H274L188 245M188 245L160 230M188 245L164 260', 'the two at the knee fork');
 });
 
 test('a closed sheet draws nothing and asks for no image', () => {
