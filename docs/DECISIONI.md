@@ -1428,6 +1428,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-09 (3) — La notifica della risposta la cancellava la pagina stessa: si toglie solo con l'app davanti, su Android e su iPhone
 - 2026-12-09 (5) — Il battito a riposo e la HRV di ogni giorno dal telefono: una lettura col suo consenso, al coach con la media dell'atleta, non nella condizione
 - 2026-12-09 (7) — La novità del battito si sceglie per forza: un pop-up sulla Home che non si chiude, finché non si apre «I tuoi consensi»
+- 2027-01-02 (4) — Su iPhone la verifica di Cloudflare non compariva nell'app: il ponte rifiutava il suo riquadro
 
 ### Sicurezza, dati e produzione
 
@@ -67802,3 +67803,25 @@ dei piani. Sono da decidere prima della revisione di Apple.
 
 Prove: `LandingControllerTest`, `TheAppOpensOnItsOwnDoorTest`; guardata nell'app avviata in locale a 390 e a 360, in Vetro e in Bento, con lo
 spazio dell'ora, e toccata con un dito.
+
+## 2027-01-02 (4) — Su iPhone la verifica di Cloudflare non compariva nell'app: il ponte rifiutava il suo riquadro
+
+Luca, 02/01: *«quando qualcuno prova a registrarsi direttamente dall'applicazione su iPhone [...] la registrazione non va a buon fine [...]
+il turnstile sull'app iPhone non compare [...] Su Android invece funziona»*. Nei log del 27/12: dall'app per iPhone l'iscrizione rifiutata
+con «no token», e un minuto dopo la stessa persona iscritta da Safari.
+
+**La causa è nel ponte, non nella pagina.** `MyonoHealthPlugin.shouldOverrideLoad` rifiuta ogni documento che non è di `www.myono.it`, perché
+nessun'altra pagina riceva il ponte. iOS lo interroga anche per i riquadri dentro la pagina, Android solo per la pagina: su iPhone il riquadro
+di `challenges.cloudflare.com` veniva fermato, il widget non si disegnava e il modulo partiva senza gettone.
+
+**Ora quel riquadro passa, e solo quello**: lo stesso host che la CSP del server apre in `frame-src`, dentro una pagina e mai come pagina
+(`security-boundary.test.mjs` tiene insieme i due nomi). Passano anche i riquadri `about:`, che non caricano niente da fuori. Il ponte non si
+allarga: lo script di Cloudflare gira già nella pagina dell'iscrizione e dell'accesso.
+
+**Serve una build nuova per iPhone**: fino ad allora chi si iscrive dall'app installata su iPhone resta fermato, e da Safari entra.
+
+**Non fatto, di proposito**: saltare la verifica per chi dice di essere l'app. Il segno nel User-Agent decide cosa si disegna, mai cosa è
+permesso, e un programma lo scriverebbe da sé.
+
+**Non provato su un telefono**: la causa è letta nel codice e nei log, la correzione è verificata sul sorgente. Va riprovata su un iPhone con
+la build nuova.
