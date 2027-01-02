@@ -1560,6 +1560,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-31 (3) — L'iscrizione è una schermata alla volta, senza conferma dell'email, e finisce dentro l'app
 - 2026-12-31 (4) — La barra della vetrina e delle pagine legali non finisce sotto l'ora
 - 2027-01-02 (2) — Chi si iscrive dice di sì all'invio dei dati a OpenAI, con il nome accanto alla casella
+- 2027-01-02 (3) — L'app si apre sulle sue due porte, non sulla vetrina del sito
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -67778,3 +67779,26 @@ l'account dimostrativo per Apple, se è già aperto, non la incontra: lo si scri
 **La vetrina resta com'è**, con i piani, Android e Health Connect (Luca, 02/01: *«è una landing quella»*): quello che Apple guarda è l'app.
 
 Prova: `ARefusalIsInViewTest.theDataGoToOpenAiOnlyWithAYes`.
+
+## 2027-01-02 (3) — L'app si apre sulle sue due porte, non sulla vetrina del sito
+
+Luca, 02/01, preparando l'App Store: *«attualmente quando uno apre l'app dove atterra? Sulla landing?»*. Sì: l'app apre `www.myono.it`, e a chi
+non ha fatto l'accesso quell'indirizzo mostrava la vetrina, uguale al browser. Dentro l'app si leggevano i prezzi di un Pro che non si può
+comprare, «Beta», Android e «l'app arriva a breve»: la prima schermata che vede chi fa la revisione di Apple. Mock confermato lo stesso giorno
+(*«Mock ok»*).
+
+**Nell'app, senza accesso, `/` è una schermata sola** (`auth/entrance.html`, `LandingController`): il marchio, una foto, una frase, «Crea
+account» e «Accedi», e sotto informativa, condizioni e lingua. Con l'accesso si va alla Home, come prima. Il marchio dell'accesso e
+dell'iscrizione porta a `/`, quindi nell'app torna qui e non alla vetrina.
+
+**Un dominio solo, e resta così.** L'app si riconosce dal segno che mette nel suo User-Agent (`NativeAppAdvice`), lo stesso che già decide
+cosa disegnare nelle altre pagine: vale per le app già installate, iPhone e Android, senza una build. Decide cosa si disegna, mai cosa è
+permesso. La risposta non si tiene in nessuna cache (`no-store`), quindi un browser non riceve la pagina dell'app né il contrario.
+
+**La vetrina nel browser non cambia** (Luca: *«è una landing quella»*): piani, prezzi, Android e Health Connect restano lì.
+
+**Non fatto**: dentro l'app restano «Beta» accanto al marchio e nell'iscrizione, le card del test con l'accordo di riservatezza e la pagina
+dei piani. Sono da decidere prima della revisione di Apple.
+
+Prove: `LandingControllerTest`, `TheAppOpensOnItsOwnDoorTest`; guardata nell'app avviata in locale a 390 e a 360, in Vetro e in Bento, con lo
+spazio dell'ora, e toccata con un dito.

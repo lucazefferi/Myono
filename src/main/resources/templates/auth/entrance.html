@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!--
+  The first screen of the app for who is not signed in (02/01, the mock Luca approved): the mark, one sentence and the two
+  ways in. The site in a browser keeps the landing; here there are no plans, no prices and no other store (LandingController).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}"
+      lang="en">
+<head>
+    <title th:text="#{entrance.title}">Myono</title>
+</head>
+<body>
+<main class="app-shell auth entrance">
+    <img class="entrance-photo" th:src="@{/img/landing/atleta-corsa.webp}" width="720" height="1281" decoding="async" alt="">
+    <div class="brand auth-mark"><span th:replace="~{fragments/brand :: mark}"></span></div>
+    <div class="entrance-foot">
+        <header class="page-top">
+            <h1 class="page-title" th:text="#{landing.hero.title}">Training that adapts to you every morning.</h1>
+            <p class="entrance-line" th:text="#{entrance.line}">Running, gym and recovery in one plan.</p>
+        </header>
+        <a class="btn btn-primary entrance-go" th:href="@{/register(passo='sport')}" th:text="#{register.title}">Create account</a>
+        <a class="btn btn-secondary entrance-go" th:href="@{/login}" th:text="#{login.submit}">Sign in</a>
+        <p class="entrance-legal" th:with="italian=${#locale.language == 'it'}">
+            <a th:href="@{/privacy-policy}" th:text="#{entrance.privacy}">Privacy</a>
+            <a th:href="@{/terms}" th:text="#{entrance.terms}">Conditions</a>
+            <a th:if="${italian}" th:href="@{/(lang='en')}" th:text="#{language.english}">English</a>
+            <a th:unless="${italian}" th:href="@{/(lang='it')}" th:text="#{language.italian}">Italiano</a>
+        </p>
+    </div>
+</main>
+</body>
+</html>

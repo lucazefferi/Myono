@@ -1062,6 +1062,9 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
   form and Apple's privacy questionnaire have to agree with `PrivacyInfo.xcprivacy` and with the
   privacy notice: health and fitness data, linked to the account, app functionality only, no
   tracking, no advertising, deletable in the app.
+- **The first screen** (2027-01-02): opened without a session, the app shows its own entrance - the mark, «Crea account» and
+  «Accedi» (`auth/entrance.html`) - and not the site's landing, which a browser still gets at the same address. The server
+  tells them apart by the same User-Agent marker as below (`LandingController`, DECISIONI 2027-01-02 (3)).
 - **The same pages opened in an ordinary browser** show the phone-only sections as *available in the
   app* rather than hiding them or offering controls that reach no bridge. The server decides this
   from the container's User-Agent marker (`MyonoApp/1`, set in `mobile/scripts/configure.mjs`), so
