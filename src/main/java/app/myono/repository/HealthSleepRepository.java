@@ -14,12 +14,6 @@ import org.springframework.stereotype.Repository;
 /** Ogni query nomina l'atleta, e una lettura costa un batch JDBC limitato. Come per i passi. */
 @Repository
 public class HealthSleepRepository {
-    /**
-     * Which reading of a day counts, in an ORDER BY after the day: the one the athlete wrote, then the latest (02/01, Davide:
-     * «Garmin sul sonno è una merda»). One rule for every query that wants one night a day.
-     */
-    static final String BEST_FIRST = "(provider = 'MANUAL') DESC, observed_at DESC";
-
     private final JdbcTemplate jdbc;
 
     public HealthSleepRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
@@ -91,8 +85,8 @@ public class HealthSleepRepository {
         return jdbc.query("""
                 SELECT DISTINCT ON (day) provider, day, time_zone, minutes_asleep
                 FROM health_sleep_nights WHERE user_id = ? AND day BETWEEN ? AND ?
-                ORDER BY day, %s
-                """.formatted(BEST_FIRST), HealthSleepRepository::read, userId, from, to);
+                ORDER BY day, (provider = 'MANUAL') DESC, observed_at DESC
+                """, HealthSleepRepository::read, userId, from, to);
     }
 
     /**
@@ -124,8 +118,8 @@ public class HealthSleepRepository {
         return jdbc.query("""
                 SELECT provider, day, time_zone, minutes_asleep
                 FROM health_sleep_nights WHERE user_id = ?
-                ORDER BY day DESC, %s LIMIT 1
-                """.formatted(BEST_FIRST), HealthSleepRepository::read, userId).stream().findFirst();
+                ORDER BY day DESC, (provider = 'MANUAL') DESC, observed_at DESC LIMIT 1
+                """, HealthSleepRepository::read, userId).stream().findFirst();
     }
 
     /** The reading that counts for one night, only with the consent that says sleep reaches the coach. */
@@ -135,8 +129,8 @@ public class HealthSleepRepository {
                 FROM health_sleep_nights r WHERE r.user_id = ? AND r.day = ?
                   AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
                               AND c.scope = ? AND c.text_version >= ?)
-                ORDER BY %s LIMIT 1
-                """.formatted(BEST_FIRST), HealthSleepRepository::read, userId, day, HealthConsentRepository.SLEEP,
+                ORDER BY (provider = 'MANUAL') DESC, observed_at DESC LIMIT 1
+                """, HealthSleepRepository::read, userId, day, HealthConsentRepository.SLEEP,
                 HealthConsentRepository.STILL_VALID_FROM).stream().findFirst();
     }
 
@@ -172,8 +166,8 @@ public class HealthSleepRepository {
                 FROM (SELECT DISTINCT ON (day) minutes_asleep
                         FROM health_sleep_nights
                        WHERE user_id = ? AND day >= ?
-                       ORDER BY day, %s) night
-                """.formatted(BEST_FIRST), (row, index) -> row.getInt("nights") == 0 ? null
+                       ORDER BY day, (provider = 'MANUAL') DESC, observed_at DESC) night
+                """, (row, index) -> row.getInt("nights") == 0 ? null
                         : new SleepAverage(row.getInt("minutes"), row.getInt("nights")),
                 userId, since).stream().filter(java.util.Objects::nonNull).findFirst();
     }
@@ -191,8 +185,8 @@ public class HealthSleepRepository {
                        WHERE r.user_id = ? AND r.day >= ? AND r.day < ?
                          AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
                                      AND c.scope = ? AND c.text_version >= ?)
-                       ORDER BY day, %s) night
-                """.formatted(BEST_FIRST), (row, index) -> row.getInt("nights") == 0 ? null
+                       ORDER BY day, (provider = 'MANUAL') DESC, observed_at DESC) night
+                """, (row, index) -> row.getInt("nights") == 0 ? null
                         : new SleepAverage(row.getInt("minutes"), row.getInt("nights")),
                 userId, from, until, HealthConsentRepository.SLEEP, HealthConsentRepository.STILL_VALID_FROM)
                 .stream().filter(java.util.Objects::nonNull).findFirst();

@@ -49,7 +49,7 @@ class OneReadingADayIsTheLatestTest {
                     String sql = block.group(1).replaceAll("\\s+", " ").strip();
                     if (readsAFigure(sql)) {
                         read.add(sql);
-                        if (!latestOfItsDay(sql)) {
+                        if (!latestOfItsDay(sql) || !theHandFirst(sql)) {
                             wrong.add(file.getFileName() + ": " + sql);
                         }
                     }
@@ -59,7 +59,7 @@ class OneReadingADayIsTheLatestTest {
         // Le medie del sonno e dei passi, le tre curve della pagina dell'andamento, i giorni singoli, gli elenchi per
         // telefono: se la prova ne trova meno, è il setaccio che non vede più, non le query che sono sparite.
         assertThat(read).as("le query sui numeri del telefono si trovano davvero").hasSizeGreaterThanOrEqualTo(10);
-        assertThat(wrong).as("una lettura per giorno, la più recente (DISTINCT ON (day) ... observed_at DESC)").isEmpty();
+        assertThat(wrong).as("una lettura per giorno, la più recente, e quella a mano prima (DISTINCT ON (day) ... observed_at DESC)").isEmpty();
     }
 
     @Test
@@ -79,6 +79,12 @@ class OneReadingADayIsTheLatestTest {
         assertThat(readsAFigure("SELECT EXISTS (SELECT 1 FROM health_daily_steps WHERE user_id = ?)"))
                 .as("chiedere se c'è qualcosa non legge un numero").isFalse();
         assertThat(readsAFigure("DELETE FROM health_sleep_nights WHERE user_id = ?")).isFalse();
+    }
+
+    /** A night written by hand wins over a later reading of the phone (02/01, V314), in every query that wants one night a day. */
+    private static boolean theHandFirst(String sql) {
+        return !sql.contains("health_sleep_nights") || !sql.contains("observed_at DESC")
+                || sql.contains("(provider = 'MANUAL') DESC, observed_at DESC");
     }
 
     /** Se la query legge un numero del telefono: la tabella, e un numero fra le colonne che restituisce. */

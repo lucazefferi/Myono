@@ -87,6 +87,12 @@ public class HealthSleepService {
         return true;
     }
 
+    /** Whether the page may ask for the night: the consent for the sleep is given. */
+    @Transactional(readOnly = true)
+    public boolean canBeWritten(UUID userId) {
+        return enabled && consents.state(userId).granted().contains(HealthConsentRepository.SLEEP);
+    }
+
     /** Takes back the night written by hand. */
     @Transactional
     public void forgetByHand(UUID userId, LocalDate day) {

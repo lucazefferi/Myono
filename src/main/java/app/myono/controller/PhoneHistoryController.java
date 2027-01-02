@@ -43,12 +43,10 @@ public class PhoneHistoryController {
     private final CurrentAthlete athlete;
     private final app.myono.service.DashboardService dashboard;
     private final app.myono.service.AthleteTouches touches;
-    private final app.myono.repository.HealthConsentRepository consents;
 
     public PhoneHistoryController(PhoneHistoryService history, HealthStepsService steps, HealthSleepService sleep,
             DailyEnergyService energy, CurrentUserProvider currentUser, CurrentAthlete athlete,
-            app.myono.service.DashboardService dashboard, app.myono.service.AthleteTouches touches,
-            app.myono.repository.HealthConsentRepository consents) {
+            app.myono.service.DashboardService dashboard, app.myono.service.AthleteTouches touches) {
         this.history = history;
         this.steps = steps;
         this.sleep = sleep;
@@ -57,7 +55,6 @@ public class PhoneHistoryController {
         this.athlete = athlete;
         this.dashboard = dashboard;
         this.touches = touches;
-        this.consents = consents;
     }
 
     /**
@@ -84,8 +81,7 @@ public class PhoneHistoryController {
             case SLEEP -> {
                 model.addAttribute("lastNight", sleep.latest(userId).orElse(null));
                 model.addAttribute("tonight", AthleteClock.dayOfEatingAt(now.moment()));
-                model.addAttribute("canWriteSleep", consents.state(userId).granted()
-                        .contains(app.myono.repository.HealthConsentRepository.SLEEP));
+                model.addAttribute("canWriteSleep", sleep.canBeWritten(userId));
             }
             case CALORIES -> {
                 // Solo la giornata intera dal telefono: «bruciate in allenamento» è un altro numero, e questa pagina

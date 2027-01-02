@@ -12,7 +12,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import app.myono.controller.CurrentAthlete;
 import app.myono.controller.PhoneHistoryController;
-import app.myono.repository.HealthConsentRepository;
 import app.myono.service.AthleteClock;
 import app.myono.service.AthleteTouches;
 import app.myono.service.DailyEnergyService;
@@ -37,7 +36,7 @@ class ANightByHandIsCheckedTest {
     private final CurrentAthlete athlete = mock(CurrentAthlete.class);
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new PhoneHistoryController(mock(PhoneHistoryService.class),
             mock(HealthStepsService.class), sleep, mock(DailyEnergyService.class), BodyPages.signedIn(), athlete, dashboard,
-            mock(AthleteTouches.class), mock(HealthConsentRepository.class))).build();
+            mock(AthleteTouches.class))).build();
 
     private MvcResult send(String hours, String minutes) throws Exception {
         when(athlete.now()).thenReturn(BodyPages.NOW);

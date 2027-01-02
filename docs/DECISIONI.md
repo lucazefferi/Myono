@@ -67773,7 +67773,7 @@ Davide, 02/01: *«toccando sonno voglio che si possa inserire a mano perché Gar
 - **Toccando «Sonno» si arriva alla sua pagina, e lì si scrivono ore e minuti** dell'ultima notte: aperto da solo quando la notte manca o
   non è credibile, dietro a un bottone quando c'è. Anche con la notte non ancora arrivata la casella porta lì, e non più ai collegamenti.
 - **Quella scritta a mano vince** su quella del telefono dello stesso giorno, ovunque si legga, e una lettura dopo non la tocca: è una riga
-  sua, con la fonte `MANUAL` (V314, `HealthSleepRepository.BEST_FIRST`). «Torna al dato del telefono» la toglie.
+  sua, con la fonte `MANUAL` (V314; l'ordine lo controlla `OneReadingADayIsTheLatestTest`). «Torna al dato del telefono» la toglie.
 - **Sotto le due ore una notte del telefono non si crede** (`HealthSleepView.LEAST_BELIEVED`): si vede, con «correggi», ma non toglie punti,
   non va al coach e non manda avvisi. Scritta a mano, anche un'ora conta. La soglia l'ha proposta Claude.
 - Vale con il consenso al sonno che c'è già, si tiene dodici mesi come le altre notti e va via con la stessa cancellazione.
