@@ -879,7 +879,7 @@ public class DashboardController {
             model.addAttribute("recoveryAnatomy",
                     athlete.profile().map(app.myono.dto.AthleteProfile::anatomicalFigure).orElse(false));
             model.addAttribute("recovery", recovery.of(user.id(), female, athlete.now().today(), Instant.now(),
-                    openPains, pageReads));
+                    openPains, pageReads).withFever(summary.condition() != null && summary.condition().fever()));
             trace.mark("recovery");
         }
         // Vetro shows the last three saved, of any age, with the count of the rest (22/12).

@@ -197,4 +197,27 @@ class ThePhoneTrendPageRendersTest {
         model.accept(context);
         return ((TemplateEngine) engine).process(template, selectors, context).strip();
     }
+
+    /** 02/01, Davide: «toccando sonno voglio che si possa inserire a mano perché Garmin sul sonno è una merda». */
+    @Test
+    @DisplayName("la notte si scrive a mano: aperto con 9 minuti o senza la notte, chiuso con una notte vera, e si torna al telefono")
+    void theNightIsWrittenByHand() {
+        String wrong = nightPage(new HealthSleepView("HEALTH_CONNECT", TODAY, "Europe/Rome", 9));
+        assertThat(wrong).containsPattern("<details class=\"sleep-hand\"[^>]*open").contains("name=\"addormentato\" type=\"time\"").contains("name=\"sveglio\" type=\"time\"")
+                .contains("action=\"/salute/sonno/a-mano\"").contains("Troppo poco").doesNotContain("dal-telefono");
+        assertThat(nightPage(new HealthSleepView("HEALTH_CONNECT", TODAY.minusDays(1), "Europe/Rome", 420)))
+                .containsPattern("<details class=\"sleep-hand\"[^>]*open").contains("href=\"/connections#salute\"");
+        assertThat(nightPage(new HealthSleepView("HEALTH_CONNECT", TODAY, "Europe/Rome", 420)))
+                .doesNotContainPattern("<details class=\"sleep-hand\"[^>]*open").contains("Inserisci a mano").doesNotContain("Troppo poco");
+        assertThat(nightPage(new HealthSleepView("MANUAL", TODAY, "Europe/Rome", 255)))
+                .contains("Correggi gli orari").contains("action=\"/salute/sonno/dal-telefono\"");
+    }
+
+    private static String nightPage(HealthSleepView night) {
+        return page(PhoneFigure.SLEEP, history(PhoneFigure.SLEEP, 420, 400), model -> {
+            model.setVariable("lastNight", night);
+            model.setVariable("tonight", TODAY);
+            model.setVariable("canWriteSleep", true);
+        });
+    }
 }

@@ -107,6 +107,35 @@
                 <p class="muted phone-now-sub"
                    th:text="${lastNight != null} ? #{phone.history.sleep.night(${lastNight.dayLabel()})}
                             : #{phone.history.sleep.none}">The night of 23/10.</p>
+                <!--/* The night by hand (02/01, Davide: «toccando sonno voglio che si possa inserire a mano»), for the night of today and
+                     open by itself when that is missing or cannot be believed. */-->
+                <th:block th:if="${canWriteSleep == true}"
+                          th:with="mine=${lastNight != null and lastNight.date().equals(tonight)}, hand=${mine and lastNight.byHand()},
+                                   ask=${!mine or lastNight.doubtful() or sleepErrorKey != null}">
+                    <p class="sleep-hand-why" th:if="${mine and lastNight.doubtful()}" th:text="#{phone.history.sleep.doubtful}">Too short to
+                        be a night: it does not count.</p>
+                    <details class="sleep-hand" th:open="${ask}">
+                        <summary class="btn btn-secondary btn-block" th:text="${hand} ? #{phone.history.sleep.hand.change} : #{phone.history.sleep.hand}">Write
+                            it by hand</summary>
+                        <form class="sleep-hand-form" method="post" th:action="@{/salute/sonno/a-mano}">
+                            <p class="sleep-hand-ask" th:text="#{phone.history.sleep.hand.ask}">When did you sleep last night?</p>
+                            <p class="alert alert-error" role="alert" th:if="${sleepErrorKey != null}" th:text="#{${sleepErrorKey}}">Write
+                                both times.</p>
+                            <div class="sleep-hand-times">
+                                <label for="sonno-dalle"><span th:text="#{phone.history.sleep.hand.from}">Fell asleep at</span>
+                                    <input id="sonno-dalle" name="addormentato" type="time"></label>
+                                <label for="sonno-alle"><span th:text="#{phone.history.sleep.hand.to}">Woke up at</span>
+                                    <input id="sonno-alle" name="sveglio" type="time"></label>
+                            </div>
+                            <button class="btn btn-primary btn-block" type="submit" th:text="#{phone.history.sleep.hand.save}">Save</button>
+                        </form>
+                        <form class="sleep-hand-back" method="post" th:if="${hand}" th:action="@{/salute/sonno/dal-telefono}">
+                            <button class="btn btn-quiet btn-block" type="submit" th:text="#{phone.history.sleep.hand.back}">Back to the phone's</button>
+                        </form>
+                    </details>
+                    <a class="sleep-hand-sync" th:unless="${mine}" th:href="@{/connections} + '#salute'" th:text="#{dashboard.sleep.empty.sync}">sync
+                        from the phone</a>
+                </th:block>
             </th:block>
             <!--/* Battito a riposo e HRV (09/12): l'ultimo giorno arrivato, con la sua data; è la media del giorno che il telefono
                  ha già calcolato, quindi oggi c'è anche a metà giornata. */-->

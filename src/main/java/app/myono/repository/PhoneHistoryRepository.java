@@ -44,7 +44,7 @@ public class PhoneHistoryRepository {
             SELECT DISTINCT ON (day) day, minutes_asleep AS v, NULL::int AS a
               FROM health_sleep_nights
              WHERE user_id = ? AND day >= ? AND day < ?
-             ORDER BY day, observed_at DESC""";
+             ORDER BY day, (provider = 'MANUAL') DESC, observed_at DESC""";
 
     private static final String RESTING_DAYS = """
             SELECT DISTINCT ON (day) day, resting_bpm AS v, NULL::int AS a

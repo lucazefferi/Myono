@@ -61,6 +61,7 @@ class TheCheckUpOpensWithHowAreYouTest {
     private final DailyCheckInService checkIns = mock(DailyCheckInService.class);
     private final ChatService chat = mock(ChatService.class);
     private final AthleteClock clock = mock(AthleteClock.class);
+    private final app.myono.service.DashboardService dashboard = mock(app.myono.service.DashboardService.class);
     private MockMvc mvc;
     private MockHttpSession session;
 
@@ -71,7 +72,7 @@ class TheCheckUpOpensWithHowAreYouTest {
         when(clock.now(BodyPages.ATHLETE)).thenReturn(BodyPages.NOW);
         CheckUpTalk talk = new CheckUpTalk(messages(), checkIns, chat);
         mvc = MockMvcBuilders.standaloneSetup(
-                new CheckUpTalkController(talk, checkIns, clock, BodyPages.signedIn(), new RateLimiter(), 12, 300),
+                new CheckUpTalkController(talk, checkIns, clock, BodyPages.signedIn(), new RateLimiter(), 12, 300, dashboard),
                 new DailyCheckInController(checkIns, BodyPages.signedIn(), new RateLimiter(), 12,
                         mock(app.myono.service.DashboardService.class))).build();
         session = new MockHttpSession();
@@ -311,5 +312,31 @@ class TheCheckUpOpensWithHowAreYouTest {
         source.setDefaultEncoding("UTF-8");
         source.setFallbackToSystemLocale(false);
         return source;
+    }
+
+    /** 02/01: «Ho la febbre» scritto senza la freccia si perdeva al salvataggio. */
+    @Test
+    @DisplayName("le parole rimaste nella casella partono con il salvataggio, e con un valore che manca tornano nella casella")
+    void theWordsNotSentGoWithTheSave() throws Exception {
+        assertThat(TemplatePages.element(sheet(Map.of()), "id=\"checkin-five\"")).contains("name=\"nonInviate\"");
+        mvc.perform(say("Ho dormito poco")).andReturn();
+        mvc.perform(post("/check-up", "sleepQuality", "4", "fatigueLevel", "2", "sorenessLevel", "2", "stressLevel", "2",
+                "motivationLevel", "4", "nonInviate", " Ho la febbre ")).andReturn();
+        org.mockito.ArgumentCaptor<DailyCheckInForm> saved = org.mockito.ArgumentCaptor.forClass(DailyCheckInForm.class);
+        verify(checkIns).saveToday(eq(BodyPages.ATHLETE), saved.capture());
+        assertThat(saved.getValue().getFeedback()).isEqualTo("Ho dormito poco\nHo la febbre");
+
+        MvcResult refused = mvc.perform(post("/check-up", "nonInviate", "Ho la febbre")).andReturn();
+        assertThat(refused.getFlashMap().get("sayDraft")).isEqualTo("Ho la febbre");
+    }
+
+    @Test
+    @DisplayName("la febbre: la risposta dice che la condizione scende, e con il check-up già salvato l'anello si rifà")
+    void aFeverIsAnswered() throws Exception {
+        assertThat(render(mvc.perform(htmx(say("Ho la febbre"))).andReturn())).contains("Febbre segnata: salva il check-up");
+        verify(dashboard, never()).invalidate(any());
+        when(checkIns.addWords(eq(BodyPages.ATHLETE), any())).thenReturn(true);
+        assertThat(render(mvc.perform(htmx(say("Ho la febbre"))).andReturn())).contains("Febbre segnata: la condizione scende");
+        verify(dashboard).invalidate(BodyPages.ATHLETE);
     }
 }

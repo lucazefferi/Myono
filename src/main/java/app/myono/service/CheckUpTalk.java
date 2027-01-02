@@ -129,14 +129,16 @@ public class CheckUpTalk {
     }
 
     /**
-     * Le parole tenute con il check-up di oggi, e il giro con la frase che lo dice quando non ha altro da dire.
+     * Le parole tenute con il check-up di oggi, e il giro con la frase che lo dice quando non ha altro da dire. Una febbre
+     * (02/01) si risponde sempre, anche accanto a un dolore: è quella che abbassa la condizione.
      *
      * @return il giro, e se le parole sono già scritte; se no le tiene chi chiama fino al salvataggio
      */
     public Kept keep(UUID userId, Turn turn) {
         boolean written = checkIns.addWords(userId, turn.said());
         boolean nothingElse = turn.pains().isEmpty() && !turn.askWhere() && turn.plans() == null;
-        String noted = !nothingElse ? null : written ? "checkin.say.noted.saved" : "checkin.say.noted.held";
+        String noted = CheckUpWords.fever(turn.said()) ? written ? "checkin.say.fever.saved" : "checkin.say.fever.held"
+                : !nothingElse ? null : written ? "checkin.say.noted.saved" : "checkin.say.noted.held";
         return new Kept(new Turn(turn.id(), turn.said(), turn.pains(), turn.askWhere(), turn.plans(), noted), written);
     }
 

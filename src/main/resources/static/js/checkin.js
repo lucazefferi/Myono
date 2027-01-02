@@ -77,6 +77,10 @@
       syncCompletion();
       if (!submit || submit.disabled) { event.preventDefault(); return; }
       form.dataset.sent = '1';
+      // Words written and not sent with the arrow go with the check-up (02/01: «Ho la febbre», lost at the save).
+      var unsent = form.querySelector('[data-checkin-unsent]');
+      var box = dialog.querySelector('.checkin-say-form textarea');
+      if (unsent && box) unsent.value = box.value;
       submit.classList.add('is-saving');
       submit.setAttribute('aria-busy', 'true');
       if (label && submit.dataset.savingLabel) label.textContent = submit.dataset.savingLabel;

@@ -128,6 +128,9 @@ public class Condition {
             if (checkUp.sorenessLevel() >= 4) {
                 reasons.add(Reason.SORENESS);
             }
+            if (CheckUpWords.fever(checkUp.feedback())) {
+                reasons.add(Reason.FEVER);
+            }
         }
 
         if (lastThree == null || usual == null || lastThree.days() < STEPS_RECENT_ENOUGH
@@ -166,7 +169,7 @@ public class Condition {
     static String forThePrompt(ConditionToday today) {
         StringBuilder line = new StringBuilder("  Then the server takes off ").append(today.points())
                 .append(" for what training cannot see (at most ").append(ConditionToday.MOST)
-                .append(" for everything but pain, and ").append(ConditionToday.PER_PAIN_POINT)
+                .append(" for everything but pain and fever, and ").append(ConditionToday.PER_PAIN_POINT)
                 .append(" for each point of the strongest open pain)");
         if (today.reasons().isEmpty()) {
             line.append(": nothing today");
@@ -201,6 +204,8 @@ public class Condition {
             case INJURY -> "an open injury (-10)";
             case ENERGY_LOW -> "ate less than was burned yesterday and today (-5)";
             case ENERGY_EMPTY -> "ate much less than was burned yesterday and today (-10)";
+            case FEVER -> "HAS A FEVER, written in the check-up (-" + ConditionToday.FEVER_POINTS
+                    + "): no training until it is gone, say so and never suggest a session, not even a light one";
         };
     }
 

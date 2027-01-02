@@ -191,6 +191,17 @@ public class HealthConsentRepository {
                 """, java.sql.Timestamp.from(when), userId, scope(scope), STILL_VALID_FROM) > 0;
     }
 
+    /**
+     * Whether this consent is given, holding its row until the transaction ends, as {@link #readUnderConsent} does for an
+     * upload; but it is the athlete writing a number, so the last read of the phone stays as it was.
+     */
+    public boolean givenFor(UUID userId, String scope) {
+        return !jdbc.queryForList("""
+                SELECT 1 FROM health_consents
+                 WHERE user_id = ? AND scope = ? AND text_version >= ? FOR UPDATE
+                """, Integer.class, userId, scope(scope), STILL_VALID_FROM).isEmpty();
+    }
+
     /** Both answers the card needs, in one query. */
     public State state(UUID userId) {
         var granted = new java.util.HashSet<String>();

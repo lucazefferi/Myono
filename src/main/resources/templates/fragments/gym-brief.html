@@ -3,7 +3,7 @@
   Le domande della palestra, una volta sola (30/11, Luca: «adatta il builder schede [...] con la stessa interfaccia che c'è sul
   crea schede quando selezioni Myono mi deve creare le schede nella sezione del piano. Devono essere uguali»). Le usano il builder
   (plan/new.html), una schermata per gruppo come l'ingresso dal 05/12 - l'obiettivo a tessere (goal), i muscoli, la durata e
-  la divisione come in «Nuovo piano» (fragments/gym-wishes, dal 01/01) con il luogo a tendina (session), gli esercizi sì o no (wishes), e la carta delle tre domande
+  la divisione come in «Nuovo piano» (fragments/gym-wishes, dal 01/01), il luogo a tendina accanto alle volte (place, dal 02/01), gli esercizi sì o no (wishes), e la carta delle tre domande
   (fragments/intake :: card). «Nuovo piano» le ha chieste fino al 28/12: adesso le ricava dalle sue due domande, e chi vuole
   scegliere da sé crea le schede qui e le usa nel piano. Dal 05/12 non si chiede più da quanto si allena (Luca: «Togli la
   richiesta da quanti anni ti alleni») e il luogo è uno di tre (GymPlace.offered()). I nomi dei campi sono quelli che
@@ -18,7 +18,9 @@
 <fieldset th:fragment="goal" class="plan-choices plan-goal-tiles gym-group">
     <legend class="plan-q" th:text="#{plan.brief.focus}">Goal</legend>
     <label class="plan-goal-tile" th:each="choice : ${gymFocuses}"
-           th:with="icon=${choice.id() == 'coach_decides' ? 'magic' : choice.id() == 'hypertrophy' ? 'load'
+           th:attr="data-tint=${choice.id() == 'hypertrophy' ? 'hyrox' : choice.id() == 'strength' ? 'gym' : choice.id() == 'fat_loss' ? 'hard'
+                    : choice.id() == 'conditioning' ? 'easy' : choice.id() == 'coming_back' ? 'other' : 'ai'}"
+           th:with="icon=${choice.id() == 'coach_decides' ? 'ai' : choice.id() == 'hypertrophy' ? 'load'
                     : choice.id() == 'strength' ? 'sport-strength' : choice.id() == 'fat_loss' ? 'pulse'
                     : choice.id() == 'conditioning' ? 'heart' : 'raise'}">
         <!--/* La scelta della prima delle tre domande che la tessera vuol dire (Luca, 30/11: «Tessera precompila»): l'obiettivo
@@ -27,19 +29,14 @@
         <input type="radio" name="gymFocus" th:value="${choice.id()}"
                th:checked="${(gymForm.gymFocus ?: 'coach_decides') == choice.id()}"
                th:attr="data-intake-word=${#messages.msgOrNull('gym.focus.intent.' + choice.id())}">
-        <span th:replace="~{fragments/icons :: icon(${icon})}"></span>
+        <span class="np-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></span>
         <span th:text="#{${'gym.focus.short.' + choice.id()}}">Myono</span>
     </label>
     <p class="gym-what" th:each="choice : ${gymFocuses}" th:attr="data-what=${choice.id()}"
        th:text="#{${'gym.focus.what.' + choice.id()}}">Myono chooses from your goals.</p>
 </fieldset>
 
-<th:block th:fragment="session">
-    <th:block th:replace="~{fragments/gym-wishes :: ask}"></th:block>
-    <th:block th:replace="~{fragments/gym-brief :: place}"></th:block>
-</th:block>
-
-<div th:fragment="place" class="gym-group gym-pick">
+<div th:fragment="place" class="np-card gym-group gym-pick">
     <label for="plan-gym-place" class="plan-q" th:text="#{plan.brief.place}">Where you train</label>
     <select id="plan-gym-place" name="gymPlace">
         <option th:each="choice : ${gymPlaces}" th:value="${choice.id()}"

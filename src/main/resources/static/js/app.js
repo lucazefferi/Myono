@@ -8272,10 +8272,8 @@ window.myonoDito = (function () {
     form.dataset.step = String(step);
     // Il passo cambia sul posto (05/12): quello che scopre qui non è «qualcosa che si apre» (myonoStepChanging).
     if (window.myonoStepChanging) window.myonoStepChanging(form);
-    // I passi come l'ingresso (04/12): la freccia in cima dal secondo, e «Indietro» dei passi non si vede più (app.css).
+    // I passi come l'ingresso (04/12): «Indietro» è quello in cima, e quelli dei passi non si vedono più (app.css).
     form.classList.add('is-stepped');
-    var arrow = form.querySelector('[data-plan-create-arrow]');
-    if (arrow) arrow.hidden = step === 1;
 
     form.querySelectorAll('[data-plan-create-step]').forEach(function (panel) {
       panel.hidden = panel !== steps[step - 1];

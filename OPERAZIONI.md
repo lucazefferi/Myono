@@ -832,6 +832,12 @@ più: il lettore, il record, la riga e il caso «quello senza il passo» di `The
 `Live workout … pace of N points, WRITTEN` anche dopo `Live intervals … saved`; `its trail did not hold` vuol dire un passo
 lasciato fuori, e le ripetute salvate lo stesso.
 
+### 6.1septvicies Una notte scritta a mano (V314)
+
+V314 cambia il vincolo sulla fonte di `health_sleep_nights`: accetta anche `MANUAL`. Nessuna riga cambia; il controllo rilegge la tabella, una
+riga per notte, in meno di un secondo. Niente da fare. Quante notti sono state corrette:
+`SELECT count(*) FROM health_sleep_nights WHERE provider = 'MANUAL';`.
+
 ### 6.1sexvicies Un piano ricorda come sono state chieste le schede (V313)
 
 V313 aggiunge a `macro_cycles` la colonna vuota `gym_asked` (400 caratteri): tabella di poche righe per atleta, non si riscrive, niente da

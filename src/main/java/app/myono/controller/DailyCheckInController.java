@@ -113,8 +113,9 @@ public class DailyCheckInController {
             @Valid @ModelAttribute("checkInForm") DailyCheckInForm form,
             BindingResult validation,
             RedirectAttributes redirect,
-            jakarta.servlet.http.HttpSession session) {
-        return save(form, validation, redirect, session, "redirect:/check-up", "redirect:/check-up#checkin-errore");
+            jakarta.servlet.http.HttpSession session,
+            @RequestParam(name = "nonInviate", required = false) String nonInviate) {
+        return save(form, validation, redirect, session, nonInviate, "redirect:/check-up", "redirect:/check-up#checkin-errore");
     }
 
     /**
@@ -126,9 +127,10 @@ public class DailyCheckInController {
             @Valid @ModelAttribute("checkInForm") DailyCheckInForm form,
             BindingResult validation,
             RedirectAttributes redirect,
-            jakarta.servlet.http.HttpSession session) {
+            jakarta.servlet.http.HttpSession session,
+            @RequestParam(name = "nonInviate", required = false) String nonInviate) {
         // Senza ancora: sulla home il foglio lo riapre data-open-on-error, e la frase e' dentro.
-        return save(form, validation, redirect, session, "redirect:/dashboard", "redirect:/dashboard");
+        return save(form, validation, redirect, session, nonInviate, "redirect:/dashboard", "redirect:/dashboard");
     }
 
     private String save(
@@ -136,10 +138,15 @@ public class DailyCheckInController {
             BindingResult validation,
             RedirectAttributes redirect,
             jakarta.servlet.http.HttpSession session,
+            String nonInviate,
             String destination,
             String refusedTo) {
+        String left = CheckUpTalkController.wordsOf(nonInviate);
         if (validation.hasErrors()) {
             carryValidationFailure(form, redirect);
+            if (!left.isEmpty()) {
+                redirect.addFlashAttribute("sayDraft", left);
+            }
             return refusedTo;
         }
 
@@ -157,6 +164,10 @@ public class DailyCheckInController {
         // in attesa, quelle di oggi restano come sono (DailyCheckInService.saveToday).
         java.time.LocalDate day = checkIns.day(userId);
         String held = CheckUpTalkController.heldWords(session, userId, day);
+        // Words left in the box without the arrow go with the save (02/01, «Ho la febbre» written there and lost).
+        if (!left.isEmpty()) {
+            held = DailyCheckInService.joined(held, left);
+        }
         form.setFeedback(held == null ? null : DailyCheckInService.joined(
                 checkIns.today(userId).map(app.myono.dto.DailyCheckInView::feedback).orElse(null), held));
         try {

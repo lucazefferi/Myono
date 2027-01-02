@@ -278,7 +278,7 @@
         <div class="ai-feedback-box" aria-live="polite">
             <div class="ai-feedback-body"><p>
                 <span th:text="#{'dashboard.readiness.note.' + ${summary.readinessNote()}}">Based on your recent load.</span>
-                <span th:text="#{'dashboard.readiness.tip.' + ${summary.readinessLabel()}}">Keep to the plan.</span>
+                <span th:text="#{'dashboard.readiness.tip.' + ${summary.readinessTip()}}">Keep to the plan.</span>
                 <span th:if="${fallbackPains != null and !fallbackPains.isEmpty()}"
                       th:text="#{dashboard.readiness.tip.pain(${fallbackPains})}">Keep an eye on the pain.</span>
             </p></div>

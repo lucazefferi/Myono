@@ -113,7 +113,7 @@
                                 <span class="record-head">
                                     <span class="record-what" th:text="${night.dayLabel()}">25/09</span>
                                     <span class="record-sub"
-                                          th:text="${night.provider() == 'HEALTHKIT' ? 'Apple Health' : 'Health Connect'}
+                                          th:text="(${night.byHand()} ? #{source.manual} : (${night.provider() == 'HEALTHKIT'} ? 'Apple Health' : 'Health Connect'))
                                                    + (${night.timeZone() != timeZone} ? ' · ' + ${night.timeZone()} : '')">Health Connect</span>
                                 </span>
                                 <span class="record-state" th:text="${night.asHoursAndMinutes()}">6h 20m</span>

@@ -296,6 +296,7 @@ class AScheduleOfEverySportTest {
     void theGymKeepsItsThreeWays() {
         Map<String, Object> gymModel = new HashMap<>();
         assertThat(new GymPages.Server().newPlan("STRENGTH", gymModel)).isEqualTo("plan/new");
+        assertThat(gymModel).as("a schermo intero, come «Nuovo piano» (02/01)").containsEntry("barHidden", true);
         String gym = TemplatePages.main("plan/new", gymModel);
         assertThat(gym).contains("value=\"own\"").contains("value=\"coach\"").contains("value=\"photo\"")
                 .doesNotContain("is-soon").contains("action=\"/plans/import\"")

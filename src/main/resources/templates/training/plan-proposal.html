@@ -136,21 +136,7 @@
 
             <!--/* The gym cards, in sight under the week (01/01, Davide: «è cruciale vedere le schede prima di approvarle», «ci metti 3
                  schede per il tuo piano con la freccina per aprirle [...] con l'anteprima della silhouette»). */-->
-            <section class="pp-cards" aria-labelledby="pp-cards-title" th:unless="${planPage.cards().isEmpty()}">
-                <h2 class="pp-cards-title" id="pp-cards-title" th:text="#{plan.gymCards.heading}">Your cards</h2>
-                <div class="pp-cards-row">
-                    <button class="pp-card" type="button" th:each="item, at : ${planPage.cards()}"
-                            th:with="map=${cardMuscles == null or cardMuscles.size() <= at.index ? null : cardMuscles[at.index]}"
-                            th:attr="data-pp-card=${at.index}, data-day=${item.day()}">
-                        <span class="pp-card-body" aria-hidden="true"><th:block th:if="${map != null}"><th:block
-                                th:insert="~{fragments/muscle-map :: mini(${map}, false)}"></th:block></th:block><th:block th:if="${map == null}"><span
-                                th:replace="~{fragments/icons :: icon('sport-strength')}"></span></th:block></span>
-                        <span class="pp-card-name" th:text="${item.card().name()}">Push</span>
-                        <span class="pp-card-open"><span th:text="#{plan.exerciseCount(${#lists.size(item.card().exercises())})}">5 exercises</span><span
-                                th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
-                    </button>
-                </div>
-            </section>
+            <th:block th:unless="${planPage.cards().isEmpty()}"><th:block th:replace="~{fragments/gym-cards :: shelf(${planPage.cards()}, #{plan.gymCards.heading})}"></th:block></th:block>
 
             <form class="plan-change" id="cambia" th:action="@{/piani/proposta/cambia}" method="post" data-send-once
                   data-waiting="plan-change-wait" th:if="${canChange}">
@@ -226,17 +212,8 @@
                 </div>
             </dialog>
 
-            <dialog class="checkin-dialog pp-sheet is-cards" id="pp-schede" th:unless="${planPage.cards().isEmpty()}"
-                    th:attr="aria-label=#{plan.gymCards.heading}">
-                <div class="checkin-form">
-                    <header class="checkin-dialog-head"><h2 th:text="#{plan.gymCards.heading}">Your cards</h2>
-                        <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}"><span
-                                th:replace="~{fragments/icons :: icon('remove')}"></span></button></header>
-                    <div class="record-sheet-body"><div
-                            th:replace="~{fragments/gym-cards :: carousel(${planPage.cards()}, false, ${planPage.legsOnce()})}"></div>
-                        <button class="btn btn-primary btn-block" type="button" data-sheet-close th:text="#{records.edit.close}">Close</button></div>
-                </div>
-            </dialog>
+            <th:block th:unless="${planPage.cards().isEmpty()}"><dialog
+                    th:replace="~{fragments/gym-cards :: sheet(${planPage.cards()}, false, ${planPage.legsOnce()})}"></dialog></th:block>
 
             <!--/* What a session is, for the sports without a gym card: its blocks or its words, copied in from its template. */-->
             <dialog class="checkin-dialog pp-sheet" id="pp-seduta" aria-labelledby="pp-seduta-nome">

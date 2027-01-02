@@ -7,6 +7,24 @@ import java.util.Locale;
 /** Una notte letta, gia' pronta da stampare. Le sorgenti restano distinte e non si sommano mai. */
 public record HealthSleepView(String provider, LocalDate date, String timeZone, int minutes) {
 
+    /** The source of a night the athlete wrote. */
+    public static final String BY_HAND = "MANUAL";
+
+    /**
+     * Under this a night read by a phone is a reading gone wrong, not a night (02/01, Davide: «Ho dormito almeno 4 ore [...] ne ha
+     * rilevati solo 10 minuti. E mi inquina tutta la condizione»). Written by hand it counts whatever it is.
+     */
+    public static final int LEAST_BELIEVED = 120;
+
+    public boolean byHand() {
+        return BY_HAND.equals(provider);
+    }
+
+    /** A reading too short to believe: it is shown, and weighs on nothing until the athlete writes the night. */
+    public boolean doubtful() {
+        return !byHand() && minutes < LEAST_BELIEVED;
+    }
+
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM", Locale.ROOT);
 
     /** Il giorno del risveglio, scritto come lo scrive la tabella dei passi. */

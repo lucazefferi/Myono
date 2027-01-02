@@ -72,6 +72,33 @@ public class HealthSleepService {
         repository.save(userId, upload.provider(), zone, observedAt, upload.nights());
     }
 
+    /**
+     * The night the athlete writes (02/01, Davide: «toccando sonno voglio che si possa inserire a mano»): it wins over the phone's,
+     * and a later reading does not touch it.
+     *
+     * @return false without the consent for the sleep, and nothing is written
+     */
+    @Transactional
+    public boolean writeByHand(UUID userId, LocalDate day, int minutes, String zone, Instant now) {
+        if (!enabled || !consents.givenFor(userId, HealthConsentRepository.SLEEP)) {
+            return false;
+        }
+        repository.save(userId, HealthSleepView.BY_HAND, zone, now, List.of(new HealthSleepUpload.Night(day, minutes)));
+        return true;
+    }
+
+    /** Whether the page may ask for the night: the consent for the sleep is given. */
+    @Transactional(readOnly = true)
+    public boolean canBeWritten(UUID userId) {
+        return enabled && consents.state(userId).granted().contains(HealthConsentRepository.SLEEP);
+    }
+
+    /** Takes back the night written by hand. */
+    @Transactional
+    public void forgetByHand(UUID userId, LocalDate day) {
+        repository.deleteByHand(userId, day);
+    }
+
     @Transactional(readOnly = true)
     public List<HealthSleepView> recent(UUID userId) { return repository.recent(userId); }
 
@@ -108,11 +135,13 @@ public class HealthSleepService {
 
     /**
      * La notte che finisce oggi (il giorno del risveglio), per la condizione ({@link Condition}): solo con il consenso per
-     * il coach, come le abitudini, perché il numero dell'anello arriva nel prompt. Vuota a pilota spento o senza la notte.
+     * il coach, come le abitudini, perché il numero dell'anello arriva nel prompt. Vuota a pilota spento, senza la notte, o con
+     * una lettura a cui non si crede ({@link HealthSleepView#doubtful}).
      */
     @Transactional(readOnly = true)
     public java.util.Optional<Integer> nightForTheCondition(UUID userId, LocalDate today) {
-        return enabled ? repository.averageForTheCoach(userId, today, today.plusDays(1)).map(SleepAverage::minutes)
+        return enabled ? repository.nightForTheCoach(userId, today).filter(night -> !night.doubtful())
+                        .map(HealthSleepView::minutes)
                 : java.util.Optional.empty();
     }
 
@@ -142,7 +171,8 @@ public class HealthSleepService {
      * query ({@code forTheCoach}).
      */
     public List<HealthSleepView> forThePrompt(UUID userId) {
-        return enabled ? repository.forTheCoach(userId) : List.of();
+        return enabled ? repository.forTheCoach(userId).stream().filter(night -> !night.doubtful()).toList()
+                : List.of();
     }
 
     /** L'ultima notte importata, per la casella sulla home. Vuota a pilota spento. */

@@ -778,6 +778,10 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 
 ### Nutrizione, peso, check-up e salute
 
+- 2027-01-02 (6) — La febbre abbassa la condizione, e quello che si scrive nel check-up non si perde
+- 2027-01-02 (7) — Il sonno si scrive a mano, e una notte di nove minuti non pesa
+- 2027-01-02 (8) — L'energia istantanea non vive di quello che si è mangiato ieri
+- 2027-01-02 (9) — La creazione delle schede ha la faccia del piano, e la settimana anche
 - 2027-01-01 (15) — «Dettagli alimentazione» a sinistra, «Come sto andando?» a destra
 - 2026-08-26 — Daily Check-up: fast input, fresh context and guarded memory maintenance
 - 2026-08-27 — Weight reminders are derived from schedule and the weight row
@@ -67867,3 +67871,76 @@ a un rifiuto (2.1, 3.1.1). La conferma dell'email è in lista (`DA-FARE.md` §13
 **Non provato su un telefono**: qui non si compila né per iPhone né per Android. I progetti generati hanno la famiglia, la versione e le
 immagini giuste (`native-projects.test.mjs`); la compilazione la fa la CI della pull request, e il fondo della schermata di avvio di
 Android 12 va guardato su un telefono.
+
+## 2027-01-02 (6) — La febbre abbassa la condizione, e quello che si scrive nel check-up non si perde
+
+Davide, 02/01: *«Ho scritto che ho la febbre. E mi aspetto un alone rosso sulla testa e che venga considerato abbassando la
+condizione»*. La condizione restava com'era, per tre cause diverse:
+
+- **Nessun elenco di parole conosceva la febbre.** Ora la legge Java (`CheckUpWords.fever`) dalle parole del check-up: negata, passata o di
+  un altro non conta, e decide l'ultima volta che se ne parla, così «non ho più la febbre» scritto la sera toglie quella del mattino.
+- **Le parole lasciate nella casella senza premere la freccia si perdevano** con «Salva il check-up». Ora partono con il salvataggio
+  (`nonInviate`, `checkin.js`); se il salvataggio è rifiutato tornano nella casella.
+- **Con il check-up già salvato l'anello non si rifaceva**: le parole nuove ora svuotano il riepilogo tenuto in memoria.
+
+La febbre toglie **70 punti, fuori dal tetto dei trenta**: anche da 100 si scende a 30, «Bassa». Vale quanto il check-up, 48 ore, o
+finché non se ne fa un altro. Sotto all'anello c'è scritto di non allenarsi, il coach lo legge nel prompt, e sulla sagoma c'è un alone
+rosso **sulla fronte, non sulla faccia** (Davide, lo stesso giorno, visto il primo sulla testa intera), di fronte e da dietro, in 2D e in HD. Il numero 70 l'ha proposto Claude e l'ha confermato Davide. In Bento la sagoma, e quindi
+l'alone, sta in «Cosa ho considerato» e non sulla Home.
+
+**Il box «Come stai oggi?»** (*«fa schifo»*) era una carta dentro a una carta: sulla Home `.card .card` le toglieva angoli e margini, il
+testo finiva sul bordo e la freccia usciva dal secondo bordo rosa. Ora non è una `card`: un solo contorno nell'accento, il box blu
+scuro e dentro una casella più chiara senza bordo (*«Box blu scuro e campo di testo colore chiaro, invertili»*). Poi, sul box e sul bottone con la freccia: *«ormai non
+c'entra più nulla con l'identità visiva attuale»*. Il box è ora la scatola scura di «Myono dice», con il bordo che va da un colore
+della tavolozza all'altro, e la freccia (qui e nella chat) è tonda, di vetro come «Salva», con un'icona al posto del carattere «↑».
+
+**Resta fuori:** la febbre non sposta da sola le sedute del piano; lo fa l'atleta da «Riorganizza la settimana».
+
+`CheckUpWordsTest`, `TheConditionSeesWhatTheLoadCannotTest`, `TheCheckUpOpensWithHowAreYouTest`, `TheVetroHomeTest`.
+
+## 2027-01-02 (7) — Il sonno si scrive a mano, e una notte di nove minuti non pesa
+
+Davide, 02/01: *«toccando sonno voglio che si possa inserire a mano perché Garmin sul sonno è una merda. Ho dormito almeno 4 ore, ma
+[...] ne ha rilevati solo 10 minuti. E mi inquina tutta la condizione»*. Una notte letta di 9 minuti toglieva quanto una notte in bianco.
+
+- **Toccando «Sonno» si arriva alla sua pagina, e lì si scrive a che ora ci si è addormentati e svegliati**, e il tempo lo ricava il
+  server (*«e lo ricaviamo noi il tempo»*): si tiene il totale, non gli orari. È la notte appena passata: aperto da solo quando la notte manca o
+  non è credibile, dietro a un bottone quando c'è. Anche con la notte non ancora arrivata la casella porta lì, e non più ai collegamenti.
+- **Quella scritta a mano vince** su quella del telefono dello stesso giorno, ovunque si legga, e una lettura dopo non la tocca: è una riga
+  sua, con la fonte `MANUAL` (V314; l'ordine lo controlla `OneReadingADayIsTheLatestTest`). «Torna al dato del telefono» la toglie.
+- **Sotto le due ore una notte del telefono non si crede** (`HealthSleepView.LEAST_BELIEVED`): si vede, con «correggi», ma non toglie punti,
+  non va al coach e non manda avvisi. Scritta a mano, anche un'ora conta. La soglia l'ha proposta Claude e l'ha confermata Davide.
+- Vale con il consenso al sonno che c'è già, si tiene dodici mesi come le altre notti e va via con la stessa cancellazione.
+
+**Resta fuori:** i risvegli nella notte non si tolgono; si corregge solo l'ultima notte, non una di giorni fa; e le medie e il grafico contano la notte sbagliata finché non la si
+corregge.
+
+`ANightWrittenByHandWinsIT`, `ANightByHandIsCheckedTest`, `ThePhoneTrendPageRendersTest`.
+
+## 2027-01-02 (8) — L'energia istantanea non vive di quello che si è mangiato ieri
+
+Davide, 02/01: *«Come faccio ad avere energia da vendere se sono a 0 kcal e deficit di 800?»*. Il conto sommava ieri e oggi, e l'eccesso di
+ieri copriva il deficit di oggi. Ora **ieri può solo togliere**: un deficit di ieri pesa ancora, un eccesso non diventa energia.
+
+Con niente registrato oggi il quadrante dice «In attesa» e chiede «Hai mangiato?», non «scarico»: è la regola del 30/12, sempre di Davide,
+che i pasti li registra ore dopo. `InstantEnergyTest`.
+
+## 2027-01-02 (9) — La creazione delle schede ha la faccia del piano, e la settimana anche
+
+Luca, 02/01, a voce: *«le schede palestra sono rimaste indietro mostra dei quadri diversi. Anche la settimana si vede nella vecchia maniera
+io quello lo allineerei tutto al piano di allenamento»*. «Crea un nuovo allenamento» era una carta dentro la pagina, con due titoli, la barra
+in basso e ogni domanda che scorreva da 400 a 700 punti; la proposta era un carosello, senza una settimana.
+
+- **Ogni domanda è una schermata** come «Nuovo piano»: in cima «Indietro» e i trattini su una riga, la domanda grande, tessere colorate, un
+  comando in fondo, niente barra in basso. Vale per tutte le discipline e per «Altro», che hanno lo stesso modulo.
+- **Le volte a settimana** sono il numero con − e + e i sette quadratini. **Il luogo sta lì accanto**, e non più con muscoli, durata e
+  divisione, che hanno la schermata del piano tale e quale.
+- **La proposta di più schede è «Il tuo piano»**: la settimana da lunedì a domenica con il riposo, sotto le schede con la sagoma dei muscoli;
+  una scheda, o il suo giorno, apre il foglio con il carosello e la matita. Lo scaffale e il foglio sono un frammento solo
+  (`fragments/gym-cards :: shelf`, `sheet`), e il tocco è in `gym-cards.js` per tutte e due le pagine.
+
+**Quello che non c'è, e perché.** Niente freccia verso la settimana dopo: le schede da sole sono una settimana che si ripete, e la pagina lo
+dice («uguale ogni settimana»). Le settimane che cambiano sono del piano. Se una scheda non ha il suo giorno la settimana non si disegna, e
+restano le schede. Una scheda sola arriva ancora nell'editor, dove si corregge subito. L'editor degli esercizi scorre: è un elenco che cresce.
+
+`TheBuilderShowsEveryCardFirstTest`, `TheGoalComesInScreensTest`, `ThePlansPagesRenderTest`, `PlanCreateWizardTest`.

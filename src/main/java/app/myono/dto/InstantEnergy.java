@@ -13,6 +13,9 @@ import app.myono.service.RestingMetabolism;
  * «Energia istantanea» on the Home (30/12, Davide): how much energy there is now, from what was eaten. Yesterday and today
  * together, eaten against burned, as a share of a day's burning.
  *
+ * <p><b>What was eaten in excess yesterday is not energy for today</b> (02/01, Davide, at 0 kcal eaten and 858 burned with the dial
+ * on «hai energia da spendere»): yesterday only takes away, when it closed in deficit.
+ *
  * <p><b>Missing meals never read as yellow or red</b>: Davide logs them hours later. A day with no meals is left out of the
  * sum, and a poor reading turns into the question «Hai mangiato?» once six waking hours went by without a meal logged.
  *
@@ -87,7 +90,7 @@ public record InstantEnergy(State state, Integer angle) {
         if (today.entries().isEmpty() && !onYesterday) {
             return new InstantEnergy(State.UNKNOWN, null);
         }
-        int balance = today.totalKcal() - burned(burnedNow, resting, gone) + (onYesterday ? before.kcal() - aDay : 0);
+        int balance = today.totalKcal() - burned(burnedNow, resting, gone) + (onYesterday ? Math.min(0, before.kcal() - aDay) : 0);
         double missing = -balance / (double) aDay;
         State state = missing < LOW_FROM ? State.READY : missing < EMPTY_FROM ? State.LOW : State.EMPTY;
         return state != State.READY && silent(today, now) ? new InstantEnergy(State.UNKNOWN, null)

@@ -61,11 +61,14 @@ public class CheckUpTalkController {
     private final RateLimiter rateLimiter;
     private final long checkInsPerHour;
     private final long messagesPerDay;
+    private final app.myono.service.DashboardService dashboard;
 
     public CheckUpTalkController(CheckUpTalk talk, DailyCheckInService checkIns, AthleteClock clock,
             CurrentUserProvider currentUser, RateLimiter rateLimiter,
             @Value("${app.ratelimit.check-ins-per-hour:12}") long checkInsPerHour,
-            @Value("${app.ratelimit.chat-messages-per-day:300}") long messagesPerDay) {
+            @Value("${app.ratelimit.chat-messages-per-day:300}") long messagesPerDay,
+            app.myono.service.DashboardService dashboard) {
+        this.dashboard = dashboard;
         this.talk = talk;
         this.checkIns = checkIns;
         this.clock = clock;
@@ -84,10 +87,7 @@ public class CheckUpTalkController {
     public String say(@RequestParam(required = false) String testo, Model model, RedirectAttributes redirect,
             HttpServletRequest request, HttpServletResponse response, HttpSession session) {
         UUID userId = currentUser.get().id();
-        String words = testo == null ? "" : testo.replace("\r\n", "\n").strip();
-        if (words.length() > TextLimits.CHECKIN_FEEDBACK) {
-            words = words.substring(0, TextLimits.CHECKIN_FEEDBACK).strip();
-        }
+        String words = wordsOf(testo);
         if (words.isEmpty()) {
             return refused("checkin.say.error.empty", words, model, redirect, request, response);
         }
@@ -97,6 +97,10 @@ public class CheckUpTalkController {
         LocalDate day = checkIns.day(userId);
         CheckUpTalk.Turn read = talk.turnFor(words, clock.now(userId).today(), LocaleContextHolder.getLocale());
         CheckUpTalk.Kept kept = talk.keep(userId, read);
+        if (kept.written()) {
+            // The ring reads these words (a fever): with today's check-up already saved nobody else recounts it.
+            dashboard.invalidate(userId);
+        }
         Thread thread = threadOf(session, userId, day);
         List<CheckUpTalk.Turn> turns = new ArrayList<>(thread.turns());
         turns.add(kept.turn());
@@ -148,6 +152,12 @@ public class CheckUpTalkController {
         turns.replaceAll(one -> one.id().equals(now.id()) ? now : one);
         session.setAttribute(THREAD, new Thread(thread.userId(), thread.day(), List.copyOf(turns), thread.held()));
         return answer(now, null, model, redirect, request);
+    }
+
+    /** What the box sent, with its line ends made one character and cut at the box's ceiling. */
+    static String wordsOf(String typed) {
+        String words = typed == null ? "" : typed.replace("\r\n", "\n").strip();
+        return words.length() > TextLimits.CHECKIN_FEEDBACK ? words.substring(0, TextLimits.CHECKIN_FEEDBACK).strip() : words;
     }
 
     /** I giri di oggi per il foglio: vuoto per un altro giorno, o per un altro atleta nella stessa sessione. */
