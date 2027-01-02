@@ -104,7 +104,7 @@
             <span class="lp-nav__doors">
                 <a class="lp-btn" th:href="@{/login}"
                    th:text="#{landing.signIn}">Sign in</a>
-                <a class="lp-btn lp-btn--primary" th:href="@{/register(passo='sport')}"
+                <a class="lp-btn lp-btn--primary" th:href="@{/register}"
                    th:text="#{landing.signUp}">Create an account</a>
             </span>
         </div>
@@ -119,7 +119,7 @@
         <div class="lp-nav__cta">
             <a class="lp-btn" th:href="@{/login}"
                th:text="#{landing.signIn}">Sign in</a>
-            <a class="lp-btn lp-btn--primary" th:href="@{/register(passo='sport')}"
+            <a class="lp-btn lp-btn--primary" th:href="@{/register}"
                th:text="#{landing.signUp}">Create an account</a>
             <!--/* Un <label> è il bottone: è ciò che apre la casella qui sopra. */-->
             <label class="lp-burger" for="lp-menu" th:attr="aria-label=#{nav.menu}">
@@ -215,7 +215,7 @@
                                 th:text="#{'landing.try.calves.' + ${calves}(${calves.pain()})}">fine</button>
                     </div>
                 </div>
-                <a class="btn btn-primary lp-go" th:href="@{/register(passo='sport')}" th:text="#{landing.signUp}">Create an account</a>
+                <a class="btn btn-primary lp-go" th:href="@{/register}" th:text="#{landing.signUp}">Create an account</a>
                 <p class="lp-hero__note" th:text="#{landing.hero.note}">14 days of Pro free · No card required</p>
             </div>
 
@@ -260,7 +260,7 @@
                 </tbody>
             </table>
             <div class="lp-invite">
-                <a class="btn btn-primary lp-go" th:href="@{/register(passo='sport')}" th:text="#{landing.go.plan}">Create your plan</a>
+                <a class="btn btn-primary lp-go" th:href="@{/register}" th:text="#{landing.go.plan}">Create your plan</a>
                 <p class="lp-hero__note" th:text="#{landing.hero.note}">14 days of Pro free · No card required</p>
             </div>
         </div>
@@ -344,7 +344,7 @@
                 </div>
             </article>
             <div class="lp-invite">
-                <a class="btn btn-primary lp-go" th:href="@{/register(passo='sport')}" th:text="#{landing.go.day}">Try it free</a>
+                <a class="btn btn-primary lp-go" th:href="@{/register}" th:text="#{landing.go.day}">Try it free</a>
                 <p class="lp-hero__note" th:text="#{landing.hero.note}">14 days of Pro free · No card required</p>
             </div>
         </div>
@@ -382,7 +382,7 @@
                     </li>
                 </ol>
                 <div class="lp-invite">
-                    <a class="btn btn-primary lp-go" th:href="@{/register(passo='sport')}" th:text="#{landing.go.first}">Start with the first step</a>
+                    <a class="btn btn-primary lp-go" th:href="@{/register}" th:text="#{landing.go.first}">Start with the first step</a>
                     <p class="lp-hero__note" th:text="#{landing.how.beta}">Myono is in beta: you sign up and you are in.</p>
                 </div>
             </div>
@@ -440,7 +440,7 @@
                             <li th:text="#{landing.plans.free.4}">3 photos a week</li>
                             <li th:text="#{landing.plans.free.5}">A few questions to the coach</li>
                         </ul>
-                        <a class="btn btn-secondary" th:href="@{/register(passo='sport')}" th:text="#{landing.signUp}">Create an account</a>
+                        <a class="btn btn-secondary" th:href="@{/register}" th:text="#{landing.signUp}">Create an account</a>
                     </article>
                     <article class="lp-plan lp-plan--featured">
                         <h3 th:text="#{landing.plans.pro.name}">Pro</h3>
@@ -458,7 +458,7 @@
                             <li th:text="#{landing.plans.pro.5}">Nutrition included</li>
                             <li th:text="#{landing.plans.pro.6}">Race plans, with build-up and taper</li>
                         </ul>
-                        <a class="btn btn-primary" th:href="@{/register(passo='sport')}" th:text="#{landing.plans.trial}">Start with 14 days of Pro free</a>
+                        <a class="btn btn-primary" th:href="@{/register}" th:text="#{landing.plans.trial}">Start with 14 days of Pro free</a>
                     </article>
                 </div>
             </div>
@@ -492,7 +492,7 @@
                     You create the account. As soon as it is active you connect your phone or photograph your schedule.
                 </p>
                 <div class="lp-actions">
-                    <a class="btn btn-primary lp-go" th:href="@{/register(passo='sport')}"
+                    <a class="btn btn-primary lp-go" th:href="@{/register}"
                        th:text="#{landing.signUp}">Create an account</a>
                     <a class="lp-btn" th:href="@{/login}"
                        th:text="#{landing.cta.haveAccount}">I already have an account</a>
@@ -564,7 +564,7 @@
 </main>
 
 <!--/* On a phone, the way in between one invitation and the next: landing.js shows it when no other button to sign up is on the screen. */-->
-<div class="lp-bar"><a class="btn btn-primary lp-go" th:href="@{/register(passo='sport')}" th:text="#{landing.signUp}">Create an account</a></div>
+<div class="lp-bar"><a class="btn btn-primary lp-go" th:href="@{/register}" th:text="#{landing.signUp}">Create an account</a></div>
 
 <footer class="lp-footer">
     <div class="lp-wrap lp-footer__grid">
@@ -591,7 +591,7 @@
             <h4 aria-level="3" th:text="#{landing.footer.access}">Get in</h4>
             <div class="lp-footer__links">
                 <a th:href="@{/login}" th:text="#{landing.signIn}">Sign in</a>
-                <a th:href="@{/register(passo='sport')}" th:text="#{landing.signUp}">Create an account</a>
+                <a th:href="@{/register}" th:text="#{landing.signUp}">Create an account</a>
                 <!--/* La lingua, sulla pagina stessa: chi arriva non ha ancora un profilo dove
                      salvarla, e ?lang= è ciò che la sceglie prima di qualunque account. */-->
                 <a th:href="@{''(lang='it')}" th:text="#{language.italian}">Italiano</a>

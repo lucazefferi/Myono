@@ -171,7 +171,10 @@ class BrandLookTest {
                 .as("the bar renders the fragment rather than a copy of it")
                 .contains("~{fragments/brand :: mark}");
 
-        for (String page : new String[] {"auth/login", "auth/register", "fragments/error-page"}) {
+        // The sign-up is not among them since 02/01: its first screen, the promise, carried the mark and is gone, and the
+        // screens left have the arrow and the steps on top, reached from a page that shows the mark (the landing, the
+        // entrance of the app, the sign-in).
+        for (String page : new String[] {"auth/login", "fragments/error-page"}) {
             // Le pagine d'errore lo portano solo per chi non ha fatto l'accesso (th:unless): con
             // l'accesso la barra c'e', con il marchio (taglio 9, D1). Tutte e tre dal loro frammento, dal
             // ridisegno dello stesso giorno.

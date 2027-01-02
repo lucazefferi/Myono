@@ -103,9 +103,17 @@ public final class AuthPages {
         return fetch("/register", Map.of(), accent, Map.of());
     }
 
+    /** True while a request is sent as the native app sends it, with its mark in the User-Agent. */
+    private boolean appAgent;
+
     /** {@code /register} inside the native app. */
     public String registerInTheApp() {
-        return fetch("/register", Map.of(), null, Map.of("nativeApp", true));
+        appAgent = true;
+        try {
+            return fetch("/register", Map.of(), null, Map.of("nativeApp", true));
+        } finally {
+            appAgent = false;
+        }
     }
 
     /** {@code /login} per chi porta già questa tavolozza, come {@link #registerWearing}. */
@@ -124,6 +132,9 @@ public final class AuthPages {
         }
         if (!flash.isEmpty()) {
             get = get.flashAttrs(new HashMap<>(flash));
+        }
+        if (appAgent) {
+            get = get.header("User-Agent", "Mozilla/5.0 (iPhone) Mobile/15E148 MyonoApp/1");
         }
         Map<String, String> query = new HashMap<>();
         for (int i = 0; i + 1 < params.length; i += 2) {

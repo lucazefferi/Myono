@@ -43,18 +43,18 @@ class WhoIsInIsSentHomeTest {
                 athlete, null, athlete.getAuthorities()));
 
         assertThat(controller.loginPage(new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("redirect:/dashboard");
-        assertThat(controller.registerPage(null, new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("redirect:/dashboard");
+        assertThat(controller.registerPage(new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("redirect:/dashboard");
     }
 
     @Test
     @DisplayName("non collegato, o anonimo per Spring: le due pagine come prima")
     void strangersSeeThePages() {
         assertThat(controller.loginPage(new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("auth/login");
-        assertThat(controller.registerPage(null, new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("auth/register");
+        assertThat(controller.registerPage(new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("auth/register");
 
         SecurityContextHolder.getContext().setAuthentication(new AnonymousAuthenticationToken("chiave", "anonymousUser",
                 AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS")));
         assertThat(controller.loginPage(new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("auth/login");
-        assertThat(controller.registerPage(null, new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("auth/register");
+        assertThat(controller.registerPage(new MockHttpServletRequest(), new ExtendedModelMap())).isEqualTo("auth/register");
     }
 }

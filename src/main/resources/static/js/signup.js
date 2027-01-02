@@ -141,8 +141,6 @@
       eye.setAttribute('aria-pressed', String(shown));
       return;
     }
-    var said = event.target.closest('[data-signup-say]');
-    if (said) answer(said);
   });
 
   document.addEventListener('click', function (event) {
@@ -193,19 +191,6 @@
       });
     }
   }, true);
-
-  // ---------- the promise, tried ----------
-
-  /** «Applica» puts the photo away and shows the week before and after; «Lascia com'è» only answers. */
-  function answer(button) {
-    var demo = button.closest('[data-signup-demo]');
-    button.parentNode.hidden = true;
-    if (button.dataset.signupSay === 'yes') {
-      demo.querySelector('[data-signup-week]').hidden = false;
-      form.querySelector('.signup-photo').classList.add('is-away');
-    }
-    demo.querySelector('[data-signup-said]').textContent = button.dataset.said;
-  }
 
   form.classList.add('is-stepped');
   form.querySelectorAll('[data-signup-eye]').forEach(function (eye) { eye.hidden = false; });

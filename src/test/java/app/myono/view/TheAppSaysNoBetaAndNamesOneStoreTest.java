@@ -44,8 +44,8 @@ class TheAppSaysNoBetaAndNamesOneStoreTest {
     void theSignUpInTheApp() {
         AuthPages pages = new AuthPages();
         assertThat(LayoutPages.main(pages.registerInTheApp())).doesNotContainIgnoringCase("beta", "android")
-                .contains("Comincia", "le condizioni d&#39;uso", "novità e domande su Myono");
-        assertThat(LayoutPages.main(pages.register(Map.of()))).contains("Entra nella beta", "È una beta.");
+                .doesNotContain("data-signup-step=\"promessa\"").contains("le condizioni d&#39;uso", "novità e domande su Myono");
+        assertThat(LayoutPages.main(pages.register(Map.of()))).contains("È una beta.");
     }
 
     @Test
