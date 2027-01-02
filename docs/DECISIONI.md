@@ -868,6 +868,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (5) — Galleria e File della fotocamera del pasto sono il campo del telefono, sotto al dito
 - 2026-12-10 (12) — Una foto che non mostra un pasto non si stima: il modello dice cosa vede, e il server rifiuta schermate, menu ed elenchi
 - 2026-12-14 (8) — Lo scontrino di un ordine torna a essere un pasto, e si stima
+- 2027-01-02 (10) — La pagina di un piatto del menu è un pasto, e si stima
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 - 2026-12-28 (11) — Le calorie bruciate, basali e attive, tornano nel box del cibo, con il quadrante del deficit e del surplus
 
@@ -62177,7 +62178,7 @@ schermata del piano che aveva fatto nascere la regola.
 **Ora** c'è un terzo valore, `receipt`: lo scontrino o il foglio d'ordine di un ristorante, un fast food o un bar, che dice
 cosa l'atleta ha comprato e mangiato. Si stima ogni voce nella porzione standard di quel posto, con la quantità stampata
 accanto, e una bibita zero o light senza zucchero. Il server lo lascia passare come il piatto e l'etichetta
-(`MealEstimateService.photoShowsAMeal`, `TheModelsFreeTextIsCheckedTest.aReceiptIsAMeal`).
+(`MealEstimateService.photoShowsAMeal`, `TheModelsFreeTextIsCheckedTest.aReceiptAndADishOfAMenuAreAMeal`).
 
 **Resta rifiutato** quello che dice cosa si potrebbe mangiare, non cosa si è mangiato: la schermata del piano, un menu, una
 ricetta, la lista della spesa.
@@ -67944,3 +67945,19 @@ dice («uguale ogni settimana»). Le settimane che cambiano sono del piano. Se u
 restano le schede. Una scheda sola arriva ancora nell'editor, dove si corregge subito. L'editor degli esercizi scorre: è un elenco che cresce.
 
 `TheBuilderShowsEveryCardFirstTest`, `TheGoalComesInScreensTest`, `ThePlansPagesRenderTest`, `PlanCreateWizardTest`.
+
+## 2027-01-02 (10) — La pagina di un piatto del menu è un pasto, e si stima
+
+Davide, con due schermate di un'app di consegna (uno smash burger con gli ingredienti scritti, e un bun alla Nutella): *«Non mi ha letto
+queste foto per stimare pasto, perché?»*. Le rifiutava la regola del 10/12 (12), sua: ogni schermata e ogni menu erano `other`. Ma quella
+regola era nata dalla schermata del piano, che dice cosa si potrebbe mangiare; chi manda la pagina di un piatto dice cosa ha ordinato.
+
+**Ora** c'è un quarto valore, `dish`: la pagina di **un solo** piatto, con la sua foto e il suo nome. Si stima una porzione intera, contando
+ogni ingrediente scritto anche se la foto lo nasconde; una quantità scritta («manzo 200 g») vale più della stima, e per la carne è il peso a
+crudo. La foto è una pubblicità, e la misura non si prende da lì. Più pagine insieme sono più piatti dello stesso pasto.
+
+**Resta rifiutato** il menu con più piatti fra cui scegliere, la ricetta, la dieta, e il pasto proposto da un piano o da un coach, Myono
+compreso. La frase del rifiuto dice ora tutto quello che si può mandare: il piatto, l'etichetta, lo scontrino, la pagina di un piatto.
+
+**Da sapere:** cosa mostra la foto lo dice il modello, e il server si fida solo dei quattro valori. Le prove coprono il server; la lettura
+di una schermata vera si vede solo in produzione. `TheModelsFreeTextIsCheckedTest.aReceiptAndADishOfAMenuAreAMeal`.

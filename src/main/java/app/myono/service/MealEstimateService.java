@@ -184,15 +184,27 @@ public class MealEstimateService {
               what the athlete bought and ate. Estimate every item on it in the standard portion of
               that place (a "Crispy McBacon" is one McDonald's Crispy McBacon), counting the quantity
               printed beside it; a drink called zero or light has no sugar.
-            - "other": ANYTHING ELSE. A screenshot of a phone or computer screen, an app, a chart, a
-              menu, a recipe, a shopping list, a diet plan, a written or printed list of foods, a
-              person, a room. Words that NAME food are not food: a screenshot that lists "cod 180 g,
+            - "dish": the page of ONE dish on the menu of a restaurant, a fast food or a delivery app,
+              also as a screenshot: the picture of that dish with its name, often with a price and the
+              ingredients. It is what the athlete ordered and ate. Estimate one whole portion of it
+              as that kind of place serves it, and count EVERY ingredient written, also the ones the
+              picture hides. An amount written there ("beef 200 g") is the amount to use, and for meat
+              it is the raw weight. The picture is an advertisement, so judge the size from the dish
+              and the words, not from how large it looks. Prices and discounts say nothing about food.
+              Several such pages are several dishes of the same meal.
+            - "other": ANYTHING ELSE. Any other screenshot of a phone or computer screen, an app, a
+              chart, a menu with several dishes to choose from, a recipe, a shopping list, a diet plan
+              or a meal suggested by a plan or a coach, a written or printed list of foods, a person,
+              a room. Words that NAME food are not food: a screenshot that lists "cod 180 g,
               potatoes 250 g" is "other", and you must not estimate the foods it lists.
             When "photo" is "other", reply exactly {"description":null,"photo":"other"}. When the
             athlete also typed what they ate, estimate from the typed words only if every image is
-            "food", "label" or "receipt"; otherwise reply {"description":null,"photo":"other"}.
+            "food", "label", "receipt" or "dish"; otherwise reply {"description":null,"photo":"other"}.
             - No comment on the meal and no advice: the figures and the description, nothing else.
             """;
+
+    /** What a photograph may show to be estimated, as the prompt names it. */
+    private static final java.util.Set<String> A_MEAL = java.util.Set.of("food", "label", "receipt", "dish");
 
     private final CoachClient coach;
     private final AiBudgetGuard budget;
@@ -450,8 +462,9 @@ public class MealEstimateService {
     }
 
     /**
-     * Whether the model said the photographs show food, a label or a receipt (10/12; the receipt since 14/12, Luca: «Mi ha
-     * sempre stimato dal resoconto McDonald perché ora non più??»). Anything else - "other", no "photo" at all, a reply that
+     * Whether the model said the photographs show food, a label, a receipt or the page of one dish of a menu (10/12; the
+     * receipt since 14/12, Luca: «Mi ha sempre stimato dal resoconto McDonald perché ora non più??»; the dish since 02/01,
+     * Davide, with a burger's page of a delivery app refused). Anything else - "other", no "photo" at all, a reply that
      * does not read - is not a meal: with photos attached, the field is what the server checks, so its absence refuses
      * rather than lets through.
      */
@@ -461,7 +474,7 @@ public class MealEstimateService {
         }
         try {
             String photo = json.readTree(theObjectIn(AiPhotoRules.stripFences(reply))).path("photo").asString("");
-            return "food".equals(photo) || "label".equals(photo) || "receipt".equals(photo);
+            return A_MEAL.contains(photo);
         } catch (RuntimeException unreadable) {
             return false;
         }

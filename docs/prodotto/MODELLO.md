@@ -827,6 +827,9 @@ nel testo non lo cambia più** (prima un'ipotesi con la chiusura era `OK`). Il d
   > **[14/12]** **Lo scontrino di un ordine è un pasto** (Luca: *«Mi ha sempre stimato dal resoconto McDonald perché ora non
   > più??»*): `photo` può essere anche `receipt`, e il server lo stima come `food` e `label`, ogni voce nella porzione del
   > posto (`docs/DECISIONI.md`, 2026-12-14 (8)).
+  > **[02/01]** **Anche la pagina di un solo piatto di un menu o di un'app di consegna è un pasto** (`dish`): una porzione intera,
+  > con tutti gli ingredienti scritti e le quantità scritte al posto di quelle stimate. Un menu con più piatti, una ricetta, una dieta
+  > e una schermata di Myono restano `other` (`docs/DECISIONI.md`, 2027-01-02 (10)).
   > **[03/10]** **Una risposta della stima che non si legge è «non leggibile», non «fornitore giù»**, e il JSON con del
   > testo intorno si legge lo stesso (`MealEstimateService.theObjectIn`). Prima una risposta senza descrizione spezzava il
   > controllo della descrizione (*«cannot invoke String.split because text is null»*) e il pasto non si registrava, con il

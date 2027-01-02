@@ -174,27 +174,30 @@ class TheModelsFreeTextIsCheckedTest {
     }
     /**
      * 14/12, Luca, with a McDonald's receipt refused: <i>«Mi ha sempre stimato dal resoconto McDonald perché ora non più??»</i>.
-     * The 10/12 check let only a plate and a label through: an order receipt says what was eaten, and is estimated.
+     * 02/01, Davide, with a burger's page of a delivery app refused: <i>«Non mi ha letto queste foto per stimare pasto, perché?»</i>.
+     * The 10/12 check let only a plate and a label through: a receipt and the page of one dish say what was eaten too.
      */
     @Test
-    @DisplayName("lo scontrino di un ordine è un pasto, e si stima")
-    void aReceiptIsAMeal() {
-        String reply = "{\"description\":\"Crispy McBacon, Chickenburger, Ricche Cheddar, Coca Zero 0,5 l\",\"kcal\":1450,"
-                + "\"proteinG\":62,\"carbsG\":120,\"fatG\":78,\"photo\":\"receipt\"}";
-        ChatClient client = ChatClient.builder(new Model(reply, null)).build();
-        CoachClient coach = mock(CoachClient.class);
-        when(coach.withoutTools()).thenReturn(Optional.of(client));
-        AiBudgetGuard budget = mock(AiBudgetGuard.class);
-        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
-        when(budget.reservePhoto(any(), anyString())).thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
-        MealEstimateService service = new MealEstimateService(coach, budget, app.myono.TestJson.mapper(),
-                mock(AthleteLanguage.class), new CoachTopicPolicy(), SecondChecks.noRewrite());
+    @DisplayName("lo scontrino di un ordine e la pagina di un piatto del menu sono un pasto, e si stimano")
+    void aReceiptAndADishOfAMenuAreAMeal() {
+        for (String shown : new String[] {"receipt", "dish"}) {
+            String reply = "{\"description\":\"Smash burger con 200 g di manzo, bacon, cheddar e uovo\",\"kcal\":1450,"
+                    + "\"proteinG\":62,\"carbsG\":120,\"fatG\":78,\"photo\":\"" + shown + "\"}";
+            ChatClient client = ChatClient.builder(new Model(reply, null)).build();
+            CoachClient coach = mock(CoachClient.class);
+            when(coach.withoutTools()).thenReturn(Optional.of(client));
+            AiBudgetGuard budget = mock(AiBudgetGuard.class);
+            when(budget.tryAcquireCallSlot(any())).thenReturn(true);
+            when(budget.reservePhoto(any(), anyString()))
+                    .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+            MealEstimateService service = new MealEstimateService(coach, budget, app.myono.TestJson.mapper(),
+                    mock(AthleteLanguage.class), new CoachTopicPolicy(), SecondChecks.noRewrite());
 
-        assertThat(service.photoShowsAMeal(reply)).as("lo scontrino passa il controllo").isTrue();
-        MealEstimate meal = service.estimate(ATHLETE, "", List.of(new app.myono.dto.UploadedImage("image/jpeg",
-                new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1})));
-        assertThat(meal.isEstimated()).as("si stima: %s", meal.messageKey()).isTrue();
-        assertThat(meal.kcal()).isEqualTo(1450);
+            MealEstimate meal = service.estimate(ATHLETE, "", List.of(new app.myono.dto.UploadedImage("image/jpeg",
+                    new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1})));
+            assertThat(meal.isEstimated()).as("%s si stima: %s", shown, meal.messageKey()).isTrue();
+            assertThat(meal.kcal()).isEqualTo(1450);
+        }
     }
 
     @Test
