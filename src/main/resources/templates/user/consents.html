@@ -138,7 +138,7 @@
                 </li>
             </ul>
         </div>
-        <p class="muted consent-note" th:text="#{consents.push.note}">The text goes through Apple or Google.</p>
+        <p class="muted consent-note" th:text="#{${'consents.push.note.' + (phoneStore ?: 'web')}}">The text goes through Apple or Google.</p>
     </section>
 
     <!--/* Analisi (25/10) e referti (20/11), come le letture del telefono (29/11, Luca: «nella sezione i miei consensi ci devono
@@ -282,14 +282,14 @@
     <!--/* The news of the beta (31/12): asked at the sign-up, never ticked there, and changed here. One tap both ways: it is
          an email, not a datum about health, so no pop-up asks twice. */-->
     <section id="consensi-novita" th:with="news=${account != null and account.newsConsentAt() != null}">
-        <h2 class="page-section-h consents-h" th:text="#{consents.news.h}">News of the beta</h2>
+        <h2 class="page-section-h consents-h" th:text="${nativeApp == true} ? #{consents.news.h.app} : #{consents.news.h}">News of the beta</h2>
         <div class="card profile-rows">
             <ul class="record-list">
                 <li class="record-tile body-row consent-row">
                     <div class="record-open">
                         <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chat')}"></span></span>
                         <span class="record-head">
-                            <span class="record-what" th:text="#{consents.news}">News and questions about the beta</span>
+                            <span class="record-what" th:text="${nativeApp == true} ? #{consents.news.app} : #{consents.news}">News and questions about the beta</span>
                             <span class="record-sub consent-now" th:if="${newsChanged != null}"
                                   th:text="${news} ? #{consents.sub.onNow} : #{consents.sub.offNow}">Switched off now</span>
                             <span class="record-sub" th:if="${newsChanged == null and news}"
@@ -300,7 +300,7 @@
                     </div>
                     <form class="consent-form" method="post" th:action="@{/consensi/novita}">
                         <input type="hidden" name="acceso" th:value="${!news}">
-                        <button type="submit" class="consent-switch" role="switch" th:attr="aria-checked=${news}, aria-label=#{consents.news}"><i></i></button>
+                        <button type="submit" class="consent-switch" role="switch" th:attr="aria-checked=${news}, aria-label=${nativeApp == true} ? #{consents.news.app} : #{consents.news}"><i></i></button>
                     </form>
                 </li>
             </ul>

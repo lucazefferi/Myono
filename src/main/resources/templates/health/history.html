@@ -163,7 +163,7 @@
 
     <!--/* Niente di letto: si dice come la pagina si riempie, e dove (AnEmptyStateSaysWhatToDoTest). */-->
     <section class="card phone-empty" th:unless="${history.hasData()}">
-        <p class="empty-note" th:text="#{phone.history.empty}">Nothing from the phone yet.</p>
+        <p class="empty-note" th:text="#{${'phone.history.empty.' + (phoneStore ?: 'web')}}">Nothing from the phone yet.</p>
         <a class="btn btn-secondary" th:href="@{/connections} + '#salute'" th:text="#{phone.history.connect}">Connect</a>
     </section>
 

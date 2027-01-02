@@ -148,6 +148,11 @@ class ThePhoneTrendPageRendersTest {
                 model -> model.setVariable("lastNight", null));
         assertThat(html).contains("Collega il telefono").contains("href=\"/connections#salute\"")
                 .doesNotContain("trend-chart");
+        // 02/01: inside the app the sentence names its own store only.
+        assertThat(html).contains("Salute (iPhone) o Health Connect (Android)");
+        String onIphone = page(PhoneFigure.SLEEP, PhoneHistoryView.empty(PhoneFigure.SLEEP, Range.WEEK),
+                model -> model.setVariable("phoneStore", "ios"));
+        assertThat(onIphone).contains("Collega Salute,").doesNotContain("Android").doesNotContain("Health Connect");
     }
 
     @Test

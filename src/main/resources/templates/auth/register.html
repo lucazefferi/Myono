@@ -84,7 +84,7 @@
                     </div>
                 </div>
                 <button type="button" class="btn btn-primary btn-block onboarding-go" data-signup-next
-                        th:text="#{signup.promise.go}">Join the beta</button>
+                        th:text="${nativeApp == true} ? #{signup.promise.go.app} : #{signup.promise.go}">Join the beta</button>
                 <p class="auth-other"><span th:text="#{signup.free}">Free, no card.</span>
                     <span th:text="#{register.haveAccount}">Already registered?</span>
                     <a th:href="@{/login}" th:text="#{register.loginLink}">Sign in</a></p>
@@ -194,7 +194,8 @@
             </div>
         </section>
 
-        <!--/* 5. The conditions. The health consent and the one to OpenAI are a tick each, never bound to the others (GDPR, art. 9;
+        <!--/* Inside the app no sentence says «beta» (02/01, App Store): each has its .app twin.
+             5. The conditions. The health consent and the one to OpenAI are a tick each, never bound to the others (GDPR, art. 9;
              Apple, 5.1.2(i)), and the news are optional. The documents open in a new tab, from links outside the labels: inside, reading would tick the box. */-->
         <section class="signup-step onboarding" data-signup-step="condizioni" data-quiet
                  th:classappend="${openStep == 'condizioni'} ? 'is-open'">
@@ -204,14 +205,14 @@
             </header>
             <div class="step-body">
                 <ul class="signup-lines">
-                    <li><b th:text="#{signup.terms.beta}">It is a beta.</b> <span th:text="#{signup.terms.beta.text}">Something may break.</span></li>
+                    <li th:unless="${nativeApp == true}"><b th:text="#{signup.terms.beta}">It is a beta.</b> <span th:text="#{signup.terms.beta.text}">Something may break.</span></li>
                     <li><b th:text="#{signup.terms.doctor}">It is not a doctor.</b> <span th:text="#{signup.terms.doctor.text}">Myono makes no diagnosis.</span></li>
                     <li><b th:text="#{signup.terms.share}">You can share.</b> <span th:text="#{signup.terms.share.text}">Post your workouts and tag us.</span></li>
                 </ul>
                 <div class="checkbox-row">
                     <input type="checkbox" id="privacyAccepted" th:field="*{privacyAccepted}" required
                            th:attr="data-missing-message=#{validation.privacy.required}">
-                    <label for="privacyAccepted" th:text="#{register.privacyConsent}">I accept the terms and the privacy policy.</label>
+                    <label for="privacyAccepted" th:text="${nativeApp == true} ? #{register.privacyConsent.app} : #{register.privacyConsent}">I accept the terms and the privacy policy.</label>
                 </div>
                 <p class="auth-consent-links">
                     <a th:href="@{/terms}" target="_blank" rel="noopener" th:text="#{legal.terms.read}">Read the terms</a>
@@ -238,7 +239,7 @@
 
                 <div class="checkbox-row">
                     <input type="checkbox" id="newsConsent" th:field="*{newsConsent}">
-                    <label for="newsConsent" th:text="#{register.newsConsent}">I want news and questions about the beta. Optional.</label>
+                    <label for="newsConsent" th:text="${nativeApp == true} ? #{register.newsConsent.app} : #{register.newsConsent}">I want news and questions about the beta. Optional.</label>
                 </div>
 
                 <!--/* In the app the phone is the athlete's, and it stays in, as the sign-in there starts ticked (13/11). */-->

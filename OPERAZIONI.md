@@ -1894,6 +1894,8 @@ che si legge dopo un rilascio. In sola lettura: `SELECT major, minor, patch, bui
 number DESC LIMIT 3;`. **Non si torna indietro a un'immagine di prima di V215**: legge `major` e `minor` già riscritti e il
 logo direbbe «v1.8» invece di «v18.9», senza altri danni.
 
+**Dal 02/01 il percorso del test è spento** (`app.tester.gate=false` in `application.properties`, DECISIONI 2027-01-02 (5)): nessuno passa più dalle card né firma l'NDA, e quello che segue vale per gli accordi già firmati, che restano per i loro dieci anni. Si riaccende con `true` e un rilascio; non è una variabile di Railway.
+
 **V214: il percorso del test, accettato** (07/11, DECISIONI 2026-11-07 (11)). Crea `agreements` (una riga per card accettata,
 con la versione del testo, il momento, l'email dell'account e sull'NDA nome, cognome e data di nascita; **resta dopo la
 cancellazione dell'account**, con `user_id` vuoto, per dieci anni dall'accettazione, poi la pulizia notturna alle 03:50) e aggiunge a `users` `tester_terms_accepted_at` e `tester_terms_version`, vuote:

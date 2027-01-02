@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  The support page (02/01): public, because it is the address the App Store card gives for help, and Apple wants it to
+  lead to a real way to reach us. Where to write, how to delete the account, where the documents are. Bundle keys and
+  not prose, unlike the notice and the terms: it is a few sentences, the same in the two languages.
+-->
+<html xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}, data-accent=${accent}"
+      data-theme="dark" data-style="galassia" lang="it" th:lang="${#locale.language}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title th:text="#{support.pageTitle}">Assistenza — Myono</title>
+    <meta name="description" content="" th:content="#{support.lead}">
+    <link rel="icon" href="/img/favicon-myono-pink-32.png" th:href="@{/img/favicon-myono-{a}-32.png(a=${accent} ?: 'pink')}" type="image/png" sizes="32x32">
+    <link rel="icon" href="/img/icon-myono-192.png" type="image/png" sizes="192x192">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+</head>
+<body class="lp">
+
+<header class="lp-nav">
+    <div class="lp-wrap lp-nav__inner">
+        <a class="lp-logo" th:href="@{/}" aria-label="Myono">
+            <span th:replace="~{fragments/brand :: mark}"></span>
+        </a>
+        <div class="lp-nav__cta">
+            <a class="lp-btn" th:href="@{/}" th:text="#{support.back}">Back to the page</a>
+        </div>
+    </div>
+</header>
+
+<main class="lp-legal" th:with="address=${supportEmail ?: privacyEmail}">
+    <div class="lp-wrap">
+        <p class="lp-eyebrow" th:text="#{support.title}">Support</p>
+        <h1 th:text="#{support.heading}">We are here</h1>
+        <p class="lp-legal__lead" th:text="#{support.lead}">Write to us: a person answers.</p>
+        <p><a class="lp-btn lp-btn--primary" th:href="'mailto:' + ${address}" th:text="${address}">info@myono.it</a></p>
+
+        <section>
+            <h2 th:text="#{support.delete.h}">Delete the account</h2>
+            <p th:text="#{support.delete}">From the app: menu, your data, delete my account.</p>
+        </section>
+
+        <section>
+            <h2 th:text="#{support.data.h}">Your data</h2>
+            <p th:text="#{support.data}">A copy of your data, or a consent to withdraw.</p>
+            <p>
+                <a th:href="@{/privacy-policy}" th:text="#{footer.privacyNotice}">Privacy notice</a> ·
+                <a th:href="@{/terms}" th:text="#{legal.terms.read}">Read the terms</a>
+            </p>
+        </section>
+
+        <section>
+            <h2 th:text="#{support.doctor.h}">It is not a doctor</h2>
+            <p th:text="#{support.doctor}">Myono makes no diagnosis.</p>
+        </section>
+    </div>
+</main>
+
+<footer class="lp-footer">
+    <div class="lp-wrap lp-footer__bottom">
+        <span th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">© 2026 Myono.</span>
+        <a th:href="@{/}" th:text="#{support.back}">Back to the page</a>
+    </div>
+</footer>
+
+</body>
+</html>

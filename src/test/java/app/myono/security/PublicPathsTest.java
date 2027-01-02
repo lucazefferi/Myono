@@ -76,7 +76,7 @@ class PublicPathsTest {
      */
     private static final List<String> EXPECTED = List.of(
             "/", "/login", "/login/throttled", "/login/refused", "/register", "/register/expired", "/privacy-policy",
-            "/terms", "/guida/iphone", "/guida/android",
+            "/terms", "/assistenza", "/guida/iphone", "/guida/android",
             "/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**", "/audio/**",
             "/manifest*.json", "/favicon.ico", "/error/**",
             "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness",

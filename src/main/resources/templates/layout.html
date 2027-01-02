@@ -157,7 +157,8 @@
     <a class="logo" th:href="@{/dashboard}">
         <span th:replace="~{fragments/brand :: mark}"></span>
         <span class="brand-tags">
-            <span th:replace="~{fragments/brand :: beta}"></span>
+            <!--/* No «Beta» inside the app (02/01): the stores take no beta, the site in a browser keeps it. */-->
+            <th:block th:unless="${nativeApp == true}"><span th:replace="~{fragments/brand :: beta}"></span></th:block>
             <span th:replace="~{fragments/brand :: version}"></span>
         </span>
     </a>
@@ -691,7 +692,7 @@
            th:attr="aria-current=${currentPath == '/consensi'} ? 'page' : null"
            th:text="#{consents.title}">Your consents</a>
         <!--/* Il messaggio del test, da rileggere (04/11, DA-FARE §67): la prima volta ci porta il cancello, dopo l'onboarding. */-->
-        <a th:href="@{/il-test}"
+        <a th:href="@{/il-test}" th:if="${testerPath == true}"
            th:attr="aria-current=${currentPath == '/il-test'} ? 'page' : null"
            th:text="#{menu.tester}">The test</a>
     </details>
