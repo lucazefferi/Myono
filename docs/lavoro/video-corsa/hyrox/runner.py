@@ -27,6 +27,11 @@ for i,r in enumerate(B):
     # via cappello, occhiali e capelli; poi la testa nuova appoggiata sull'orecchio
     d=(yy<ey+27)|((yy<ey+46)&(xx>ex+14)&(yy<ey+62-(xx-ex)*.5)); z[...,3]=np.where(d,0,z[...,3])
     T=TT.trasf(ex-4,ey-2,0,.75*1.06,10); h=cv2.warpAffine(TE,T,(z.shape[1],z.shape[0]),flags=cv2.INTER_CUBIC).clip(0,255); q=h[...,3:]/255; sopra=np.clip((ey+36-yy)/5,0,1)[...,None]; az=z[...,3:]/255; ah=h[...,3:]/255; qs=ah*np.maximum(sopra,1-az); z[...,:3]=z[...,:3]*(1-qs)+h[...,:3]*qs; z[...,3]=np.maximum(z[...,3],h[...,3]); O.append(z)
+def orli(z,ey):      # le schegge grigie sul bordo di braccia e gambe e il filo giallo sulla canotta prendono il colore che hanno accanto
+    b=z[...,:3].clip(0,255).astype(np.uint8); al=z[...,3]; V=b.max(2).astype(int); m=b.min(2).astype(int); S=(V-m)/np.maximum(V,1); yy=np.arange(z.shape[0])[:,None]; den=cv2.erode((al>200).astype(np.uint8),EL(15)); h=cv2.cvtColor(b,cv2.COLOR_BGR2HSV)[...,0]
+    sc=(S<.24)&(V>72)&(al>40); n,l,s,_=cv2.connectedComponentsWithStats(sc.astype(np.uint8)); sc=cv2.dilate(np.isin(l,[j for j in range(1,n) if s[j,4]>500]).astype(np.uint8),EL(9))      # le scarpe non si toccano
+    q=(al>25)&(den==0)&(yy>ey+48)&(sc==0)&(((S<.3)&(V>64)&(V<215))|((h>18)&(h<40)&(S>.3)&(V<150))); w=(cv2.dilate(q.astype(np.uint8),EL(3))>0)&(al>25)&(sc==0)&(yy>ey+48); f=cv2.inpaint(b,(w|(al<=60)).astype(np.uint8),3,cv2.INPAINT_TELEA); z=z.copy(); z[...,:3][w]=f[w]; return z
+O=[orli(z,EA[i][1]) for i,z in enumerate(O)]
 np.savez_compressed('hyrox/runner.npz',z=np.array(O).clip(0,255).astype(np.uint8),p=np.array([r[1:4] for r in B],np.float32))
 g=[]
 for i in range(1,26,2): a=O[i][...,3:]/255; g.append((O[i][...,:3]*a+np.array([170,30,190])*(1-a))[20:,30:500])

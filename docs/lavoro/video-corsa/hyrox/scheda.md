@@ -78,3 +78,12 @@ Sostituisce il testo di sopra.
 - La beta sta prima del rilancio, con la tabella ancora aperta e i «???» accesi.
 - «Con le gambe già cotte» è un consiglio di allenamento, non un dato dello studio: le gambe si arroventano, la tabella e la fonte spariscono.
 - Dalla beta alla fine è una corsa sola: l'inquadratura si stringe due volte, senza stacchi, e l'atleta cresce. Dopo l'ultima parola resta mezzo secondo.
+
+## Di nuovo i nomi italiani (Davide, 02/01/2027)
+Slitta, vogatore, affondi, wall ball, in voce, scritte e tabella. Il resto del testo di sopra non cambia. L'1:29 della slitta è la sola spinta (la tirata vale 2:57): lo dice la riga della fonte, e va detto nella caption.
+
+## La lista finale e la testa pulita (Davide, 02/01/2027)
+- Su «Mandalo a chi si allena solo sulla slitta» la scena si scurisce e compare la classifica di tutte le stazioni e della corsa, dalla Tabella 1 dello studio: corsa 10:12, wall ball 3:24, slitta tirata 2:57, affondi 2:16, burpee 1:56, slitta spinta 1:29, farmers carry 53 secondi (2,39 contro 1,51 minuti), vogatore 38, SkiErg 28. Resta ferma due secondi dopo la voce.
+- Il titolo dice «sotto l'ora contro gli altri» e non «pro contro amatori»: sono tutte gare della categoria Pro.
+- Limite: le otto stazioni insieme fanno circa 14 minuti, più della corsa. «Più grande di tutti questi messi insieme» vale per le quattro nominate prima.
+- Testa: via il ciuffo basso sotto la coda e le ciocche sulla fronte (`testa.py` per corsa, wall ball e affondi; `ciuffo.py` per il vogatore, che segue l'orecchio). `runner.py` toglie le schegge grigie dai bordi di braccia e gambe; il ciano resta solo sulle scarpe.
