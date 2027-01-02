@@ -91,3 +91,18 @@ Slitta, vogatore, affondi, wall ball, in voce, scritte e tabella. Il resto del t
 ## Il finale che si puo' applicare (Davide, 02/01/2027)
 - «Ma c'è un punto dove il distacco è il più grande di tutti»: sostituisce «più grande di tutti questi messi insieme», che con la lista di tutte le stazioni non era più vero.
 - «Ma correre di più non basta: allenati a correre subito dopo le stazioni, con le gambe già cotte»: dice cosa fare, non solo cosa manca.
+
+## Massimo 25-30 secondi, apertura e chiusura uguali (Davide, 02/01/2027)
+Sostituisce il testo di sopra. Dura 29,6 secondi con la voce provvisoria.
+
+- Voce: «Stai rovinando il tuo Hyrox, e non è colpa della slitta. Chi chiude sotto l'ora, lì stacca gli altri di un minuto e mezzo. Vogatore: trentotto secondi. Affondi: più di due minuti. Wall ball: più di tre. Myono è in beta gratuita, link in bio. Ma il distacco più grande è la corsa: dieci minuti. Allenati a correre subito dopo le stazioni, con le gambe già cotte. Mandalo a chi fa solo slitta.»
+- L'ultima scena è di nuovo la slitta, contata all'indietro dalla prima posa: gambe, pavimento e pubblico arrivano esattamente all'immagine di apertura.
+- Titolo della lista: «Differenza media pro/amatore», voluto da Davide. I dati sono tutti della categoria Pro, quindi sotto la lista è scritto chi è chi: pro chi chiude entro l'ora, amatore tutti gli altri.
+- Via la riga sul collo sotto il mento, che nella sagoma nera sembrava un baffo.
+
+# Secondo reel: corsa e pesi in giorni separati (`rotto.py`, `voce_r.py`, `suono_r.py`, `monta_r.sh`)
+Dal copione mandato da Davide il 02/01/2027. Stesse scene del primo reel, 28,3 secondi, stessa chiusura in ciclo.
+
+- Voce: «Prepari un Hyrox con corsa e pesi in giorni separati? Fermati subito. Spingere la slitta da riposato è facile. Farlo dopo due chilometri di corsa è un altro sport. Spesso non ti manca la forza: non sai correre da stanco. Una volta a settimana: un chilometro a ritmo gara, cinquanta affondi o trenta wall ball, e un altro chilometro, senza recupero. Salvalo, e tagga il tuo compagno di gara.»
+- Cambiato rispetto al copione: due chilometri e non tre, perché in gara la spinta della slitta arriva dopo il secondo; via «acido lattico», «smaltire il lattato» e «battiti a 180», spiegazioni superate o numeri senza fonte; «spesso» davanti a «non ti manca la forza».
+- «L'errore n. 1» è un titolo, non un dato.
