@@ -1,6 +1,7 @@
 /*
  * «Le tue schede» (01/01, fragments/gym-cards): the swipe is the browser's own, this keeps the counter on the card in view and
- * opens the carousel on a card. Set up once, also when HTMX brings it.
+ * opens the carousel on a card: a tap on a card of the shelf, or on its day of the week (data-pp-card), opens the sheet there. Set
+ * up once, also when HTMX brings it.
  */
 (function () {
   "use strict";
@@ -46,5 +47,19 @@
   }
 
   scan(document);
+  // HTMX runs the script again with every proposal it brings: the listeners of the page are one.
+  if (window.myonoGymCards) return;
+  window.myonoGymCards = true;
+  document.addEventListener('click', function (event) {
+    var card = event.target.closest('[data-pp-card]');
+    var sheet = card && document.getElementById('pp-schede');
+    // A tap the page has already answered: the week at the edge of «Il tuo piano».
+    if (!sheet || sheet.open || event.defaultPrevented) return;
+    var at = Number(card.getAttribute('data-pp-card'));
+    var when = sheet.querySelector('[data-gc-card="' + at + '"] [data-gc-day]');
+    if (when) when.textContent = card.getAttribute('data-day');
+    sheet.showModal();
+    sheet.querySelector('[data-gym-cards]').dispatchEvent(new CustomEvent('gym-cards-show', { detail: at }));
+  });
   document.addEventListener('htmx:load', function (event) { scan(event.target); });
 })();

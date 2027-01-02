@@ -301,6 +301,9 @@ public record DashboardSummary(
      */
     public String readinessNote() {
         String label = readinessLabel();
+        if (feverish()) {
+            return "fever";
+        }
         if (List.of("good", "caution", "easeOff", "rest").contains(label)) {
             ReadinessParts parts = readinessParts();
             return (parts != null && parts.bodyDecides() ? "body." : "fatigue.") + label;
@@ -710,6 +713,15 @@ public record DashboardSummary(
     public String readinessLabel() {
         Integer score = readiness();
         return score == null ? "unknown" : labelOf(score, condition);
+    }
+
+    /** The advice beside {@link #readinessNote()}, as a key suffix: the band's, or the fever's, which is never a light session. */
+    public String readinessTip() {
+        return feverish() ? "fever" : readinessLabel();
+    }
+
+    private boolean feverish() {
+        return readiness() != null && condition.fever();
     }
 
     /** La fascia del punteggio, e con un dolore forte aperto al più «Buona»: la regola sola dell'anello. */

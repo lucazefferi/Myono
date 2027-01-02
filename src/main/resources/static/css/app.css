@@ -1001,9 +1001,8 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   color: var(--accent-text);
   text-decoration: none;
 }
-/* The top of a form asked in steps (28/12): «Indietro», and at the end of the same line «Ricomincia da capo», so nothing under
-   it moves when the command goes away. The [class] is what wins over the face every button[class] takes further down. */
-.steps-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+/* The top of a form asked in steps (28/12): at the end of the line of «Indietro», «Ricomincia da capo», so nothing under it moves
+   when the command goes away. The [class] is what wins over the face every button[class] takes further down. */
 button.steps-restart[class] {
   flex: none;
   min-height: 44px;
@@ -1205,7 +1204,7 @@ label { display: block; margin: 16px 0 8px; }
    "input data non e' coerente con lo stile". Su Android usciva grigio con la freccina nativa in
    mezzo a campi con il bordo, il fondo e il raggio di questa interfaccia. */
 input[type="text"], input[type="email"], input[type="password"], input[type="search"],
-input[type="date"], input[type="datetime-local"],
+input[type="date"], input[type="datetime-local"], input[type="time"],
 input[type="number"], textarea, select {
   width: 100%;
   border: 1px solid var(--line);
@@ -2078,20 +2077,19 @@ button.gc-edit[class] { display: grid; place-items: center; flex: none; width: 4
 .gc-list .exercise-thumb-slot, .gc-list .exercise-thumb { flex-basis: 44px; width: 44px; height: 44px; }
 .gc-much { font-size: 15px; white-space: nowrap; color: var(--ink-2); }
 
-/* In «Nuova scheda» the screen is the cards' alone: the title of the page and its steps have said what they had to. What to change
-   is one line, and its command comes with the words. */
-main:has(.gym-proposal:not([hidden])) :is(.steps-top, .page-top, .plan-create-progress, .dash-progress-count) { display: none; }
-main > :has(> form .gym-proposal:not([hidden])) { padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
-.plan-create-wizard.is-stepped .gym-proposal > .plan-create-nav { padding-top: 8px; background: none; }
-.plan-create-wizard.is-stepped .gym-proposal > .plan-create-nav::after { content: none; }
-form:has(.gym-proposal:not([hidden])) .plan-create-arrow { position: absolute; top: 0; left: 0; }
-.gym-proposal > .plan-create-step-title { display: flex; align-items: center; min-height: 44px; margin: 0; padding-left: 56px; font-size: 24px; line-height: 32px; }
-.gym-proposal .gc-track { margin-inline: -16px; padding-inline: 32px; }
-.gym-proposal .gc-list { max-height: max(152px, calc(100dvh - 584px)); }
-.gym-proposal .gym-revise { margin-top: 16px; }
+/* In «Nuova scheda» the proposal is a page as «Il tuo piano»: the title beside the way back, then the week and the cards. What to
+   change is one line, and its command comes with the words. */
+main:has(.gym-proposal:not([hidden])) .dash-progress { visibility: hidden; }
+.plan-make .gym-proposal > .plan-create-step-title { float: none; display: flex; align-items: center; min-height: 44px; margin: -60px 0 0 40px; font-size: 24px;
+  line-height: 32px; }
+.plan-make .gym-proposal > :is(.pp-weeks, .pp-cards, .gym-calendar, .gym-revise) { margin-top: 16px; }
+.gym-proposal > .pp-weeks { flex: none; }
+.gym-proposal .pp-days > li:not(.pp-row) { min-width: 0; }
+.gym-proposal .pp-weeks button.pp-row[class] { min-height: 44px; }
+.gym-proposal .pp-weeks .pp-days > .pp-row.is-rest { min-height: 32px; }
 /* The line stays over its command, until there are words in it. */
 html:not(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-proposal .gym-revise:has(textarea:placeholder-shown) { position: sticky;
-  bottom: calc(var(--bar-h) + 92px + env(safe-area-inset-bottom, 0px)); z-index: 5; background: linear-gradient(transparent, var(--bg) 8px); box-shadow: 0 16px 0 var(--bg); }
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px)); z-index: 5; background: var(--bg); }
 .plan-create-wizard-ready .gym-proposal .gym-revise:has(textarea:placeholder-shown) textarea { background: color-mix(in srgb, var(--accent-2) 12%, var(--bg)); }
 .gym-proposal .plan-change-field textarea { min-height: 48px; padding: 8px 48px 8px 16px; border: 1.5px solid var(--accent-2); border-radius: 24px;
   background: color-mix(in srgb, var(--accent-2) 12%, transparent); font-size: 16px; line-height: 28px; field-sizing: content; }
@@ -5291,7 +5289,7 @@ fieldset.pain-rating {
   height: 44px;
   margin: 0;
   padding: 0;
-  border-radius: var(--r-button);
+  border-radius: 50%;
   border: 1px solid var(--accent-line);
   background: var(--accent);
   color: var(--on-accent);
@@ -14519,6 +14517,20 @@ h3.session-exercise-name {
 .phone-now-value { font-size: 32px; font-weight: 400; color: var(--accent-text); line-height: 1; }
 .phone-now-unit { font-family: var(--cond); font-size: 14px; color: var(--mut); text-transform: uppercase; }
 .phone-now-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
+/* Last night by hand: the button, and under it the question with its two boxes. */
+.sleep-hand { margin-top: 16px; }
+.sleep-hand > summary { list-style: none; }
+.sleep-hand > summary::-webkit-details-marker { display: none; }
+.sleep-hand[open] > summary { display: none; }
+.sleep-hand-why { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--warn); }
+.sleep-hand-ask { margin: 0 0 8px; font-size: 16px; line-height: 1.4; color: var(--ink); }
+.sleep-hand-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sleep-hand-times label { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; font-size: 14px; letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--mut); }
+/* The same height empty or not: an iPhone draws an empty time as nothing at all. */
+.sleep-hand-times input { -webkit-appearance: none; appearance: none; min-width: 0; height: 56px; margin: 8px 0 0; text-align: center; color-scheme: dark; }
+.sleep-hand-form .btn { margin-top: 16px; }
+.sleep-hand-back { margin-top: 8px; }
+.sleep-hand-sync { display: block; margin-top: 8px; padding: 8px 0; text-align: center; font-size: 14px; color: var(--accent-text); }
 
 /* Le tre medie su una riga: a 360 «7h 05m» e «12.345» ci stanno in un terzo, a corpo 19. */
 .phone-averages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -16384,23 +16396,10 @@ button.plan-create-remove-exercise.badge-delete {
   font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.4; color: var(--ink); cursor: pointer; }
 .gym-calendar input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 
-/* «Indietro» stretto e il comando largo, come nel mock: a 360 punti, a metà per uno, «Fammi la proposta»
-   andava a capo. */
-.gym-brief > .plan-create-nav [data-plan-create-back],
-.gym-proposal > .plan-create-nav [data-plan-create-back],
-.plan-create-nav > button[name="proposalTab"] { flex: 0 0 auto; width: auto; padding-inline: 24px; }
+/* A card opened from the proposal: «Torna alla proposta» narrow, and the command wide. */
+.plan-create-nav > button[name="proposalTab"] { flex: 0 0 auto; width: auto; }
+.plan-create-nav:has(> button[name="proposalTab"]) > .btn[class] { padding-inline: 16px; font-size: 15px; white-space: nowrap; }
 
-/* I comandi del passo fermi in fondo, sopra la barra: sul telefono il pollice li trova senza scorrere. */
-@media (scripting: enabled) {
-  .plan-create-wizard-ready .gym-brief > .plan-create-nav,
-  .plan-create-wizard-ready .gym-proposal > .plan-create-nav {
-    position: sticky;
-    bottom: calc(var(--bar-h) + 28px + env(safe-area-inset-bottom, 0px));
-    z-index: 5;
-    padding: 8px 0 4px;
-    background: linear-gradient(to top, var(--surface, var(--bg)) 75%, transparent);
-  }
-}
 .plan-create-wizard [data-plan-create-next],
 .plan-create-wizard [data-plan-create-back] {
   display: none;
@@ -22180,9 +22179,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* Una domanda senza risposta si legge come un invito, non come una risposta (revisione UX del 30/11). */
 .plan-intake-answer.is-missing { color: var(--accent-text); }
 .plan-intake-todo { margin: 0 0 8px; font-size: 13px; color: var(--mut2); }
-/* Le volte a settimana in una fila sola, larghe uguali (revisione UX del 30/11: 1-5 e sotto 6-7 sembrava un errore). */
-.plan-step .plan-days-a-week { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
-.plan-step .plan-days-a-week > .plan-chip { min-width: 0; padding: 0; justify-content: center; }
 .plan-intake-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
   background: var(--surface-2); color: var(--accent-text); }
 .plan-intake-ico .ico { width: 22px; height: 22px; display: block; }
@@ -22389,6 +22385,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
    un vetro acceso su un bottone che non si preme direbbe il contrario di «Spento non sembra premibile». Fermo: nessuna
    di queste cose si ridisegna a ogni fotogramma. */
 :root[data-style="galassia"] .btn-primary:not(:disabled),
+:root[data-style="galassia"] .chat-send:not(:disabled),
 :root[data-style="galassia"] .btn-danger:not(:disabled),
 :root[data-style="galassia"] .macro-picks .macro-pick[aria-pressed="true"],
 :root[data-style="galassia"] button.plan-new:not(:disabled),
@@ -22398,6 +22395,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
 :root[data-style="galassia"] .start-filter-pill:has(input:checked),
 :root[data-style="bento"] .btn-primary:not(:disabled),
+:root[data-style="bento"] .chat-send:not(:disabled),
 :root[data-style="bento"] .btn-danger:not(:disabled),
 :root[data-style="bento"] .macro-picks .macro-pick[aria-pressed="true"],
 :root[data-style="bento"] button.plan-new:not(:disabled),
@@ -22466,7 +22464,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
 :root[data-style="bento"] .next-commands .manual-entry-plus,
 :root[data-style="bento"] .meal-slot > .meal-log label.meal-photo,
-:root[data-style="bento"] .meal-slot > .meal-log .meal-send:not(:disabled) {
+:root[data-style="bento"] .meal-slot > .meal-log .meal-send:not(:disabled),
+:root[data-style="galassia"] .chat-send:not(:disabled),
+:root[data-style="bento"] .chat-send:not(:disabled) {
   box-shadow:
     0 0 8px -3px color-mix(in srgb, var(--vetro) 60%, transparent),
     inset 0 1px 0 rgb(255 255 255 / .35);
@@ -22768,28 +22768,96 @@ body:has(.ai-summary-box.is-asking) :is(.bottom-bar, .bar-glass) { visibility: h
 
 .plan-steps-head .plan-steps-arrow { flex: none; }
 
-/* ---------- «Crea un nuovo allenamento» come l'ingresso (04/12, il mock dei moduli a passi) ----------
-   La freccia in cima, accanto a «Passo N di M», al posto di «Indietro» di ogni passo; «Avanti» fermo sopra la barra in basso a
-   tutta larghezza; «C'è altro sotto» sopra di lui. Senza script tutto com'era: i passi si vedono tutti. */
-.plan-create-wizard { position: relative; }
-/* The strip under «Avanti» ends with the card: past it, it drew a square foot under the round corners and
-   covered the head of the card that follows (12/12, 29/12). `clip` and not
-   `hidden`, which would make a box that scrolls and stop the sticky «Avanti». */
-.card.plan-create { overflow: clip; }
-.plan-create-wizard .plan-create-arrow { position: absolute; top: -16px; left: -8px; z-index: 1; justify-content: center; align-items: center; }
-.plan-create-wizard.is-stepped .plan-create-nav [data-plan-create-back]:not(.plan-create-arrow) { display: none; }
-.plan-create-wizard.is-stepped .plan-create-nav { position: sticky; bottom: 96px; z-index: 3; margin-inline: -16px;
-  padding: 16px 16px 8px; background: linear-gradient(180deg, transparent, var(--solid) 16px); }
-.plan-create-wizard .more-below { --more-below-at: 176px; --more-below-fade: var(--solid); }
+/* ---------- «Crea un nuovo allenamento», a screen each (04/12; from 02/01 with the face of «Nuovo piano») ----------
+   Luca: «le schede palestra sono rimaste indietro [...] lo allineerei tutto al piano di allenamento». No box around the step: the
+   way back and the dashes on a line, the question large, what to touch in tiles, one command at the bottom of a screen with no bar.
+   Without a script the steps are all there, one under the other. */
+.plan-make .plan-create-wizard { display: flex; flex-direction: column; max-width: 560px; min-height: calc(100dvh - 128px - var(--safe-top, 0px));
+  margin: 0 auto -40px; }
+.plan-make-head { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 16px; }
+.plan-make-head > .dash-progress { flex: 1; margin: 0; }
+.plan-make-head > .back-link { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0 0 0 -12px; padding: 0; color: var(--ink); }
+.plan-make-head > .back-link::before { content: none; }
+.plan-make-head > .back-link .ico { width: 20px; height: 20px; }
+.plan-make-head > button.steps-restart[class] { margin: 0; }
+/* The question is the title of the screen: the name of the page and «Passo N di M» are for who listens. */
+.plan-make .plan-make-what, .plan-make .dash-progress-count { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.plan-make .plan-create-step-title { float: left; width: 100%; margin: 0; padding: 0; font-size: 30px; line-height: 36px; }
+.plan-make .plan-create-step > .plan-create-step-title + * { clear: both; }
+.plan-make .plan-create-step-copy { margin: 0; padding-top: 8px; font-size: 16px; line-height: 24px; }
+.plan-make .plan-create-step > :is(.plan-step, .plan-create-choice, .gym-picks, .gym-knows) { margin-top: 16px; }
+.plan-make .plan-create-step .plan-create-step-copy + * { margin-top: 16px; }
+.plan-make .plan-step { display: flex; flex-direction: column; gap: 16px; }
+.plan-make .plan-step > * { margin-block: 0; }
+.plan-make .plan-create-name { margin-top: 16px; }
+/* In a <fieldset> Chromium does not hold a sticky box still (measured on 04/12): while stepping the fieldset draws no box. */
+.plan-create-wizard.is-stepped :is(.plan-create-step:not([hidden]), .plan-brief, #plan-create-steps) { display: contents; }
+.plan-make .plan-create-wizard.is-stepped .plan-create-nav { position: sticky; bottom: 0; z-index: 3; margin: auto -16px 0;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, transparent, var(--bg) 16px); }
+.plan-create-wizard.is-stepped .plan-create-nav :is([data-plan-create-back], a.btn-secondary) { display: none; }
+.plan-make .plan-create-nav > .btn { min-height: 56px; font-size: 18px; }
+.plan-make .more-below { --more-below-at: 88px; }
 /* Nel foglio «Nuova seduta» la pastiglia sta in fondo al corpo che scorre, sopra i comandi del foglio. */
 .checkin-dialog .more-below { --more-below-at: 8px; --more-below-fade: var(--solid); }
-/* In un <fieldset> Chromium non tiene ferma una cosa «sticky» (misurato il 04/12: «Avanti» restava al suo posto, 66 punti più
-   giù): durante i passi il fieldset non disegna una scatola sua, e la pastiglia e «Avanti» si fermano rispetto al modulo. */
-.plan-create-wizard.is-stepped > .plan-create-step { display: contents; }
-.plan-create-wizard.is-stepped .plan-create-nav-next > a.btn-secondary { display: none; }
-/* Fra «Avanti» e la barra in basso il colore della carta: quello che scorre sotto non si legge fra i due (come «Nuovo piano»). */
-.plan-create-wizard.is-stepped .plan-create-nav::after { content: ""; position: absolute; left: 0; right: 0; top: 100%;
-  height: 96px; background: var(--solid); pointer-events: none; }
+
+/* The photo has its own panel under the ways, and no command of the steps. */
+.plan-make .plan-create-wizard:has([name="how"][value="photo"]:checked) { min-height: 0; margin-bottom: 24px; }
+
+/* The ways to make a card, a tile each. */
+.plan-make .plan-create-choice { gap: 16px; }
+.plan-make .plan-create-choice-card { min-height: 96px; padding: 8px 16px; border: 2px solid transparent; border-radius: 24px;
+  background: color-mix(in srgb, var(--tint, var(--tint-other)) 14%, var(--field)); }
+.plan-make .plan-create-choice-card:has(input:checked) { border-color: var(--tint); background: color-mix(in srgb, var(--tint) 30%, var(--field)); }
+.plan-make .plan-create-choice-ico { flex-basis: 64px; width: 64px; height: 64px; border-radius: 20px; background: color-mix(in srgb, var(--tint, var(--tint-other)) 32%, transparent);
+  color: var(--ink); }
+.plan-make .plan-create-choice-ico .ico { width: 36px; height: 36px; }
+.plan-make .plan-create-choice-title, .plan-make .plan-create-choice-card:has(input:checked) .plan-create-choice-title { font-size: 18px; line-height: 24px; color: var(--ink); }
+.plan-make .plan-create-choice-copy { font-size: 15px; line-height: 20px; color: var(--ink-2); }
+
+/* What the gym is for: the tiles of «Nuovo piano», two a row. */
+.plan-make .plan-goal-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.plan-make .plan-goal-tile { justify-content: center; gap: 8px; min-height: 144px; padding: 8px; border: 2px solid transparent; border-radius: 24px;
+  background: color-mix(in srgb, var(--tint) 14%, var(--field)); font-size: 18px; line-height: 24px; }
+.plan-make .plan-goal-tile .ico { width: 36px; height: 36px; color: var(--ink); }
+.plan-make .plan-goal-tile:has(input:checked) { border-color: var(--tint); background: color-mix(in srgb, var(--tint) 30%, var(--field)); box-shadow: none; }
+
+/* How many times, how many cards, where. */
+.plan-make .plan-step .np-card { margin: 0; padding: 16px; }
+.plan-make .plan-step .plan-q { margin: 0; padding: 0; font-family: var(--sans); font-size: 18px; font-weight: 500; line-height: 24px; letter-spacing: 0; text-transform: none;
+  color: var(--ink); }
+.plan-make .np-card > legend.plan-q { float: left; width: 100%; }
+.plan-make .np-card > legend.plan-q + * { clear: both; }
+.plan-make .np-card :is(.plan-help, .gym-what) { margin: 0; font-size: 15px; line-height: 20px; color: var(--ink-2); }
+.plan-make .np-card select { margin: 0; }
+.np-week > li:not([data-tint]) > .ico { visibility: hidden; }
+
+/* Every phone but the tallest, as «Il tuo piano». */
+@media (max-height: 860px) {
+  .plan-make .plan-create-wizard { min-height: calc(100dvh - 120px - var(--safe-top, 0px)); margin-top: -16px; }
+  .plan-make-head { margin-bottom: 8px; }
+  .plan-make .plan-create-step-title { font-size: 24px; line-height: 28px; }
+  .plan-make .plan-create-step-copy { font-size: 15px; line-height: 20px; }
+  .plan-make .plan-create-step > :is(.plan-step, .plan-create-choice, .gym-picks, .gym-knows) { margin-top: 8px; }
+  .plan-make :is(.plan-step, .plan-goal-tiles) { gap: 8px; }
+  .plan-make .plan-goal-tile { min-height: 120px; }
+  .plan-make .gym-proposal > .plan-create-step-title { margin-top: -52px; }
+  .plan-make .gym-proposal > :is(.pp-weeks, .pp-cards, .gym-calendar, .gym-revise) { margin-top: 8px; }
+  .gym-proposal .pp-weeks button.pp-row[class] { min-height: 32px; }
+  .gym-proposal .pp-weeks .pp-days > .pp-row.is-rest { min-height: 20px; }
+  .plan-make .plan-step .np-card { gap: 4px; padding: 8px 16px; }
+  .plan-make .gym-cards-what { display: none; }
+}
+/* The shortest phones: what the question and the choice already say gives its place. */
+@media (max-height: 700px) {
+  .plan-make [data-plan-create-step="days"] :is(.plan-create-step-copy, .np-card > h2, .gym-what) { display: none; }
+  .plan-make .plan-step .np-card { padding-block: 4px; }
+  .plan-make .plan-create-choice { gap: 8px; }
+  .plan-make .plan-goal-tile { min-height: 104px; }
+  .plan-make .plan-goal-tile .np-ico { width: 48px; height: 48px; }
+  .plan-make [data-plan-create-step="send"] :is(.plan-step > .plan-q, .plan-step > .plan-help) { display: none; }
+  .plan-make .plan-create-nav > .btn { min-height: 48px; }
+  .plan-make .plan-create-wizard.is-stepped .plan-create-nav { padding-block: 8px; }
+}
 
 /* ---------------------------------------------------------------------------
    Le carte chiuse dell'esecuzione sono righe basse (10/12, Davide, la variante A del mock: «Scheda esecuzione così»):
@@ -22982,8 +23050,6 @@ details.session-exercise:not([open]) .session-rename-open { display: none; }
    loro posto nel flusso, in fondo al modulo; quelle fisse si nascondono finché si scrive. «keyboard-open» lo scrive il guscio
    dell'app su iPhone, «is-typing» app.js nel browser di un telefono, con il fuoco in un campo di testo. */
 html:is(.keyboard-open, .is-typing) .plan-create-wizard.is-stepped .plan-create-nav,
-html:is(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-brief > .plan-create-nav,
-html:is(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-proposal > .plan-create-nav,
 html:is(.keyboard-open, .is-typing) .onboarding :is(.onboarding-go, form.plan-go) { position: static; }
 html:is(.keyboard-open, .is-typing) .more-below,
 html:is(.keyboard-open, .is-typing) .save-float,
@@ -24003,6 +24069,9 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-fra
 :root[data-style="bento"] .condition-numbers .tile-small .tile-label > .ico { width: 14px; height: 14px; }
 :root[data-style="bento"] .condition-numbers .tile-small .tile-value b { font-size: min(18px, 5cqi); line-height: 24px; white-space: nowrap; }
 :root[data-style="bento"] .condition-numbers .tile-small .tile-foot { display: none; }
+/* A night too short to believe says what to do (02/01). */
+:root[data-style="bento"] .condition-numbers .is-doubtful .tile-foot { display: block; }
+.sleep-tile.is-doubtful .tile-hint { color: var(--warn); }
 /* The same air above and below every tile, the shortest of them: the bottom of the small ones (15/12, Luca, with the gaps marked
    on the Home: «È così difficile mettere stessi bordi sopra e sotto alle pastiglie?? Il bordo più corto (inferiore pastiglie
    grafici come standard)»). 8 points of padding; the labels' line box keeps two over their capitals, taken back, and the ring of
@@ -24810,6 +24879,15 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .recovery-load.is-load-3 { fill: var(--load-3); }
 .recovery-load.is-load-4 { fill: var(--load-4); }
 .recovery-load.is-load-5 { fill: var(--load-5); }
+/* The halo of a fever (02/01): always the same red, as the dots of what hurts, and it breathes. */
+.recovery-fever { pointer-events: none; }
+.fever-hot { stop-color: #ff2d3d; stop-opacity: .72; }
+.fever-warm { stop-color: #ff2d3d; stop-opacity: .34; }
+.fever-out { stop-color: #ff2d3d; stop-opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .recovery-fever { animation: recovery-fever 2.4s ease-in-out infinite; }
+}
+@keyframes recovery-fever { 50% { opacity: .55; } }
 .recovery-pain { fill: #fff; stroke: var(--danger); stroke-width: 6; }
 /* The white edge: a red dot was lost on a loaded muscle of a red or orange accent (Luca, 23/12). */
 .recovery-injury { fill: var(--danger); stroke: #fff; stroke-width: 3; }
@@ -24940,7 +25018,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .vetro-tiles .tile-value b { color: var(--ink); font-size: 20px; line-height: 24px; letter-spacing: 0; white-space: nowrap; }
 .vetro-tiles .tile-value .tile-unit { color: var(--mut); font-size: 12px; font-style: normal; }
 /* The day of the figure is on its page; a tile with nothing to draw says what is missing. */
-.vetro-tiles .tile:not(.is-empty):not(.is-behind):not(.heart-tile) .tile-foot { display: none; }
+.vetro-tiles .tile:not(.is-empty):not(.is-behind):not(.is-doubtful):not(.heart-tile) .tile-foot { display: none; }
 .vetro-tiles .tile-hint { font-size: 11px; }
 .vetro-tiles :is(.tile-columns, .sleep-steps, .heart-bars, .tile-spark) { display: block; width: 100%; height: 32px; margin-top: auto; }
 .vetro-tiles .tile-columns { display: grid; }

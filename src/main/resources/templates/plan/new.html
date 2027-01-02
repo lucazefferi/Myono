@@ -5,15 +5,8 @@
     <title th:text="#{plan.createWizard.title}">Create schedule</title>
 </head>
 <body>
-<main class="app-shell">
-    <th:block th:with="backTo=${scheduleSport.name() == 'OTHER'} ? @{/plans/new(sport='OTHER')} : @{/allenamento(sport=${scheduleSport.id()})}">
-    <div class="steps-top">
-        <div th:replace="~{fragments/back-link :: back(${backTo})}">Back.</div>
-        <!--/* «Ricomincia da capo» (28/12): c'è solo dove le risposte di prima sono tornate, fino al passo dopo (steps.js). */-->
-        <button class="steps-restart" type="button" data-steps-restart hidden th:text="#{steps.restart}">Start again</button>
-    </div>
-    </th:block>
-
+<main class="app-shell plan-make"
+      th:with="backTo=${scheduleSport.name() == 'OTHER'} ? @{/plans/new(sport='OTHER')} : @{/allenamento(sport=${scheduleSport.id()})}">
     <!--/*
       Dal 24/10 lo sport lo sceglie «Scegli la scheda» (/allenamento), dove ogni disciplina ha la sua «+ Nuova scheda» che
       porta qui con lo sport (/plans/new?sport=): il passo «Che sport è?» di questa pagina, che c'era dal 09/10, non c'e'
@@ -37,7 +30,7 @@
       Il passo 2 e' un frammento perche' arriva in due modi: vuoto da qui, oppure gia' compilato
       dalla proposta che rimpiazza #plan-create-steps. Vedi fragments/plan-create.html.
     */-->
-    <header class="page-top">
+    <header class="page-top plan-make-what">
         <p class="eyebrow" th:text="${sportName != null} ? (${sportCardWritten == true} ? #{sportCard.eyebrowWritten(${sportName})} : #{sportCard.eyebrow(${sportName})}) : #{${'plan.noun.new.' + scheduleSport.planNoun()}}">New workout</p>
         <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
     </header>
@@ -47,7 +40,7 @@
          esercizi palestra»). La foto ha il suo pannello sotto (lo mostra lo script); «Me lo scrive Myono» si sceglie
          per Hyrox e CrossFit (25/11, il catalogo degli allenamenti); per gli altri e' una carta spenta, senza radio. Un modello di Myono, una foto letta o un rifiuto
          riaprono la pagina sul passo «Scheda» gia' riempito (data-plan-create-start). */-->
-    <section class="card plan-create" th:if="${scheduleSport.usesBlocks()}"
+    <section class="plan-create" th:if="${scheduleSport.usesBlocks()}"
              th:with="noun=${scheduleSport.planNoun()}">
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1" th:action="@{/plans/new/blocks}" method="post"
               data-steps-ends="/plans/new"
@@ -58,9 +51,10 @@
             <input type="hidden" name="sportName" th:if="${sportName != null}" th:value="${sportName}">
             <!--/* La scheda scritta da Myono ha un indirizzo suo (28/12): un rifiuto torna qui, e non alle domande. */-->
             <input type="hidden" name="scritta" value="1" th:if="${param.scritta != null}">
-            <!--/* La freccia in cima (04/12, il mock dei moduli a passi): «Indietro» del passo, dal secondo; lo script la mostra. */-->
-            <button class="orb-x plan-create-arrow" type="button" data-plan-create-back data-plan-create-arrow hidden
-                    th:attr="aria-label=#{plan.add.back}"><span th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
+            <!--/* The head of «Nuovo piano» (02/01): the way back and the dashes on one line. «Indietro» is the step before (app.js), and
+                 the page before on the first; «Ricomincia da capo» only where the answers of before came back (steps.js). */-->
+            <div class="plan-make-head">
+                <a th:replace="~{fragments/back-link :: backArrow(${backTo})}"></a>
             <p class="dash-progress-count" data-plan-create-count aria-hidden="true"
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
@@ -83,6 +77,8 @@
                 </th:block>
                 <li data-plan-create-progress-step="2" data-plan-create-not="write"><span class="sr-only" th:text="#{${'plan.noun.one.' + noun}}">Activity</span></li>
             </ol>
+                <button class="steps-restart" type="button" data-steps-restart hidden th:text="#{steps.restart}">Start again</button>
+            </div>
             <fieldset class="plan-create-step" data-plan-create-step="1">
                 <legend class="plan-create-step-title" th:text="#{${'plan.noun.how.' + noun}}">How do you want to build it?</legend>
                 <p class="plan-create-step-copy"
@@ -90,7 +86,7 @@
                     Write it block by block, or photograph one you already have.
                 </p>
                 <div class="plan-create-choice">
-                    <label class="plan-create-choice-card">
+                    <label class="plan-create-choice-card" data-tint="gym">
                         <input type="radio" name="how" value="own" data-plan-create-how th:checked="${how == 'own'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
                         <span class="plan-create-choice-body">
@@ -102,7 +98,7 @@
                     </label>
                     <!--/* «Me lo scrive Myono» (25/11): per Hyrox e CrossFit sceglie dal catalogo degli allenamenti (catalogPicks,
                          una scelta per stimolo), e si sceglie; per gli altri sport resta spenta e «A breve». */-->
-                    <label class="plan-create-choice-card" th:if="${!#lists.isEmpty(catalogPicks)}">
+                    <label class="plan-create-choice-card" data-tint="ai" th:if="${!#lists.isEmpty(catalogPicks)}">
                         <input type="radio" name="how" value="catalog" data-plan-create-how th:checked="${how == 'catalog'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
@@ -114,7 +110,7 @@
                     </label>
                     <!--/* Corsa e trail (12/12): «Me la scrive Myono» la scrive il modello (RunDesigner), dal pannello sotto. */-->
                     <!--/* E dal 12/12 per una disciplina scritta a mano (SportCardDesigner), con le sue domande. */-->
-                    <label class="plan-create-choice-card" th:if="${runWrite == true or sportWrite == true}">
+                    <label class="plan-create-choice-card" data-tint="ai" th:if="${runWrite == true or sportWrite == true}">
                         <input type="radio" name="how" value="write" data-plan-create-how th:checked="${how == 'write'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
@@ -137,7 +133,7 @@
                             </span>
                         </span>
                     </div>
-                    <label class="plan-create-choice-card" th:if="${scanAvailable}">
+                    <label class="plan-create-choice-card" data-tint="hyrox" th:if="${scanAvailable}">
                         <input type="radio" name="how" value="photo" data-plan-create-how th:checked="${how == 'photo'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('camera')}"></span></span>
                         <span class="plan-create-choice-body">
@@ -422,7 +418,7 @@
     </section>
 
     <th:block th:if="${!scheduleSport.usesBlocks()}">
-    <section class="card plan-create">
+    <section class="plan-create">
         <!--/* Una foto letta (19/10) riapre la creazione sul passo «Nome ed esercizi» gia' riempito (data-plan-create-start),
              con il nome da scrivere: come «La scrivo io», niente e' salvato finche' non si preme «Crea scheda». */-->
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1"
@@ -439,9 +435,10 @@
                  (data-plan-create-only): per la scheda scritta a mano lo script li nasconde, e i trattini sono due.
                  Lo script la nasconde anche con la foto scelta, che ha il suo modulo e nessun passo 2; senza script
                  non si disegna, perche' i passi si vedono tutti di seguito (app.css). */-->
-            <!--/* La freccia in cima (04/12, il mock dei moduli a passi): «Indietro» del passo, dal secondo; lo script la mostra. */-->
-            <button class="orb-x plan-create-arrow" type="button" data-plan-create-back data-plan-create-arrow hidden
-                    th:attr="aria-label=#{plan.add.back}"><span th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
+            <!--/* The head of «Nuovo piano» (02/01): the way back and the dashes on one line. «Indietro» is the step before (app.js), and
+                 the page before on the first; «Ricomincia da capo» only where the answers of before came back (steps.js). */-->
+            <div class="plan-make-head">
+                <a th:replace="~{fragments/back-link :: backArrow(${backTo})}"></a>
             <p class="dash-progress-count" data-plan-create-count aria-hidden="true"
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
@@ -455,6 +452,8 @@
                 <li data-plan-create-progress-step="send" data-plan-create-only="coach" th:if="${writeAvailable}"><span class="sr-only" th:text="#{plan.brief.stepSend}">Questions</span></li>
                 <li data-plan-create-progress-step="2"><span class="sr-only" th:text="#{plan.createWizard.stepPlan}">Schedule</span></li>
             </ol>
+                <button class="steps-restart" type="button" data-steps-restart hidden th:text="#{steps.restart}">Start again</button>
+            </div>
 
             <fieldset class="plan-create-step" data-plan-create-step="1">
                 <legend class="plan-create-step-title" th:text="#{plan.createWizard.howTitle}">
@@ -485,7 +484,7 @@
                   senza la lettura delle foto. Un'opzione che non c'è è meglio di una che non va.
                 */-->
                 <div class="plan-create-choice">
-                    <label class="plan-create-choice-card">
+                    <label class="plan-create-choice-card" data-tint="gym">
                         <input type="radio" name="how" value="own" data-plan-create-how
                                th:checked="${how == 'own'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
@@ -499,7 +498,7 @@
                         </span>
                     </label>
 
-                    <label class="plan-create-choice-card" th:if="${writeAvailable}">
+                    <label class="plan-create-choice-card" data-tint="ai" th:if="${writeAvailable}">
                         <input type="radio" name="how" value="coach" data-plan-create-how
                                th:checked="${how == 'coach'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
@@ -513,7 +512,7 @@
                         </span>
                     </label>
 
-                    <label class="plan-create-choice-card" th:if="${scanAvailable}">
+                    <label class="plan-create-choice-card" data-tint="hyrox" th:if="${scanAvailable}">
                         <input type="radio" name="how" value="photo" data-plan-create-how
                                th:checked="${how == 'photo'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('camera')}"></span></span>
@@ -561,23 +560,25 @@
                 <!--/* plan-step: le regole delle domande di «Nuovo piano»; sul fieldset gli toglierebbe i margini del builder. */-->
                 <div class="plan-step">
 
-                <!--/* Le volte a pastiglie, come «Giorni a settimana» di «Nuovo piano» (30/11, «Devono essere uguali»): fino al
-                     30/11 un menu a tendina. Già scelto quando la pagina si apre. */-->
-                <fieldset class="plan-choices plan-days-a-week" th:with="picked=${gymForm.gymTimes ?: '' + gymPage.times()}">
-                    <legend class="plan-q" th:text="#{plan.brief.times}">Times a week</legend>
-                    <label class="plan-chip" th:each="times : ${#numbers.sequence(1, T(app.myono.dto.GymBrief).MOST_DAYS)}">
-                        <input type="radio" name="gymTimes" th:value="${times}" th:checked="${'' + times == picked}"
-                               th:attr="aria-label=#{plan.brief.times.value(${times})}">
-                        <span th:text="${times}">3</span>
-                    </label>
-                </fieldset>
+                <!--/* The number and the week of «Nuovo piano» (02/01, Luca: «lo allineerei tutto al piano di allenamento»). */-->
+                <div class="np-card" data-gym-times>
+                    <h2 id="volte-h" th:text="#{plan.brief.times}">Times a week</h2>
+                    <div class="np-dial" data-np-dial>
+                        <button type="button" data-step="-1" th:attr="aria-label=#{plan.brief.times.fewer}">−</button>
+                        <input type="number" name="gymTimes" inputmode="numeric" aria-labelledby="volte-h" min="1"
+                               th:max="${T(app.myono.dto.GymBrief).MOST_DAYS}" th:value="${gymForm.gymTimes ?: gymPage.times()}">
+                        <button type="button" data-step="1" th:attr="aria-label=#{plan.brief.times.more}">+</button>
+                    </div>
+                    <ol class="np-week" aria-hidden="true"><li th:each="n : ${#numbers.sequence(1, 7)}"><span
+                            th:replace="~{fragments/icons :: icon('sport-strength')}"></span></li></ol>
+                </div>
                 <p class="field-error" id="plan-create-days-error" role="alert"
                    th:attr="data-arrive-here=${briefError != null} ? 'true' : null"
                    th:text="${briefError} ? #{${briefError}} : ''"></p>
 
                 <!--/* Una per giorno o una sola: il segmento di «Nuovo piano». Con «Una sola» la divisione non si chiede
                      (app.css, .gym-split). */-->
-                <fieldset class="plan-segment-field">
+                <fieldset class="plan-segment-field np-card">
                     <legend class="plan-q" th:text="#{plan.brief.cards}">How many cards?</legend>
                     <div class="plan-segment">
                         <label>
@@ -595,6 +596,7 @@
                     <p class="plan-help gym-cards-what" data-what="one" th:text="#{plan.brief.cards.one.copy}">A complete card, to
                         repeat every time.</p>
                 </fieldset>
+                <th:block th:replace="~{fragments/gym-brief :: place}"></th:block>
                 </div>
 
                 <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
@@ -640,7 +642,7 @@
             <fieldset class="plan-create-step gym-brief" data-plan-create-step="brief" data-plan-create-only="coach">
                 <legend class="plan-create-step-title" th:text="#{plan.brief.sessionTitle}">What is a session like?</legend>
                 <div class="plan-step">
-                    <th:block th:replace="~{fragments/gym-brief :: session}"></th:block>
+                    <th:block th:replace="~{fragments/gym-wishes :: ask}"></th:block>
                 </div>
                 <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav">
@@ -766,6 +768,8 @@
         </form>
     </section>
     </th:block>
+
+    <script th:src="@{/js/plan-main.js}" defer></script>
 
     <!--/* Le attese di «Me la scrive Myono» (12/12): fuori dal modulo, che l'attesa copre a schermo intero. */-->
     <div id="run-write-slot"></div>

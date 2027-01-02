@@ -388,7 +388,7 @@ public class TrainingPlanController {
         }
         if (name == null) {
             model.addAttribute("sportPicks", app.myono.dto.SportCardBrief.PICKS);
-            return "plan/other-sport";
+            return creation(model, "plan/other-sport");
         }
         java.util.Optional<app.myono.dto.SportCardBrief.Ours> ours = app.myono.dto.SportCardBrief.ours(name);
         if (ours.isPresent()) {
@@ -427,7 +427,7 @@ public class TrainingPlanController {
                 && typed.getSportName() == null) {
             typed.setSportName(name);
         }
-        return "plan/new";
+        return creation(model, "plan/new");
     }
 
     /**
@@ -465,7 +465,7 @@ public class TrainingPlanController {
                     app.myono.service.ScheduleTemplates.find(chosen, modello), model);
             runWrite(userId, chosen, strada, model);
             blocksStep(userId, chosen, modello, model);
-            return "plan/new";
+            return creation(model, "plan/new");
         }
         // Il modulo nasce vuoto: un esercizio con una serie, com'era prima che Myono potesse proporre qualcosa. Qui e
         // non nel template, cosi' il frammento dei due passi non ha un ramo fra "proposta" e "vuoto". Una foto letta
@@ -479,7 +479,7 @@ public class TrainingPlanController {
             model.addAttribute("draft", PlanDraftView.blank());
         }
         firstStep(userId, wayOf(strada), model);
-        return "plan/new";
+        return creation(model, "plan/new");
     }
 
     /**
@@ -687,7 +687,7 @@ public class TrainingPlanController {
             }
             model.addAttribute("draft", PlanDraftView.blank());
             firstStep(userId, "coach", model);
-            return "plan/new";
+            return creation(model, "plan/new");
         }
 
         GymBrief brief = read.brief();
@@ -708,7 +708,7 @@ public class TrainingPlanController {
         // Senza script torna la pagina intera, quindi le servono anche le cose del primo passo: le
         // tre carte, e scelta quella di Myono, da cui la proposta e' partita.
         firstStep(userId, "coach", model);
-        return "plan/new";
+        return creation(model, "plan/new");
     }
 
     /**
@@ -802,6 +802,13 @@ public class TrainingPlanController {
         return answer(userId, htmx, model);
     }
 
+    /** The creation has the whole screen, as «Nuovo piano» (02/01): no bar of tabs and no footer under its command. */
+    private static String creation(Model model, String view) {
+        model.addAttribute("barHidden", true);
+        model.addAttribute("footerHidden", true);
+        return view;
+    }
+
     /** La proposta come esce la prima volta: una scheda nell'editor, più schede nel carosello. */
     private void shown(UUID userId, BuilderProposal proposal, Model model) {
         if (proposal.cards().size() == 1) {
@@ -819,7 +826,10 @@ public class TrainingPlanController {
         model.addAttribute("draft", PlanDraftView.blank());
         model.addAttribute("proposal", proposal.cards());
         model.addAttribute("proposalTab", tab);
-        model.addAttribute("gymCarousel", carousel.items(proposal.cards(), LocaleContextHolder.getLocale()));
+        List<GymCarousel.Item> items = carousel.items(proposal.cards(), LocaleContextHolder.getLocale());
+        model.addAttribute("gymCarousel", items);
+        model.addAttribute("gymWeek", GymCarousel.week(items, LocaleContextHolder.getLocale()));
+        model.addAttribute("cardMuscles", muscles == null ? null : muscles.ofProposed(userId, proposal.cards()));
         model.addAttribute("brief", proposal.brief());
         calendarOf(userId, model);
     }
@@ -932,7 +942,7 @@ public class TrainingPlanController {
             return PLAN_CREATE_STEPS;
         }
         firstStep(userId, "coach", model);
-        return "plan/new";
+        return creation(model, "plan/new");
     }
 
     /**

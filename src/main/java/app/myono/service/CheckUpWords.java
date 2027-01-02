@@ -1,5 +1,8 @@
 package app.myono.service;
 
+import java.util.List;
+import java.util.Arrays;
+import java.util.ArrayList;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -64,6 +67,32 @@ public final class CheckUpWords {
             + "|can'?t\\s+(?:train|make\\s+it|run|go)|cannot\\s+train|busy|skip|reschedule|move\\s+(?:my|the)"
             + "|no\\s+training|day\\s+off)\\b");
 
+    /**
+     * The words of a fever (02/01, Davide: «Ho scritto che ho la febbre [...] venga considerato abbassando la condizione»).
+     * «influenza» only as an illness: «la musica influenza il mio umore» is a verb.
+     */
+    private static final Pattern FEVER = Pattern.compile("\\b(?:febbre|febbricola|febbricitante|febbrone|influenzat[oa]"
+            + "|(?<=l['’]|ho |con )influenza|fever|feverish|(?<=the |have |got )flu)\\b");
+
+    /** Words that say nothing between a verb and the fever: «non ho <i>più la</i> febbre». */
+    private static final Set<String> BETWEEN = Set.of("piu", "mai", "ancora", "proprio", "anche", "un", "po", "di", "che", "la", "l", "a",
+            "any", "the", "more");
+
+    /** The word before the fever that says there is none, or that it was another day, or somebody else's. */
+    private static final Set<String> NOT_MINE_NOW = Set.of("senza", "niente", "nessuna", "zero", "no", "not", "without", "avevo", "aveva",
+            "avuto", "had", "passato", "passata", "hanno", "has");
+
+    /** What may stand between the fever and {@link #OVER}: «la febbre <i>mi è già</i> passata». */
+    private static final Set<String> BEFORE_OVER = Set.of("mi", "m", "se", "n", "ne", "e", "is", "gia", "ormai");
+
+    private static final Set<String> OVER = Set.of("passata", "andata", "sparita", "finita", "gone", "over");
+
+    /** Where a sentence stops speaking of the same thing. */
+    private static final String CLAUSE_ENDS = ".,;:!?\n";
+
+    /** How much text around the word is read, on either side. */
+    private static final int AROUND = 80;
+
     /** I giorni nominati: oggi, domani, dopodomani, e i sette per nome, in italiano e in inglese. */
     private static final Pattern DAYS = Pattern.compile("\\b(?:oggi|stasera|stamattina|today|tonight|dopodomani|domani"
             + "|tomorrow|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|monday|tuesday|wednesday|thursday"
@@ -120,6 +149,54 @@ public final class CheckUpWords {
         }
         return new Read(zones, pain ? BodyArea.Side.namedIn(plain) : BodyArea.Side.NONE, pain,
                 PLANS.matcher(plain).find(), dayNamed(plain, today));
+    }
+
+    /**
+     * Whether the words of a check-up say the athlete has a fever now. The last mention decides: the words of a day pile up in
+     * the same check-up, and «non ho più la febbre» written at night takes back the morning's.
+     */
+    public static boolean fever(String text) {
+        String plain = text == null ? "" : BodyArea.plain(text);
+        Matcher found = FEVER.matcher(plain);
+        boolean has = false;
+        while (found.find()) {
+            has = !deniedBefore(plain.substring(Math.max(0, found.start() - AROUND), found.start()))
+                    && !overAfter(plain.substring(found.end(), Math.min(plain.length(), found.end() + AROUND)));
+        }
+        return has;
+    }
+
+    /** Word by word and not one expression: with everything optional, an expression can be made slow on purpose. */
+    private static boolean deniedBefore(String before) {
+        int clause = before.length();
+        while (clause > 0 && CLAUSE_ENDS.indexOf(before.charAt(clause - 1)) < 0) {
+            clause--;
+        }
+        List<String> words = new ArrayList<>(wordsOf(before.substring(clause)));
+        words.removeIf(BETWEEN::contains);
+        if (words.isEmpty()) {
+            return false;
+        }
+        String last = words.get(words.size() - 1);
+        String previous = words.size() < 2 ? "" : words.get(words.size() - 2);
+        return NOT_MINE_NOW.contains(last) || "ha".equals(last) && !"mi".equals(previous)
+                || Set.of("ho", "e", "sono", "sto").contains(last) && "non".equals(previous)
+                || "have".equals(last) && Set.of("t", "dont", "not").contains(previous)
+                || Set.of("avere", "sia").contains(last)
+                        && words.subList(Math.max(0, words.size() - 4), words.size()).contains("non");
+    }
+
+    private static boolean overAfter(String after) {
+        int clause = 0;
+        while (clause < after.length() && CLAUSE_ENDS.indexOf(after.charAt(clause)) < 0) {
+            clause++;
+        }
+        return wordsOf(after.substring(0, clause)).stream().filter(word -> !BEFORE_OVER.contains(word)).findFirst()
+                .filter(OVER::contains).isPresent();
+    }
+
+    private static List<String> wordsOf(String text) {
+        return Arrays.stream(text.split("[^a-z0-9]")).filter(word -> !word.isEmpty()).toList();
     }
 
     /** Una delle parole c'è, e almeno una volta senza una negazione nelle tre parole prima. */

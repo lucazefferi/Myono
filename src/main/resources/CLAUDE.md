@@ -764,9 +764,13 @@ lo e' stato dal 25/09 al 03/10, con i passi del programma e un secondo indirizzo
   modulo lungo: le risposte stanno nella sessione (`PlanAnswers`), quindi «Indietro» è la pagina prima, già risposta. **Una domanda
   nuova non si aggiunge: si decide in Java** (`PlanFromAnswers`, `WeekShare`) e si lascia cambiare a parole sotto la proposta. Una
   sigla o un segno di una risposta (`.np-pick`, `.race-pick`) ha le sue regole dopo «fine dell'ingresso» in `app.css`.
+- **«Crea un nuovo allenamento» ha la stessa faccia, per ogni disciplina** (02/01, Luca: *«lo allineerei tutto al piano di allenamento»*):
+  `plan/new.html` e `plan/other-sport.html` dentro `main.plan-make`, blocco «a screen each (04/12…» di `app.css`. È un modulo solo con i
+  passi, quindi `.plan-create-step` non disegna una scatola e «Avanti» è `sticky` in fondo; la barra in basso non c'è
+  (`TrainingPlanController.creation`). Un passo nuovo usa `.np-card`, `.np-dial`, `data-tint`, e si misura a 360 × 640 come gli altri.
 - **La proposta di un piano sta in una schermata** (01/01, `training/plan-proposal.html`, `PlanPage`, `plan-page.js`): le settimane e i mesi
   sono due piste che scorrono di lato, e a 360 × 640 niente va sotto. Una riga al giorno con il colore del calendario (`SessionTint`); un
-  tocco apre un foglio dal basso, con il carosello delle schede (`fragments/gym-cards`, lo stesso di «Nuova scheda») o i blocchi
+  tocco apre un foglio dal basso, con il carosello delle schede (`fragments/gym-cards :: sheet`, che con lo scaffale `shelf` è lo stesso della proposta di «Nuova scheda»; il tocco, `data-pp-card`, è in `gym-cards.js`) o i blocchi
   (`plan-blocks :: blockSummary`), mai una copia loro. Sopra la settimana solo quello che l'atleta deve sapere prima del sì (le sedute e
   le richieste che non ci stanno); il resto è in «Perché questo piano». **Quello che le parole chiedono e il piano non sa fare si dice**
   (`changeLeft`): in silenzio non si perde niente. **L'altezza di una barra è una classe `line-N`**: uno `style` la CSP lo scarta in

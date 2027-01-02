@@ -216,7 +216,7 @@ class TheConditionSeesWhatTheLoadCannotTest {
         String line = Condition.forThePrompt(new ConditionToday(List.of(Reason.SLEEP_UNDER_6, Reason.PAIN_MODERATE),
                 Set.of(Source.CHECK_UP), null, false, 4));
 
-        assertThat(line).contains("takes off 22 for what training cannot see (at most 30 for everything but pain, and 3 for")
+        assertThat(line).contains("takes off 22 for what training cannot see (at most 30 for everything but pain and fever, and 3 for")
                 .contains("slept under 6 hours last night (-10)")
                 .contains("an open pain, moderate, 4/10 (-12)")
                 .contains("not known today, so it takes nothing off: check-up")
@@ -227,5 +227,24 @@ class TheConditionSeesWhatTheLoadCannotTest {
     private static DashboardSummary rested(ConditionToday condition) {
         return new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(),
                 DashboardSummary.PlannedWeek.none(), condition);
+    }
+
+    /** 02/01, Davide: «Ho scritto che ho la febbre [...] che venga considerato abbassando la condizione». */
+    @Test
+    @DisplayName("la febbre scritta nel check-up toglie 70, fuori dal tetto dei trenta, e l'anello dice di non allenarsi")
+    void aFeverTakesTheConditionDown() {
+        ConditionToday ill = of(480, saying("Ho la febbre", YESTERDAY.plusDays(1)), null, null, 0, false);
+
+        assertThat(ill.fever()).isTrue();
+        assertThat(ill.points()).isEqualTo(ConditionToday.FEVER_POINTS);
+        assertThat(rested(ill).readiness()).isEqualTo(30);
+        assertThat(rested(ill).readinessNote()).isEqualTo("fever");
+        assertThat(rested(ill).readinessTip()).isEqualTo("fever");
+        assertThat(Condition.forThePrompt(ill)).contains("fever");
+        assertThat(of(480, saying("Non ho più la febbre", YESTERDAY.plusDays(1)), null, null, 0, false).fever()).isFalse();
+    }
+
+    private static DailyCheckInView saying(String words, LocalDate day) {
+        return new DailyCheckInView(day, 4, 1, 1, 2, 3, Set.of(), words, Instant.now());
     }
 }

@@ -90,7 +90,7 @@ class EveryPageHasAWayBackTest {
             }
             String page = stripComments(Files.readString(file));
             if (!page.contains("fragments/back-link :: back(") && !page.contains("fragments/back-link :: backExact(")
-                    && !page.contains("fragments/onboarding-shell :: shell(")) {
+                    && !page.contains("fragments/back-link :: backArrow(") && !page.contains("fragments/onboarding-shell :: shell(")) {
                 without.add(name);
             }
         }

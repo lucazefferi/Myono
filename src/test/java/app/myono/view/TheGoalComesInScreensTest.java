@@ -48,8 +48,8 @@ class TheGoalComesInScreensTest {
         assertThat(goal).contains("class=\"plan-goal-tile\"").contains("data-plan-create-next")
                 .doesNotContain("name=\"gymMinutes\"").doesNotContain("data-plan-intake-card");
         String session = TemplatePages.element(page, "data-plan-create-step=\"brief\"");
-        assertThat(session).contains("name=\"gymMinutes\"").contains("name=\"gymSplit\"").contains("name=\"gymPlace\"")
-                .contains("data-plan-create-next").doesNotContain("name=\"gymFocus\"");
+        assertThat(session).contains("name=\"gymMinutes\"").contains("name=\"gymSplit\"")
+                .contains("data-plan-create-next").doesNotContain("name=\"gymFocus\"").doesNotContain("name=\"gymPlace\"");
         String wishes = TemplatePages.element(page, "data-plan-create-step=\"wishes\"");
         assertThat(wishes).contains("name=\"gymPreferences\"").contains("data-catalog-picks").contains("data-plan-create-next");
         String send = TemplatePages.element(page, "data-plan-create-step=\"send\"");
@@ -67,10 +67,11 @@ class TheGoalComesInScreensTest {
         String page = builder();
         String session = TemplatePages.element(page, "data-plan-create-step=\"brief\"");
         assertThat(page).doesNotContain("name=\"gymExperience\"").doesNotContain("Da quanto ti alleni");
-        assertThat(session).as("01/01: i muscoli, la durata e la divisione come in «Nuovo piano»").contains("data-gym-wishes", "name=\"gymMuscles\"", "Come vuoi le schede?")
-                .containsPattern("<select[^>]*name=\"gymPlace\"").doesNotContain("type=\"radio\" name=\"gymPlace\"");
+        assertThat(session).as("01/01: i muscoli, la durata e la divisione come in «Nuovo piano»").contains("data-gym-wishes", "name=\"gymMuscles\"", "Come vuoi le schede?").doesNotContain("name=\"gymPlace\"");
+        String days = TemplatePages.element(page, "data-plan-create-step=\"days\"");
+        assertThat(days).as("02/01: il luogo accanto alle volte").containsPattern("<select[^>]*name=\"gymPlace\"");
 
-        String place = TemplatePages.element(session, "name=\"gymPlace\"");
+        String place = TemplatePages.element(days, "name=\"gymPlace\"");
         List<String> places = new ArrayList<>();
         Matcher option = Pattern.compile("<option value=\"([^\"]+)\"[^>]*>([^<]*)<").matcher(place);
         while (option.find()) {

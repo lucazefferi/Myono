@@ -70,6 +70,8 @@ public class HealthSleepRepository {
                 FROM health_sleep_nights r WHERE r.user_id = ?
                   AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
                               AND c.scope = ? AND c.text_version >= ?)
+                  AND (r.provider = 'MANUAL' OR NOT EXISTS (SELECT 1 FROM health_sleep_nights m
+                              WHERE m.user_id = r.user_id AND m.day = r.day AND m.provider = 'MANUAL'))
                 ORDER BY day DESC, provider LIMIT 14
                 """, HealthSleepRepository::read, userId, HealthConsentRepository.SLEEP,
                 HealthConsentRepository.STILL_VALID_FROM);
@@ -83,18 +85,21 @@ public class HealthSleepRepository {
         return jdbc.query("""
                 SELECT DISTINCT ON (day) provider, day, time_zone, minutes_asleep
                 FROM health_sleep_nights WHERE user_id = ? AND day BETWEEN ? AND ?
-                ORDER BY day, observed_at DESC
+                ORDER BY day, (provider = 'MANUAL') DESC, observed_at DESC
                 """, HealthSleepRepository::read, userId, from, to);
     }
 
     /**
      * The stages of the athlete's latest night that has them, for the home's sleep tile and the sleep page (15/12): the
-     * night and its zone with the stretches, one row on the index the table was born with.
+     * night and its zone with the stretches, one row on the index the table was born with. Not those of a night corrected by
+     * hand: the steps of nine minutes under a four hours' number.
      */
     public java.util.Optional<NightStages> latestStages(UUID userId) {
         return jdbc.query("""
                 SELECT day, time_zone, stages
-                FROM health_sleep_nights WHERE user_id = ? AND stages IS NOT NULL
+                FROM health_sleep_nights n WHERE user_id = ? AND stages IS NOT NULL
+                  AND NOT EXISTS (SELECT 1 FROM health_sleep_nights m
+                                  WHERE m.user_id = n.user_id AND m.day = n.day AND m.provider = 'MANUAL')
                 ORDER BY day DESC, observed_at DESC LIMIT 1
                 """, (row, index) -> new NightStages(row.getObject("day", LocalDate.class),
                         row.getString("time_zone"), app.myono.dto.PhoneShapesText.stages(row.getString("stages"))),
@@ -113,8 +118,25 @@ public class HealthSleepRepository {
         return jdbc.query("""
                 SELECT provider, day, time_zone, minutes_asleep
                 FROM health_sleep_nights WHERE user_id = ?
-                ORDER BY day DESC, observed_at DESC LIMIT 1
+                ORDER BY day DESC, (provider = 'MANUAL') DESC, observed_at DESC LIMIT 1
                 """, HealthSleepRepository::read, userId).stream().findFirst();
+    }
+
+    /** The reading that counts for one night, only with the consent that says sleep reaches the coach. */
+    public java.util.Optional<HealthSleepView> nightForTheCoach(UUID userId, LocalDate day) {
+        return jdbc.query("""
+                SELECT provider, day, time_zone, minutes_asleep
+                FROM health_sleep_nights r WHERE r.user_id = ? AND r.day = ?
+                  AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
+                              AND c.scope = ? AND c.text_version >= ?)
+                ORDER BY (provider = 'MANUAL') DESC, observed_at DESC LIMIT 1
+                """, HealthSleepRepository::read, userId, day, HealthConsentRepository.SLEEP,
+                HealthConsentRepository.STILL_VALID_FROM).stream().findFirst();
+    }
+
+    /** Takes back the night written by hand: the phone's reading, if there is one, counts again. */
+    public void deleteByHand(UUID userId, LocalDate day) {
+        jdbc.update("DELETE FROM health_sleep_nights WHERE user_id = ? AND day = ? AND provider = 'MANUAL'", userId, day);
     }
 
     public void deleteForUser(UUID userId) {
@@ -144,7 +166,7 @@ public class HealthSleepRepository {
                 FROM (SELECT DISTINCT ON (day) minutes_asleep
                         FROM health_sleep_nights
                        WHERE user_id = ? AND day >= ?
-                       ORDER BY day, observed_at DESC) night
+                       ORDER BY day, (provider = 'MANUAL') DESC, observed_at DESC) night
                 """, (row, index) -> row.getInt("nights") == 0 ? null
                         : new SleepAverage(row.getInt("minutes"), row.getInt("nights")),
                 userId, since).stream().filter(java.util.Objects::nonNull).findFirst();
@@ -163,7 +185,7 @@ public class HealthSleepRepository {
                        WHERE r.user_id = ? AND r.day >= ? AND r.day < ?
                          AND EXISTS (SELECT 1 FROM health_consents c WHERE c.user_id = r.user_id
                                      AND c.scope = ? AND c.text_version >= ?)
-                       ORDER BY day, observed_at DESC) night
+                       ORDER BY day, (provider = 'MANUAL') DESC, observed_at DESC) night
                 """, (row, index) -> row.getInt("nights") == 0 ? null
                         : new SleepAverage(row.getInt("minutes"), row.getInt("nights")),
                 userId, from, until, HealthConsentRepository.SLEEP, HealthConsentRepository.STILL_VALID_FROM)

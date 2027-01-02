@@ -219,6 +219,8 @@
 
             <form id="checkin-five" data-checkin-form method="post" th:object="${checkInForm}"
                   th:action="${standaloneCheckUp == true} ? @{/check-up} : @{/check-in}">
+            <!--/* Words still in the box above when the check-up is saved (02/01): checkin.js puts them here, so they are not lost. */-->
+            <input type="hidden" name="nonInviate" data-checkin-unsent>
             <fieldset class="checkin-metric" data-checkin-metric>
                 <legend>
                     <span th:text="#{checkin.metric.sleep}">Sleep quality</span>
@@ -364,7 +366,7 @@
   il foglio della home sta dentro alla carta dell'anello, e una section chiusa qui chiudeva per chi legge la pagina
   (e per TheHomeRendersWholeTest) la carta prima della lettura del coach.
 */-->
-<div class="card checkin-say" id="checkin-say" th:fragment="say" role="group" aria-labelledby="checkin-say-title">
+<div class="checkin-say" id="checkin-say" th:fragment="say" role="group" aria-labelledby="checkin-say-title">
     <h3 class="checkin-say-title" id="checkin-say-title" th:text="#{checkin.say.title}">How are you today?</h3>
     <p class="checkin-say-sub" th:text="#{checkin.say.sub}">Pains, niggles, a change of plans: write it here, the
         check-up stays open.</p>
@@ -379,7 +381,7 @@
                   th:maxlength="${T(app.myono.dto.TextLimits).CHECKIN_FEEDBACK}"
                   th:placeholder="#{checkin.say.placeholder}" th:text="${sayDraft}"></textarea>
         <button class="chat-send" type="submit" th:attr="aria-label=#{checkin.say.send}" th:title="#{checkin.say.send}"><span class="ai-mark ai-mark-corner" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
-            <span aria-hidden="true">&#8593;</span>
+            <span th:replace="~{fragments/icons :: icon('send')}"></span>
         </button>
     </form>
     <div class="checkin-say-error" id="checkin-say-error">

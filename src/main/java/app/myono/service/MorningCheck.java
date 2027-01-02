@@ -443,6 +443,7 @@ public class MorningCheck {
             case INJURY -> "an open injury";
             case ENERGY_LOW -> "ate less than they burned yesterday and today";
             case ENERGY_EMPTY -> "ate much less than they burned yesterday and today";
+            case FEVER -> "has a fever, says the check-up";
         };
     }
 
@@ -537,7 +538,7 @@ public class MorningCheck {
      * l'indolenzimento, 48 ore - si dice per quello che è (01/12). Diceva «in ordine» con il check-up di oggi «Da fare».
      */
     private MorningCard.Looked checkUpRow(ConditionToday condition, Locale locale) {
-        Set<Reason> fromIt = EnumSet.of(Reason.FATIGUE_4, Reason.FATIGUE_5, Reason.SORENESS);
+        Set<Reason> fromIt = EnumSet.of(Reason.FEVER, Reason.FATIGUE_4, Reason.FATIGUE_5, Reason.SORENESS);
         if (condition.misses(Source.CHECK_UP) || condition.checkUpToday()) {
             return fromCondition("checkup", Source.CHECK_UP, fromIt, condition, locale);
         }

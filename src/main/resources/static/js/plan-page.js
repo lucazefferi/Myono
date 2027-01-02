@@ -1,7 +1,7 @@
 /*
  * «Il tuo piano» (01/01, training/plan-proposal). The weeks and the months are two tracks that snap, the swipe being the browser's
  * own: this keeps the heading and the bars on the one in view, and a tap on a bar goes to its week. A tap on a day opens what its
- * session is: the gym cards in their carousel, on the card of that day, and every other session in a sheet.
+ * session is, in a sheet; the gym cards have their own (gym-cards.js).
  */
 (function () {
   "use strict";
@@ -89,23 +89,17 @@
     if (bar) { weeks.go(bars.indexOf(bar)); return; }
     // The week that shows at the edge is a way to it, not to one of its sessions.
     var slide = event.target.closest('[data-pp-weeks] > li');
-    if (slide && slide !== weeksBox.children[weeks.at()]) { weeks.go(Array.prototype.indexOf.call(weeksBox.children, slide)); return; }
+    if (slide && slide !== weeksBox.children[weeks.at()]) {
+      event.preventDefault();
+      weeks.go(Array.prototype.indexOf.call(weeksBox.children, slide));
+      return;
+    }
     var toWeek = event.target.closest('[data-pp-week-step]');
     if (toWeek) { weeks.go(weeks.at() + Number(toWeek.getAttribute('data-pp-week-step'))); return; }
     var step = event.target.closest('[data-pp-step]');
     if (step) { months.go(months.at() + Number(step.getAttribute('data-pp-step'))); return; }
     var day = event.target.closest('[data-pp-day]');
     if (day) { choose(day); return; }
-    var card = event.target.closest('[data-pp-card]');
-    if (card) {
-      var carousel = document.querySelector('#pp-schede [data-gym-cards]');
-      var at = Number(card.getAttribute('data-pp-card'));
-      var when = carousel.querySelector('[data-gc-card="' + at + '"] [data-gc-day]');
-      if (when) when.textContent = card.getAttribute('data-day');
-      open(document.getElementById('pp-schede'));
-      carousel.dispatchEvent(new CustomEvent('gym-cards-show', { detail: at }));
-      return;
-    }
     var row = event.target.closest('[data-pp-open]');
     if (row) {
       var sheet = document.getElementById('pp-seduta');

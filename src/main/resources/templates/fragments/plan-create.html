@@ -175,14 +175,31 @@
       ---------- più schede proposte dal builder (04/10) ----------
 
       Dal 01/01 un carosello con il contatore sopra (fragments/gym-cards, Davide: «le schede palestra create devono avere carosello
-      orizzontale con counter sopra»), come nella proposta del piano; fino ad allora una linguetta per scheda. La matita apre la
+      orizzontale con counter sopra»), come nella proposta del piano; fino ad allora una linguetta per scheda. Dal 02/01 la pagina è
+      quella di «Il tuo piano» (Luca: «lo allineerei tutto al piano di allenamento»): la settimana da lunedì a domenica, le schede
+      con la sagoma, e il carosello in un foglio che si apre toccandole. La settimana è una, e si ripete. La matita apre la
       scheda nell'editor della creazione (Luca, 14/10: «comando per ogni scheda»), e la proposta resta in sessione finché non si
       creano tutte insieme. Le schede create sono quelle della sessione (il controller), non i testi di questa pagina.
     */-->
     <fieldset class="plan-create-step gym-proposal" data-plan-create-step="cards" th:if="${proposal != null}">
         <legend class="plan-create-step-title"
                 th:text="#{plan.brief.proposalTitle(${#lists.size(proposal)})}">Your 3 cards</legend>
-        <div th:replace="~{fragments/gym-cards :: carousel(${gymCarousel}, true, false)}"></div>
+        <section class="pp-weeks" th:unless="${#lists.isEmpty(gymWeek)}">
+            <div class="pp-line"><b th:text="#{plan.brief.week}">Your week</b><span th:text="#{plan.brief.week.same}">the same every week</span></div>
+            <ul class="pp-days"><th:block th:each="day : ${gymWeek}">
+                <li class="pp-row is-rest" th:if="${day.sessions().isEmpty()}">
+                    <abbr th:title="${day.fullName()}" th:text="${day.name()}">Mon</abbr>
+                    <span class="pp-what" th:text="#{plan.week.rest}">Rest</span></li>
+                <li th:each="one, at : ${day.sessions()}"><button class="pp-row" type="button"
+                        th:attr="data-pp-card=${one.at()}, data-day=${day.name()}">
+                    <abbr th:if="${at.first}" th:title="${day.fullName()}" th:text="${day.name()}">Mon</abbr>
+                    <span class="pp-ico tint-gym" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                    <span class="pp-what" th:text="${one.item().card().name()}">Push</span>
+                    <span class="pp-much" th:text="#{plan.exerciseCount(${#lists.size(one.item().card().exercises())})}">5 exercises</span></button></li>
+            </th:block></ul>
+        </section>
+        <th:block th:replace="~{fragments/gym-cards :: shelf(${gymCarousel}, #{plan.brief.shelf})}"></th:block>
+        <dialog th:replace="~{fragments/gym-cards :: sheet(${gymCarousel}, true, false)}"></dialog>
 
         <label class="gym-calendar" th:if="${calendarShown == true}" th:with="many=${#lists.size(proposal)}">
             <input type="checkbox" name="gymCalendar" value="true" checked>

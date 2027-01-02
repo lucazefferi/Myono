@@ -129,4 +129,13 @@ class InstantEnergyTest {
         assertThat(unknown.sweep()).isNull();
         assertThat(new InstantEnergy(State.EMPTY, -120).edge()).isNull();
     }
+
+    /** 02/01, Davide: «Come faccio ad avere energia da vendere se sono a 0 kcal e deficit di 800?». */
+    @Test
+    @DisplayName("what was eaten in excess yesterday is not energy for today, and nothing eaten today is never green")
+    void yesterdaysExcessIsNotEnergy() {
+        assertThat(InstantEnergy.of(today(0, null), yesterday(3200), SO_FAR, YESTERDAY, null, NOW).state()).isEqualTo(State.UNKNOWN);
+        assertThat(read(600, 3200)).as("the same as after a level day").isEqualTo(read(600, 2000));
+        assertThat(read(1000, 1200).state()).as("a deficit still weighs").isEqualTo(State.EMPTY);
+    }
 }

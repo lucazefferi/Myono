@@ -28,5 +28,8 @@
 <a th:fragment="backExact(destination)" class="back-link" data-back-exact th:href="${destination}" th:text="#{nav.back}">
     Back
 </a>
+<!--/* The arrow alone, beside the dashes of a form asked in steps (02/01, main.plan-make). */-->
+<a th:fragment="backArrow(destination)" class="back-link" th:href="${destination}" th:attr="aria-label=#{nav.back}"><span
+        th:replace="~{fragments/icons :: icon('chev-left')}"></span></a>
 </body>
 </html>

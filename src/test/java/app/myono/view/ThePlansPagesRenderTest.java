@@ -130,14 +130,15 @@ class ThePlansPagesRenderTest {
     }
 
     /**
-     * Il secondo lotto dei moduli a passi (04/12, DA-FARE §121): «Crea un nuovo allenamento» ha la freccia in cima e «Scorri:
+     * Il secondo lotto dei moduli a passi (04/12, DA-FARE §121): «Crea un nuovo allenamento» ha «Indietro» in cima, accanto ai trattini come «Nuovo piano», e «Scorri:
      * c'è altro sotto» prima dei comandi di ogni passo; «Nuova seduta» la pastiglia in fondo al corpo del foglio.
      */
     @Test
-    @DisplayName("«Crea un nuovo allenamento» e «Nuova seduta» come l'ingresso: la freccia, e la pastiglia prima dei comandi")
+    @DisplayName("«Crea un nuovo allenamento» e «Nuova seduta» come l'ingresso: «Indietro» in cima, e la pastiglia prima dei comandi")
     void theOtherStepFormsLookLikeTheEntrance() throws java.io.IOException {
         String page = GymPages.newPage(new GymPages.Server().newPlan("coach"));
-        assertThat(page).contains("data-plan-create-arrow");
+        assertThat(TemplatePages.element(page, "class=\"plan-make-head\"")).contains("back-link").contains("data-plan-create-progress");
+        assertThat(page).as("una sola strada indietro").containsOnlyOnce("class=\"back-link");
         java.util.regex.Matcher navs = java.util.regex.Pattern.compile("<div class=\"plan-create-nav").matcher(page);
         while (navs.find()) {
             String before = page.substring(Math.max(0, navs.start() - 400), navs.start());
@@ -146,8 +147,6 @@ class ThePlansPagesRenderTest {
         String planned = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates/training/planned.html"));
         assertThat(planned.substring(planned.indexOf("new-session-form"), planned.indexOf("event-sheet-foot")))
                 .contains("more-below :: pill");
-        String app = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/js/app.js"));
-        assertThat(app).contains("if (arrow) arrow.hidden = step === 1;");
     }
 
     private static PlanWeekView week() {
