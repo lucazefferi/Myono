@@ -8,9 +8,10 @@ def scheda(f,k,t):      # la seduta in tre punti: c'e' tutta dall'inizio, ogni p
     e=t-w('f',0)+.1
     if e<=0: return
     for n,(q,z) in enumerate(PU):
-        u=mo((t-T[q][0]+.1)/.25); a=mo((e-n*.08)/.25); y=480+n*82; c=CI if q!='h' else PK
+        u=mo((t-T[q][0]+.1)/.25); a=mo((e-n*.08)/.25); y=(480,562,672)[n]; c=CI if q!='h' else PK
         if u>0: pill(f,104,y,62,62,c,a*u)
         testo(f,[(str(n+1),BI)],104,y-2,44,a=a*(.6+.4*u),bordo=7); riga(f,z,156,y,46,a=a*(.55+.45*u))
+        if n==1: riga(f,'A CORPO LIBERO',156,y+50,36,a=a*(.55+.45*u),c=CI)      # l'atleta disegnato ha il sacco: si dice che non serve
 AP,CH=31,134      # la posa di apertura e la sua gemella piu' avanti nel disegno: da una all'altra il passo si richiude
 def affo(i0,n,te,s):
     i=min(188,max(0,i0+n)); p=n*7.33*s; f=C.fondo(p*.3/(C.VEL*.22),500,te,1.25,(165,25,215)).astype(np.float32)
