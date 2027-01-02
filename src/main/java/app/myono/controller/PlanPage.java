@@ -94,6 +94,11 @@ public class PlanPage {
             return new View(bars, months, cards, all, deloads, legDays, runs);
         }
 
+        /** Whether the legs are trained on one day only: not when another card has a little work for them (01/01). */
+        public boolean legsOnce() {
+            return legDays == 1 && cards.stream().noneMatch(GymCarousel.Item::recall);
+        }
+
         /** Which card of the carousel a session opens, or -1. */
         public int cardOf(ProposedWeek.Session session) {
             for (int i = 0; !session.isTest() && session.card() != null && i < cards.size(); i++) {
@@ -126,7 +131,8 @@ public class PlanPage {
         boolean deloads = weeks.stream().anyMatch(PlanWeek::lighter);
         List<Why> why = new ArrayList<>(sports(typical, main, km));
         if (legs > 0) {
-            why.add(Why.of("sport-strength", "metcon", legs == 1 ? "plan.page.why.legs" : "plan.page.why.legs.more", legs, runs));
+            why.add(Why.of("sport-strength", "metcon", legs == 1
+                    ? cards.stream().anyMatch(GymCarousel.Item::recall) ? "plan.page.why.legs.recall" : "plan.page.why.legs" : "plan.page.why.legs.more", legs, runs));
         }
         typical.sessions().stream().filter(one -> one.sport() == SportType.OTHER && one.hard() && legsRestBefore(weeks, cards)).findFirst()
                 .ifPresent(one -> why.add(Why.of(one.icon(), one.tint(), "plan.page.why.own", one.title())));

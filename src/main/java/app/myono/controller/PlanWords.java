@@ -61,7 +61,7 @@ class PlanWords {
             return new Heard(answers, plan, said, said.errorKey());
         }
         PlanNoteReader.Read read = PlanFromAnswers.takenBy(said, trains.trained(), trains.goal(), answers.reason() == PlanReason.RACE);
-        PlanAnswers after = answers.then(words, read.wishes(), read.change());
+        PlanAnswers after = answers.then(words, read.wishes(), read.change(), before == null || read.change().gym());
         if (after.trainable().isEmpty()) {
             return new Heard(answers, plan, read, NO_DAYS);
         }

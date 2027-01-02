@@ -362,6 +362,31 @@
         <div class="nutrition-actions">
 
         <!--/*
+          ---------- «Dettagli alimentazione», una tessera accanto a «Come sto andando?» (dal 07/12; sotto i due comandi dal 01/12, sopra dal 02/11) ----------
+          Luca, con il mock a 402 punti: la tessera che era di «Imposta i miei obiettivi» diventa «Dettagli alimentazione», con
+          la scritta centrata e la V che apre; dentro i pasti di oggi, lo storico, e gli obiettivi come opzione. Prima i pasti
+          stavano nella piega della carta con la padella, in cima. Una <details>: si apre senza script. Per qualche ora è stata
+          sotto i due comandi, e poi Luca: «dettagli alimentazione, riportalo sopra i bottoni». Dal 01/12 di nuovo sotto, con il
+          mock del box approvato (Luca: «I bottoni portalo sopra e dettagli alimentazione portalo sotto»): dentro i pasti di oggi,
+          che si aprono nel foglio con la stima di Myono per correggerla, «Storico alimentazione», che apre lo
+          storico, e gli obiettivi.
+        */-->
+        <!--/* The plan of the day left this fold on 10/12: it opens from the «Prossimo dal piano» reminder. */-->
+        <!--/* Dal 07/12 una tessera accanto a «Come sto andando?», dove era «Registra un pasto» (Luca: «Sotto bottone come sto
+             andando e bottone "dettagli alimentazione" che prende il posto di "registra un pasto" di prima»). Aperta si allarga
+             intorno a «Come sto andando?», che le sta dentro in alto a sinistra, e la sua scritta resta dov'era, com'era nella
+             tessera (Luca, con la cattura e il riquadro: «Dettagli alimentazione si apre così inglobando il bottone del parere,
+             rimanendo scritto come nel bottone»): app.css, «Dettagli alimentazione» aperta. Dal 01/01 è la prima delle due, a
+             sinistra, e la domanda è a destra (Davide: «Inverti questi due»). */-->
+        <details class="nutrition-fold" th:if="${foodPage == '/dashboard'}">
+            <summary class="nutrition-fold-sum">
+                <span th:text="#{nutrition.details.title}">Food details</span>
+                <span class="nutrition-fold-v" aria-hidden="true"></span>
+            </summary>
+            <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
+            <div th:replace="~{fragments/nutrition-card :: homeTiles}"></div>
+        </details>
+        <!--/*
           The coach on the food, on request and stored: since 01/12 only on request, with the button (Davide:
           «Alimentazione deve essere a zero»); until then also written by itself the first time this page was opened
           after the day of eating turned. It was a card of its own, as in the
@@ -386,30 +411,6 @@
                 <p th:replace="~{fragments/plan-needed :: line('HOME_COMMENTS')}"></p>
             </th:block>
         </div>
-        <!--/*
-          ---------- «Dettagli alimentazione», una tessera accanto a «Come sto andando?» (dal 07/12; sotto i due comandi dal 01/12, sopra dal 02/11) ----------
-          Luca, con il mock a 402 punti: la tessera che era di «Imposta i miei obiettivi» diventa «Dettagli alimentazione», con
-          la scritta centrata e la V che apre; dentro i pasti di oggi, lo storico, e gli obiettivi come opzione. Prima i pasti
-          stavano nella piega della carta con la padella, in cima. Una <details>: si apre senza script. Per qualche ora è stata
-          sotto i due comandi, e poi Luca: «dettagli alimentazione, riportalo sopra i bottoni». Dal 01/12 di nuovo sotto, con il
-          mock del box approvato (Luca: «I bottoni portalo sopra e dettagli alimentazione portalo sotto»): dentro i pasti di oggi,
-          che si aprono nel foglio con la stima di Myono per correggerla, «Storico alimentazione», che apre lo
-          storico, e gli obiettivi.
-        */-->
-        <!--/* The plan of the day left this fold on 10/12: it opens from the «Prossimo dal piano» reminder. */-->
-        <!--/* Dal 07/12 una tessera accanto a «Come sto andando?», dove era «Registra un pasto» (Luca: «Sotto bottone come sto
-             andando e bottone "dettagli alimentazione" che prende il posto di "registra un pasto" di prima»). Aperta si allarga
-             intorno a «Come sto andando?», che le sta dentro in alto a sinistra, e la sua scritta resta dov'era, com'era nella
-             tessera (Luca, con la cattura e il riquadro: «Dettagli alimentazione si apre così inglobando il bottone del parere,
-             rimanendo scritto come nel bottone»): app.css, «Dettagli alimentazione» aperta. */-->
-        <details class="nutrition-fold" th:if="${foodPage == '/dashboard'}">
-            <summary class="nutrition-fold-sum">
-                <span th:text="#{nutrition.details.title}">Food details</span>
-                <span class="nutrition-fold-v" aria-hidden="true"></span>
-            </summary>
-            <th:block th:replace="~{fragments/nutrition-card :: mealsAndRows}"></th:block>
-            <div th:replace="~{fragments/nutrition-card :: homeTiles}"></div>
-        </details>
         <div id="nutrition-coach">
             <th:block th:replace="~{fragments/box-comment :: forBox('NUTRITION')}"></th:block>
         </div>

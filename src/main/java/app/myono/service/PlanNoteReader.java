@@ -274,7 +274,8 @@ public class PlanNoteReader {
             - "place": where they lift, only when they say it: "full_gym", "home_dumbbells" (at home with dumbbells),
               "bodyweight" (no equipment), "calisthenics" (bar, dips, rings), or null.
             - "gym": true when they ask something about what is inside the gym sessions: an exercise to have or to leave
-              out, a muscle to train more or less, how the days are split. Their words are then given to who writes those
+              out, a muscle to train more or less, how the days are split; or when they say anything about themselves that a good
+              coach would train differently for, of whatever kind. In doubt, true. Their words are then given to who writes those
               sessions.
             - "cards": what the gym session of a given weekday is, when they say it for that day: one of THEIR CARDS, with
               its name copied exactly ("lunedì la scheda A" is monday with that card's name), or in at most eight words what

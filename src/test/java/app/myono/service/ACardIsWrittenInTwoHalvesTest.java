@@ -143,6 +143,9 @@ class ACardIsWrittenInTwoHalvesTest {
                         together.set(false);
                     }
                     reply = first ? FIRST : SECOND;
+                } else if (user.contains("SENTENCE BY SENTENCE")) {
+                    calls.add("look");
+                    reply = "{\"needs\":[],\"changes\":[]}";
                 } else {
                     calls.add("whole");
                     reply = WHOLE;
@@ -181,7 +184,7 @@ class ACardIsWrittenInTwoHalvesTest {
         assertThat(together).as("le due metà in corsa insieme").isTrue();
         assertThat(draft.errorKey()).isNull();
         assertThat(calls).as("lo scheletro, poi le due metà, e nessuna chiamata sola")
-                .startsWith("skeleton").contains("first", "second").doesNotContain("whole").hasSize(3);
+                .startsWith("skeleton").contains("first", "second").doesNotContain("whole").endsWith("look").hasSize(4);
         GymCard card = draft.cards().get(0);
         assertThat(card.name()).isEqualTo("Spinta e trazione");
         assertThat(card.day()).isEqualTo(DayOfWeek.WEDNESDAY);
@@ -202,12 +205,22 @@ class ACardIsWrittenInTwoHalvesTest {
     void theSkeletonThinksLess() {
         ChatClient client = answering(HALVES, new CountDownLatch(2), new AtomicBoolean(true));
 
-        designer.design(ATHLETE, ONE, WEEK, List.of());
+        designer.design(ATHLETE, GymBrief.fromChat(1, 60, GymPlace.FULL_GYM, null), WEEK, List.of());
 
         // 06/12: lo scheletro era 25,7 dei 39 secondi di una proposta, con quasi quattro volte il ragionamento di una metà.
         assertThat(effortsOf(client)).containsExactly(GymDesigner.SKELETON_REASONING, GymDesigner.CARDS_REASONING,
                 GymDesigner.CARDS_REASONING);
         assertThat(GymDesigner.SKELETON_REASONING).isEqualTo("low");
+    }
+
+    @Test
+    @DisplayName("con parole da capire lo scheletro ragiona come chi scrive le schede: è lì che si decide che cosa vogliono dire")
+    void wordsAreReasonedOn() {
+        ChatClient client = answering(HALVES, new CountDownLatch(2), new AtomicBoolean(true));
+
+        designer.design(ATHLETE, ONE, WEEK, List.of());
+
+        assertThat(effortsOf(client)).hasSize(4).containsOnly(GymDesigner.CARDS_REASONING);
     }
 
     @Test
@@ -218,7 +231,7 @@ class ACardIsWrittenInTwoHalvesTest {
 
         designer.design(ATHLETE, ONE, WEEK, List.of());
 
-        assertThat(effortsOf(client)).containsExactly("medium", "medium", "medium");
+        assertThat(effortsOf(client)).containsExactly("medium", "medium", "medium", "medium");
     }
 
     @Test
@@ -229,7 +242,7 @@ class ACardIsWrittenInTwoHalvesTest {
         GymDraft draft = designer.design(ATHLETE, ONE, WEEK, List.of());
 
         assertThat(draft.errorKey()).isNull();
-        assertThat(calls).containsExactly("skeleton", "whole");
+        assertThat(calls).containsExactly("skeleton", "whole", "look");
         assertThat(idsOf(draft)).hasSize(6);
     }
 
@@ -242,7 +255,7 @@ class ACardIsWrittenInTwoHalvesTest {
         GymDraft draft = designer.design(ATHLETE, ONE, WEEK, List.of());
 
         assertThat(draft.errorKey()).isNull();
-        assertThat(calls).containsExactly("whole");
+        assertThat(calls).containsExactly("whole", "look");
     }
 
     @Test
@@ -255,7 +268,7 @@ class ACardIsWrittenInTwoHalvesTest {
         GymDraft draft = designer.revise(ATHLETE, ONE, first.cards(), "più spalle", WEEK);
 
         assertThat(draft.errorKey()).isNull();
-        assertThat(calls).containsExactly("whole");
+        assertThat(calls).containsExactly("whole", "look");
     }
 
     @Test

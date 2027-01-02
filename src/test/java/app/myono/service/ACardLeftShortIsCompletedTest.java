@@ -158,7 +158,7 @@ class ACardLeftShortIsCompletedTest {
 
         assertThat(draft.failed()).isFalse();
         assertThat(progress.saidSoFar()).extracting(GymProgress.Said::key).containsExactly("plan.wait.say.profile",
-                "plan.wait.say.minding", "plan.wait.say.words", "plan.wait.say.check");
+                "plan.wait.say.minding", "plan.wait.say.words", "plan.wait.say.check", "plan.wait.say.needs");
         assertThat(progress.saidSoFar().get(1).areas()).containsExactly("knee");
 
         when(pains.openFor(ATHLETE)).thenReturn(List.of());

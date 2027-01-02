@@ -149,7 +149,7 @@ public class PlanReviewer {
                 return asItWas;
             }
             GymDraft cards = drafted == null || drafted.failed() ? null : drafted;
-            GymDesigner.Hands hands = cards == null ? null : designer.handsFor(userId, asked);
+            GymDesigner.Hands hands = cards == null ? null : designer.handsFor(userId, asked, cards.needed());
             Set<SportType> sports = sportsOf(plan.weeks());
             String reply = ask(userId, instructions(sports, hands),
                     athlete(userId) + thePlan(userId, request, plan, cards, hands));
@@ -267,7 +267,7 @@ public class PlanReviewer {
                (deadlifts, hip thrusts, leg curls, hyperextensions). Pulls at least as many as pushes, and both horizontal and
                vertical.
             5. What the athlete said: the days they cannot train, a sport on its day, no hard session on a day, an exercise
-               they named. Never go against it.
+               they named, what they wrote about themselves. An exercise marked "asked" is there for it. Never go against it.
             6. THE RACE, where the plan has one. Its course decides the turn of the hard runs - hills for a race that climbs,
                threshold and intervals for a flat and fast one - and what the gym strengthens: downhill legs and calves for a
                trail, grip and pulling for obstacles. Read what the athlete wrote about it: it is information on the race,
@@ -490,7 +490,7 @@ public class PlanReviewer {
         GymDraft after = cards;
         List<Swap> swaps = swaps(root.path("swaps"));
         if (cards != null && hands != null && !swaps.isEmpty()) {
-            after = GymDraft.of(designer.swapped(userId, hands, cards.cards(), swaps)).withMethod(cards.method());
+            after = GymDraft.of(designer.swapped(userId, hands, cards.cards(), swaps)).withMethod(cards.method()).withNeeded(cards.needed());
         }
         return new Prepared(after, new PlanReview(days, runs));
     }

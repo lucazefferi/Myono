@@ -98,7 +98,8 @@ class NewPlanForTests {
         PlanWords words = new PlanWords(reader, pending, book, athlete);
         questions = new NewPlanController(book, proposals, pending, words, features, events, users, mock(FeatureUses.class),
                 currentUser, athlete, limiter, runs, new GymWishesPage(users), eventsPerHour);
-        proposal = new PlanProposalController(book, proposals, new PlanPage(PlanPagesForTests.carousel()), pending, words, gymBuilder, welcome, currentUser, athlete);
+        proposal = new PlanProposalController(book, proposals, new PlanPage(PlanPagesForTests.carousel()), pending, words, gymBuilder, welcome, currentUser, athlete,
+                mock(app.myono.service.MuscleWork.class));
     }
 
     void signedIn(UUID who) {

@@ -213,8 +213,9 @@ class TheGymCardsAreDesignedTogetherTest {
 
         designer.design(ATHLETE, THREE, WEEK, List.of());
 
+        // One skeleton, three cards, and the look at what the athlete wrote (01/01): «voglio lo stacco».
         assertThat(effortsOf(client)).containsExactly(GymDesigner.CARDS_REASONING, GymDesigner.CARDS_REASONING,
-                GymDesigner.CARDS_REASONING, GymDesigner.CARDS_REASONING);
+                GymDesigner.CARDS_REASONING, GymDesigner.CARDS_REASONING, GymDesigner.CARDS_REASONING);
     }
 
     @Test
