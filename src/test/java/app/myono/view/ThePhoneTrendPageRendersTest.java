@@ -198,14 +198,14 @@ class ThePhoneTrendPageRendersTest {
     @DisplayName("la notte si scrive a mano: aperto con 9 minuti o senza la notte, chiuso con una notte vera, e si torna al telefono")
     void theNightIsWrittenByHand() {
         String wrong = nightPage(new HealthSleepView("HEALTH_CONNECT", TODAY, "Europe/Rome", 9));
-        assertThat(wrong).containsPattern("<details class=\"sleep-hand\"[^>]*open").contains("name=\"ore\"").contains("name=\"minuti\"")
+        assertThat(wrong).containsPattern("<details class=\"sleep-hand\"[^>]*open").contains("name=\"addormentato\" type=\"time\"").contains("name=\"sveglio\" type=\"time\"")
                 .contains("action=\"/salute/sonno/a-mano\"").contains("Troppo poco").doesNotContain("dal-telefono");
         assertThat(nightPage(new HealthSleepView("HEALTH_CONNECT", TODAY.minusDays(1), "Europe/Rome", 420)))
                 .containsPattern("<details class=\"sleep-hand\"[^>]*open").contains("href=\"/connections#salute\"");
         assertThat(nightPage(new HealthSleepView("HEALTH_CONNECT", TODAY, "Europe/Rome", 420)))
                 .doesNotContainPattern("<details class=\"sleep-hand\"[^>]*open").contains("Inserisci a mano").doesNotContain("Troppo poco");
         assertThat(nightPage(new HealthSleepView("MANUAL", TODAY, "Europe/Rome", 255)))
-                .contains("Correggi le ore").contains("value=\"4\"").contains("value=\"15\"").contains("action=\"/salute/sonno/dal-telefono\"");
+                .contains("Correggi gli orari").contains("action=\"/salute/sonno/dal-telefono\"");
     }
 
     private static String nightPage(HealthSleepView night) {

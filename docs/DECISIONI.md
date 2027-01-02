@@ -67758,8 +67758,10 @@ rosso **sulla fronte, non sulla faccia** (Davide, lo stesso giorno, visto il pri
 l'alone, sta in «Cosa ho considerato» e non sulla Home.
 
 **Il box «Come stai oggi?»** (*«fa schifo»*) era una carta dentro a una carta: sulla Home `.card .card` le toglieva angoli e margini, il
-testo finiva sul bordo e la freccia usciva dal secondo bordo rosa. Ora non è una `card`: un solo contorno nell'accento, e dentro una
-casella più scura senza bordo.
+testo finiva sul bordo e la freccia usciva dal secondo bordo rosa. Ora non è una `card`: un solo contorno nell'accento, il box blu
+scuro e dentro una casella più chiara senza bordo (*«Box blu scuro e campo di testo colore chiaro, invertili»*). Poi, sul box e sul bottone con la freccia: *«ormai non
+c'entra più nulla con l'identità visiva attuale»*. Il box è ora la scatola scura di «Myono dice», con il bordo che va da un colore
+della tavolozza all'altro, e la freccia (qui e nella chat) è tonda, di vetro come «Salva», con un'icona al posto del carattere «↑».
 
 **Resta fuori:** la febbre non sposta da sola le sedute del piano; lo fa l'atleta da «Riorganizza la settimana».
 
@@ -67770,7 +67772,8 @@ casella più scura senza bordo.
 Davide, 02/01: *«toccando sonno voglio che si possa inserire a mano perché Garmin sul sonno è una merda. Ho dormito almeno 4 ore, ma
 [...] ne ha rilevati solo 10 minuti. E mi inquina tutta la condizione»*. Una notte letta di 9 minuti toglieva quanto una notte in bianco.
 
-- **Toccando «Sonno» si arriva alla sua pagina, e lì si scrivono ore e minuti** dell'ultima notte: aperto da solo quando la notte manca o
+- **Toccando «Sonno» si arriva alla sua pagina, e lì si scrive a che ora ci si è addormentati e svegliati**, e il tempo lo ricava il
+  server (*«e lo ricaviamo noi il tempo»*): si tiene il totale, non gli orari. È la notte appena passata: aperto da solo quando la notte manca o
   non è credibile, dietro a un bottone quando c'è. Anche con la notte non ancora arrivata la casella porta lì, e non più ai collegamenti.
 - **Quella scritta a mano vince** su quella del telefono dello stesso giorno, ovunque si legga, e una lettura dopo non la tocca: è una riga
   sua, con la fonte `MANUAL` (V314; l'ordine lo controlla `OneReadingADayIsTheLatestTest`). «Torna al dato del telefono» la toglie.
@@ -67778,7 +67781,7 @@ Davide, 02/01: *«toccando sonno voglio che si possa inserire a mano perché Gar
   non va al coach e non manda avvisi. Scritta a mano, anche un'ora conta. La soglia l'ha proposta Claude.
 - Vale con il consenso al sonno che c'è già, si tiene dodici mesi come le altre notti e va via con la stessa cancellazione.
 
-**Resta fuori:** si corregge solo l'ultima notte, non una di giorni fa; e le medie e il grafico contano la notte sbagliata finché non la si
+**Resta fuori:** i risvegli nella notte non si tolgono; si corregge solo l'ultima notte, non una di giorni fa; e le medie e il grafico contano la notte sbagliata finché non la si
 corregge.
 
 `ANightWrittenByHandWinsIT`, `ANightByHandIsCheckedTest`, `ThePhoneTrendPageRendersTest`.

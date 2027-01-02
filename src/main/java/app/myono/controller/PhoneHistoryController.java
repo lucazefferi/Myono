@@ -1,6 +1,11 @@
 package app.myono.controller;
 
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
+import java.time.ZoneId;
+import java.time.LocalTime;
+import java.time.LocalDate;
+import java.time.Duration;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -103,18 +108,20 @@ public class PhoneHistoryController {
     private static final int LONGEST_NIGHT = 1200;
 
     /**
-     * Last night's sleep, written by hand (02/01): hours and minutes, for the night the tile of the Home shows. A number that is
-     * not a night goes back with its sentence, and nothing is written.
+     * Last night's sleep, written by hand as the two times of it (02/01, Davide: «a che ora ti sei addormentato e a che ora ti sei
+     * svegliato, e lo ricaviamo noi il tempo»), for the night the tile of the Home shows. Times that are not a night go back with
+     * their sentence, and nothing is written.
      */
     @PostMapping("/salute/sonno/a-mano")
-    public String sleepByHand(@RequestParam(value = "ore", required = false) String hours,
-            @RequestParam(value = "minuti", required = false) String minutes, RedirectAttributes redirect) {
+    public String sleepByHand(@RequestParam(value = "addormentato", required = false) String asleep,
+            @RequestParam(value = "sveglio", required = false) String awake, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         AthleteNow now = athlete.now();
-        int slept = nightOf(hours, minutes);
+        LocalDate night = AthleteClock.dayOfEatingAt(now.moment());
+        int slept = nightOf(asleep, awake, night, now.zone());
         if (slept <= 0 || slept > LONGEST_NIGHT) {
             redirect.addFlashAttribute("sleepErrorKey", "phone.history.sleep.hand.error");
-        } else if (sleep.writeByHand(userId, AthleteClock.dayOfEatingAt(now.moment()), slept, now.zone().getId(), Instant.now())) {
+        } else if (sleep.writeByHand(userId, night, slept, now.zone().getId(), Instant.now())) {
             changed(userId);
         } else {
             redirect.addFlashAttribute("sleepErrorKey", "phone.history.sleep.hand.consent");
@@ -137,22 +144,18 @@ public class PhoneHistoryController {
         touches.touched(userId, Instant.now());
     }
 
-    /** Minutes of the two boxes, an empty one being zero; -1 for anything that is not a time. */
-    private static int nightOf(String hours, String minutes) {
-        int h = box(hours, 24);
-        int m = box(minutes, 59);
-        return h < 0 || m < 0 ? -1 : h * 60 + m;
-    }
-
-    private static int box(String typed, int most) {
-        String digits = typed == null ? "" : typed.strip();
-        if (digits.isEmpty()) {
+    /**
+     * The minutes between the two times, the waking being on the day of the night: an hour after it was the evening before. On the
+     * athlete's own clock, so the night the hour changes is counted right. Zero for anything that is not two times.
+     */
+    private static int nightOf(String asleep, String awake, LocalDate night, ZoneId zone) {
+        try {
+            LocalTime from = LocalTime.parse(asleep == null ? "" : asleep.strip());
+            LocalTime to = LocalTime.parse(awake == null ? "" : awake.strip());
+            LocalDate fellAsleep = from.isAfter(to) ? night.minusDays(1) : night;
+            return (int) Duration.between(fellAsleep.atTime(from).atZone(zone), night.atTime(to).atZone(zone)).toMinutes();
+        } catch (DateTimeParseException notATime) {
             return 0;
         }
-        if (!digits.matches("[0-9]{1,2}")) {
-            return -1;
-        }
-        int value = Integer.parseInt(digits);
-        return value > most ? -1 : value;
     }
 }

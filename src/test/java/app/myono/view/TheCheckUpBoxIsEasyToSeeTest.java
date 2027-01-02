@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Luca, 21/12, with the check-up sheet: «Dev'essere molto più evidente, contornato di accento e metti box di testo due righe
- * almeno», then «Contorna tutto il box non quello di testo». The card of «Come stai oggi?» wears the accent border, and its
+ * almeno», then «Contorna tutto il box non quello di testo». The card of «Come stai oggi?» wears a border in the two colours of the palette (the accent alone until 02/01), and its
  * text box is two lines tall even when empty.
  */
 class TheCheckUpBoxIsEasyToSeeTest {
@@ -27,7 +27,9 @@ class TheCheckUpBoxIsEasyToSeeTest {
         for (String root : List.of("html[data-style=galassia]", "html[data-style=bento]")) {
             List<Cascade.El> card = Cascade.chain(root, "body", "dialog.checkin-dialog", "div.checkin-form",
                     "div.checkin-say");
-            assertThat(css.winner(card, "border", phone).value()).as(root).isEqualTo("1.5px solid var(--accent)");
+            assertThat(css.winner(card, "border", phone).value()).as(root).isEqualTo("1.5px solid transparent");
+            assertThat(css.winner(card, "background", phone).value()).as(root + ": il bordo va da un colore all'altro")
+                    .contains("var(--accent), var(--accent-2)) border-box");
             List<Cascade.El> box = Cascade.chain(root, "body", "dialog.checkin-dialog", "div.checkin-form",
                     "div.checkin-say", "form.checkin-say-form", "textarea");
             assertThat(css.winner(box, "min-height", phone).value()).as(root).isEqualTo("calc(3em + 16px)");

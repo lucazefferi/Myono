@@ -381,7 +381,7 @@
                   th:maxlength="${T(app.myono.dto.TextLimits).CHECKIN_FEEDBACK}"
                   th:placeholder="#{checkin.say.placeholder}" th:text="${sayDraft}"></textarea>
         <button class="chat-send" type="submit" th:attr="aria-label=#{checkin.say.send}" th:title="#{checkin.say.send}"><span class="ai-mark ai-mark-corner" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
-            <span aria-hidden="true">&#8593;</span>
+            <span th:replace="~{fragments/icons :: icon('send')}"></span>
         </button>
     </form>
     <div class="checkin-say-error" id="checkin-say-error">

@@ -1910,7 +1910,7 @@ informativo senza vendor lock-in.
 
 > **[v4.962] (2027-01-02)** **Una febbre scritta nel check-up toglie 70 punti alla condizione**, fuori dal tetto dei trenta, con un alone rosso
 > sulla fronte della sagoma e la frase che dice di non allenarsi; le parole non inviate partono con «Salva». **Il sonno si scrive a mano** dalla
-> sua pagina e vince su quello del telefono; una notte letta sotto le due ore non pesa. **L'eccesso di ieri non è energia di oggi** in «Energia
+> sua pagina, con l'ora in cui ci si è addormentati e svegliati, e vince su quello del telefono; una notte letta sotto le due ore non pesa. **L'eccesso di ieri non è energia di oggi** in «Energia
 > istantanea». `docs/DECISIONI.md`, 2027-01-02 (1), (2) e (3).
 
 > **[v4.937] (2026-12-30)** **Il contatore di «Energia istantanea» è pieno quando si è mangiato quello che si è bruciato**: prima lì segnava metà del

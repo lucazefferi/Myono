@@ -322,12 +322,20 @@
 .checkin-say-pain .pain-bar-bands { margin-bottom: 0; }
 .checkin-say-link { display: flex; width: 100%; margin: 8px 0 0; }
 .checkin-say-error > .alert { margin: 16px 0 0; }
-/* One box, and the accent's line around all of it (21/12, Luca: «Contorna tutto il box non quello di testo»). Since 02/01 the
+/* One box, and a line around all of it (21/12, Luca: «Contorna tutto il box non quello di testo»): since 02/01 the dark box of
+   «Myono dice», its edge going from one colour of the palette to the other, in both styles. Since 02/01 the
    field inside has no line of its own (Davide, with the sheet: «Il box nel check-up fa schifo» - a pink box in a pink box, the
-   words on its edge and the arrow cut by it): it is a darker well, two lines even when empty, with the arrow inside it. It
+   words on its edge and the arrow cut by it): the box is dark and the field lighter than it (Davide, the same day: «invertili»), two lines even when empty, with the arrow inside it. It
    grows with the text up to six lines, then scrolls within itself. */
 /* Not a .card: on the Home the sheet is inside one, and a card in a card loses its corners and its padding (.card .card). */
-.checkin-say { margin: 16px 0; padding: 16px; border: 1.5px solid var(--accent); border-radius: 24px; background: rgb(255 255 255 / .04); }
+.checkin-say {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1.5px solid transparent;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #16131a, #0f0d13) padding-box,
+    linear-gradient(100deg, var(--accent), var(--accent-2)) border-box;
+}
 .checkin-say .checkin-say-form {
   flex-wrap: nowrap;
   align-items: flex-end;
@@ -336,7 +344,7 @@
   padding: 8px 8px 8px 16px;
   border: 0;
   border-radius: 16px;
-  background: rgb(0 0 0 / .28);
+  background: rgb(255 255 255 / .12);
 }
 /* While writing it is the line outside that thickens: a second one around the field was the box in a box again. */
 .checkin-say .checkin-say-form:focus-within { border: 0; box-shadow: none; }

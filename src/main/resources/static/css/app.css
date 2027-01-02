@@ -1205,7 +1205,7 @@ label { display: block; margin: 16px 0 8px; }
    "input data non e' coerente con lo stile". Su Android usciva grigio con la freccina nativa in
    mezzo a campi con il bordo, il fondo e il raggio di questa interfaccia. */
 input[type="text"], input[type="email"], input[type="password"], input[type="search"],
-input[type="date"], input[type="datetime-local"],
+input[type="date"], input[type="datetime-local"], input[type="time"],
 input[type="number"], textarea, select {
   width: 100%;
   border: 1px solid var(--line);
@@ -5260,7 +5260,7 @@ fieldset.pain-rating {
   height: 44px;
   margin: 0;
   padding: 0;
-  border-radius: var(--r-button);
+  border-radius: 50%;
   border: 1px solid var(--accent-line);
   background: var(--accent);
   color: var(--on-accent);
@@ -14469,7 +14469,10 @@ h3.session-exercise-name {
 .sleep-hand[open] > summary { display: none; }
 .sleep-hand-why { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--warn); }
 .sleep-hand-ask { margin: 0 0 8px; font-size: 16px; line-height: 1.4; color: var(--ink); }
-.sleep-hand-form .record-hms { gap: 8px; }
+.sleep-hand-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sleep-hand-times label { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; font-size: 14px; letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--mut); }
+/* The same height empty or not: an iPhone draws an empty time as nothing at all. */
+.sleep-hand-times input { -webkit-appearance: none; appearance: none; min-width: 0; height: 56px; margin: 8px 0 0; text-align: center; color-scheme: dark; }
 .sleep-hand-form .btn { margin-top: 16px; }
 .sleep-hand-back { margin-top: 8px; }
 .sleep-hand-sync { display: block; margin-top: 8px; padding: 8px 0; text-align: center; font-size: 14px; color: var(--accent-text); }
@@ -22343,6 +22346,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
    un vetro acceso su un bottone che non si preme direbbe il contrario di «Spento non sembra premibile». Fermo: nessuna
    di queste cose si ridisegna a ogni fotogramma. */
 :root[data-style="galassia"] .btn-primary:not(:disabled),
+:root[data-style="galassia"] .chat-send:not(:disabled),
 :root[data-style="galassia"] .btn-danger:not(:disabled),
 :root[data-style="galassia"] .macro-picks .macro-pick[aria-pressed="true"],
 :root[data-style="galassia"] button.plan-new:not(:disabled),
@@ -22352,6 +22356,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
 :root[data-style="galassia"] .start-filter-pill:has(input:checked),
 :root[data-style="bento"] .btn-primary:not(:disabled),
+:root[data-style="bento"] .chat-send:not(:disabled),
 :root[data-style="bento"] .btn-danger:not(:disabled),
 :root[data-style="bento"] .macro-picks .macro-pick[aria-pressed="true"],
 :root[data-style="bento"] button.plan-new:not(:disabled),
@@ -22420,7 +22425,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
 :root[data-style="bento"] .next-commands .manual-entry-plus,
 :root[data-style="bento"] .meal-slot > .meal-log label.meal-photo,
-:root[data-style="bento"] .meal-slot > .meal-log .meal-send:not(:disabled) {
+:root[data-style="bento"] .meal-slot > .meal-log .meal-send:not(:disabled),
+:root[data-style="galassia"] .chat-send:not(:disabled),
+:root[data-style="bento"] .chat-send:not(:disabled) {
   box-shadow:
     0 0 8px -3px color-mix(in srgb, var(--vetro) 60%, transparent),
     inset 0 1px 0 rgb(255 255 255 / .35);

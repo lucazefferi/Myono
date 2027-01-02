@@ -118,12 +118,14 @@
                         <summary class="btn btn-secondary btn-block" th:text="${hand} ? #{phone.history.sleep.hand.change} : #{phone.history.sleep.hand}">Write
                             it by hand</summary>
                         <form class="sleep-hand-form" method="post" th:action="@{/salute/sonno/a-mano}">
-                            <p class="sleep-hand-ask" th:text="#{phone.history.sleep.hand.ask}">How long did you sleep last night?</p>
+                            <p class="sleep-hand-ask" th:text="#{phone.history.sleep.hand.ask}">When did you sleep last night?</p>
                             <p class="alert alert-error" role="alert" th:if="${sleepErrorKey != null}" th:text="#{${sleepErrorKey}}">Write
-                                hours and minutes.</p>
-                            <div class="record-hms">
-                                <span th:replace="~{fragments/time-box :: box('ore', 'sonno-ore', #{unit.hours}, ${hand ? lastNight.minutes() / 60 : null}, #{manual.field.duration.hours}, 20)}"></span>
-                                <span th:replace="~{fragments/time-box :: box('minuti', 'sonno-minuti', #{unit.minutes}, ${hand ? lastNight.minutes() % 60 : null}, #{manual.field.duration.minutes}, 59)}"></span>
+                                both times.</p>
+                            <div class="sleep-hand-times">
+                                <label for="sonno-dalle"><span th:text="#{phone.history.sleep.hand.from}">Fell asleep at</span>
+                                    <input id="sonno-dalle" name="addormentato" type="time"></label>
+                                <label for="sonno-alle"><span th:text="#{phone.history.sleep.hand.to}">Woke up at</span>
+                                    <input id="sonno-alle" name="sveglio" type="time"></label>
                             </div>
                             <button class="btn btn-primary btn-block" type="submit" th:text="#{phone.history.sleep.hand.save}">Save</button>
                         </form>

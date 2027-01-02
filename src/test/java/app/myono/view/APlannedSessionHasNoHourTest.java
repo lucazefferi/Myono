@@ -17,14 +17,15 @@ import app.myono.model.PlannedSession;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** A planned session is a day (29/12: «Tolgo orario ovunque»): no page asks its hour, and nothing that carries it can hold one. */
+/** A planned session is a day (29/12: «Tolgo orario ovunque»): no page but the one of the night asks an hour, and nothing that carries it can hold one. */
 class APlannedSessionHasNoHourTest {
 
     @Test
-    @DisplayName("nessuna pagina chiede un'ora, e il foglio di una seduta non ne manda")
+    @DisplayName("nessuna pagina chiede un'ora, tranne quella della notte, e il foglio di una seduta non ne manda")
     void noPageAsksForIt() throws IOException {
         try (Stream<Path> pages = Files.walk(Path.of("src/main/resources/templates"))) {
-            List<String> asking = pages.filter(page -> page.toString().endsWith(".html"))
+            // The night written by hand asks when it began and when it ended (02/01): hours already lived, not a plan's.
+            List<String> asking = pages.filter(page -> page.toString().endsWith(".html") && !page.endsWith("health/history.html"))
                     .filter(page -> read(page).contains("type=\"time\"")).map(Path::toString).toList();
             assertThat(asking).as("un campo ora in una pagina").isEmpty();
         }

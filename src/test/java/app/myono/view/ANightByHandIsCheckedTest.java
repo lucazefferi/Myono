@@ -38,29 +38,30 @@ class ANightByHandIsCheckedTest {
             mock(HealthStepsService.class), sleep, mock(DailyEnergyService.class), BodyPages.signedIn(), athlete, dashboard,
             mock(AthleteTouches.class))).build();
 
-    private MvcResult send(String hours, String minutes) throws Exception {
+    private MvcResult send(String asleep, String awake) throws Exception {
         when(athlete.now()).thenReturn(BodyPages.NOW);
-        MvcResult sent = mvc.perform(post("/salute/sonno/a-mano").param("ore", hours).param("minuti", minutes)).andReturn();
+        MvcResult sent = mvc.perform(post("/salute/sonno/a-mano").param("addormentato", asleep).param("sveglio", awake)).andReturn();
         assertThat(sent.getResponse().getRedirectedUrl()).isEqualTo("/salute/sonno");
         return sent;
     }
 
     @Test
-    @DisplayName("four hours and a quarter: 255 minutes on tonight, and the Home recounts; an empty box is zero")
+    @DisplayName("from 23:45 to 4:00 and from 2:30 to 6:45 are 255 minutes on tonight, and the Home recounts")
     void aNight() throws Exception {
         when(sleep.writeByHand(any(), any(), anyInt(), any(), any())).thenReturn(true);
 
-        assertThat(send("4", "15").getFlashMap().get("sleepErrorKey")).isNull();
+        assertThat(send("23:45", "04:00").getFlashMap().get("sleepErrorKey")).isNull();
         verify(sleep).writeByHand(eq(BodyPages.ATHLETE), eq(TONIGHT), eq(255), any(), any());
         verify(dashboard).invalidate(BodyPages.ATHLETE);
-        send("7", "");
-        verify(sleep).writeByHand(eq(BodyPages.ATHLETE), eq(TONIGHT), eq(420), any(), any());
+        send("02:30", "06:45");
+        verify(sleep, org.mockito.Mockito.times(2)).writeByHand(eq(BodyPages.ATHLETE), eq(TONIGHT), eq(255), any(), any());
     }
 
     @Test
-    @DisplayName("nothing, twenty hours and a minute, sixty minutes, letters: a sentence, and nothing is written")
+    @DisplayName("nothing, one time alone, the same time twice, over twenty hours, letters: a sentence, and nothing is written")
     void notANight() throws Exception {
-        for (String[] typed : new String[][] {{"", ""}, {"0", "0"}, {"20", "1"}, {"7", "60"}, {"-4", "0"}, {"sette", ""}, {"999", ""}}) {
+        for (String[] typed : new String[][] {{"", ""}, {"23:00", ""}, {"", "07:00"}, {"07:00", "07:00"}, {"07:00", "03:01"},
+                {"25:00", "07:00"}, {"ieri", "oggi"}}) {
             assertThat(send(typed[0], typed[1]).getFlashMap().get("sleepErrorKey")).as(String.join(":", typed))
                     .isEqualTo("phone.history.sleep.hand.error");
         }
@@ -70,7 +71,7 @@ class ANightByHandIsCheckedTest {
     @Test
     @DisplayName("without the consent it says so; and the way back to the phone's reading recounts the Home too")
     void theConsentAndTheWayBack() throws Exception {
-        assertThat(send("4", "15").getFlashMap().get("sleepErrorKey"))
+        assertThat(send("23:45", "04:00").getFlashMap().get("sleepErrorKey"))
                 .isEqualTo("phone.history.sleep.hand.consent");
         verify(dashboard, never()).invalidate(any());
 
