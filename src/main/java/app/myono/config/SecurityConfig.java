@@ -131,7 +131,7 @@ public class SecurityConfig {
     public static final List<String> PUBLIC_PAGES = java.util.stream.Stream.concat(
             java.util.stream.Stream.of("/", "/login", "/login/throttled",
                     app.myono.security.FailedLoginHandler.REFUSED_VIEW, "/register", StaleVisit.SIGN_UP_AGAIN,
-                    "/privacy-policy", "/terms", "/guida/iphone", "/guida/android", "/error/**", "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness",
+                    "/privacy-policy", "/terms", "/assistenza", "/guida/iphone", "/guida/android", "/error/**", "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness",
                     "/.well-known/apple-app-site-association"),
             staticFiles().stream()).toList();
 

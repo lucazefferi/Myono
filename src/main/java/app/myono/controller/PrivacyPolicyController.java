@@ -56,4 +56,13 @@ public class PrivacyPolicyController {
     public String terms(Locale locale) {
         return "en".equals(locale.getLanguage()) ? "legal/terms-en" : "legal/terms-it";
     }
+
+    /**
+     * Where to ask for help (02/01): the address the App Store card gives, which must lead to a real contact. Public, as
+     * somebody who cannot sign in is exactly who needs it.
+     */
+    @GetMapping("/assistenza")
+    public String support() {
+        return "legal/support";
+    }
 }

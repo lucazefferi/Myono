@@ -56,7 +56,7 @@ public class OnboardingGate implements HandlerInterceptor {
      * black text on white. A gate that breaks the page it sends people to is not a gate.
      */
     private static final List<String> ALWAYS_OPEN = List.of(
-            "/welcome", "/logout", "/privacy", "/privacy-policy", "/terms", "/legal", "/guida", "/error",
+            "/welcome", "/logout", "/privacy", "/privacy-policy", "/terms", "/assistenza", "/legal", "/guida", "/error",
             "/css", "/js", "/fonts", "/img", "/vendor", "/favicon.ico");
 
     private static final Logger log = LoggerFactory.getLogger(OnboardingGate.class);
@@ -89,10 +89,10 @@ public class OnboardingGate implements HandlerInterceptor {
     }
 
     /**
-     * @param testerPath {@code app.tester.gate}: acceso in produzione, dove ogni atleta passa dalle card del test. Spento
-     *     solo nel profilo delle prove d'integrazione (07/11): i loro atleti nascono a mano, nessuno firma le card, e dal
-     *     rilascio delle card ogni pagina rispondeva con il rimando a {@value #TESTER_PAGE} - 32 IT rosse sulla CI di
-     *     {@code main}. Il percorso ha le sue prove ({@code OnboardingGateTest}, {@code TheTesterPathIT}).
+     * @param testerPath {@code app.tester.gate}: on, every athlete goes through the tester cards before the setup. Off in
+     *     production since 02/01, for the App Store, and in the integration tests since 07/11 (their athletes sign no card,
+     *     and every page answered with the redirect to {@value #TESTER_PAGE}). The path keeps its own tests
+     *     ({@code OnboardingGateTest}, {@code TheTesterPathIT}).
      */
     @Autowired
     public OnboardingGate(OnboardingService onboarding, CurrentUserProvider currentUser, TesterAgreements agreements,

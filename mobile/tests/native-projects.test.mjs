@@ -162,11 +162,14 @@ test('generated Android application cannot back up the session or allow cleartex
       'READ_ACTIVE_CALORIES_BURNED', 'READ_TOTAL_CALORIES_BURNED', 'READ_BASAL_METABOLIC_RATE']) assert.match(pluginManifest, new RegExp(permission));
     assert.doesNotMatch(pluginManifest, /READ_EXERCISE_ROUTES/);
     // The release build must not be able to go out signed with the debug key every Android SDK
-    // ships, and it must not carry Capacitor's placeholder version either.
+    // ships, and it carries the version and the build number the CI gives, as the iPhone's. Since 02/01 the version can be
+    // 1.0, the template's own: it is the build number that must not be the template's when the CI names one.
     const gradle = readFileSync('android/app/build.gradle', 'utf8');
     assert.match(gradle, /signingConfig System\.getenv\("MYONO_KEYSTORE_PATH"\)/);
     assert.match(gradle, /storeFile file\(store\)/);
-    assert.doesNotMatch(gradle, /versionName "1\.0"/);
+    const name = (process.env.MYONO_VERSION_NAME || '0.1.0').replace(/[^0-9A-Za-z.\-]/g, '');
+    assert.ok(gradle.includes(`        versionCode ${Number(process.env.MYONO_VERSION_CODE || 1)}\n        versionName "${name}"`),
+      'the version and the build number of the CI');
     const plugins = JSON.parse(readFileSync('android/app/src/main/assets/capacitor.plugins.json', 'utf8'));
     assert.deepEqual(plugins.map(p => p.classpath), ['app.myono.health.MyonoHealthPlugin']);
   });
@@ -537,6 +540,67 @@ test('the Android icon is ours: five densities, three shapes, the dark backgroun
   const prepare = readFileSync('scripts/prepare.mjs', 'utf8');
   assert.match(prepare, /await configureAndroidIcon\(\);/, 'prepare mette le icone nel progetto Android');
   assert.match(prepare, /<color name="ic_launcher_background">#0B0A10<\/color>/);
+});
+
+/**
+ * The launch screen is ours on both phones (02/01, for the App Store): Capacitor's template has its own, white with its
+ * logo, and every opening showed it. One PNG for each slot of the template, in its size, without transparency; the
+ * generated projects, when they are there, carry these bytes.
+ */
+test('the launch screen is ours on iPhone and on Android, in the sizes of the template', () => {
+  const sized = (path, width, height) => {
+    const png = readFileSync(path);
+    assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG', path);
+    assert.equal(png.readUInt32BE(16), width, path + ' width');
+    assert.equal(png.readUInt32BE(20), height, path + ' height');
+    assert.equal(png[25], 2, path + ' has no alpha');
+    return png;
+  };
+  const ios = sized('assets/splash/ios-2732.png', 2732, 2732);
+  const slots = 'ios/App/App/Assets.xcassets/Splash.imageset';
+  if (existsSync(slots)) {
+    const images = readdirSync(slots).filter(name => name.endsWith('.png'));
+    assert.equal(images.length, 3);
+    for (const name of images) assert.ok(readFileSync(`${slots}/${name}`).equals(ios), name);
+  }
+  const android = { 'drawable': [480, 320] };
+  for (const [density, short, long] of [['mdpi', 320, 480], ['hdpi', 480, 800], ['xhdpi', 720, 1280],
+    ['xxhdpi', 960, 1600], ['xxxhdpi', 1280, 1920]]) {
+    android[`drawable-port-${density}`] = [short, long];
+    android[`drawable-land-${density}`] = [long, short];
+  }
+  assert.deepEqual(readdirSync('assets/splash').filter(name => name.startsWith('drawable')).sort(), Object.keys(android).sort());
+  for (const [folder, [width, height]] of Object.entries(android)) {
+    const png = sized(`assets/splash/${folder}/splash.png`, width, height);
+    const generated = `android/app/src/main/res/${folder}/splash.png`;
+    if (existsSync(generated)) assert.ok(readFileSync(generated).equals(png), folder);
+  }
+  if (existsSync('android/app/src/main/res')) {
+    const drawn = readdirSync('android/app/src/main/res').filter(name => existsSync(`android/app/src/main/res/${name}/splash.png`));
+    assert.deepEqual(drawn.sort(), Object.keys(android).sort(), 'no splash of the template is left');
+    assert.match(readFileSync('android/app/src/main/res/values/styles.xml', 'utf8'),
+      /<item name="windowSplashScreenBackground">#0F1D38<\/item>/);
+  }
+  const prepare = readFileSync('scripts/prepare.mjs', 'utf8');
+  assert.match(prepare, /await configureAndroidSplash\(\);/);
+  assert.match(prepare, /await configureIosSplash\(\);/);
+});
+
+/**
+ * The store's card (02/01): the app is for the iPhone only, and the version is the one written on App Store Connect,
+ * not 0.1.<run> - a build is offered to a version only when the two are the same.
+ */
+test('the app is for the iPhone only, and its version is the one of the store', () => {
+  const prepare = readFileSync('scripts/prepare.mjs', 'utf8');
+  assert.match(prepare, /replace\(\/TARGETED_DEVICE_FAMILY = "1,2";\/g, 'TARGETED_DEVICE_FAMILY = 1;'\)/);
+  if (existsSync('ios/App/App.xcodeproj/project.pbxproj')) {
+    const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
+    assert.equal(project.match(/TARGETED_DEVICE_FAMILY = 1;/g).length, 2, 'Debug and Release');
+    assert.doesNotMatch(project, /TARGETED_DEVICE_FAMILY = "1,2"/);
+  }
+  const workflow = readFileSync('../.github/workflows/mobile.yml', 'utf8');
+  assert.match(workflow, /MYONO_VERSION_NAME: '\d+\.\d+'\n/);
+  assert.match(workflow, /MYONO_VERSION_CODE: \$\{\{ github\.run_number \}\}/);
 });
 
 /**

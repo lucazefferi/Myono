@@ -392,14 +392,24 @@ passano da sole).
 ### iPhone: la revisione per l'App Store
 
 Si prepara nella scheda *App Store* della stessa app, con la build già passata da TestFlight:
-- **le schermate**: iPhone da 6,9" (1320 × 2868) e, perché l'app gira anche sull'iPad, iPad da 13" (2064 × 2752);
-- **la descrizione**, le parole chiave, la categoria (*Salute e fitness*), l'indirizzo di assistenza e quello
-  dell'informativa;
+- **le schermate**: iPhone da 6,9" (1320 × 2868). Dal 02/01 l'app è solo per iPhone (`TARGETED_DEVICE_FAMILY = 1`,
+  `prepare.mjs`), quindi quelle dell'iPad non servono: un iPad la apre come app per iPhone;
+- **la versione**: quella della scheda, scritta a mano in `mobile.yml` (`MYONO_VERSION_NAME`, 1.0 dal 02/01; prima
+  `0.1.<run>`). Una build si sceglie per una versione solo se coincidono, e pubblicata la 1.0 Apple non ne prende altre:
+  la scheda dopo (1.1) cambia quella riga. Il numero di build è quello del run;
+- **la descrizione**, le parole chiave, la categoria (*Salute e fitness*), l'indirizzo di assistenza
+  (`https://www.myono.it/assistenza`, pubblica dal 02/01) e quello dell'informativa;
 - **la privacy dell'app** (*App Privacy*): i dati raccolti e perché - salute e fitness (letti da Salute: passi, calorie
   attive e a riposo, sonno, battito a riposo e HRV dal 09/12, allenamenti), dati di contatto (l'email), contenuti dell'utente
   (le foto, lette e buttate) -, legati all'account, per le funzioni dell'app, mai per pubblicità né per tracciare;
 - **la classificazione per età**, il prezzo (gratuito), e l'account dimostrativo con una nota che dice cosa fa
   l'integrazione con Salute.
+
+**Fatto il 02/01 per la revisione** (DECISIONI 2027-01-02 (2)-(5)): senza accesso l'app apre la sua schermata e non la
+vetrina; l'iscrizione chiede un sì a parte per OpenAI; dentro l'app nessuna frase dice «beta» e nessuna nomina Android; il
+percorso dei tester è spento; la schermata di avvio è la nostra e non quella di Capacitor (`mobile/assets/splash`, anche su
+Android). **Resta aperto, per decisione di Luca**: i piani dentro l'app («Prova Pro», «è nel piano Pro», la pagina con
+«l'abbonamento arriva presto»).
 
 **Le regole di Apple che ci riguardano, da guardare prima di mandarla:**
 - **niente acquisti fuori dall'App Store**: un'app che mostra piani a pagamento (il Pro; fino al 24/11 anche il Premium) con un prezzo e un modo di

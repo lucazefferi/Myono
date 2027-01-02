@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { configure } from './configure.mjs';
 import plist from 'plist';
@@ -103,6 +103,28 @@ async function configureAndroidIcon() {
   }
   await writeFile('android/app/src/main/res/values/ic_launcher_background.xml',
     '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0B0A10</color>\n</resources>\n');
+}
+
+/**
+ * Our launch screen over Capacitor's (02/01): the template's is white with Capacitor's logo, and every opening of the app
+ * showed it - App Review takes no template. The page's background with the word, made by tools/build-icons.py in the
+ * sizes of the template; on Android the system's own splash takes the same background.
+ */
+const SPLASH_BACKGROUND = '#0F1D38';
+async function configureAndroidSplash() {
+  for (const folder of (await readdir('assets/splash')).filter(name => name.startsWith('drawable'))) {
+    await writeFile(`android/app/src/main/res/${folder}/splash.png`, await readFile(`assets/splash/${folder}/splash.png`));
+  }
+  await replace('android/app/src/main/res/values/styles.xml',
+    '<item name="android:background">@drawable/splash</item>',
+    `<item name="android:background">@drawable/splash</item>\n        <item name="windowSplashScreenBackground">${SPLASH_BACKGROUND}</item>`);
+}
+async function configureIosSplash() {
+  const folder = 'ios/App/App/Assets.xcassets/Splash.imageset';
+  const ours = await readFile('assets/splash/ios-2732.png');
+  const slots = JSON.parse(await readFile(`${folder}/Contents.json`, 'utf8')).images.map(image => image.filename);
+  if (slots.length !== 3 || slots.some(name => !name)) throw new Error(`Native template changed: ${folder}`);
+  for (const name of slots) await writeFile(`${folder}/${name}`, ours);
 }
 
 async function configureAndroidMainActivity() {
@@ -564,6 +586,7 @@ for (const platform of platforms) {
     // Il telefono in verticale e il tablet libero li sceglie l'attivita' all'avvio (MAIN_ACTIVITY), non il manifest.
     await configureAndroidMainActivity();
     await configureAndroidIcon();
+    await configureAndroidSplash();
     await configureAndroidRelease('android/app/build.gradle', process.env);
     await configureAndroidFirebase(process.env);
   } else {
@@ -637,7 +660,13 @@ for (const platform of platforms) {
     const version = (process.env.MYONO_VERSION_NAME || '0.1.0').replace(/[^0-9.]/g, '');
     project = project.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${build};`)
       .replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${version};`);
+    // iPhone only (02/01, Luca, for the App Store): with the iPad declared Apple asks for its screenshots and reviews the
+    // app there, where the page is the phone's, stretched. An iPad still runs it, as an iPhone app. The iPad can be added
+    // in a later version and never taken away again, so it is added the day the pages are made for it.
+    if (!/TARGETED_DEVICE_FAMILY = (1|"1,2");/.test(project)) throw new Error('Native template changed: the device family');
+    project = project.replace(/TARGETED_DEVICE_FAMILY = "1,2";/g, 'TARGETED_DEVICE_FAMILY = 1;');
     await writeFile('ios/App/App.xcodeproj/project.pbxproj', project);
+    await configureIosSplash();
     // Our icon over Capacitor's, in the one slot of its asset catalog (a single 1024 universal image): TestFlight
     // takes the template's logo, App Review does not. Made by tools/build-icons.py from myono's official icon (09/11).
     await writeFile('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',

@@ -65,7 +65,10 @@ jobs:
       MYONO_APP_URL: https://www.myono.it
       # A pilot that updates the one already installed needs a version code that only goes up.
       MYONO_VERSION_CODE: ${{ github.run_number }}
-      MYONO_VERSION_NAME: 0.1.${{ github.run_number }}
+      # The version is the one of the card on App Store Connect (02/01; it was 0.1.<run>): a build is offered to a version
+      # only when the two are the same. Written by hand here: once 1.0 is on the store Apple takes no more builds of it,
+      # and the next card (1.1) changes this line. The build number above tells two builds of one version apart.
+      MYONO_VERSION_NAME: '1.0'
       # Le notifiche dei messaggi del coach (27/11): le accende Luca nelle Variables del repository. MYONO_IOS_PUSH=true
       # dopo aver rifatto il profilo con Push Notifications; i quattro MYONO_FCM_* del progetto Firebase (non segreti).
       # Vuote, l'app si costruisce come prima, senza notifiche.

@@ -6221,3 +6221,31 @@ sopra una decina è poco affidabile, e il numero lo decide Davide. Va detto che 
 scheda (`replaced_from`, `pain_eased`) e gli esercizi senza un carico.
 
 **Se non si fa**: il massimale resta un conto interno, e chi cambia ripetizioni non vede se è più forte.
+
+## 136. La conferma dell'email con un codice, e «password dimenticata» — *deciso il 02/01 (Luca); dopo l'invio ad Apple*
+
+**Cos'è**: chi si iscrive conferma l'email con un codice a sei cifre scritto nell'app (non un link: nell'app per iPhone un link aprirebbe
+Safari), ed entra subito come adesso. Con lo stesso invio arriva «password dimenticata», che oggi non c'è. Luca, 02/01: *«facciamo dopo il
+flusso invia email e vediamo che provider utilizzare, o utilizzare Brevo o Resend»*. Il nickname al posto dell'email è scartato: senza email
+non si recupera la password e non si riconosce chi chiede i suoi dati.
+
+**Perché**: oggi l'email si scrive due volte e nessuno la verifica (DECISIONI 2026-12-31 (3)). Ci si può iscrivere con l'indirizzo di un
+altro, e un indirizzo già iscritto si riconosce dalla risposta (S-026, riaperto in parte).
+
+**Da decidere**: il servizio di invio. Myono oggi non manda nessuna email. Brevo è una società europea; Resend è più semplice da collegare
+e ha una regione europea. Serve un account, due record DNS per il dominio, una variabile su Railway e una riga nell'informativa.
+
+**Se non si fa**: chi sbaglia o dimentica la password resta fuori finché non scrive a una persona, e un account con dati sulla salute può
+nascere su un'email non sua.
+
+## 137. I piani dentro l'app per iPhone — *lasciati come sono il 02/01 (Luca); da riprendere se Apple rifiuta, o con i pagamenti*
+
+**Cos'è**: nell'app si leggono «Prova Pro fino al…», le frasi «è nel piano Pro» e la pagina «I piani» con «l'abbonamento arriva presto».
+Apple rifiuta un piano a pagamento che non si compra nell'app (3.1.1) e un contenuto provvisorio (2.1). Luca, 02/01: *«Per il momento
+lascerei tutto come adesso»*: chi si iscrive ha i suoi 14 giorni di prova e poi il Gratuito, e il Pro lo dà un admin.
+
+**Le strade, se serve**: nell'app non nominare piani né prova, con le stesse regole; oppure tutto incluso finché non ci sono i pagamenti.
+Con i pagamenti, su iPhone passano dagli acquisti di Apple. Per chi ha già il Pro conviene un avviso con i giorni che mancano e poi il
+Gratuito, non un blocco: i dati devono restare raggiungibili.
+
+**Se non si fa**: la revisione può fermarsi lì.

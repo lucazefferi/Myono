@@ -1429,6 +1429,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-09 (5) — Il battito a riposo e la HRV di ogni giorno dal telefono: una lettura col suo consenso, al coach con la media dell'atleta, non nella condizione
 - 2026-12-09 (7) — La novità del battito si sceglie per forza: un pop-up sulla Home che non si chiude, finché non si apre «I tuoi consensi»
 - 2027-01-02 (4) — Su iPhone la verifica di Cloudflare non compariva nell'app: il ponte rifiutava il suo riquadro
+- 2027-01-02 (5) — Per l'App Store: nell'app niente «beta», niente percorso dei tester, un telefono solo per pagina; solo iPhone, versione 1.0, la nostra schermata di avvio
 
 ### Sicurezza, dati e produzione
 
@@ -67825,3 +67826,44 @@ permesso, e un programma lo scriverebbe da sé.
 
 **Non provato su un telefono**: la causa è letta nel codice e nei log, la correzione è verificata sul sorgente. Va riprovata su un iPhone con
 la build nuova.
+
+## 2027-01-02 (5) — Per l'App Store: nell'app niente «beta», niente percorso dei tester, un telefono solo per pagina; solo iPhone, versione 1.0, la nostra schermata di avvio
+
+Luca, 02/01, con la scheda «1.0» di App Store Connect ancora vuota: *«applica tutte le modifiche che devono essere applicate per passare il
+controllo sulla pubblicazione dell'Apple Store»*. Apple non accetta una beta (2.2), un'app che nomina un'altra piattaforma (2.3.10), un
+contenuto provvisorio (2.1), e vuole un indirizzo di assistenza che porti a un contatto vero. Prima: «Beta» accanto al marchio e
+nell'iscrizione, un accordo di riservatezza da firmare al primo accesso, Android e Health Connect in frasi che si leggono su iPhone, e
+all'avvio la schermata bianca di Capacitor con il suo logo.
+
+**Il percorso dei tester è spento** (`app.tester.gate=false`): nessuno firma più l'accordo di riservatezza né passa dalle card prima della
+configurazione, nell'app e nel browser, perché un cancello non si decide dal User-Agent. La voce «Il test» esce dal menu
+(`TesterPathAdvice`). Gli accordi già firmati restano per i loro dieci anni. `true` lo riaccende.
+
+**Dentro l'app nessuna frase dice «beta»**: l'etichetta accanto al marchio non si disegna, e le frasi dell'iscrizione e dei consensi
+hanno una gemella `.app`. Nel browser resta tutto (Luca: *«è una landing quella [...] quello che abbiamo dentro l'app è un altro
+discorso»*). Le condizioni d'uso passano alla 1.6 senza la parola (Luca: *«Sì, togli "beta"»*): «un servizio giovane», e i posti del giorno
+contati. Nell'informativa 1.50 le novità sono «di Myono».
+
+**Una pagina nomina un telefono solo**: `phoneStore` (`ios`, `android`, `web`) sceglie la frase, e su iPhone si legge Salute e Apple, mai
+Health Connect e Google. Due frasi dicevano i due nomi senza bisogno e ora non ne dicono nessuno. `TheAppSaysNoBetaAndNamesOneStoreTest`
+legge tutte le frasi: una che dice «beta» o nomina Android ha la gemella per l'app, o sta nell'elenco di quelle che l'iPhone non disegna,
+con il perché.
+
+**Solo iPhone** (Luca): con l'iPad dichiarato Apple chiede i suoi screenshot e prova l'app lì, dove è la pagina del telefono allargata. Un
+iPad la apre lo stesso, come app per iPhone. L'iPad si può aggiungere in una versione dopo, e tolto non si può più.
+
+**La versione è quella della scheda**, 1.0 e non più `0.1.<run>`: una build si può scegliere per una versione solo se coincidono. È scritta
+a mano in `mobile.yml`, e cambia con la scheda successiva; il numero di build resta quello del run.
+
+**La schermata di avvio è nostra**, su iPhone e su Android: il fondo della pagina e la parola, fatti da `tools/build-icons.py` nelle
+misure del modello (`mobile/assets/splash`).
+
+**`/assistenza` è pubblica**: dove scrivere, come si cancella l'account, i documenti. È l'indirizzo di assistenza della scheda.
+
+**Non fatto, per decisione di Luca**: i piani dentro l'app restano come sono (*«Per il momento lascerei tutto come adesso»*). La «Prova
+Pro», le frasi «è nel piano Pro» e la pagina dei piani con «l'abbonamento arriva presto» si leggono anche su iPhone: è il punto più esposto
+a un rifiuto (2.1, 3.1.1). La conferma dell'email è in lista (`DA-FARE.md` §136).
+
+**Non provato su un telefono**: qui non si compila né per iPhone né per Android. I progetti generati hanno la famiglia, la versione e le
+immagini giuste (`native-projects.test.mjs`); la compilazione la fa la CI della pull request, e il fondo della schermata di avvio di
+Android 12 va guardato su un telefono.

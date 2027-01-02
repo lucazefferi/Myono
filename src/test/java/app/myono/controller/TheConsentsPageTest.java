@@ -107,6 +107,20 @@ class TheConsentsPageTest {
                 .hasSize(4);
     }
 
+    /** 02/01, for the App Store: inside the app no «beta», and the notifications name the phone's own carrier. */
+    @Test
+    @DisplayName("nell'app nessuna frase dice «beta», e su iPhone le notifiche nominano solo Apple")
+    void theAppSaysNoBetaAndNamesItsOwnStore() {
+        String onIphone = page(Set.of("main"), model -> {
+            model.setVariable("phoneStore", "ios");
+            model.setVariable("pushOn", true);
+        });
+        assertThat(onIphone).doesNotContainIgnoringCase("beta").doesNotContain("Google")
+                .contains("Novità di Myono", "che passano da Apple e possono");
+        String inABrowser = page(Set.of("main"), model -> model.setVariable("nativeApp", false));
+        assertThat(inABrowser).contains("Novità della beta");
+    }
+
     @Test
     @DisplayName("con la novità del battito, la frase in cima e nessun «Fatto» da toccare; senza, niente")
     void theNewsIsSaidAtTheTop() {

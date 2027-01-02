@@ -54,6 +54,15 @@ public class NativeAppAdvice {
     }
 
     /**
+     * Which phone draws the page, for a sentence that names a store: {@code "ios"}, {@code "android"} or {@code "web"}. Inside
+     * the app a page names its own store only - Apple refuses an app that names another platform (02/01).
+     */
+    @ModelAttribute("phoneStore")
+    public String phoneStore(HttpServletRequest request) {
+        return storeOf(request.getHeader("User-Agent"));
+    }
+
+    /**
      * Where to get the container, when there is anywhere to send somebody.
      *
      * <p>Empty until the pilot has a listing, and the panel then shows no link at all: a button
