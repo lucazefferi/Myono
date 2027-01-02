@@ -51,7 +51,7 @@ def lista(f,t):
         l=font(50).getlength(nome)/K; testo(f,[(nome,BI)],72+l/2,y,50,a=a,bordo=7); L=230*s/612*mo(u/.5); pill(f,600+max(38,L)/2,y,max(38,L),38,c,a); z=f'{s} SEC' if s<60 else mmss(s); l=font(56).getlength(z)/K; testo(f,[(z,c)],600+max(38,L)+22+l/2,y,56,a=a,bordo=8)
     for y,z in ((1500,'67.370 gare Pro uomini, 2018-2026. Sports 2026, 14, 552'),): l=font(25).getlength(z)/K; testo(f,[(z,BI)],72+l/2,y,25,bordo=4,a=mo((e-.5)/.3))
 def scena(k,t):
-    BUIO[0]=0 if k<'e' or k>'g' or (k=='g' and t>w('g',1)) else 1 if k<'g' else 1-mo((t-w('g',0))/.18); COTTE[0]=mo((t-w('h',10))/.5)*(.85+.15*math.sin(t*9)) if k in 'hi' else 0
+    BUIO[0]=0 if k<'e' or k>'g' or (k=='g' and t>w('g',1)) else 1 if k<'g' else 1-mo((t-w('g',0))/.18); COTTE[0]=mo((t-w('h',15))/.5)*(.85+.15*math.sin(t*9)) if k in 'hi' else 0
     if k=='a': f=slitta(t+1)      # si apre con la slitta, la piu' dinamica (Davide)
     elif k=='d': f=WB['scena'](max(0,t+IN[k])).astype(np.float32)
     elif k=='b': f=vogatore(t-T['b'][0]+.28)
@@ -69,7 +69,7 @@ def scena(k,t):
     if va>0:
         for y,z in ((1650,"Distacco medio tra chi chiude entro l'ora e gli altri. Slitta: solo spinta"),(1684,'67.370 gare Pro uomini. Sports 2026, 14, 552')): l=font(25).getlength(z)/K; testo(f,[(z,BI)],72+l/2,y,25,bordo=4,a=va)
     return f
-CAP=dict(a="STAI *ROVINANDO*@2|IL TUO *HYROX*@3|E NON È COLPA@4|DELLA ^SLITTA^@2|CHI CHIUDE@2|UN *HYROX*@2|*SOTTO L'ORA*@2|IN MEDIA@2|STACCA *GLI ALTRI*@3|DI ^UN MINUTO E MEZZO^@5|SULLA ^SLITTA^@2",b='^38 SECONDI^@2|SUL ^VOGATORE^@2',c='PIÙ DI *DUE MINUTI*@4|SUGLI *AFFONDI*@2',d='PIÙ DI *TRE*@3|SUI *WALL BALL*@3',e='@8',f="MA C'È UN PUNTO@4|DOVE *IL DISTACCO*@3|È *PIÙ GRANDE*@3|DI *TUTTI* QUESTI@3|*MESSI INSIEME*@2",g='LA *CORSA*@2|*DIECI MINUTI*@2',h='MA *CORRERE DI PIÙ*@4|*NON BASTA*@2|DEVI SAPER *CORRERE*@3|CON LE *GAMBE*@3|*GIÀ COTTE*@2',i='^MANDALO^@1|A CHI SI ALLENA@4|SOLO SULLA ^SLITTA^@3')
+CAP=dict(a="STAI *ROVINANDO*@2|IL TUO *HYROX*@3|E NON È COLPA@4|DELLA ^SLITTA^@2|CHI CHIUDE@2|UN *HYROX*@2|*SOTTO L'ORA*@2|IN MEDIA@2|STACCA *GLI ALTRI*@3|DI ^UN MINUTO E MEZZO^@5|SULLA ^SLITTA^@2",b='^38 SECONDI^@2|SUL ^VOGATORE^@2',c='PIÙ DI *DUE MINUTI*@4|SUGLI *AFFONDI*@2',d='PIÙ DI *TRE*@3|SUI *WALL BALL*@3',e='@8',f="MA C'È UN PUNTO@4|DOVE *IL DISTACCO*@3|È *IL PIÙ GRANDE*@4|DI *TUTTI*@2",g='LA *CORSA*@2|*DIECI MINUTI*@2',h='MA *CORRERE DI PIÙ*@4|*NON BASTA*@2|ALLENATI A *CORRERE*@3|*SUBITO DOPO*@2|LE *STAZIONI*@2|CON LE *GAMBE*@3|*GIÀ COTTE*@2',i='^MANDALO^@1|A CHI SI ALLENA@4|SOLO SULLA ^SLITTA^@3')
 CA=[]
 for k,s in CAP.items():
     i=0

@@ -2,7 +2,7 @@
 import json,numpy as np,wave,os
 Q=os.path.dirname(os.path.abspath(__file__))+'/'; from kokoro_onnx import Kokoro; V=Q+'../../voce/'; Kk=Kokoro(V+'kokoro.onnx',V+'voices.bin'); SR=48000
 inv=lambda x,n=960:np.sqrt(np.convolve(x**2,np.ones(n)/n,'same'))
-L=dict(a="Stai rovinando il tuo Àirox, e non è colpa della slitta. Chi chiude un Àirox sotto l'ora, in media stacca gli altri di un minuto e mezzo sulla slitta.",b='Trentotto secondi sul vogatore.',c='Più di due minuti sugli affondi.',d='Più di tre sui wool bòl.',e='Miòno è in beta gratuita, link in bio.',f="Ma c'è un punto dove il distacco è più grande di tutti questi messi insieme.",g='La corsa: dieci minuti.',h='Ma correre di più non basta: devi saper correre con le gambe già cotte.',i='Mandalo a chi si allena solo sulla slitta.')
+L=dict(a="Stai rovinando il tuo Àirox, e non è colpa della slitta. Chi chiude un Àirox sotto l'ora, in media stacca gli altri di un minuto e mezzo sulla slitta.",b='Trentotto secondi sul vogatore.',c='Più di due minuti sugli affondi.',d='Più di tre sui wool bòl.',e='Miòno è in beta gratuita, link in bio.',f="Ma c'è un punto dove il distacco è il più grande di tutti.",g='La corsa: dieci minuti.',h='Ma correre di più non basta: allenati a correre subito dopo le stazioni, con le gambe già cotte.',i='Mandalo a chi si allena solo sulla slitta.')
 PR=dict(a=.25,b=.45,c=.45,d=.45,e=.45,f=.3,g=.5,h=.5,i=.5); t=0; T={}; W={}
 for k,s in L.items():
     ys=[]; w=[]; n=0

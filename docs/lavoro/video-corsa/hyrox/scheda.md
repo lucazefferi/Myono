@@ -87,3 +87,7 @@ Slitta, vogatore, affondi, wall ball, in voce, scritte e tabella. Il resto del t
 - Il titolo dice «sotto l'ora contro gli altri» e non «pro contro amatori»: sono tutte gare della categoria Pro.
 - Limite: le otto stazioni insieme fanno circa 14 minuti, più della corsa. «Più grande di tutti questi messi insieme» vale per le quattro nominate prima.
 - Testa: via il ciuffo basso sotto la coda e le ciocche sulla fronte (`testa.py` per corsa, wall ball e affondi; `ciuffo.py` per il vogatore, che segue l'orecchio). `runner.py` toglie le schegge grigie dai bordi di braccia e gambe; il ciano resta solo sulle scarpe.
+
+## Il finale che si puo' applicare (Davide, 02/01/2027)
+- «Ma c'è un punto dove il distacco è il più grande di tutti»: sostituisce «più grande di tutti questi messi insieme», che con la lista di tutte le stazioni non era più vero.
+- «Ma correre di più non basta: allenati a correre subito dopo le stazioni, con le gambe già cotte»: dice cosa fare, non solo cosa manca.
