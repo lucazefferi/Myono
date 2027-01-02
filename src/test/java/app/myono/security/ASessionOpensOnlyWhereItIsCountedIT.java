@@ -164,7 +164,7 @@ class ASessionOpensOnlyWhereItIsCountedIT extends DatabaseIntegrationTestBase {
     void aStaleSignUpComesBackAndTheSecondTryPasses() throws Exception {
         HttpResponse<String> refused = send(form("/register", null, "email", "giulia@example.com",
                 "displayName", "Giulia Rossi", "birthDate", "1990-01-01", "confirmEmail", "giulia@example.com",
-                "password", PASSWORD, "confirmPassword", PASSWORD, "privacyAccepted", "true", "healthConsent", "true")
+                "password", PASSWORD, "confirmPassword", PASSWORD, "privacyAccepted", "true", "healthConsent", "true", "aiConsent", "true")
                 .header("Sec-Fetch-Site", "same-origin").header("Accept-Language", "it"));
 
         assertThat(refused.statusCode()).isEqualTo(200);

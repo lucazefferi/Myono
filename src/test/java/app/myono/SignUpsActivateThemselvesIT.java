@@ -68,7 +68,7 @@ class SignUpsActivateThemselvesIT extends DatabaseIntegrationTestBase {
                 .param("displayName", "Giulia R.").param("password", "correct horse battery staple")
                 .param("confirmPassword", "correct horse battery staple").param("birthDate", "1990-01-01")
                 .param("sports", sports).param("otherSport", "Padel").param("phone", "IPHONE").param("newsConsent", "true")
-                .param("privacyAccepted", "true").param("healthConsent", "true");
+                .param("privacyAccepted", "true").param("healthConsent", "true").param("aiConsent", "true");
     }
 
     @Test

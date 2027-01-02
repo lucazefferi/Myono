@@ -1559,6 +1559,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2027-01-01 (12) — In «Nuovi utenti» il telefono dice se usa il sito o l'app
 - 2026-12-31 (3) — L'iscrizione è una schermata alla volta, senza conferma dell'email, e finisce dentro l'app
 - 2026-12-31 (4) — La barra della vetrina e delle pagine legali non finisce sotto l'ora
+- 2027-01-02 (2) — Chi si iscrive dice di sì all'invio dei dati a OpenAI, con il nome accanto alla casella
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -67758,3 +67759,22 @@ un `svg`, e l'app lo trattava come un'icona. Davide: *«falla proprio appena per
   Solo in Vetro: la Home di Bento non ha la sagoma.
 
 Prove: `RecoveryFigureTest.theLineOfThePainEndsOnIt`, `condition-lines.test.mjs`, `TheConditionSheetRendersTest.theRingSaysWhatItOpens`, `TheVetroHomeTest.aTapScansTheBody`.
+
+## 2027-01-02 (2) — Chi si iscrive dice di sì all'invio dei dati a OpenAI, con il nome accanto alla casella
+
+Preparando la scheda dell'App Store: Apple vuole che si dica dove vanno i dati personali, compresa l'IA di terzi, e che si chieda il
+permesso prima (linea guida 5.1.2(i)). Da noi OpenAI era nominata nell'informativa e nei consensi del telefono, ma non nell'iscrizione.
+Luca, 02/01: *«Il consenso [...] ovviamente, ok, aggiungilo»*.
+
+**Una casella a parte, obbligatoria e mai già spuntata** (`RegistrationForm.aiConsent`), accanto a quella sui dati di salute e non dentro: sono due
+domande diverse, una su cosa trattiamo e una su chi lo riceve. Obbligatoria perché il coach risponde solo così.
+
+**Nessuna colonna nuova**: l'account si apre solo con tutti i consensi, e `consented_policy_version` dice a quale testo. Dalla 1.50 quel testo ha
+questa casella.
+
+**Non fatto**: chi è già iscritto non vede la casella. Il suo consenso resta quello dato all'informativa di allora, che OpenAI la nominava già. Anche
+l'account dimostrativo per Apple, se è già aperto, non la incontra: lo si scrive nelle note per la revisione.
+
+**La vetrina resta com'è**, con i piani, Android e Health Connect (Luca, 02/01: *«è una landing quella»*): quello che Apple guarda è l'app.
+
+Prova: `ARefusalIsInViewTest.theDataGoToOpenAiOnlyWithAYes`.

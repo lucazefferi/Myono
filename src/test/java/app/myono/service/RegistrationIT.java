@@ -111,7 +111,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
                         .param("displayName", "Athlete")
                         .param("birthDate", ADULT_BIRTH_DATE)
                         .param("privacyAccepted", "true")
-                        .param("healthConsent", "true"))
+                        .param("healthConsent", "true").param("aiConsent", "true"))
                 .andExpect(model().attribute("errorKey", "password.too-common"));
 
         assertThat(users.count()).isZero();
@@ -129,7 +129,7 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
                         .param("displayName", "Athlete")
                         .param("birthDate", ADULT_BIRTH_DATE)
                         .param("privacyAccepted", "true")
-                        .param("healthConsent", "false"))
+                        .param("healthConsent", "false").param("aiConsent", "true"))
                 .andExpect(status().isOk());
 
         assertThat(users.count()).isZero();
@@ -209,6 +209,6 @@ class RegistrationIT extends DatabaseIntegrationTestBase {
                 .param("displayName", "Test Athlete")
                 .param("birthDate", ADULT_BIRTH_DATE)
                 .param("privacyAccepted", "true")
-                .param("healthConsent", "true");
+                .param("healthConsent", "true").param("aiConsent", "true");
     }
 }

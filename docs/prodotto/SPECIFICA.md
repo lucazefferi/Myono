@@ -263,6 +263,8 @@ informativo senza vendor lock-in.
   > nuovo, e dopo «Chi sei?» c'è «Sei dentro.» (`/welcome/dentro`) con cosa arriva al telefono; nell'app, la Home. Guide pubbliche
   > `/guida/iphone` e `/guida/android`. Il colore non si sceglie più qui. «Novità sulla beta» è un consenso facoltativo, in «I tuoi
   > consensi» (`news_consent_at`, V312). DECISIONI 2026-12-31 (3).
+  > **[v4.962] (2027-01-02)** Fra le condizioni c'è **un consenso in più, obbligatorio: l'invio dei dati a OpenAI** (`aiConsent`), con il
+  > nome del fornitore accanto alla casella. Senza, l'account non si apre. Informativa 1.50. DECISIONI 2027-01-02 (2).
 
   > **[v4.73] (2026-09-27)** Superata su «il controllo sta in `RegistrationService`»: la regola
   > dei sedici anni sta in `AccountAge`, con l'oggi del servizio, e la chiede anche
