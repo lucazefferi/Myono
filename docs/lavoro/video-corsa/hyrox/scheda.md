@@ -115,3 +115,10 @@ Valgono al posto di quello che è scritto sopra.
 - **Regola di Davide (02/01/2027): si apre sempre con una domanda o una frase che blocca.** Nel secondo reel non si capiva che si parlasse di Hyrox: ora apre con «Vuoi rovinare il tuo Hyrox? Allena corsa e pesi in giorni separati.» e chiude con «tagga il tuo compagno di Hyrox». Dura 28,1 secondi.
 - **Nel secondo, 30 burpee al posto dei 30 wall ball**: chi va solo a correre non ha una palestra attrezzata, affondi e burpee si fanno ovunque.
 - Sotto «50 affondi o 30 burpee» è scritto «a corpo libero»: l'atleta disegnato ha il sacco sulle spalle, ma non serve.
+
+# Terzo giro di correzioni (Davide, 02/01/2027)
+Valgono al posto di quello che è scritto sopra.
+
+- **Primo reel: tutto crescente.** Voce e tabella vanno da vogatore (0:38) a slitta (1:29), affondi (2:16), wall ball (3:24) e corsa (10:12); anche la lista finale cresce e finisce sulla corsa. La voce dice «Ecco quanto stacca gli altri chi chiude sotto l'ora. Vogatore: trentotto secondi. Slitta: un minuto e mezzo», e così via.
+- **Tabella rifatta perché si leggeva male**: fondo scuro, nomi più grandi, numeri in colonna, le barre fuori. L'atleta è un po' più piccolo negli affondi e nella corsa, per non finirci sopra.
+- **Secondo reel**: apre con «Stai rovinando il tuo Hyrox, se alleni forza e corsa in giorni separati», poi la spiegazione. La slitta è «dopo un chilometro di corsa». Si scrive «burpees».

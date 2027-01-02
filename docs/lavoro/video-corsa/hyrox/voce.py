@@ -2,8 +2,8 @@
 import json,numpy as np,wave,os
 Q=os.path.dirname(os.path.abspath(__file__))+'/'; from kokoro_onnx import Kokoro; V=Q+'../../voce/'; Kk=Kokoro(V+'kokoro.onnx',V+'voices.bin'); SR=48000
 inv=lambda x,n=960:np.sqrt(np.convolve(x**2,np.ones(n)/n,'same'))
-L=dict(a="Stai rovinando il tuo Àirox, e non è colpa della slitta. Chi chiude sotto l'ora, sulla slitta stacca gli altri di un minuto e mezzo.",b='Vogatore: trentotto secondi.',c='Affondi: più di due minuti.',d='Wool bòl: più di tre.',e='Miòno è in beta gratuita, link in bio.',f='Ma il distacco più grande',g='è la corsa: dieci minuti.',h='Allenati a correre subito dopo le stazioni, con le gambe già cotte.',i='Mandalo a chi fa solo slitta.')
-PR=dict(a=.2,b=.25,c=.25,d=.25,e=.25,f=.25,g=.03,h=.2,i=.2); t=0; T={}; W={}
+L=dict(a="Stai rovinando il tuo Àirox, e non è colpa della slitta. Ecco quanto stacca gli altri chi chiude sotto l'ora.",b='Vogatore: trentotto secondi.',s='Slitta: un minuto e mezzo.',c='Affondi: più di due minuti.',d='Wool bòl: più di tre.',e='Miòno è in beta gratuita, link in bio.',f='Ma il distacco più grande',g='è la corsa: dieci minuti.',h='Allenati a correre dopo le stazioni, con le gambe già cotte.',i='Mandalo a chi fa solo slitta.')
+PR=dict(a=.2,b=.17,s=.17,c=.17,d=.17,e=.17,f=.17,g=.03,h=.2,i=.2); t=0; T={}; W={}
 for k,s in L.items():
     ys=[]; w=[]; n=0
     for p in s.replace(', ',',|').replace(': ',':|').replace('. ','.|').split('|'):
