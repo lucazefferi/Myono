@@ -1573,6 +1573,37 @@ dialog > p.muted,
 /* La lingua in uso: testo, non un collegamento (D-9), detto con il peso e il colore della riga. */
 .auth .auth-lang [aria-current] { padding: 0 4px; color: var(--ink-2); font-weight: 400; }
 
+/* The app's first screen (02/01): the photo fades into the page under the mark, and the two ways in sit at the thumb. */
+.auth .entrance-photo {
+  position: fixed;
+  z-index: 0;
+  top: calc(var(--safe-top, 0px) + 76px);
+  left: 0;
+  width: 100%;
+  height: calc(100% - 300px);
+  object-fit: cover;
+  object-position: 50% 0;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(transparent, black 9%, black 48%, color-mix(in srgb, black 28%, transparent) 74%, transparent);
+  mask-image: linear-gradient(transparent, black 9%, black 48%, color-mix(in srgb, black 28%, transparent) 74%, transparent);
+  pointer-events: none;
+}
+.auth.entrance.app-shell {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: calc(100dvh - var(--safe-top, 0px));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.auth.entrance .brand.auth-mark { position: relative; z-index: 1; margin: 32px 0 0; }
+.auth .entrance-foot { position: relative; z-index: 1; margin-top: auto; }
+.auth.entrance .page-top { margin: 0; }
+.auth.entrance .page-top .page-title { line-height: 1.16; text-wrap: balance; }
+.auth .entrance-line { margin: 8px 0 24px; font-size: 17px; line-height: 1.4; color: var(--ink); }
+.auth.entrance .entrance-go { display: flex; box-sizing: border-box; width: 100%; min-height: 56px; margin: 0 0 8px; font-size: 17px; }
+.auth .entrance-legal { display: flex; justify-content: center; gap: 16px; margin: 0; font-size: 14px; }
+.auth .entrance-legal a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--ink-2); text-decoration: none; }
+
 /*
   ---------- una domanda alla volta ----------
 

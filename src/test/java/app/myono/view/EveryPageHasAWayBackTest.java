@@ -66,6 +66,7 @@ class EveryPageHasAWayBackTest {
             "chat/index",        // destinazione della barra in basso
             "auth/login",        // fuori dal guscio, non c'è nessun dentro da cui tornare
             "auth/register",
+            "auth/entrance",     // the first screen of the app (02/01): nothing before it to go back to
             "error/403",         // hanno già la loro via d'uscita, con le parole del caso
             "error/404",
             "error/413",
