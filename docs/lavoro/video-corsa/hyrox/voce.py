@@ -2,7 +2,7 @@
 import json,numpy as np,wave,os
 Q=os.path.dirname(os.path.abspath(__file__))+'/'; from kokoro_onnx import Kokoro; V=Q+'../../voce/'; Kk=Kokoro(V+'kokoro.onnx',V+'voices.bin'); SR=48000
 inv=lambda x,n=960:np.sqrt(np.convolve(x**2,np.ones(n)/n,'same'))
-L=dict(a="Stai rovinando il tuo Àirox e ti spiego perché. Ti ammazzi sulla slitta come tutti, ma la spinta vale un minuto e mezzo.",b="Ti ammazzi sul vogatore, ma tra chi chiude sotto l'ora e gli altri ballano trentotto secondi.",c='I minuti veri stanno dove il peso sembra leggero. Wool bòl: più di tre.',d='Gli affondi: più di due.',e='E la corsa, a peso zero: dieci.',f='È lì che si guadagna davvero.',g='Mandalo al tuo compagno di Àirox. Miòno è in beta gratuita, link in bio.')
+L=dict(a="Stai rovinando il tuo Àirox, e non è colpa della slitta. Chi chiude sotto l'ora, sulla spinta ti stacca di un minuto e mezzo.",b='Sul vogatore, di trentotto secondi.',c='Sugli affondi, più di due minuti.',d='Sui wool bòl, più di tre.',e="Ma c'è un punto dove ti stacca più che in tutti questi messi insieme.",f='La corsa: dieci minuti, a peso zero.',g='Mandalo a chi si allena solo sulla slitta. Miòno è in beta gratuita, link in bio.')
 PR=dict(a=.25,b=.45,c=.45,d=.45,e=.45,f=.5,g=.5); t=0; T={}; W={}
 for k,s in L.items():
     ys=[]; w=[]; n=0

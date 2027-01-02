@@ -61,3 +61,11 @@ Davide voleva «qualcosa di controverso», con tutti gli esercizi: quelli su cui
 - Limiti, da dire nella caption: la tirata della slitta vale 2:57, più degli affondi, quindi si dice sempre «la spinta»; anche lo SkiErg, leggero, conta poco (28 secondi). Lo studio misura distacchi medi, non dice che allenare la corsa li recuperi. «Sembra leggero» e non «è leggero»: negli affondi il sacco pesa.
 - «Come tutti» è una provocazione, non un dato.
 - `giro_slitta.py`: la clip della slitta dura 5 secondi e la scena quasi 8, quindi si ripete fra due pose uguali.
+
+## Testo corto, tabella vuota e giro (Davide, 02/01/2027)
+Da un reel di @iamchrischung sui «5 modi per farsi guardare di più»: smentire subito una cosa che credono tutti, riagganciare a metà, riempire una tabella un pezzo alla volta, finire dove si comincia. «Vale» non si capiva (Davide): ora c'è uno davanti che «ti stacca». Questo testo sostituisce quello di sopra.
+
+- Voce: «Stai rovinando il tuo Hyrox, e non è colpa della slitta. Chi chiude sotto l'ora, sulla spinta ti stacca di un minuto e mezzo. Sul vogatore, di trentotto secondi. Sugli affondi, più di due minuti. Sui wall ball, più di tre. Ma c'è un punto dove ti stacca più che in tutti questi messi insieme. La corsa: dieci minuti, a peso zero. Mandalo a chi si allena solo sulla slitta. Myono è in beta gratuita, link in bio.»
+- «Più che in tutti questi messi insieme» è vero per le quattro stazioni mostrate: 1:29 + 0:38 + 2:16 + 3:24 = 7:47, la corsa 10:12. Non è vero per tutte e otto.
+- La tabella c'è dall'inizio, vuota; l'ultima riga è «???» e diventa CORSA quando la voce lo dice. Fino a lì il runner è in controluce.
+- Gli ultimi 0,34 secondi scorrono sulla prima immagine: il video riparte senza stacco.
