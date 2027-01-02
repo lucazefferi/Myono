@@ -22,12 +22,28 @@ import app.myono.model.BodyPlace;
  * @param female the female silhouette, the male one otherwise
  * @param loads  the groups that have not recovered yet, the most loaded first
  * @param sores  the places that hurt today
+ * @param fever  whether the head wears the red halo of a fever (02/01, Davide: «mi aspetto un alone rosso sulla testa»)
  */
-public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores) {
+public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores, boolean fever) {
 
     public RecoveryFigure {
         loads = List.copyOf(loads);
         sores = List.copyOf(sores);
+    }
+
+    /** Without a fever. */
+    public RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores) {
+        this(female, loads, sores, false);
+    }
+
+    /** The same silhouette, with the fever of the condition or without. */
+    public RecoveryFigure withFever(boolean feverNow) {
+        return new RecoveryFigure(female, loads, sores, feverNow);
+    }
+
+    /** The middle of the head on the flat drawings, seen from the front as from behind. */
+    public int headY() {
+        return female ? 74 : 54;
     }
 
     /**

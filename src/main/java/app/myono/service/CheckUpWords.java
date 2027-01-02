@@ -64,6 +64,23 @@ public final class CheckUpWords {
             + "|can'?t\\s+(?:train|make\\s+it|run|go)|cannot\\s+train|busy|skip|reschedule|move\\s+(?:my|the)"
             + "|no\\s+training|day\\s+off)\\b");
 
+    /**
+     * The words of a fever (02/01, Davide: «Ho scritto che ho la febbre [...] venga considerato abbassando la condizione»).
+     * «influenza» only as an illness: «la musica influenza il mio umore» is a verb.
+     */
+    private static final Pattern FEVER = Pattern.compile("\\b(?:febbre|febbricola|febbricitante|febbrone|influenzat[oa]"
+            + "|(?<=l['’]|ho |con )influenza|fever|feverish|(?<=the |have |got )flu)\\b");
+
+    /** What, right before the word, says there is no fever, that it is over, or that somebody else has it. */
+    private static final Pattern NO_FEVER_BEFORE = Pattern.compile("(?:\\b(?:senza|niente|nessuna|zero|no|not|without|no more"
+            + "|non (?:ho|c['’]e|avevo|sono|sto)(?: piu| mai| avuto| ancora)*|non (?:credo|penso|mi sembra)(?: proprio)?(?: di)?(?: avere| che sia)?"
+            + "|(?:don['’]?t|do not) have|avevo|aveva|ho avuto|ha avuto|had|passat[ao]|(?<!mi )ha|hanno|has))"
+            + "\\s*(?:piu |anche |un po['’]? di |la |l['’]|a |any |the )*$");
+
+    /** What, right after it, says it is over. */
+    private static final Pattern FEVER_OVER = Pattern.compile("^\\s*(?:mi |m['’]|(?:se )?(?:n['’])?)?(?:e |is )?(?:gia |ormai )?"
+            + "(?:passata|andata|sparita|finita|gone|over)\\b");
+
     /** I giorni nominati: oggi, domani, dopodomani, e i sette per nome, in italiano e in inglese. */
     private static final Pattern DAYS = Pattern.compile("\\b(?:oggi|stasera|stamattina|today|tonight|dopodomani|domani"
             + "|tomorrow|lunedi|martedi|mercoledi|giovedi|venerdi|sabato|domenica|monday|tuesday|wednesday|thursday"
@@ -120,6 +137,21 @@ public final class CheckUpWords {
         }
         return new Read(zones, pain ? BodyArea.Side.namedIn(plain) : BodyArea.Side.NONE, pain,
                 PLANS.matcher(plain).find(), dayNamed(plain, today));
+    }
+
+    /**
+     * Whether the words of a check-up say the athlete has a fever now. The last mention decides: the words of a day pile up in
+     * the same check-up, and «non ho più la febbre» written at night takes back the morning's.
+     */
+    public static boolean fever(String text) {
+        String plain = text == null ? "" : BodyArea.plain(text);
+        Matcher found = FEVER.matcher(plain);
+        boolean has = false;
+        while (found.find()) {
+            has = !NO_FEVER_BEFORE.matcher(plain.substring(0, found.start())).find()
+                    && !FEVER_OVER.matcher(plain.substring(found.end())).find();
+        }
+        return has;
     }
 
     /** Una delle parole c'è, e almeno una volta senza una negazione nelle tre parole prima. */

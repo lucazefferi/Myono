@@ -1908,6 +1908,11 @@ informativo senza vendor lock-in.
 > anatomica con i muscoli ancora carichi e i dolori, attorno sonno, energia, check-up e dolori come strumenti con una linea verso il punto del corpo, e
 > sotto gli allenamenti che pesano ancora, una riga ciascuno. In Bento e in Vetro, sempre alto uguale. `docs/DECISIONI.md`, 2026-12-30 (7).
 
+> **[v4.962] (2027-01-02)** **Una febbre scritta nel check-up toglie 70 punti alla condizione**, fuori dal tetto dei trenta, con un alone rosso
+> sulla testa della sagoma e la frase che dice di non allenarsi; le parole non inviate partono con «Salva». **Il sonno si scrive a mano** dalla
+> sua pagina e vince su quello del telefono; una notte letta sotto le due ore non pesa. **L'eccesso di ieri non è energia di oggi** in «Energia
+> istantanea». `docs/DECISIONI.md`, 2027-01-02 (1), (2) e (3).
+
 > **[v4.937] (2026-12-30)** **Il contatore di «Energia istantanea» è pieno quando si è mangiato quello che si è bruciato**: prima lì segnava metà del
 > verde, e il fondo voleva un quinto di giornata in più. I colori non cambiano (`docs/DECISIONI.md`, 2026-12-30 (6)).
 > **[v4.936] (2026-12-30)** **In «Cosa ho considerato» l'energia sta al posto dei passi, e un check-up di oggi dice «Fatto»**, non «In ordine».

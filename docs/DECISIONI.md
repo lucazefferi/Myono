@@ -778,6 +778,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 
 ### Nutrizione, peso, check-up e salute
 
+- 2027-01-02 (1) — La febbre abbassa la condizione, e quello che si scrive nel check-up non si perde
+- 2027-01-02 (2) — Il sonno si scrive a mano, e una notte di nove minuti non pesa
+- 2027-01-02 (3) — L'energia istantanea non vive di quello che si è mangiato ieri
 - 2027-01-01 (15) — «Dettagli alimentazione» a sinistra, «Come sto andando?» a destra
 - 2026-08-26 — Daily Check-up: fast input, fresh context and guarded memory maintenance
 - 2026-08-27 — Weight reminders are derived from schedule and the weight row
@@ -67737,3 +67740,53 @@ Ora la riga di un nuovo utente dice il telefono e, dall'ultimo accesso, dove lo 
 app», o «Web app» dal computer); senza accessi resta il solo telefono. «Iscritti» non cambia.
 
 Prova: `ANewUserSaysSiteOrAppTest`; il frammento `arrival` disegnato con Thymeleaf nei quattro casi.
+
+## 2027-01-02 (1) — La febbre abbassa la condizione, e quello che si scrive nel check-up non si perde
+
+Davide, 02/01: *«Ho scritto che ho la febbre. E mi aspetto un alone rosso sulla testa e che venga considerato abbassando la
+condizione»*. La condizione restava com'era, per tre cause diverse:
+
+- **Nessun elenco di parole conosceva la febbre.** Ora la legge Java (`CheckUpWords.fever`) dalle parole del check-up: negata, passata o di
+  un altro non conta, e decide l'ultima volta che se ne parla, così «non ho più la febbre» scritto la sera toglie quella del mattino.
+- **Le parole lasciate nella casella senza premere la freccia si perdevano** con «Salva il check-up». Ora partono con il salvataggio
+  (`nonInviate`, `checkin.js`); se il salvataggio è rifiutato tornano nella casella.
+- **Con il check-up già salvato l'anello non si rifaceva**: le parole nuove ora svuotano il riepilogo tenuto in memoria.
+
+La febbre toglie **70 punti, fuori dal tetto dei trenta**: anche da 100 si scende a 30, «Bassa». Vale quanto il check-up, 48 ore, o
+finché non se ne fa un altro. Sotto all'anello c'è scritto di non allenarsi, il coach lo legge nel prompt, e sulla sagoma la testa ha un
+alone rosso, di fronte e da dietro, in 2D e in HD. **Il numero 70 l'ha proposto Claude: lo conferma Davide.** In Bento la sagoma, e quindi
+l'alone, sta in «Cosa ho considerato» e non sulla Home.
+
+**Il box «Come stai oggi?»** (*«fa schifo»*) era una carta dentro a una carta: sulla Home `.card .card` le toglieva angoli e margini, il
+testo finiva sul bordo e la freccia usciva dal secondo bordo rosa. Ora non è una `card`: un solo contorno nell'accento, e dentro una
+casella più scura senza bordo.
+
+**Resta fuori:** la febbre non sposta da sola le sedute del piano; lo fa l'atleta da «Riorganizza la settimana».
+
+`CheckUpWordsTest`, `TheConditionSeesWhatTheLoadCannotTest`, `TheCheckUpOpensWithHowAreYouTest`, `TheVetroHomeTest`.
+
+## 2027-01-02 (2) — Il sonno si scrive a mano, e una notte di nove minuti non pesa
+
+Davide, 02/01: *«toccando sonno voglio che si possa inserire a mano perché Garmin sul sonno è una merda. Ho dormito almeno 4 ore, ma
+[...] ne ha rilevati solo 10 minuti. E mi inquina tutta la condizione»*. Una notte letta di 9 minuti toglieva quanto una notte in bianco.
+
+- **Toccando «Sonno» si arriva alla sua pagina, e lì si scrivono ore e minuti** dell'ultima notte: aperto da solo quando la notte manca o
+  non è credibile, dietro a un bottone quando c'è. Anche con la notte non ancora arrivata la casella porta lì, e non più ai collegamenti.
+- **Quella scritta a mano vince** su quella del telefono dello stesso giorno, ovunque si legga, e una lettura dopo non la tocca: è una riga
+  sua, con la fonte `MANUAL` (V314, `HealthSleepRepository.BEST_FIRST`). «Torna al dato del telefono» la toglie.
+- **Sotto le due ore una notte del telefono non si crede** (`HealthSleepView.LEAST_BELIEVED`): si vede, con «correggi», ma non toglie punti,
+  non va al coach e non manda avvisi. Scritta a mano, anche un'ora conta. La soglia l'ha proposta Claude.
+- Vale con il consenso al sonno che c'è già, si tiene dodici mesi come le altre notti e va via con la stessa cancellazione.
+
+**Resta fuori:** si corregge solo l'ultima notte, non una di giorni fa; e le medie e il grafico contano la notte sbagliata finché non la si
+corregge.
+
+`ANightWrittenByHandWinsIT`, `ANightByHandIsCheckedTest`, `ThePhoneTrendPageRendersTest`.
+
+## 2027-01-02 (3) — L'energia istantanea non vive di quello che si è mangiato ieri
+
+Davide, 02/01: *«Come faccio ad avere energia da vendere se sono a 0 kcal e deficit di 800?»*. Il conto sommava ieri e oggi, e l'eccesso di
+ieri copriva il deficit di oggi. Ora **ieri può solo togliere**: un deficit di ieri pesa ancora, un eccesso non diventa energia.
+
+Con niente registrato oggi il quadrante dice «In attesa» e chiede «Hai mangiato?», non «scarico»: è la regola del 30/12, sempre di Davide,
+che i pasti li registra ore dopo. `InstantEnergyTest`.

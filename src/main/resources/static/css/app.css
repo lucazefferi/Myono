@@ -14462,6 +14462,17 @@ h3.session-exercise-name {
 .phone-now-value { font-size: 32px; font-weight: 400; color: var(--accent-text); line-height: 1; }
 .phone-now-unit { font-family: var(--cond); font-size: 14px; color: var(--mut); text-transform: uppercase; }
 .phone-now-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
+/* Last night by hand: the button, and under it the question with its two boxes. */
+.sleep-hand { margin-top: 16px; }
+.sleep-hand > summary { list-style: none; }
+.sleep-hand > summary::-webkit-details-marker { display: none; }
+.sleep-hand[open] > summary { display: none; }
+.sleep-hand-why { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--warn); }
+.sleep-hand-ask { margin: 0 0 8px; font-size: 16px; line-height: 1.4; color: var(--ink); }
+.sleep-hand-form .record-hms { gap: 8px; }
+.sleep-hand-form .btn { margin-top: 16px; }
+.sleep-hand-back { margin-top: 8px; }
+.sleep-hand-sync { display: block; margin-top: 8px; padding: 8px 0; text-align: center; font-size: 14px; color: var(--accent-text); }
 
 /* Le tre medie su una riga: a 360 «7h 05m» e «12.345» ci stanno in un terzo, a corpo 19. */
 .phone-averages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -23929,6 +23940,9 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-fra
 :root[data-style="bento"] .condition-numbers .tile-small .tile-label > .ico { width: 14px; height: 14px; }
 :root[data-style="bento"] .condition-numbers .tile-small .tile-value b { font-size: min(18px, 5cqi); line-height: 24px; white-space: nowrap; }
 :root[data-style="bento"] .condition-numbers .tile-small .tile-foot { display: none; }
+/* A night too short to believe says what to do (02/01). */
+:root[data-style="bento"] .condition-numbers .is-doubtful .tile-foot { display: block; }
+.sleep-tile.is-doubtful .tile-hint { color: var(--warn); }
 /* The same air above and below every tile, the shortest of them: the bottom of the small ones (15/12, Luca, with the gaps marked
    on the Home: «È così difficile mettere stessi bordi sopra e sotto alle pastiglie?? Il bordo più corto (inferiore pastiglie
    grafici come standard)»). 8 points of padding; the labels' line box keeps two over their capitals, taken back, and the ring of
@@ -24709,6 +24723,15 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .recovery-load.is-load-3 { fill: var(--load-3); }
 .recovery-load.is-load-4 { fill: var(--load-4); }
 .recovery-load.is-load-5 { fill: var(--load-5); }
+/* The halo of a fever (02/01): always the same red, as the dots of what hurts, and it breathes. */
+.recovery-fever { pointer-events: none; }
+.fever-hot { stop-color: #ff2d3d; stop-opacity: .72; }
+.fever-warm { stop-color: #ff2d3d; stop-opacity: .34; }
+.fever-out { stop-color: #ff2d3d; stop-opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .recovery-fever { animation: recovery-fever 2.4s ease-in-out infinite; }
+}
+@keyframes recovery-fever { 50% { opacity: .55; } }
 .recovery-pain { fill: #fff; stroke: var(--danger); stroke-width: 6; }
 /* The white edge: a red dot was lost on a loaded muscle of a red or orange accent (Luca, 23/12). */
 .recovery-injury { fill: var(--danger); stroke: #fff; stroke-width: 3; }
@@ -24839,7 +24862,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .vetro-tiles .tile-value b { color: var(--ink); font-size: 20px; line-height: 24px; letter-spacing: 0; white-space: nowrap; }
 .vetro-tiles .tile-value .tile-unit { color: var(--mut); font-size: 12px; font-style: normal; }
 /* The day of the figure is on its page; a tile with nothing to draw says what is missing. */
-.vetro-tiles .tile:not(.is-empty):not(.is-behind):not(.heart-tile) .tile-foot { display: none; }
+.vetro-tiles .tile:not(.is-empty):not(.is-behind):not(.is-doubtful):not(.heart-tile) .tile-foot { display: none; }
 .vetro-tiles .tile-hint { font-size: 11px; }
 .vetro-tiles :is(.tile-columns, .sleep-steps, .heart-bars, .tile-spark) { display: block; width: 100%; height: 32px; margin-top: auto; }
 .vetro-tiles .tile-columns { display: grid; }

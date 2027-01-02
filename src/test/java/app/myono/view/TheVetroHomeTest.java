@@ -455,4 +455,21 @@ class TheVetroHomeTest {
         assertThat(TemplatePages.element(home, "id=\"memory\"")).doesNotContain("memory-rows");
         verify(recovery).of(any(), anyBoolean(), any(), any(), any(), any());
     }
+
+    /** 02/01, Davide: «Ho scritto che ho la febbre. E mi aspetto un alone rosso sulla testa». */
+    @Test
+    @DisplayName("con la febbre un alone rosso sulla testa in ogni disegno, ognuno con la sua sfumatura; senza, niente")
+    void aFeverIsARedHaloOnTheHead() throws Exception {
+        assertThat(pages.render(VETRO)).doesNotContain("recovery-fever");
+
+        app.myono.dto.RecoveryFigure well = mock(app.myono.dto.RecoveryFigure.class);
+        when(well.withFever(org.mockito.ArgumentMatchers.anyBoolean())).thenReturn(new RecoveryFigure(false, List.of(), List.of()).withFever(true));
+        when(recovery.of(eq(BodyPages.ATHLETE), anyBoolean(), any(), any(), any(), any())).thenReturn(well);
+        String page = pages.render(VETRO);
+
+        List<String> ids = java.util.regex.Pattern.compile("<radialGradient id=\"([^\"]*-fever-[^\"]*)\"").matcher(page).results()
+                .map(found -> found.group(1)).toList();
+        assertThat(ids).isNotEmpty().doesNotHaveDuplicates().allSatisfy(id -> assertThat(page).contains("fill=\"url(#" + id + ")\""));
+        assertThat(TemplatePages.element(page, "class=\"recovery-list\"")).contains("febbre");
+    }
 }

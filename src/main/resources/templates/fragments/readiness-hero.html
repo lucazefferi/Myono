@@ -322,7 +322,7 @@
              (loadAsk, o dentro al riquadro, che la porta con se'). */-->
         <p class="muted readiness-note readiness-fallback">
             <span th:text="#{'dashboard.readiness.note.' + ${summary.readinessNote()}}">Based on your recent load.</span>
-            <span th:text="#{'dashboard.readiness.tip.' + ${summary.readinessLabel()}}">Keep to the plan.</span>
+            <span th:text="#{'dashboard.readiness.tip.' + ${summary.readinessTip()}}">Keep to the plan.</span>
             <span th:if="${fallbackPains != null and !fallbackPains.isEmpty()}"
                   th:text="#{dashboard.readiness.tip.pain(${fallbackPains})}">Keep an eye on the pain.</span>
         </p>
@@ -503,7 +503,7 @@
          tocco porta alla carta Salute, che sincronizza. PhoneBehind decide. */-->
     <div class="tile tile-small has-history sleep-tile" th:if="${lastNight != null}"
          th:with="behind=${phoneBehind != null and phoneBehind.sleep()}"
-         th:classappend="${behind} ? 'is-behind'">
+         th:classappend="${behind} ? 'is-behind' : (${lastNight.doubtful()} ? 'is-doubtful')">
         <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('moon')}"></span>
             <span th:text="#{dashboard.sleep}">Sleep</span>
@@ -521,18 +521,20 @@
         <span class="tile-foot">
             <span class="tile-hint" th:if="${behind}" th:text="#{dashboard.sleep.behind}">refresh your apps</span>
             <span class="tile-hint" th:unless="${behind}">
-                <span class="tile-hint-line" th:text="${lastNight.dayLabel()}">20/09</span>
+                <span class="tile-hint-line" th:text="${lastNight.doubtful()} ? #{dashboard.sleep.doubtful} : ${lastNight.dayLabel()}">20/09</span>
             </span>
         </span>
-        <a class="tile-open" th:if="${behind}" th:href="@{/connections#salute}" th:attr="aria-label=#{dashboard.sleep.behind}"></a>
+        <!--/* To its page also when the night has not arrived (02/01, Davide: «toccando sonno voglio che si possa inserire a mano»): there it
+             is written by hand, or read again from the phone. */-->
+        <a class="tile-open" th:if="${behind}" th:href="@{/salute/sonno}" th:attr="aria-label=#{dashboard.sleep.behind}"></a>
         <!--/* In Bento the night as steps (15/12 night, Luca: «Sonno a gradini»), when the phone sent its stages; the line of the
              seven nights otherwise, as an app installed before sends no stages. */-->
-        <th:block th:with="steps=${!behind and phoneShapes != null and phoneShapes.sleep() != null
+        <th:block th:with="steps=${!behind and !lastNight.doubtful() and phoneShapes != null and phoneShapes.sleep() != null
                                   and phoneShapes.sleep().day().equals(lastNight.date())} ? ${phoneShapes.sleep()} : null">
             <th:block th:if="${steps != null}">
                 <svg th:replace="~{fragments/phone-shapes :: sleep(${steps}, 'is-small')}"></svg>
             </th:block>
-            <svg class="tile-spark" data-when-seen th:if="${steps == null and !behind and homeLines != null and homeLines.path('sonno') != null}" viewBox="0 0 100 28"
+            <svg class="tile-spark" data-when-seen th:if="${steps == null and !behind and !lastNight.doubtful() and homeLines != null and homeLines.path('sonno') != null}" viewBox="0 0 100 28"
                  preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('sonno')}" vector-effect="non-scaling-stroke"/></svg>
         </th:block>
         <a class="tile-open" th:unless="${behind}" th:href="@{/salute/sonno}"
@@ -550,7 +552,7 @@
         </span>
         <span class="tile-value"><b>—</b></span>
         <span class="tile-foot"><span class="tile-hint" th:text="${said}">switch the consent on</span></span>
-        <a class="tile-open" th:href="@{${why == 'sync' ? '/connections#salute' : '/consensi'}}" th:attr="aria-label=${said}"></a>
+        <a class="tile-open" th:href="@{${why == 'sync' ? '/salute/sonno' : '/consensi'}}" th:attr="aria-label=${said}"></a>
     </div>
 </th:block>
 

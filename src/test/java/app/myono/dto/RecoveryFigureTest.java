@@ -278,4 +278,15 @@ class RecoveryFigureTest {
         assertThat(two.aim("PAIN").x()).as("un infortunio prima di un dolore: la spalla destra, a sinistra del disegno").isLessThan(400);
         assertThat(two.aim("PAIN").y()).isLessThan(300);
     }
+
+    @Test
+    @DisplayName("l'alone della febbre si accende a parte, e sta sulla testa: in alto, sopra le spalle")
+    void theFeverIsOnTheHead() {
+        RecoveryFigure well = hurting(new RecoveryFigure.Sore(BodyPlace.SHOULDER, Side.RIGHT, 3, false));
+
+        assertThat(well.fever()).isFalse();
+        assertThat(well.withFever(true).fever()).isTrue();
+        assertThat(well.withFever(true).sores()).isEqualTo(well.sores());
+        assertThat(well.headY()).isPositive().isLessThan((int) well.spots("front").get(0).y());
+    }
 }

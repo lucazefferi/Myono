@@ -54,6 +54,12 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
      */
     public static final int PER_PAIN_POINT = 3;
 
+    /**
+     * What a fever takes off, outside {@link #MOST} (02/01): with one nobody trains, so even who is at 100 goes down to «Bassa».
+     * Inside the cap a short night and an injury would have hidden it.
+     */
+    public static final int FEVER_POINTS = 70;
+
     public ConditionToday {
         reasons = List.copyOf(reasons);
         missing = missing.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(missing));
@@ -83,7 +89,9 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         /** Un infortunio aperto: com'era, dentro al tetto (01/12, Luca: «infortunio deve rimanere come prima»). */
         INJURY(10),
         /** «Energia istantanea» gialla e rossa (30/12, Davide); verde e grigia non tolgono niente. */
-        ENERGY_LOW(5), ENERGY_EMPTY(10);
+        ENERGY_LOW(5), ENERGY_EMPTY(10),
+        /** A fever written in the check-up (02/01, Davide): {@link ConditionToday#FEVER_POINTS}, outside the cap, so zero here. */
+        FEVER(0);
 
         private final int points;
 
@@ -123,9 +131,15 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         return checkUp != null && checkUpToday;
     }
 
-    /** Quanto toglie oggi: il resto al più {@link #MOST}, più il dolore, {@link #PER_PAIN_POINT} per punto. */
+    /** Quanto toglie oggi: il resto al più {@link #MOST}, più il dolore, {@link #PER_PAIN_POINT} per punto, e la febbre. */
     public int points() {
-        return Math.min(MOST, reasons.stream().mapToInt(Reason::points).sum()) + painPoints();
+        return Math.min(MOST, reasons.stream().mapToInt(Reason::points).sum()) + painPoints()
+                + (fever() ? FEVER_POINTS : 0);
+    }
+
+    /** Whether the check-up says the athlete has a fever. */
+    public boolean fever() {
+        return has(Reason.FEVER);
     }
 
     /** Quanto toglie il dolore aperto più forte. */
@@ -219,6 +233,9 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
     }
 
     private Tile checkUpTile() {
+        if (fever()) {
+            return new Tile("CHECK_UP", "pulse", Tile.State.WEIGHS, "FEVER", LITTLE_OF_IT);
+        }
         if (has(Reason.FATIGUE_4, Reason.FATIGUE_5)) {
             return new Tile("CHECK_UP", "pulse", Tile.State.WEIGHS, "FATIGUE", has(Reason.FATIGUE_5) ? LITTLE_OF_IT : HALF_OF_IT);
         }

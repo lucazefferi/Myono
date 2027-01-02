@@ -26,10 +26,10 @@ class TheCheckUpBoxIsEasyToSeeTest {
         Cascade.Context phone = new Cascade.Context(360, true, false);
         for (String root : List.of("html[data-style=galassia]", "html[data-style=bento]")) {
             List<Cascade.El> card = Cascade.chain(root, "body", "dialog.checkin-dialog", "div.checkin-form",
-                    "div.card.checkin-say");
+                    "div.checkin-say");
             assertThat(css.winner(card, "border", phone).value()).as(root).isEqualTo("1.5px solid var(--accent)");
             List<Cascade.El> box = Cascade.chain(root, "body", "dialog.checkin-dialog", "div.checkin-form",
-                    "div.card.checkin-say", "form.checkin-say-form", "textarea");
+                    "div.checkin-say", "form.checkin-say-form", "textarea");
             assertThat(css.winner(box, "min-height", phone).value()).as(root).isEqualTo("calc(3em + 16px)");
         }
         assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/daily-check-in.html"), StandardCharsets.UTF_8))

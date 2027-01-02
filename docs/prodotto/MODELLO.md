@@ -1358,7 +1358,8 @@ riceve così, con il ritmo detto a parole («faster than most», «like most», 
 e la frase che non deve spiegare il numero con le sedute in programma (`docs/DECISIONI.md` 2026-11-07 (9)). Prima, dal 29/10,
 era la condizione completa: l'anello toglie al carico fino a 30 punti per il sonno, il check-up, i passi, e dal 07/11 i dolori
 e gli infortuni al posto dei pasti di ieri; dal 30/12 anche l'energia di adesso, 5 o 10 punti («ate less than was burned yesterday
-and today (-5)», DECISIONI 2026-12-30 (2)) (`Condition`), e il numero che arriva nel prompt è lo stesso dell'anello. Il ritratto
+and today (-5)», DECISIONI 2026-12-30 (2)); dal 02/01 una febbre scritta nel check-up, 70 punti fuori dai trenta, con la regola di non proporre
+nessuna seduta («HAS A FEVER», DECISIONI 2027-01-02 (1)) (`Condition`), e il numero che arriva nel prompt è lo stesso dell'anello. Il ritratto
 (`AthletePortrait`) e il commento della home ricevono una riga sola, `Condition.forThePrompt`: quanto è stato tolto e per
 cosa («slept under 6 hours last night (-10)»), quello che oggi non si sapeva, e *«already inside the readiness score: do not
 subtract it again, and do not build a score of your own»*. Il commento della home ha anche la terza causa: quando il corpo

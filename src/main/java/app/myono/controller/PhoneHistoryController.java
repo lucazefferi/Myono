@@ -1,5 +1,6 @@
 package app.myono.controller;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -7,8 +8,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.myono.dto.AthleteNow;
 import app.myono.dto.DailyEnergy;
@@ -38,15 +41,23 @@ public class PhoneHistoryController {
     private final DailyEnergyService energy;
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
+    private final app.myono.service.DashboardService dashboard;
+    private final app.myono.service.AthleteTouches touches;
+    private final app.myono.repository.HealthConsentRepository consents;
 
     public PhoneHistoryController(PhoneHistoryService history, HealthStepsService steps, HealthSleepService sleep,
-            DailyEnergyService energy, CurrentUserProvider currentUser, CurrentAthlete athlete) {
+            DailyEnergyService energy, CurrentUserProvider currentUser, CurrentAthlete athlete,
+            app.myono.service.DashboardService dashboard, app.myono.service.AthleteTouches touches,
+            app.myono.repository.HealthConsentRepository consents) {
         this.history = history;
         this.steps = steps;
         this.sleep = sleep;
         this.energy = energy;
         this.currentUser = currentUser;
         this.athlete = athlete;
+        this.dashboard = dashboard;
+        this.touches = touches;
+        this.consents = consents;
     }
 
     /**
@@ -70,7 +81,12 @@ public class PhoneHistoryController {
         switch (figure) {
             case STEPS -> model.addAttribute("todaySteps",
                     steps.forTheHome(userId, AthleteClock.dayOfEatingAt(now.moment())).orElse(null));
-            case SLEEP -> model.addAttribute("lastNight", sleep.latest(userId).orElse(null));
+            case SLEEP -> {
+                model.addAttribute("lastNight", sleep.latest(userId).orElse(null));
+                model.addAttribute("tonight", AthleteClock.dayOfEatingAt(now.moment()));
+                model.addAttribute("canWriteSleep", consents.state(userId).granted()
+                        .contains(app.myono.repository.HealthConsentRepository.SLEEP));
+            }
             case CALORIES -> {
                 // Solo la giornata intera dal telefono: «bruciate in allenamento» è un altro numero, e questa pagina
                 // parla di quello del telefono.
@@ -85,5 +101,62 @@ public class PhoneHistoryController {
         }
         model.addAttribute("today", now.today());
         return "health/history";
+    }
+
+    /** The most a night can last, as the table says it. */
+    private static final int LONGEST_NIGHT = 1200;
+
+    /**
+     * Last night's sleep, written by hand (02/01): hours and minutes, for the night the tile of the Home shows. A number that is
+     * not a night goes back with its sentence, and nothing is written.
+     */
+    @PostMapping("/salute/sonno/a-mano")
+    public String sleepByHand(@RequestParam(value = "ore", required = false) String hours,
+            @RequestParam(value = "minuti", required = false) String minutes, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        AthleteNow now = athlete.now();
+        int slept = nightOf(hours, minutes);
+        if (slept <= 0 || slept > LONGEST_NIGHT) {
+            redirect.addFlashAttribute("sleepErrorKey", "phone.history.sleep.hand.error");
+        } else if (sleep.writeByHand(userId, AthleteClock.dayOfEatingAt(now.moment()), slept, now.zone().getId(), Instant.now())) {
+            changed(userId);
+        } else {
+            redirect.addFlashAttribute("sleepErrorKey", "phone.history.sleep.hand.consent");
+        }
+        return "redirect:/salute/sonno";
+    }
+
+    /** Back to what the phone read. */
+    @PostMapping("/salute/sonno/dal-telefono")
+    public String sleepFromThePhone() {
+        UUID userId = currentUser.get().id();
+        sleep.forgetByHand(userId, AthleteClock.dayOfEatingAt(athlete.now().moment()));
+        changed(userId);
+        return "redirect:/salute/sonno";
+    }
+
+    /** The ring and the advice read the night: both start again from the new one. */
+    private void changed(UUID userId) {
+        dashboard.invalidate(userId);
+        touches.touched(userId, Instant.now());
+    }
+
+    /** Minutes of the two boxes, an empty one being zero; -1 for anything that is not a time. */
+    private static int nightOf(String hours, String minutes) {
+        int h = box(hours, 24);
+        int m = box(minutes, 59);
+        return h < 0 || m < 0 ? -1 : h * 60 + m;
+    }
+
+    private static int box(String typed, int most) {
+        String digits = typed == null ? "" : typed.strip();
+        if (digits.isEmpty()) {
+            return 0;
+        }
+        if (!digits.matches("[0-9]{1,2}")) {
+            return -1;
+        }
+        int value = Integer.parseInt(digits);
+        return value > most ? -1 : value;
     }
 }
