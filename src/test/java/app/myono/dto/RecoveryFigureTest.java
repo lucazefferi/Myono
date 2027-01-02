@@ -280,13 +280,17 @@ class RecoveryFigureTest {
     }
 
     @Test
-    @DisplayName("l'alone della febbre si accende a parte, e sta sulla testa: in alto, sopra le spalle")
-    void theFeverIsOnTheHead() {
+    @DisplayName("l'alone della febbre si accende a parte, e sta sulla fronte, spento prima degli occhi")
+    void theFeverIsOnTheForehead() {
         RecoveryFigure well = hurting(new RecoveryFigure.Sore(BodyPlace.SHOULDER, Side.RIGHT, 3, false));
 
         assertThat(well.fever()).isFalse();
         assertThat(well.withFever(true).fever()).isTrue();
         assertThat(well.withFever(true).sores()).isEqualTo(well.sores());
-        assertThat(well.headY()).isPositive().isLessThan((int) well.spots("front").get(0).y());
+        // Where the eyes are, measured on the two drawings: 58 on the man's, 84 on the woman's.
+        assertThat(well.foreheadY() + RecoveryFigure.HALO_HIGH).isLessThanOrEqualTo(64);
+        RecoveryFigure woman = new RecoveryFigure(true, List.of(), List.of());
+        assertThat(woman.foreheadY() + RecoveryFigure.HALO_HIGH).isLessThanOrEqualTo(90);
+        assertThat(woman.foreheadY()).isGreaterThan(well.foreheadY());
     }
 }

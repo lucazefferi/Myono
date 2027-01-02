@@ -67753,8 +67753,8 @@ condizione»*. La condizione restava com'era, per tre cause diverse:
 - **Con il check-up già salvato l'anello non si rifaceva**: le parole nuove ora svuotano il riepilogo tenuto in memoria.
 
 La febbre toglie **70 punti, fuori dal tetto dei trenta**: anche da 100 si scende a 30, «Bassa». Vale quanto il check-up, 48 ore, o
-finché non se ne fa un altro. Sotto all'anello c'è scritto di non allenarsi, il coach lo legge nel prompt, e sulla sagoma la testa ha un
-alone rosso, di fronte e da dietro, in 2D e in HD. **Il numero 70 l'ha proposto Claude: lo conferma Davide.** In Bento la sagoma, e quindi
+finché non se ne fa un altro. Sotto all'anello c'è scritto di non allenarsi, il coach lo legge nel prompt, e sulla sagoma c'è un alone
+rosso **sulla fronte, non sulla faccia** (Davide, lo stesso giorno, visto il primo sulla testa intera), di fronte e da dietro, in 2D e in HD. **Il numero 70 l'ha proposto Claude: lo conferma Davide.** In Bento la sagoma, e quindi
 l'alone, sta in «Cosa ho considerato» e non sulla Home.
 
 **Il box «Come stai oggi?»** (*«fa schifo»*) era una carta dentro a una carta: sulla Home `.card .card` le toglieva angoli e margini, il

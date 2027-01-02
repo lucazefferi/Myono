@@ -338,7 +338,9 @@
   border-radius: 16px;
   background: rgb(0 0 0 / .28);
 }
-.checkin-say .checkin-say-form:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* While writing it is the line outside that thickens: a second one around the field was the box in a box again. */
+.checkin-say .checkin-say-form:focus-within { border: 0; box-shadow: none; }
+.checkin-say:focus-within { box-shadow: inset 0 0 0 1px var(--accent); }
 .checkin-say .checkin-say-form textarea { flex: 1 1 0; min-width: 0; min-height: calc(3em + 16px); max-height: 9.75em; padding: 8px 0; font-size: 16px; }
 .checkin-say .checkin-say-form textarea::placeholder { color: var(--ink-2); }
 .checkin-say-form .chat-send { flex: 0 0 44px; }

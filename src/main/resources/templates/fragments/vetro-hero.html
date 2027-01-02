@@ -156,10 +156,10 @@
     <mask th:if="${striped}" th:id="${name} + '-fibres-' + ${view}">
         <image x="0" y="0" th:attr="href=${hd} ? ${fibres}, data-href=${hd} ? null : ${fibres}, width=${w}, height=${h}"/>
     </mask>
-    <!--/* The red halo of a fever (02/01, Davide), behind the head and over it; the heart of the gradient is the head itself. */-->
+    <!--/* The red halo of a fever, on the forehead and not on the face (02/01, Davide). */-->
     <th:block th:if="${figure.fever()}">
         <radialGradient th:id="${name} + '-fever-' + ${view} + ${striped}">
-            <stop class="fever-hot" offset=".3"/><stop class="fever-warm" offset=".62"/><stop class="fever-out" offset="1"/>
+            <stop class="fever-hot" offset=".25"/><stop class="fever-warm" offset=".62"/><stop class="fever-out" offset="1"/>
         </radialGradient>
     </th:block>
     <image class="recovery-body" x="0" y="0"
@@ -175,7 +175,7 @@
         <path th:unless="${shape.dots().isEmpty()}" fill="url(#recoveryDots)" th:attr="d=${shape.dots()}"/>
     </th:block>
     <g th:if="${figure.fever()}" class="recovery-fever" th:attr="transform=${figure.carried(view, striped)}">
-        <circle r="74" th:attr="cx=${figure.width(view, false) / 2}, cy=${figure.headY()}, fill='url(#' + ${name} + '-fever-' + ${view} + ${striped} + ')'"/>
+        <ellipse rx="52" th:attr="cx=${figure.width(view, false) / 2}, cy=${figure.foreheadY()}, ry=${figure.HALO_HIGH}, fill='url(#' + ${name} + '-fever-' + ${view} + ${striped} + ')'"/>
     </g>
     <!--/* What hurts, together: the landing shows it only when the visitor says so. */-->
     <g class="recovery-hurt">

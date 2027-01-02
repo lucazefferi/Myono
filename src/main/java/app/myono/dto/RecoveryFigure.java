@@ -22,7 +22,7 @@ import app.myono.model.BodyPlace;
  * @param female the female silhouette, the male one otherwise
  * @param loads  the groups that have not recovered yet, the most loaded first
  * @param sores  the places that hurt today
- * @param fever  whether the head wears the red halo of a fever (02/01, Davide: «mi aspetto un alone rosso sulla testa»)
+ * @param fever  whether the forehead wears the red halo of a fever (02/01, Davide)
  */
 public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores, boolean fever) {
 
@@ -41,10 +41,16 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores,
         return new RecoveryFigure(female, loads, sores, feverNow);
     }
 
-    /** The middle of the head on the flat drawings, seen from the front as from behind. */
-    public int headY() {
-        return female ? 74 : 54;
+    /**
+     * The middle of the forehead on the flat drawings, and the same height from behind (02/01, Davide: «alone rosso sulla fronte non
+     * sulla faccia»). The halo is {@link #HALO_HIGH} on either side of it, and is out above the eyes.
+     */
+    public int foreheadY() {
+        return female ? 58 : 36;
     }
+
+    /** Half the height of the halo of a fever, on the flat drawings. */
+    public static final int HALO_HIGH = 28;
 
     /**
      * What one group still carries.

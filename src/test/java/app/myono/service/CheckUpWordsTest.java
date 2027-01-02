@@ -73,13 +73,14 @@ class CheckUpWordsTest {
     void aFever() {
         for (String words : new String[] {"Ho la febbre", "ho la FEBBRE!", "Ho 38 di febbre", "Non sto bene, ho la febbre", "febbre",
                 "Mi è venuta la febbre stanotte", "ho l'influenza", "Sono influenzato", "Nessun dolore ma ho un po' di febbre",
+                "Senza forze, febbre", "Non sto bene ho la febbre", "Non ho dolori ma ho la febbre",
                 "I have a fever", "I've got the flu", "Ieri avevo la febbre e ho ancora la febbre",
                 "Non ho più la febbre\nHo di nuovo la febbre a 38"}) {
             assertThat(CheckUpWords.fever(words)).as(words).isTrue();
         }
         for (String words : new String[] {"Non ho la febbre", "non ho più la febbre", "Non credo di avere la febbre", "niente febbre",
                 "Ieri avevo la febbre", "La febbre è passata", "La febbre mi è passata", "Mio figlio ha la febbre", "Sono senza febbre",
-                "La musica influenza il mio umore", "no fever", "The fever is gone", "Ho la febbre\nNon ho più la febbre", "", null}) {
+                "La musica influenza il mio umore", "no fever", "I don't have a fever", "Non mi sembra di avere la febbre", "The fever is gone", "Ho la febbre\nNon ho più la febbre", "", null}) {
             assertThat(CheckUpWords.fever(words)).as(words).isFalse();
         }
     }
