@@ -112,3 +112,5 @@ Valgono al posto di quello che è scritto sopra.
 
 - **Primo**, 29,9 secondi: «Chi chiude sotto l'ora, sulla slitta stacca gli altri di un minuto e mezzo», perché «lì stacca» si capiva male. La lista finale tiene le prime cinque voci (corsa, wall ball, slitta tirata, affondi, burpee), più grandi: nove in tre secondi non si leggevano. La classifica completa va nella descrizione.
 - **Secondo**, 27,2 secondi: si apre con gli affondi e non con la slitta, per non somigliare al primo, e dice subito «Corsa e pesi in giorni separati? Fermati subito.» Via «L'errore n. 1». Si chiude con gli affondi nella stessa posa: i disegni 31 e 134 sono quasi uguali, e da uno all'altro il passo si richiude.
+- **Regola di Davide (02/01/2027): si apre sempre con una domanda o una frase che blocca.** Nel secondo reel non si capiva che si parlasse di Hyrox: ora apre con «Vuoi rovinare il tuo Hyrox? Allena corsa e pesi in giorni separati.» e chiude con «tagga il tuo compagno di Hyrox». Dura 28,1 secondi.
+- **Nel secondo, 30 burpee al posto dei 30 wall ball**: chi va solo a correre non ha una palestra attrezzata, affondi e burpee si fanno ovunque.

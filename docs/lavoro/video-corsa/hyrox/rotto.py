@@ -2,7 +2,7 @@
 import sys; _s=open('hyrox/reel.py').read(); _s=_s[:_s.index("# la lista finale (Davide)")].replace("hyrox/tempi.json","hyrox/tempi_r.json"); exec(_s)
 S_='abcdefghij'; TA=[T[k][0]-.28 for k in S_[1:]]; PASSA='bcdehij'      # dove l'immagine cambia davvero passa la riga bianca; altrove la corsa (o la slitta) continua
 IN=dict(d=COLPO[1]-w('d',5)-.1)
-PU=[('g','1 KM A RITMO GARA'),('h','50 AFFONDI O 30 WALL BALL'),('i','1 KM, SENZA RECUPERO')]
+PU=[('g','1 KM A RITMO GARA'),('h','50 AFFONDI O 30 BURPEE'),('i','1 KM, SENZA RECUPERO')]
 def riga(f,z,x,y,n,a=1,c=BI): l=font(n).getlength(z)/K; testo(f,[(z,c)],x+l/2,y,n,a=a,bordo=8); return l
 def scheda(f,k,t):      # la seduta in tre punti: c'e' tutta dall'inizio, ogni punto si accende quando la voce ci arriva, e resta per chi salva
     e=t-w('f',0)+.1
@@ -33,7 +33,7 @@ def scena(k,t):
         e=t-w('j',2)+.1; u=1-mo((t-FX+.65)/.25)
         if e>0 and u>.02: s=el(e)*u; b=1+.02*math.sin(t*6); alone(f,540,1560,170,RO,.3*u); pill(f,540,1560,700*s*b,136*s*b,RO,u,BI); testo(f,[('BETA GRATUITA',BI)],540,1555,66,sc=max(.1,s*b),bordo=0); testo(f,[('LINK IN BIO',BI)],540,1672,56,a=mo((e-.3)/.2)*u,bordo=8)
     return f
-CAP=dict(a='*CORSA E PESI*@3|IN GIORNI *SEPARATI?*@3|*FERMATI SUBITO*@2',b='SPINGERE LA ^SLITTA^@3|DA ^RIPOSATO^@2|È ^FACILE^@2',c='FARLO DOPO@2|*DUE CHILOMETRI*@2|DI *CORSA*@2|È *UN ALTRO SPORT*@4',d='SPESSO NON TI MANCA@4|LA ^FORZA^@2',e='NON SAI *CORRERE*@3|DA *STANCO*@2',f='^UNA VOLTA^@2|A SETTIMANA@2',g='^UN CHILOMETRO^@2|A *RITMO GARA*@3',h='*50 AFFONDI*@2|O *30 WALL BALL*@4',i='E *UN ALTRO* KM@4|^SENZA RECUPERO^@2',j='^SALVALO^@1|E *TAGGA*@2|IL TUO *COMPAGNO*@3|DI *GARA*@2')
+CAP=dict(a='VUOI *ROVINARE*@2|IL TUO *HYROX?*@3|ALLENA *CORSA E PESI*@4|IN GIORNI *SEPARATI*@3',b='SPINGERE LA ^SLITTA^@3|DA ^RIPOSATO^@2|È ^FACILE^@2',c='FARLO DOPO@2|*DUE CHILOMETRI*@2|DI *CORSA*@2|È *UN ALTRO SPORT*@4',d='SPESSO NON TI MANCA@4|LA ^FORZA^@2',e='NON SAI *CORRERE*@3|DA *STANCO*@2',f='^UNA VOLTA^@2|A SETTIMANA@2',g='^UN CHILOMETRO^@2|A *RITMO GARA*@3',h='*50 AFFONDI*@2|O *30 BURPEE*@3',i='E *UN ALTRO* KM@4|^SENZA RECUPERO^@2',j='^SALVALO^@1|E *TAGGA*@2|IL TUO *COMPAGNO*@3|DI *HYROX*@2')
 CA=[]
 for k,s in CAP.items():
     i=0

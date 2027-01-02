@@ -2,7 +2,7 @@
 import json,numpy as np,wave,os
 Q=os.path.dirname(os.path.abspath(__file__))+'/'; from kokoro_onnx import Kokoro; V=Q+'../../voce/'; Kk=Kokoro(V+'kokoro.onnx',V+'voices.bin'); SR=48000
 inv=lambda x,n=960:np.sqrt(np.convolve(x**2,np.ones(n)/n,'same'))
-L=dict(a='Corsa e pesi in giorni separati? Fermati subito.',b='Spingere la slitta da riposato è facile.',c='Farlo dopo due chilometri di corsa è un altro sport.',d='Spesso non ti manca la forza:',e='non sai correre da stanco.',f='Una volta a settimana:',g='un chilometro a ritmo gara,',h='cinquanta affondi o trenta wool bòl,',i='e un altro chilometro, senza recupero.',j='Salvalo, e tagga il tuo compagno di gara.')
+L=dict(a='Vuoi rovinare il tuo Àirox? Allena corsa e pesi in giorni separati.',b='Spingere la slitta da riposato è facile.',c='Farlo dopo due chilometri di corsa è un altro sport.',d='Spesso non ti manca la forza:',e='non sai correre da stanco.',f='Una volta a settimana:',g='un chilometro a ritmo gara,',h='cinquanta affondi o trenta bèrpi,',i='e un altro chilometro, senza recupero.',j='Salvalo, e tagga il tuo compagno di Àirox.')
 PR=dict(a=.2,b=.25,c=.25,d=.3,e=.15,f=.3,g=.15,h=.18,i=.18,j=.3); t=0; T={}; W={}
 for k,s in L.items():
     ys=[]; w=[]; n=0
