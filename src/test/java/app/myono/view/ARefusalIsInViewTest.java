@@ -36,6 +36,16 @@ class ARefusalIsInViewTest {
     }
 
     @Test
+    @DisplayName("registrazione: senza il consenso a OpenAI l'account non si apre, e la casella dice a chi vanno i dati")
+    void theDataGoToOpenAiOnlyWithAYes() {
+        String page = AuthPages.render(new AuthPages().post("/register", AuthPages.signUp("aiConsent", null)));
+
+        assertThat(page).contains("il coach di Myono usa OpenAI.</div>");
+        assertThat(page).contains("Acconsento all&#39;invio a OpenAI dei miei dati, anche sulla salute");
+        assertThat(OnboardingPages.field(page, "aiConsent")).contains("required").doesNotContain("checked");
+    }
+
+    @Test
     @DisplayName("registrazione: i due consensi sono required, con la frase del server per lo script")
     void theConsentsAreRequiredWithTheirSentence() {
         String page = new AuthPages().register(Map.of());

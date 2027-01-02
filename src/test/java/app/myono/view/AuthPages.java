@@ -182,6 +182,7 @@ public final class AuthPages {
         fields.put("confirmPassword", "una frase lunga che nessuno indovina");
         fields.put("privacyAccepted", "true");
         fields.put("healthConsent", "true");
+        fields.put("aiConsent", "true");
         for (int i = 0; i + 1 < changed.length; i += 2) {
             if (changed[i + 1] == null) {
                 fields.remove(changed[i]);

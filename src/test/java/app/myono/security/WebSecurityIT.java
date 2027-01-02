@@ -477,7 +477,7 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .param("sports", "RUNNING")
                 .param("phone", "ANDROID")
                 .param("privacyAccepted", "true")
-                .param("healthConsent", "true");
+                .param("healthConsent", "true").param("aiConsent", "true");
     }
 
     /** Un cookie di sessione che il server non conosce più (un rilascio, trenta minuti). */
@@ -500,7 +500,7 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                         .param("displayName", "Athlete")
                         .param("birthDate", ADULT_BIRTH_DATE)
                         .param("privacyAccepted", "true")
-                        .param("healthConsent", "true"))
+                        .param("healthConsent", "true").param("aiConsent", "true"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?registered"));
     }

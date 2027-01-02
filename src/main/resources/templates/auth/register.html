@@ -194,8 +194,8 @@
             </div>
         </section>
 
-        <!--/* 5. The conditions. The health consent is a tick of its own, never bound to the others (GDPR, art. 9), and the news
-             are optional. The documents open in a new tab, from links outside the labels: inside, reading would tick the box. */-->
+        <!--/* 5. The conditions. The health consent and the one to OpenAI are a tick each, never bound to the others (GDPR, art. 9;
+             Apple, 5.1.2(i)), and the news are optional. The documents open in a new tab, from links outside the labels: inside, reading would tick the box. */-->
         <section class="signup-step onboarding" data-signup-step="condizioni" data-quiet
                  th:classappend="${openStep == 'condizioni'} ? 'is-open'">
             <div th:replace="~{auth/register :: stepHead(${steps - 1}, ${steps})}"></div>
@@ -228,6 +228,13 @@
                     </label>
                 </div>
                 <div class="field-error" th:if="${#fields.hasErrors('healthConsent')}" th:errors="*{healthConsent}" data-arrive-here></div>
+
+                <div class="checkbox-row">
+                    <input type="checkbox" id="aiConsent" th:field="*{aiConsent}" required
+                           th:attr="data-missing-message=#{validation.aiConsent.required}">
+                    <label for="aiConsent" th:text="#{register.aiConsent}">I agree that my data is sent to OpenAI.</label>
+                </div>
+                <div class="field-error" th:if="${#fields.hasErrors('aiConsent')}" th:errors="*{aiConsent}" data-arrive-here></div>
 
                 <div class="checkbox-row">
                     <input type="checkbox" id="newsConsent" th:field="*{newsConsent}">

@@ -75,6 +75,13 @@ public class RegistrationForm {
     @AssertTrue(message = "{validation.healthConsent.required}")
     private boolean healthConsent;
 
+    /**
+     * The yes to sending data to OpenAI, which makes the coach work: a tick of its own, that names who receives the data. Apple
+     * asks for it before personal data reaches a third party's AI (guideline 5.1.2(i)); until 02/01 only the notice named it.
+     */
+    @AssertTrue(message = "{validation.aiConsent.required}")
+    private boolean aiConsent;
+
     /** The tiles ticked; a word that is none of them is left out, never a refusal. */
     private List<String> sports = new ArrayList<>();
 
@@ -162,6 +169,14 @@ public class RegistrationForm {
 
     public void setHealthConsent(boolean healthConsent) {
         this.healthConsent = healthConsent;
+    }
+
+    public boolean isAiConsent() {
+        return aiConsent;
+    }
+
+    public void setAiConsent(boolean aiConsent) {
+        this.aiConsent = aiConsent;
     }
 
     public String getConfirmEmail() {
