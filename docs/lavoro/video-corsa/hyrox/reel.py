@@ -27,7 +27,7 @@ mmss=lambda s:f'{int(s)//60}:{int(s)%60:02d}'
 def vogatore(t):
     f=C.fondo(0,430,1540,1.25,(165,25,215)).astype(np.float32); omb(f,540,1538,430,True); spr(f,cv2.imread(f'hyrox/k_m2/{min(237,max(0,round(t*30))):03d}.png',-1).astype(np.float32),641,677,540,1542,.9); return f
 # i distacchi medi fra chi chiude in 60 minuti o meno e tutti gli altri (Sports 2026, 14, 552): in ciano dove ci si ammazza e si guadagna poco, in magenta dove si guadagna davvero (Davide). La slitta e' la sola spinta: la tirata vale 2:57
-RI=[('a','SLITTA',89,20),('b','VOGATORE',38,1),('c','AFFONDI',136,2),('d','WALL BALL',204,2),('g','CORSA',612,2)]      # slitta, vogatore, affondi: i nomi li ha scelti Davide
+RI=[('a','SLITTA',89,21),('b','VOGATORE',38,1),('c','AFFONDI',136,2),('d','WALL BALL',204,2),('g','CORSA',612,2)]      # slitta, vogatore, affondi: i nomi li ha scelti Davide
 def barre(f,k,t,A_=1):      # la tabella c'e' dall'inizio, vuota: si riempie una riga alla volta e l'ultima non dice chi e' (Davide, dal video dei «5 modi»)
     for n,(q,nome,s,i) in enumerate(RI):
         y=478+n*68; c=CI if n<2 else PK; u=t-w(q,i)+.1; vu=u<0; acc=n==4 and k in 'ef'; a=((.8+.2*math.sin(t*9)) if acc else .55) if vu else 1
@@ -41,14 +41,14 @@ def slitta(t):      # la spinta (spinge.py): il pavimento scorre quanto il piede
     i=math.floor(t*60+1e-6); p=i*VS; i=GA+i%(GB-GA); f=C.fondo(p*1.04*.3/(C.VEL*.22),540,1540,1.25,(165,25,215)).astype(np.float32)
     for j in range(-1,8): pill(f,(j*190-p*1.04)%(190*8)-120,1602,92,14,(150,60,170),.8)
     omb(f,560,1538,430,True); spr(f,cv2.imread(f'hyrox/q/{int(SL[i,0]):03d}.png',-1).astype(np.float32),602,633,540,1542,1.04); return f
-# la lista finale (Davide): tutte le stazioni e la corsa, dalla Tabella 1 dello studio, dal distacco piu' grande al piu' piccolo
+# la lista finale (Davide): le prime cinque voci, che nove in tre secondi non si leggono; la classifica intera va nella descrizione. Numeri dalla Tabella 1 dello studio, dal distacco piu' grande al piu' piccolo
 LI=[('CORSA',612),('WALL BALL',204),('SLITTA, TIRATA',177),('AFFONDI',136),('BURPEE',116),('SLITTA, SPINTA',89),('FARMERS CARRY',53),('VOGATORE',38),('SKIERG',28)]
 def lista(f,t):
     e=t-T['i'][0]+.25; f*=1-.8*mo(e/.3); z="DIFFERENZA MEDIA PRO/AMATORE"; l=font(46).getlength(z)/K; testo(f,[(z,BI)],72+l/2,452,46,a=mo((e-.1)/.25),bordo=5)
-    for n,(nome,s) in enumerate(LI):
-        u=e-.15-n*.06; a=mo(u/.2); y=545+n*106; c=PK if n==0 else CI
+    for n,(nome,s) in enumerate(LI[:5]):
+        u=e-.15-n*.08; a=mo(u/.2); y=590+n*165; c=PK if n==0 else CI
         if u<=0: continue
-        l=font(50).getlength(nome)/K; testo(f,[(nome,BI)],72+l/2,y,50,a=a,bordo=7); L=230*s/612*mo(u/.5); pill(f,600+max(38,L)/2,y,max(38,L),38,c,a); z=f'{s} SEC' if s<60 else mmss(s); l=font(56).getlength(z)/K; testo(f,[(z,c)],600+max(38,L)+22+l/2,y,56,a=a,bordo=8)
+        l=font(60).getlength(nome)/K; testo(f,[(nome,BI)],72+l/2,y,60,a=a,bordo=8); L=200*s/612*mo(u/.5); pill(f,600+max(46,L)/2,y,max(46,L),46,c,a); z=f'{s} SEC' if s<60 else mmss(s); l=font(66).getlength(z)/K; testo(f,[(z,c)],600+max(46,L)+22+l/2,y,66,a=a,bordo=9)
     for y,z in ((1492,"Pro: chi chiude entro l'ora. Amatore: tutti gli altri"),(1526,'67.370 gare di categoria Pro uomini, 2018-2026. Sports 2026, 14, 552')): l=font(25).getlength(z)/K; testo(f,[(z,BI)],72+l/2,y,25,bordo=4,a=mo((e-.5)/.3))
 def scena(k,t):
     arena.ORA[0]=t; BUIO[0]=0 if k<'e' or k>'g' or (k=='g' and t>w('g',1)) else 1 if k<'g' else 1-mo((t-w('g',0))/.18); COTTE[0]=mo((t-w('h',9))/.5)*(.85+.15*math.sin(t*9)) if k in 'hi' else 0
@@ -66,11 +66,11 @@ def scena(k,t):
         e=t-T['e'][0]+.12; u=1-mo((t-T['f'][0]+.3)/.25)
         if e>0 and u>.02:
             s=el(e)*u; b=1+.02*math.sin(t*6); logo(f,540,1462,400,max(.05,s)); alone(f,540,1580,190,RO,.35*u); pill(f,540,1580,740*s*b,150*s*b,RO,u,BI); testo(f,[('BETA GRATUITA',BI)],540,1575,70,sc=max(.1,s*b),bordo=0); testo(f,[('LINK IN BIO',BI)],540,1698,60,a=mo((t-w('e',5)+.05)/.2)*u,bordo=8)
-    va=mo((t-w('a',20)+.1)/.3)*V_*(0 if k=='e' else mo((t-T['f'][0]-.1)/.3) if k=='f' else 1)
+    va=mo((t-w('a',21)+.1)/.3)*V_*(0 if k=='e' else mo((t-T['f'][0]-.1)/.3) if k=='f' else 1)
     if va>0:
         for y,z in ((1650,"Distacco medio tra chi chiude entro l'ora e gli altri. Slitta: solo spinta"),(1684,'67.370 gare Pro uomini. Sports 2026, 14, 552')): l=font(25).getlength(z)/K; testo(f,[(z,BI)],72+l/2,y,25,bordo=4,a=va)
     return f
-CAP=dict(a="STAI *ROVINANDO*@2|IL TUO *HYROX*@3|E NON È COLPA@4|DELLA ^SLITTA^@2|CHI CHIUDE@2|*SOTTO L'ORA*@2|LÌ STACCA *GLI ALTRI*@4|DI ^UN MINUTO E MEZZO^@5",b='^VOGATORE^@1|^38 SECONDI^@2',c='*AFFONDI*@1|PIÙ DI *DUE MINUTI*@4',d='*WALL BALL*@2|PIÙ DI *TRE*@3',e='@8',f='MA *IL DISTACCO*@3|*PIÙ GRANDE*@2',g='È LA *CORSA*@3|*DIECI MINUTI*@2',h='ALLENATI A *CORRERE*@3|*SUBITO DOPO*@2|LE *STAZIONI*@2|CON LE *GAMBE*@3|*GIÀ COTTE*@2',i='^MANDALO^@1|A CHI FA@3|SOLO ^SLITTA^@2')
+CAP=dict(a="STAI *ROVINANDO*@2|IL TUO *HYROX*@3|E NON È COLPA@4|DELLA ^SLITTA^@2|CHI CHIUDE@2|*SOTTO L'ORA*@2|SULLA ^SLITTA^@2|STACCA *GLI ALTRI*@3|DI ^UN MINUTO E MEZZO^@5",b='^VOGATORE^@1|^38 SECONDI^@2',c='*AFFONDI*@1|PIÙ DI *DUE MINUTI*@4',d='*WALL BALL*@2|PIÙ DI *TRE*@3',e='@8',f='MA *IL DISTACCO*@3|*PIÙ GRANDE*@2',g='È LA *CORSA*@3|*DIECI MINUTI*@2',h='ALLENATI A *CORRERE*@3|*SUBITO DOPO*@2|LE *STAZIONI*@2|CON LE *GAMBE*@3|*GIÀ COTTE*@2',i='^MANDALO^@1|A CHI FA@3|SOLO ^SLITTA^@2')
 CA=[]
 for k,s in CAP.items():
     i=0

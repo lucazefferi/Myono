@@ -106,3 +106,9 @@ Dal copione mandato da Davide il 02/01/2027. Stesse scene del primo reel, 28,3 s
 - Voce: «Prepari un Hyrox con corsa e pesi in giorni separati? Fermati subito. Spingere la slitta da riposato è facile. Farlo dopo due chilometri di corsa è un altro sport. Spesso non ti manca la forza: non sai correre da stanco. Una volta a settimana: un chilometro a ritmo gara, cinquanta affondi o trenta wall ball, e un altro chilometro, senza recupero. Salvalo, e tagga il tuo compagno di gara.»
 - Cambiato rispetto al copione: due chilometri e non tre, perché in gara la spinta della slitta arriva dopo il secondo; via «acido lattico», «smaltire il lattato» e «battiti a 180», spiegazioni superate o numeri senza fonte; «spesso» davanti a «non ti manca la forza».
 - «L'errore n. 1» è un titolo, non un dato.
+
+# Correzioni ai due reel (Davide, 02/01/2027)
+Valgono al posto di quello che è scritto sopra.
+
+- **Primo**, 29,9 secondi: «Chi chiude sotto l'ora, sulla slitta stacca gli altri di un minuto e mezzo», perché «lì stacca» si capiva male. La lista finale tiene le prime cinque voci (corsa, wall ball, slitta tirata, affondi, burpee), più grandi: nove in tre secondi non si leggevano. La classifica completa va nella descrizione.
+- **Secondo**, 27,2 secondi: si apre con gli affondi e non con la slitta, per non somigliare al primo, e dice subito «Corsa e pesi in giorni separati? Fermati subito.» Via «L'errore n. 1». Si chiude con gli affondi nella stessa posa: i disegni 31 e 134 sono quasi uguali, e da uno all'altro il passo si richiude.
