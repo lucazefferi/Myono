@@ -55,6 +55,23 @@ test('mailto links open the mail app from a trusted page, and are never loaded i
   assert.match(ios, /url\.scheme == "https" \|\| url\.scheme == "mailto",\s*trusted\(bridge\?\.webView\?\.url\)/);
 });
 
+// 02/01, Luca: «il turnstile sull'app iPhone non compare», and the sign-up was refused with no token. iOS asks the plugin
+// about frames too (Android only about the page), and it refused every document that was not ours: Cloudflare's frame as
+// well. The host is the one the server's CSP opens, and nothing else: the two are read together.
+test('on iPhone the frame of Cloudflare\'s check loads inside a page, never as the page, and no other host does', async () => {
+  const [ios, policy] = await Promise.all([
+    readFile(iosPath, 'utf8'),
+    readFile(new URL('../../src/main/java/app/myono/config/PageContentSecurity.java', import.meta.url), 'utf8')
+  ]);
+  const host = policy.match(/TURNSTILE = "https:\/\/([^"]+)"/)[1];
+  assert.ok(ios.includes('url.scheme == "https" && url.host == "' + host + '"'), 'the host of the CSP');
+  const decision = ios.split('override public func shouldOverrideLoad')[1].split('\n    }\n')[0];
+  assert.match(decision, /if action\.targetFrame\?\.isMainFrame == false, isTheCheck\(url\) \|\| url\.scheme == "about" \{ return false \}/);
+  // One foreign host in the whole decision, and the page itself still goes to the browser or is refused.
+  assert.equal(ios.match(/url\.host == "(?!localhost")/g).length, 1);
+  assert.match(decision, /return true\s*$/);
+});
+
 // I lap dal telefono (25/09): i due plugin li mandano con i nomi che la pagina legge
 // (validateWorkoutResult, cleanLaps). Un nome cambiato da una parte sola non fa errori: i lap
 // spariscono e basta, e la pagina resta senza tabella. Qui non si compila il codice nativo, quindi il

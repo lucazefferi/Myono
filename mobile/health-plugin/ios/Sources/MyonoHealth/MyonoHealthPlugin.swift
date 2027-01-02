@@ -57,9 +57,17 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             (url.port ?? 443) == (expected.port ?? 443) && url.user == nil && url.password == nil
     }
 
+    /// Cloudflare's check, the one frame our pages carry (the server's CSP names the same host in frame-src).
+    private func isTheCheck(_ url: URL) -> Bool {
+        return url.scheme == "https" && url.host == "challenges.cloudflare.com" && (url.port ?? 443) == 443 &&
+            url.user == nil && url.password == nil
+    }
+
     /// No other document receives the native bridge; external HTTPS links open in the system browser,
     /// and mailto: in the mail app - it was swallowed with no message, and it is the channel the
     /// privacy notice gives for exercising the GDPR rights (scan S-033).
+    /// iOS asks here for frames too, Android only for the page: with every frame refused, Cloudflare's check never
+    /// drew in the iPhone app and the sign-up left with no token (02/01). Its frame passes, inside a page, never as one.
     override public func shouldOverrideLoad(_ action: WKNavigationAction) -> NSNumber? {
         guard let url = action.request.url else { return true }
         if action.targetFrame?.isMainFrame != false {
@@ -69,6 +77,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         if url.scheme == "capacitor", url.host == "localhost", url.path == "/offline.html" { return false }
         if trusted(url) { return false }
+        if action.targetFrame?.isMainFrame == false, isTheCheck(url) || url.scheme == "about" { return false }
         if action.targetFrame?.isMainFrame != false, url.scheme == "https" || url.scheme == "mailto",
            trusted(bridge?.webView?.url) {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)

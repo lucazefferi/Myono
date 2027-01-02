@@ -1047,6 +1047,10 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
 - Try untrusted HTTPS links, redirects and non-HTTPS navigation. They must not obtain bridge
   access. External HTTPS pages open in the system browser; native health calls require the exact
   configured web origin and pending results are cancelled when navigating.
+- **One foreign frame loads on iPhone, Cloudflare's check** (2027-01-02): iOS asks the plugin about frames too, and with
+  every foreign document refused the widget never drew in the app and the sign-up had no token. Only
+  `challenges.cloudflare.com`, only inside a page (DECISIONI 2027-01-02 (4)). To verify on a signed iPhone: the widget
+  on the last screen of the sign-up, and an account created from the app.
 - Capacitor documents `server.url` as intended for live reload, not production. This pilot accepts
   the remote-code/trusted-origin and network-availability tradeoff to reuse server templates.
   The local offline page offers a retry only; there is no offline web application or health upload
