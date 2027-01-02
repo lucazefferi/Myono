@@ -1902,7 +1902,30 @@ button.pp-bar[class] { position: relative; flex: 1; min-width: 0; height: 100%; 
 .pp-track { flex: 1; display: flex; margin: 0; padding: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; list-style: none; }
 .pp-track::-webkit-scrollbar { display: none; }
 .pp-track > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.pp-weeks .pp-track > li { display: grid; }
+/* The week is its own size and the room left is air around it (01/01, Davide: «ora è davvero tanto satura la schermata»). */
+.pp-weeks .pp-track > li { display: grid; align-items: center; }
+/* The next week shows at the edge, so the swipe is seen before it is tried. */
+.pp-weeks .pp-track { gap: 16px; margin-inline: 8px; }
+.pp-weeks .pp-track > li:not(:last-child) > .pp-week::after { content: ""; position: absolute; inset: 16px -9px 0 auto;
+  border-right: 2px dashed color-mix(in srgb, var(--accent-2) 60%, transparent); }
+.pp-weeks .pp-row, .pp-weeks button.pp-row[class] { min-height: 32px; font-size: 15px; }
+.pp-weeks .pp-row > .pp-ico { width: 24px; height: 24px; border-radius: 8px; }
+.pp-weeks .pp-ico .ico { width: 16px; height: 16px; }
+.pp-weeks .pp-days > .pp-row.is-rest { min-height: 28px; }
+.pp-weeks .pp-track > li:not(:only-child) { flex-basis: calc(100% - 60px); }
+/* Between this week and the next, a dashed line and a curved arrow that jumps it (01/01, Davide: «a cavallo della riga»). */
+.pp-week { position: relative; min-width: 0; padding-top: 24px; }
+.pp-hop { position: absolute; top: 0; right: -8px; width: 64px; height: 24px; margin-right: -32px; overflow: visible; }
+.pp-weeks .pp-track > li:not(.is-now) .pp-hop { visibility: hidden; }
+.pp-hop-line { fill: none; stroke: url(#pp-hop-ink); stroke-width: 3; stroke-linecap: round; }
+.pp-hop-head { fill: var(--accent-2); stroke: var(--accent-2); stroke-width: 1.5; stroke-linejoin: round; }
+.pp-hop-ink { position: absolute; }
+#pp-hop-ink stop { stop-color: var(--accent-2); }
+#pp-hop-ink stop:first-child { stop-opacity: 0; }
+.pp-weeks .pp-step > .pp-arrow { margin-block: -12px; }
+.pp-weeks .pp-line { white-space: nowrap; }
+/* No room beside the dates: the green bar and its legend say it. */
+@media (max-width: 380px) { .pp-weeks .pp-light { display: none; } }
 .pp-days { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .pp-days > li { display: grid; min-width: 0; }
 .pp-row, button.pp-row[class] { display: grid; grid-template-columns: 32px 32px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%;
@@ -1920,7 +1943,7 @@ button.pp-bar[class] { position: relative; flex: 1; min-width: 0; height: 100%; 
 .pp-ico .ico { width: 20px; height: 20px; color: inherit; }
 .pp-step { display: flex; align-items: center; margin-left: -12px; }
 .pp-step > button.pp-arrow[class] { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0;
-  background: none; box-shadow: none; color: var(--ink); }
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 14px, transparent 14.5px); box-shadow: none; color: var(--ink); }
 .pp-step > button:disabled { opacity: .35; }
 .pp-step .ico { width: 16px; height: 16px; }
 .pp-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 16px; grid-auto-rows: minmax(40px, 1fr); gap: 4px; }
@@ -1972,15 +1995,27 @@ button.pp-card[class] { display: grid; grid-template-rows: 64px 1fr auto; gap: 4
   button.pp-why[class] { min-height: 44px; padding: 4px 16px; line-height: 18px; }
   .pp-weeks { gap: 4px; }
   .pp-bars { height: 24px; }
-  .pp-row, button.pp-row[class] { min-height: 32px; }
-  .pp-days > .pp-row.is-rest { min-height: 20px; }
-  .pp-row > .pp-ico { width: 28px; height: 28px; border-radius: 8px; }
+  .pp-weeks .pp-row, .pp-weeks button.pp-row[class] { min-height: 28px; }
+  .pp-weeks .pp-days > .pp-row.is-rest { min-height: 20px; }
   .pp-month { grid-auto-rows: minmax(36px, 1fr); }
   .pp-cell, button.pp-cell[class] { min-height: 36px; gap: 0; }
   button.pp-card[class] { grid-template-rows: 48px 1fr auto; padding: 4px; }
   .pp-card-body > svg { height: 48px; }
   .step-body.pp .plan-change-field textarea { min-height: 44px; padding-block: 8px; }
   .step-body.pp .plan-change-field.replan-field .replan-mic { bottom: 0; }
+}
+@media (max-height: 760px) {
+  .step-body.pp { gap: 4px; }
+  .pp-bars { height: 16px; }
+  .onboarding:has(> .pp) { min-height: calc(100dvh - 80px - var(--safe-top, 0px)); margin-top: -16px; }
+  .pp-weeks .pp-row, .pp-weeks button.pp-row[class] { min-height: 24px; font-size: 14px; line-height: 16px; }
+  .pp-weeks .pp-row > .pp-ico { width: 20px; height: 20px; border-radius: 4px; }
+  .pp-weeks .pp-row small { line-height: 12px; }
+  .pp-days.is-chosen .pp-row { min-height: 28px; }
+  .pp-days.is-chosen .pp-ico { width: 24px; height: 24px; }
+  .pp-month { grid-auto-rows: minmax(32px, 1fr); }
+  .pp-cell, button.pp-cell[class] { min-height: 32px; }
+  .pp-days.is-chosen { min-height: 28px; }
 }
 
 /* ---------- «Le tue schede» (01/01, fragments/gym-cards) ----------

@@ -2,6 +2,7 @@ package app.myono.dto;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -20,7 +21,7 @@ public record GymDraft(List<GymCard> cards, String errorKey, app.myono.service.G
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate. */
     public GymDraft {
         cards = cards == null ? null : Collections.unmodifiableList(new ArrayList<>(cards));
-        needed = needed == null ? Set.of() : Set.copyOf(needed);
+        needed = needed == null ? null : Collections.unmodifiableSet(new LinkedHashSet<>(needed));
     }
 
     /** Without the method they were designed by. */

@@ -13,7 +13,9 @@
   function track(box, paint) {
     var slides = Array.prototype.slice.call(box.children);
     var shown = -1;
-    function at() { return Math.max(0, Math.min(slides.length - 1, Math.round(box.scrollLeft / Math.max(1, box.clientWidth)))); }
+    // From one screen to the next: less than the track where the neighbour shows at the edge.
+    function stride() { return slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : box.clientWidth; }
+    function at() { return Math.max(0, Math.min(slides.length - 1, Math.round(box.scrollLeft / Math.max(1, stride())))); }
     function check() {
       if (!box.clientWidth) return;
       var now = at();
@@ -25,7 +27,7 @@
     return {
       check: check,
       at: at,
-      go: function (i, still) { box.scrollTo({ left: i * box.clientWidth, behavior: still ? 'auto' : 'smooth' }); }
+      go: function (i, still) { box.scrollTo({ left: i * stride(), behavior: still ? 'auto' : 'smooth' }); }
     };
   }
 
@@ -34,7 +36,12 @@
   var dates = page.querySelector('[data-pp-dates]');
   var light = page.querySelector('[data-pp-light]');
   var weeksBox = page.querySelector('[data-pp-weeks]');
-  var weeks = weeksBox && track(weeksBox, function (slide, now) {
+  var weekBefore = page.querySelector('[data-pp-week-step="-1"]');
+  var weekAfter = page.querySelector('[data-pp-week-step="1"]');
+  var weeks = weeksBox && track(weeksBox, function (slide, now, many) {
+    if (weekBefore) { weekBefore.disabled = now === 0; weekAfter.disabled = now === many - 1; }
+    // Only the week in view has its arrow: the one before would show its tip at the left edge.
+    Array.prototype.forEach.call(weeksBox.children, function (one) { one.classList.toggle('is-now', one === slide); });
     title.textContent = slide.getAttribute('data-title');
     dates.textContent = slide.getAttribute('data-dates');
     light.hidden = !slide.hasAttribute('data-lighter');
@@ -80,6 +87,11 @@
   page.addEventListener('click', function (event) {
     var bar = event.target.closest('[data-pp-bar]');
     if (bar) { weeks.go(bars.indexOf(bar)); return; }
+    // The week that shows at the edge is a way to it, not to one of its sessions.
+    var slide = event.target.closest('[data-pp-weeks] > li');
+    if (slide && slide !== weeksBox.children[weeks.at()]) { weeks.go(Array.prototype.indexOf.call(weeksBox.children, slide)); return; }
+    var toWeek = event.target.closest('[data-pp-week-step]');
+    if (toWeek) { weeks.go(weeks.at() + Number(toWeek.getAttribute('data-pp-week-step'))); return; }
     var step = event.target.closest('[data-pp-step]');
     if (step) { months.go(months.at() + Number(step.getAttribute('data-pp-step'))); return; }
     var day = event.target.closest('[data-pp-day]');

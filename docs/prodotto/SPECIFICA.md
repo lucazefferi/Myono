@@ -2834,8 +2834,12 @@ informativo senza vendor lock-in.
   > **[v4.766] (2026-12-11)** A seduta finita «Cosa hai fatto» è la scheda corta, spenti gli esercizi non fatti; la scheda di
   > palestra salvata si apre in lettura e si cambia con «Modifica», dove ogni esercizio ha «Braccio singolo» / «Gamba singola»
   > (`docs/DECISIONI.md`, 2026-12-11 (2)).
-  > **[v4.958] (2027-01-01)** **Una gamba più debole si allena una alla volta.** Chi scrive che deve recuperare forza su una gamba ha
-  > schede con esercizi a una gamba, e al più uno a due gambe per scheda (`docs/DECISIONI.md`, 2027-01-01 (12)).
+  > **[v4.960] (2027-01-01)** **Sulla home «Dettagli alimentazione» è a sinistra e «Come sto andando?» a destra.** Aperta, la tessera
+  > tiene la domanda in alto a destra. Sostituisce l'ordine di [v4.744] (`docs/DECISIONI.md`, 2027-01-01 (14)).
+  > **[v4.959] (2027-01-01)** **«Il tuo piano» mostra le schede di palestra sotto la settimana**, ognuna con la figura dei muscoli, il
+  > nome, quanti esercizi e la freccia che la apre, prima di «Va bene, si parte». Le settimane hanno le frecce, e la dopo spunta dal bordo (`docs/DECISIONI.md`, 2027-01-01 (13)).
+  > **[v4.958] (2027-01-01)** **Le schede rispondono a quello che l'atleta scrive, qualunque cosa sia.** Myono ragiona il bisogno, sceglie gli
+  > esercizi, e rilegge le schede finite con le parole davanti (`docs/DECISIONI.md`, 2027-01-01 (12)).
   > **[v4.957] (2027-01-01)** **I fogli dell'alimentazione sono strumenti.** «Correggi il pasto» ha un anello con le calorie divise
   > fra i macro, quanto del giorno ha preso ognuno, e gli alimenti a tessere (senza la riga «Totale»). «Imposta i miei obiettivi» ha
   > − e + accanto ai numeri; un campo vuoto si calcola, e dice la cifra che vale. Lo storico ha il grafico «Deficit e surplus» a

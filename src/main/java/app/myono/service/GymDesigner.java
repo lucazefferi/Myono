@@ -456,7 +456,10 @@ public class GymDesigner {
         catalogue.namedIn(brief.words()).forEach(wanted::addAll);
         Set<String> named = new java.util.LinkedHashSet<>(wanted);
         catalogue.refusedIn(brief.words()).forEach(named::addAll);
-        named.addAll(needed);
+        // Null in a proposal kept from before the release that added it.
+        if (needed != null) {
+            named.addAll(needed);
+        }
         return new Hands(catalogue.allowedFor(userId, brief.place(), wanted), named, brief.words(),
                 GymCardCheck.WeekRules.of(sportsBeside(userId, brief), brief.words()));
     }

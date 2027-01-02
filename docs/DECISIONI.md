@@ -743,7 +743,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
-- 2027-01-01 (12) — Una gamba più debole si allena una gamba alla volta
+- 2027-01-01 (13) — Le schede in vista sotto la settimana, prima del sì
+- 2027-01-01 (12) — Quello che l'atleta scrive si ragiona, non si confronta con un elenco di casi
 - 2027-01-01 (2) — Le schede di un piano hanno le gambe, e il livello di palestra non resta vuoto
 - 2027-01-01 (3) — Nei piani per migliorare il volume cresce di al più un decimo al mese, sui chilometri veri
 - 2027-01-01 (4) — «Nuovo piano» chiede lo sport principale e le sedute, non i giorni, una schermata alla volta
@@ -777,6 +778,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 
 ### Nutrizione, peso, check-up e salute
 
+- 2027-01-01 (14) — «Dettagli alimentazione» a sinistra, «Come sto andando?» a destra
 - 2026-08-26 — Daily Check-up: fast input, fresh context and guarded memory maintenance
 - 2026-08-27 — Weight reminders are derived from schedule and the weight row
 - 2026-08-27 — I giorni del piano alimentare sono confini di dominio
@@ -67528,30 +67530,64 @@ trovato la corsa di sabato, poi di mercoledì, poi di domenica.
 
 `TheWeekKeepsItsRulesTest`, `TheCoachsDaysAreFollowedTest`.
 
-## 2027-01-01 (12) — Una gamba più debole si allena una gamba alla volta
+## 2027-01-01 (14) — «Dettagli alimentazione» a sinistra, «Come sto andando?» a destra
 
-Davide, su un piano nuovo: *«io ho scritto che devo recuperare forza su gamba destra e mi ha messo tutti esercizi non monopodalici.
-Deve inserire le varianti anche nelle schede»*. Tre cause, una dietro l'altra: chi legge le parole sul piano passava a chi scrive le
-schede solo «un esercizio, un muscolo, la divisione», e una gamba debole poteva restare fuori; nessuna regola del coach ne parlava,
-anche se il catalogo segna gli esercizi a un lato alla volta; e nessun controllo se ne accorgeva.
+Davide, con la cattura della home in Vetro: *«Inverti questi due e il testo dettaglia alimentazione e mettilo un po' più staccato dal
+bordo sinistro»*. La scritta della tessera era centrata e, andando a capo, finiva a ridosso del filo.
 
-- **Il coach ha la regola 7j e il campo `oneSide`**: le parti con un lato più debole, o che l'atleta vuole allenare un lato alla volta.
-- **Il server la fa rispettare** (`GymCardCheck.bothSidesTogether`): in una scheda resta al più un esercizio a due gambe, il primo o
-  quello che l'atleta ha chiesto, e solo accanto a uno a una gamba. Gli altri si richiedono al coach, e quello che resta lo cambia il
-  server con la variante più vicina (`oneSided`): pressa → pressa a una gamba, leg extension → leg extension a una gamba. Dove non
-  c'è una variante per quel muscolo l'esercizio resta. Uno a due gambe resta perché il carico pesante serve a tutte e due; **la misura
-  l'ha scelta Claude, e la può cambiare Davide**.
-- **Non dipende solo dal modello**: `WeakerSide` legge da sé, in italiano e in inglese, una gamba nominata vicino a forza, debole,
-  rinforzare. Un dolore da solo non basta: a quello pensano le regole sul dolore.
-- **Chi rilegge il piano non torna indietro**: `PlanReviewer` non cambia più un esercizio a un lato con uno a due.
-- **Il catalogo sbagliava due esercizi**: leg extension e leg curl sdraiato a una gamba erano «a corpo libero», e potevano finire in
-  una scheda da fare a casa. Sono macchine da palestra, come le loro versioni a due gambe.
-- **«Gambe una volta sola: corri già» non si dice più quando un'altra scheda ha un richiamo per le gambe**: nella stessa cattura c'erano
-  «Gambe» il lunedì e «Trazione e richiamo gambe» il mercoledì. «Perché questo piano» dice il giorno e il richiamo.
-- **Non fatto**: la lettura di Java vale solo per le gambe; un braccio o una spalla più debole li legge il modello. I piani già
-  scritti non cambiano.
+- Le due tessere si scambiano, sulla home. La scritta parte a 16 punti dal bordo e la V sta a destra.
+- **Aperta, la tessera ingloba ancora la domanda** (2026-12-07 (4)), che adesso le sta in alto a destra; la scritta resta dov'era da chiusa.
 
-Le prove: `AWeakerLegIsTrainedAloneTest`, `TheCardsOfAWeekLiveTogetherTest`, `ThePlanSaysWhyItIsSoTest`.
+Le prove: `TheFoodDetailsComeFirstTest`, `TheTwoFoodActionsAreOneSizeTest`.
+
+## 2027-01-01 (13) — Le schede in vista sotto la settimana, prima del sì
+
+Davide: *«è poco evidente il fatto che si possano vedere le schede ed è cruciale vedere le schede prima di approvarle»*. Si aprivano
+solo toccando un giorno di palestra. Un mock con il bottone «Guarda le 3 schede» è stato bocciato, e poi: *«abbassa un pelo tutta la
+settimana, ricava uno spazio sotto e ci metti 3 schede per il tuo piano con la freccina per aprirle [...] con l'anteprima della silhouette»*.
+
+- **«Le tue schede» sotto la settimana e sotto il mese**: una tessera per scheda, con i muscoli che allena, il nome, quanti esercizi e la
+  freccia. Apre il carosello su quella scheda. Con più di tre la riga scorre, e la quarta si affaccia.
+- **I muscoli si contano come dopo una seduta** (`MuscleWork.ofProposed`); una scheda senza esercizi del catalogo ha l'icona della palestra.
+- **Anche le settimane si vede che scorrono.** Davide: *«non è evidente che sia un carosello scorribile [...] Bisogna rendere le cose a prova di
+  idiota»*. Ai lati di «Settimana 1 di 12» ci sono le due frecce, le stesse del mese e ora in un cerchio. A destra, dopo una riga tratteggiata, i
+  giorni della settimana dopo si leggono interi, e una freccia curva, a cavallo della riga e vicina ai giorni, ci porta (*«metti una freccetta curva così per far capire che è la settimana
+  dopo»*). Un tocco lì va a quella settimana e non apre una sua seduta. Sotto i 380 punti di larghezza il titolo non dice più «scarico»: lo dicono la barra verde e la legenda.
+- **La settimana ha aria intorno** (*«ora è davvero tanto satura la schermata»*): righe e icone più piccole, che non si allungano più a riempire
+  lo spazio; quello che avanza resta vuoto sopra e sotto.
+- **Resta tutto in una schermata**: le righe di riposo sono più basse, e sotto gli 860 e i 760 punti di altezza si stringono anche le
+  altre righe, le barre e le tessere. Guardata a 430 × 932, 390 × 750 e 360 × 740, con una riga di spiegazione su due righe.
+
+Le prove: `TheProposalIsTheWeekTest.theCardsAreInSight` e `everyWeekIsThere`.
+
+## 2027-01-01 (12) — Quello che l'atleta scrive si ragiona, non si confronta con un elenco di casi
+
+Davide, su un piano nuovo: *«io ho scritto che devo recuperare forza su gamba destra e mi ha messo tutti esercizi non monopodalici»*. La
+prima correzione era una regola sul lato debole, con un controllo del server che la imponeva. Davide: *«tu stai creando delle regole
+circostanziali su quello che ti segnalo io. Ma ci possono essere altri 8.000 problemi che uno segnala [...] bisogna creare un modello che
+sia abbastanza intelligente e flessibile da poterli gestire con logica»*. Quella regola non è mai andata su `main`.
+
+Le cause erano generali: chi leggeva le parole sul piano decideva se riguardavano la palestra, e poteva non passarle; chi scriveva le
+schede riempiva campi fissi (voluti, non voluti, zone, numeri), e quello che non ci entrava si perdeva; e nessuno, alla fine, rileggeva le
+schede con le parole davanti.
+
+- **Le parole arrivano sempre.** Quando il piano si crea vanno tutte a chi scrive le schede, qualunque cosa ne dica chi le legge.
+- **Prima si ragiona, poi si sceglie** (regola 7j, campo `needs`): per ogni cosa che l'atleta dice di sé, che bisogno c'è sotto, che cosa
+  vuol dire per l'allenamento, e quali esercizi, numeri o note rispondono. I bisogni vanno a chi scrive ogni scheda. Con delle parole
+  da capire anche lo scheletro di una scheda sola ragiona a medio, e non a basso.
+- **Alla fine si rilegge** (`GymDesigner.answered`): una chiamata in più ripassa le schede frase per frase, e può cambiare,
+  aggiungere o togliere un esercizio, i suoi numeri e la sua nota.
+- **Il server non giudica il bisogno, controlla che il cambio regga** (`GymCardCheck.changed`): esercizio del catalogo e permesso con i dolori
+  segnati, non già in un'altra scheda, mai al posto di uno chiesto per nome, mai con più difetti di prima. Un cambio che non regge si salta.
+- **Chi rilegge il piano non li tocca** (`GymDraft.needed`, `PlanReviewer`).
+- **Il costo**: una chiamata in più, quindi un'attesa più lunga, solo quando c'è qualcosa di scritto.
+- **Il catalogo sbagliava due esercizi**: leg extension e leg curl sdraiato a una gamba erano «a corpo libero». Sono macchine.
+- **«Gambe una volta sola: corri già» non si dice più quando un'altra scheda ha un richiamo per le gambe**: «Perché questo piano» dice il
+  giorno e il richiamo.
+- **Non fatto**: le prove usano un modello finto, quindi garantiscono la strada e non la qualità del ragionamento, che si vede
+  solo con quello vero. I piani già scritti non cambiano.
+
+Le prove: `WhatTheySayIsAnsweredTest`, `ACardIsWrittenInTwoHalvesTest.wordsAreReasonedOn`, `ThePlanSaysWhyItIsSoTest`.
 
 ## 2027-01-01 (11) — I fogli dell'alimentazione sono un cockpit: strumenti al posto di elenchi, e lo storico a barre
 
