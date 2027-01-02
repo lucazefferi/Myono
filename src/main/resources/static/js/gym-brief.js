@@ -222,6 +222,19 @@
         if (event.target.name === 'gymCards') oneCard();
       });
       oneCard();
+      // The week of «Quante volte a settimana»: a dumbbell a time, like the one of «Nuovo piano».
+      var times = form.querySelector('input[name="gymTimes"]');
+      function week() {
+        all(form, '[data-gym-times] .np-week > li').forEach(function (day, at) {
+          if (at < Number(times.value)) day.setAttribute('data-tint', 'gym'); else day.removeAttribute('data-tint');
+        });
+      }
+      if (times) {
+        form.addEventListener('change', week);
+        times.addEventListener('input', week);
+        window.addEventListener('pageshow', week);
+        week();
+      }
     });
   }
 

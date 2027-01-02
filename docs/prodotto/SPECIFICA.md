@@ -1799,7 +1799,7 @@ informativo senza vendor lock-in.
 > (`docs/DECISIONI.md`, 2026-12-05 (15)).
 > **[v4.727] (2026-12-06)** **La proposta arriva prima**: Myono imposta la scheda (o la settimana) più in fretta, e scrive gli
 > esercizi con la stessa cura di prima (`docs/DECISIONI.md`, 2026-12-06 (1)).
-> **[v4.728] (2026-12-06)** *(dalla v4.952, 01/01, le linguette sono un carosello, e la riga non si apre)* **La proposta di più schede mostra gli esercizi come quella di una scheda sola**: in ogni
+> **[v4.728] (2026-12-06)** *(dalla v4.952, 01/01, le linguette sono un carosello, e la riga non si apre; dalla v4.963, 02/01, il carosello è in un foglio sotto la settimana)* **La proposta di più schede mostra gli esercizi come quella di una scheda sola**: in ogni
 > linguetta una riga per esercizio con il suo disegno e le serie, che toccata si apre con il disegno grande, le ripetizioni, il
 > recupero e la nota. Sostituisce l'elenco di nomi con «3 × 8» delle linguette. **E la Pressa si chiama «Leg press»**
 > (`docs/DECISIONI.md`, 2026-12-06 (2)).
@@ -1811,7 +1811,10 @@ informativo senza vendor lock-in.
 > 2026-12-04 (18)).
 > **[v4.722] (2026-12-05)** **«Scorri: c'è altro sotto» non c'è più**: al suo posto il contenuto sfuma verso «Avanti» e una
 > piccola «V» grigia respira sopra di lui, senza parole. `docs/DECISIONI.md` 2026-12-05 (12).
-> **[v4.709] (2026-12-04)** **«Crea un nuovo allenamento» come l'ingresso**: la freccia in cima per tornare al passo prima, il comando
+> **[v4.963] (2027-01-02)** **«Crea un nuovo allenamento» ha le schermate di «Nuovo piano»**, per ogni disciplina: una domanda per schermata,
+> senza la carta intorno e senza la barra in basso. Il luogo si chiede con le volte a settimana. **La proposta di più schede mostra la
+> settimana da lunedì a domenica e le schede con la sagoma**, e ogni scheda si apre in un foglio (`docs/DECISIONI.md`, 2027-01-02 (4)).
+> **[v4.709] (2026-12-04)** *(la freccia e i comandi sono cambiati con la v4.963, 02/01)* **«Crea un nuovo allenamento» come l'ingresso**: la freccia in cima per tornare al passo prima, il comando
 > che va avanti fermo in fondo e «Scorri: c'è altro sotto»; in «Nuova seduta» la pastiglia in fondo al foglio (`docs/DECISIONI.md`,
 > 2026-12-04 (19)).
 > **[v4.702] (2026-12-04)** **Nell'Hyrox e nell'OCR i blocchi di corsa hanno il nome in bianco**, fra le stazioni nel colore del

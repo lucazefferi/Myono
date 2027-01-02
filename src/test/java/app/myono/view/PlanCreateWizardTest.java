@@ -349,21 +349,21 @@ class PlanCreateWizardTest {
 
     /**
      * «Ricomincia da capo» is a word at the end of the line: the face of every button[class] won and drew it as a square box. And
-     * the strip under «Avanti» ends with the card, instead of drawing a square foot under its round corners.
+     * «Avanti» stays at the foot of the screen, where from 02/01 there is no bar of tabs.
      */
     @Test
-    @DisplayName("«Ricomincia da capo» è una scritta, non una scatola; e la carta della creazione finisce con i suoi angoli")
+    @DisplayName("«Ricomincia da capo» è una scritta, non una scatola; e «Avanti» sta in fondo allo schermo")
     void theTopAndTheFootOfTheCard() throws IOException {
         Cascade app = Cascade.app();
         for (String style : List.of("bento", "galassia")) {
-            List<Cascade.El> restart = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell", "div.steps-top",
+            List<Cascade.El> restart = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell.plan-make", "div.plan-make-head",
                     "button.steps-restart");
             assertThat(app.winner(restart, "background", Cascade.Context.PHONE).value()).as(style).isEqualTo("none");
             assertThat(app.winner(restart, "box-shadow", Cascade.Context.PHONE).value()).as(style).isEqualTo("none");
-            List<Cascade.El> card = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell",
-                    "section.card.plan-create");
-            assertThat(app.winner(card, "overflow", Cascade.Context.PHONE).value())
-                    .as("«hidden» fermerebbe «Avanti», che resta sopra la barra").isEqualTo("clip");
+            List<Cascade.El> foot = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell.plan-make",
+                    "form.plan-create-wizard.is-stepped", "div.plan-create-nav");
+            assertThat(app.winner(foot, "position", Cascade.Context.PHONE).value()).as(style).isEqualTo("sticky");
+            assertThat(app.winner(foot, "bottom", Cascade.Context.PHONE).value()).as(style).isEqualTo("0");
         }
     }
 }

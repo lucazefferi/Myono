@@ -5,28 +5,29 @@
     <title th:text="#{plan.createWizard.title}">Create schedule</title>
 </head>
 <body>
-<main class="app-shell">
-    <div th:replace="~{fragments/back-link :: back(@{/plans/crea})}">Back.</div>
-
+<main class="app-shell plan-make">
     <!--/*
       «Altro» di «Crea nuova scheda» (12/12, mock 1): il primo passo, la disciplina scritta a mano o una delle scelte rapide.
       È una pagina e non un passo del modulo dopo: quello che viene dopo dipende dal nome (una nostra disciplina va alla
       sua creazione, TrainingPlanController.newOtherPlan). Il conto dei passi è quello della strada più lunga, «Me la
       scrive Myono»: la disciplina, come, quanto dura, cosa alleni, il livello, la riga libera.
     */-->
-    <header class="page-top">
+    <header class="page-top plan-make-what">
         <p class="eyebrow" th:text="#{plan.noun.new.attivita}">New activity</p>
         <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
     </header>
 
-    <section class="card plan-create">
-        <form class="plan-create-wizard" method="get" th:action="@{/plans/new}" data-steps-keep>
+    <section class="plan-create">
+        <form class="plan-create-wizard is-stepped" method="get" th:action="@{/plans/new}" data-steps-keep>
             <input type="hidden" name="sport" value="OTHER">
+            <div class="plan-make-head">
+                <a th:replace="~{fragments/back-link :: backArrow(@{/plans/crea})}"></a>
             <p class="dash-progress-count" th:with="stepName=#{sportCard.nameTitle}"
                th:text="#{plan.createWizard.stepCount(1, 6, ${stepName})}">Step 1 of 6</p>
             <ol class="dash-progress plan-create-progress" th:attr="aria-label=#{plan.createWizard.progress}">
                 <li class="is-current" aria-current="step"></li><li></li><li></li><li></li><li></li><li></li>
             </ol>
+            </div>
             <fieldset class="plan-create-step">
                 <legend class="plan-create-step-title" th:text="#{sportCard.nameTitle}">Which sport is it?</legend>
                 <p class="plan-create-step-copy" th:text="#{sportCard.nameCopy}">Write it the way you call it: Myono understands.</p>

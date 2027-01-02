@@ -6,6 +6,9 @@
   the swipe needs no words. Only the exercises of a card scroll when they do not fit. The cards are GymCarousel.Item; editable
   adds the pencil that opens a card in the editor («Nuova scheda»). gym-cards.js keeps the counter on the card in view.
 
+  shelf is the cards at a glance, with the silhouette of what each trains; a tap on one, or on its day in the week, opens the sheet on
+  it (data-pp-card, gym-cards.js). Both on «Il tuo piano» and, from 02/01, in «Nuova scheda».
+
   once: the legs are once in the week, and the card says it.
 */-->
 <div class="gc" th:fragment="carousel(cards, editable, once)" data-gym-cards
@@ -50,5 +53,33 @@
     </ol>
     <script th:src="@{/js/gym-cards.js}" defer></script>
 </div>
+
+<section th:fragment="shelf(cards, title)" class="pp-cards" aria-labelledby="pp-cards-title">
+    <h2 class="pp-cards-title" id="pp-cards-title" th:text="${title}">Your cards</h2>
+    <div class="pp-cards-row">
+        <button class="pp-card" type="button" th:each="item, at : ${cards}"
+                th:with="map=${cardMuscles == null or cardMuscles.size() <= at.index ? null : cardMuscles[at.index]}"
+                th:attr="data-pp-card=${at.index}, data-day=${item.day()}">
+            <span class="pp-card-body" aria-hidden="true"><th:block th:if="${map != null}"><th:block
+                    th:insert="~{fragments/muscle-map :: mini(${map}, false)}"></th:block></th:block><th:block th:if="${map == null}"><span
+                    th:replace="~{fragments/icons :: icon('sport-strength')}"></span></th:block></span>
+            <span class="pp-card-name" th:text="${item.card().name()}">Push</span>
+            <span class="pp-card-open"><span th:text="#{plan.exerciseCount(${#lists.size(item.card().exercises())})}">5 exercises</span><span
+                    th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+        </button>
+    </div>
+</section>
+
+<dialog th:fragment="sheet(cards, editable, once)" class="checkin-dialog pp-sheet is-cards" id="pp-schede"
+        th:attr="aria-label=#{plan.gymCards.heading}">
+    <div class="checkin-form">
+        <header class="checkin-dialog-head"><h2 th:text="#{plan.gymCards.heading}">Your cards</h2>
+            <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{records.edit.close}"><span
+                    th:replace="~{fragments/icons :: icon('remove')}"></span></button></header>
+        <div class="record-sheet-body"><div
+                th:replace="~{fragments/gym-cards :: carousel(${cards}, ${editable}, ${once})}"></div>
+            <button class="btn btn-primary btn-block" type="button" data-sheet-close th:text="#{records.edit.close}">Close</button></div>
+    </div>
+</dialog>
 </body>
 </html>

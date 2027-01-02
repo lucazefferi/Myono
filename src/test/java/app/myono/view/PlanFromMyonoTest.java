@@ -230,7 +230,7 @@ class PlanFromMyonoTest {
         assertThat(controller)
                 .as("il frammento per HTMX, la pagina intera per un invio normale")
                 .contains("return PLAN_CREATE_STEPS;")
-                .contains("return \"plan/new\";");
+                .contains("return creation(model, \"plan/new\");");
     }
 
     /**

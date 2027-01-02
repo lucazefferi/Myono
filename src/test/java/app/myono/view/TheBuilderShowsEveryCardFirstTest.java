@@ -105,8 +105,12 @@ class TheBuilderShowsEveryCardFirstTest {
 
         String page = steps(model);
         assertThat(count(page, "class=\"gc-card\"")).isEqualTo(3);
+        assertThat(count(page, "class=\"pp-row is-rest\"")).as("quattro giorni di riposo").isEqualTo(4);
         assertThat(page).contains("data-gc-day>mar</b>").contains("data-gc-day>gio</b>").contains("data-gc-day>sab</b>")
                 .contains("data-gc-now>1</b> di 3").contains("Petto")
+                .as("02/01: la settimana del piano, con i giorni delle schede e il riposo, e ogni scheda con il suo nome da toccare")
+                .containsPattern("data-pp-card=\"1\" data-day=\"gio\">\\s*<abbr title=\"giovedì\">gio</abbr>").contains("uguale ogni settimana")
+                .contains("id=\"pp-schede\"").contains("Tocca una scheda per aprirla")
                 .contains("Perché Trazione.").contains("2 × 8")
                 .contains("Mettile anche in calendario: dopo apro «Nuovo piano» con la palestra e queste schede già"
                         + " scelte.")
@@ -134,7 +138,8 @@ class TheBuilderShowsEveryCardFirstTest {
 
         String page = steps(model);
         assertThat(count(page, "class=\"gc-card\"")).isEqualTo(2);
-        assertThat(page).doesNotContain("data-gc-day").contains("name=\"gymCalendar\"");
+        assertThat(page).as("le schede si vedono, la settimana no").contains("class=\"pp-card\"").doesNotContain("uguale ogni settimana")
+                .doesNotContain("data-gc-day").contains("name=\"gymCalendar\"");
     }
 
     @Test
@@ -302,26 +307,26 @@ class TheBuilderShowsEveryCardFirstTest {
 
     /**
      * Il passo delle volte a settimana: da 1 a 7, già sulla scelta della pagina, e nessun giorno da spuntare (Luca, 14/10: «togli
-     * selezione dei giorni e lascia solo selezione quante volte a settimana»). Dal 30/11 a pastiglie, come «Giorni a
-     * settimana» di «Nuovo piano», e il passo dell'obiettivo con le domande della palestra del piano (Luca: «Devono essere
+     * selezione dei giorni e lascia solo selezione quante volte a settimana»). Dal 02/01 con il numero e la settimana di
+     * «Nuovo piano», e il luogo nello stesso passo; il passo dell'obiettivo con le domande della palestra del piano (Luca: «Devono essere
      * uguali»): le tessere dell'obiettivo, la durata a slider, la carta delle tre domande.
      */
     @Test
-    @DisplayName("il builder come il piano: le volte a pastiglie da 1 a 7, già su tre, e le domande della palestra del piano")
+    @DisplayName("il builder come il piano: il numero delle volte da 1 a 7, già su tre, e le domande della palestra del piano")
     void theTimesStepIsDrawn() {
         String page = GymPages.newPage(new GymPages.Server().newPlan("coach"));
         String days = TemplatePages.element(page, "data-plan-create-step=\"days\"");
 
-        assertThat(days).contains("name=\"gymTimes\"").doesNotContain("gymDays").doesNotContain("<select");
-        assertThat(count(days, "name=\"gymTimes\"")).isEqualTo(7);
-        assertThat(days).containsPattern("name=\"gymTimes\" value=\"3\"[^>]*checked")
-                .contains("aria-label=\"1 volta\"").contains("aria-label=\"7 volte\"")
+        assertThat(days).contains("name=\"gymTimes\"").contains("name=\"gymPlace\"").doesNotContain("gymDays");
+        assertThat(count(days, "name=\"gymTimes\"")).isEqualTo(1);
+        assertThat(days).containsPattern("name=\"gymTimes\"[^>]*min=\"1\"[^>]*max=\"7\" value=\"3\"")
+                .contains("data-np-dial").contains("aria-label=\"Una volta in più\"")
                 .contains("class=\"plan-segment\"").contains("name=\"gymCards\" value=\"one\"");
         // Dal 05/12 lo scopo è in quattro schermate (TheGoalComesInScreensTest), in un contenitore solo.
         String brief = TemplatePages.element(page, "data-gym-brief");
         assertThat(brief).contains("class=\"plan-goal-tile\"")
                 .contains("name=\"gymMinutes\"").contains("name=\"gymMuscles\"")
-                .contains("name=\"gymSplit\"").contains("name=\"gymPlace\"")
+                .contains("name=\"gymSplit\"")
                 .contains("name=\"gymPreferences\"").contains("maxlength=\"1000\"")
                 .contains("data-plan-intake-card").contains("id=\"plan-intake-limits\"")
                 .contains("34 anni · 78,4 kg");

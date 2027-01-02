@@ -781,6 +781,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2027-01-02 (1) — La febbre abbassa la condizione, e quello che si scrive nel check-up non si perde
 - 2027-01-02 (2) — Il sonno si scrive a mano, e una notte di nove minuti non pesa
 - 2027-01-02 (3) — L'energia istantanea non vive di quello che si è mangiato ieri
+- 2027-01-02 (4) — La creazione delle schede ha la faccia del piano, e la settimana anche
 - 2027-01-01 (15) — «Dettagli alimentazione» a sinistra, «Come sto andando?» a destra
 - 2026-08-26 — Daily Check-up: fast input, fresh context and guarded memory maintenance
 - 2026-08-27 — Weight reminders are derived from schedule and the weight row
@@ -67793,3 +67794,23 @@ ieri copriva il deficit di oggi. Ora **ieri può solo togliere**: un deficit di 
 
 Con niente registrato oggi il quadrante dice «In attesa» e chiede «Hai mangiato?», non «scarico»: è la regola del 30/12, sempre di Davide,
 che i pasti li registra ore dopo. `InstantEnergyTest`.
+
+## 2027-01-02 (4) — La creazione delle schede ha la faccia del piano, e la settimana anche
+
+Luca, 02/01, a voce: *«le schede palestra sono rimaste indietro mostra dei quadri diversi. Anche la settimana si vede nella vecchia maniera
+io quello lo allineerei tutto al piano di allenamento»*. «Crea un nuovo allenamento» era una carta dentro la pagina, con due titoli, la barra
+in basso e ogni domanda che scorreva da 400 a 700 punti; la proposta era un carosello, senza una settimana.
+
+- **Ogni domanda è una schermata** come «Nuovo piano»: in cima «Indietro» e i trattini su una riga, la domanda grande, tessere colorate, un
+  comando in fondo, niente barra in basso. Vale per tutte le discipline e per «Altro», che hanno lo stesso modulo.
+- **Le volte a settimana** sono il numero con − e + e i sette quadratini. **Il luogo sta lì accanto**, e non più con muscoli, durata e
+  divisione, che hanno la schermata del piano tale e quale.
+- **La proposta di più schede è «Il tuo piano»**: la settimana da lunedì a domenica con il riposo, sotto le schede con la sagoma dei muscoli;
+  una scheda, o il suo giorno, apre il foglio con il carosello e la matita. Lo scaffale e il foglio sono un frammento solo
+  (`fragments/gym-cards :: shelf`, `sheet`), e il tocco è in `gym-cards.js` per tutte e due le pagine.
+
+**Quello che non c'è, e perché.** Niente freccia verso la settimana dopo: le schede da sole sono una settimana che si ripete, e la pagina lo
+dice («uguale ogni settimana»). Le settimane che cambiano sono del piano. Se una scheda non ha il suo giorno la settimana non si disegna, e
+restano le schede. Una scheda sola arriva ancora nell'editor, dove si corregge subito. L'editor degli esercizi scorre: è un elenco che cresce.
+
+`TheBuilderShowsEveryCardFirstTest`, `TheGoalComesInScreensTest`, `ThePlansPagesRenderTest`, `PlanCreateWizardTest`.
