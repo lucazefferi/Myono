@@ -18,7 +18,7 @@
             <h1 class="page-title" th:text="#{landing.hero.title}">Training that adapts to you every morning.</h1>
             <p class="entrance-line" th:text="#{entrance.line}">Running, gym and recovery in one plan.</p>
         </header>
-        <a class="btn btn-primary entrance-go" th:href="@{/register(passo='sport')}" th:text="#{register.title}">Create account</a>
+        <a class="btn btn-primary entrance-go" th:href="@{/register}" th:text="#{register.title}">Create account</a>
         <a class="btn btn-secondary entrance-go" th:href="@{/login}" th:text="#{login.submit}">Sign in</a>
         <p class="entrance-legal" th:with="italian=${#locale.language == 'it'}">
             <a th:href="@{/privacy-policy}" th:text="#{entrance.privacy}">Privacy</a>

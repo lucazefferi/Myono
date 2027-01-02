@@ -1815,45 +1815,13 @@ dialog > p.muted,
 }
 .auth .is-stepped > .signup-step:not(.is-open) { display: none; }
 @media (scripting: none) {
-  .auth [data-signup-next], .auth .signup-two, .auth .signup-step .onboarding-head { display: none; }
+  .auth [data-signup-next], .auth .signup-step .onboarding-head { display: none; }
   .auth .signup-step.onboarding { min-height: 0; margin-bottom: 32px; }
 }
 .auth .signup-step[hidden], .auth .signup-guide[hidden] { display: none; }
 .auth .signup-step .page-title:focus, .auth .signup-guide .page-title:focus { outline: none; }
 .auth .signup-step .brand.auth-mark { margin: 0; }
 .auth .signup-step > .page-top { margin-bottom: 16px; }
-
-/* The promise: the photo leaves its place to the week when «Applica» is touched. */
-.auth .signup-photo {
-  height: 140px;
-  margin: 0 0 16px;
-  border-radius: 24px;
-  background: url('/img/home/palestra-squat-bilanciere.webp') center 30% / cover no-repeat;
-  transition: height var(--motion-in) var(--ease-exit), margin var(--motion-in) var(--ease-exit), opacity var(--motion-in) var(--ease-exit);
-}
-.auth .signup-photo.is-away { height: 0; margin: 0; opacity: 0; }
-.auth .signup-chat { display: grid; gap: 8px; margin: 0 0 24px; }
-.auth .signup-chat .bubble { margin: 0; max-width: 92%; }
-.auth .signup-chat .bubble-athlete { justify-self: end; }
-.auth .signup-chat .bubble-coach { width: 100%; max-width: 100%; }
-.auth .signup-week[hidden], .auth .signup-two[hidden], .auth .signup-said:empty { display: none; }
-.auth .signup-week { animation: signup-in var(--motion-in) both; }
-.auth .signup-week .adapt-arc, .auth .signup-week .is-landed { animation: signup-in .42s .24s both; }
-.auth .signup-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-.auth .signup-two .btn { position: relative; overflow: visible; width: 100%; min-height: 44px; margin: 0; padding: 0 8px; font-size: 15px; }
-.auth .signup-said { margin: 8px 0 0; font-size: 15px; color: var(--ink); }
-/* The hand that taps «Applica», until it is tapped (Davide: «icona di foto che pulsa su applica»). */
-.auth .signup-hand { position: absolute; z-index: 2; top: 22px; right: 2px; width: 40px; height: 40px; pointer-events: none;
-  transform-origin: 30% 0; animation: signup-tap 1.4s ease-in-out infinite; }
-.auth .signup-hand svg { display: block; width: 40px; height: 40px; fill: var(--ink); stroke: var(--bg); stroke-width: 1.5;
-  stroke-linecap: round; stroke-linejoin: round; }
-.auth .signup-hand::before { content: ""; position: absolute; top: -12px; left: -5px; width: 36px; height: 36px;
-  border: 2px solid var(--ink); border-radius: 50%; animation: signup-ring 1.4s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .auth .signup-photo { transition: none; }
-  .auth .signup-week, .auth .signup-week *, .auth .signup-hand, .auth .signup-hand::before { animation: none; }
-  .auth .signup-hand::before { opacity: 0; }
-}
 
 .auth .signup-sports { gap: 8px; }
 .auth .signup-sports .plan-tile { height: 88px; margin: 0; }
@@ -1886,9 +1854,6 @@ dialog > p.muted,
 /* ---------- fine dell'ingresso ----------
    Fin qui le regole dell'accesso, della registrazione e della configurazione: tutte sotto .auth o .onboarding, e tutte qui
    (TheEntranceTakesAFingerTest). */
-@keyframes signup-in { from { opacity: 0; } }
-@keyframes signup-tap { 0%, 100% { transform: scale(1.12); } 45% { transform: scale(.92); } }
-@keyframes signup-ring { 0%, 40% { opacity: 0; transform: scale(.3); } 50% { opacity: .9; } 100% { opacity: 0; transform: scale(1.2); } }
 
 /* ---------- «Il tuo piano» (01/01) ----------
    One screen of the phone: the weeks or the months take the room that is left, and only the page with something more to say

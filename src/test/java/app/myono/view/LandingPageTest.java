@@ -82,7 +82,7 @@ class LandingPageTest {
         assertThat(page.split("@\\{/login}", -1).length - 1)
                 .as("sign in: the bar, the closing block, the footer")
                 .isGreaterThanOrEqualTo(3);
-        assertThat(page.split("@\\{/register\\(", -1).length - 1)
+        assertThat(page.split("@\\{/register}", -1).length - 1)
                 .as("create an account: the bar, the hero, both plans, the closing block, the footer")
                 .isGreaterThanOrEqualTo(3);
     }
@@ -373,7 +373,7 @@ class LandingPageTest {
         String page = read(PAGE).replaceAll("(?s)<!--.*?-->", "");
         for (String id : List.of("inizio", "perche", "prodotto", "come-funziona", "piani", "accedi")) {
             int from = page.indexOf("id=\"" + id + "\"");
-            assertThat(page.substring(from, page.indexOf("</section>", from))).as(id).contains("th:href=\"@{/register(passo='sport')}\"");
+            assertThat(page.substring(from, page.indexOf("</section>", from))).as(id).contains("th:href=\"@{/register}\"");
         }
         for (String moment : page.substring(page.indexOf("id=\"prodotto\""), page.indexOf("id=\"sport\"")).split("<article class=\"lp-moment\">", -1)) {
             if (moment.contains("lp-scene__app")) {

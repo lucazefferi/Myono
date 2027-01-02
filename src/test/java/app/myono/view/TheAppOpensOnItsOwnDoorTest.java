@@ -22,7 +22,7 @@ class TheAppOpensOnItsOwnDoorTest {
     void theTwoWaysInAreThere() {
         String main = LayoutPages.main(PAGE);
 
-        assertThat(main).contains("href=\"/register?passo=sport\"", "href=\"/login\"", "href=\"/privacy-policy\"",
+        assertThat(main).contains("href=\"/register\"", "href=\"/login\"", "href=\"/privacy-policy\"",
                 "href=\"/terms\"", "href=\"/?lang=en\"", "Corsa, palestra e recupero in un piano solo.");
         assertThat(main.split("class=\"btn btn-primary", -1)).as("una sola azione in evidenza").hasSize(2);
     }

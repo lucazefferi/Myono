@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
  */
 class TheSignUpReadsLikeTheMockTest {
 
-    private static final java.util.List<String> STEPS = java.util.List.of("promessa", "sport", "account", "telefono", "condizioni");
+    private static final java.util.List<String> STEPS = java.util.List.of("sport", "account", "telefono", "condizioni");
 
     private static java.util.List<String> steps(String main) {
         return java.util.regex.Pattern.compile("data-signup-step=\"(\\w+)\"").matcher(main).results().map(m -> m.group(1)).toList();
@@ -29,14 +29,17 @@ class TheSignUpReadsLikeTheMockTest {
     }
 
     @Test
-    @DisplayName("cinque schermate in un modulo; dalla vetrina si comincia dagli sport, dopo un rifiuto dall'account")
+    @DisplayName("quattro schermate in un modulo, tre nell'app; si comincia dagli sport, dopo un rifiuto dall'account")
     void theServerSaysWhichScreenIsOpen() {
         String main = LayoutPages.main(new AuthPages().register(Map.of()));
         assertThat(steps(main)).isEqualTo(STEPS);
-        assertThat(open(main)).isEqualTo("promessa");
+        assertThat(open(main)).as("the promise before the sports is gone").isEqualTo("sport");
+        assertThat(main).contains("Passo 1 di 4", "Hai già un account?").doesNotContain("signup-demo");
         assertThat(main.split("<form", -1)).hasSize(2);
-        assertThat(open(LayoutPages.main(new AuthPages().register(Map.of(), "passo", "sport")))).isEqualTo("sport");
-        assertThat(open(LayoutPages.main(new AuthPages().register(Map.of(), "passo", "<b>")))).isEqualTo("promessa");
+
+        String inTheApp = LayoutPages.main(new AuthPages().registerInTheApp());
+        assertThat(steps(inTheApp)).as("nell'app la promessa non è una schermata").isEqualTo(java.util.List.of("sport", "account", "condizioni"));
+        assertThat(open(inTheApp)).isEqualTo("sport");
 
         AuthPages refusing = new AuthPages();
         org.mockito.Mockito.when(refusing.registration.refusal(org.mockito.ArgumentMatchers.any()))
@@ -52,7 +55,9 @@ class TheSignUpReadsLikeTheMockTest {
     @DisplayName("nell'app il telefono non si chiede, e le guide non ci sono")
     void inTheAppThePhoneIsKnown() {
         String main = LayoutPages.main(new AuthPages().registerInTheApp());
-        assertThat(steps(main)).containsExactly("promessa", "sport", "account", "condizioni");
+        assertThat(steps(main)).containsExactly("sport", "account", "condizioni");
+        assertThat(main).as("three screens, three marks, the first current").contains("Passo 1 di 3")
+                .doesNotContain("Passo 4 di");
         assertThat(main).doesNotContain("data-signup-guide", "name=\"phone\"").contains("name=\"remember-me\"");
     }
 

@@ -271,6 +271,8 @@ informativo senza vendor lock-in.
   > **[v4.964] (2027-01-02)** **Il percorso dei tester è spento**: dopo l'iscrizione si va alla configurazione, senza le card del test né
   > l'accordo di riservatezza (*fino alla v4.963 ogni atleta le accettava prima di entrare*). Dentro l'app nessuna frase dice «beta» e una
   > pagina nomina solo il telefono che la disegna. Condizioni 1.6. `/assistenza` è pubblica. DECISIONI 2027-01-02 (5).
+  > **[v4.967] (2027-01-02)** **L'iscrizione comincia dagli sport**, sul sito (quattro passi) e nell'app (tre): la schermata della
+  > promessa non c'è più (*fino alla v4.966 era la prima, saltata dalla vetrina con `?passo=sport`*). DECISIONI 2027-01-02 (10).
 
   > **[v4.73] (2026-09-27)** Superata su «il controllo sta in `RegistrationService`»: la regola
   > dei sedici anni sta in `AccountAge`, con l'oggi del servizio, e la chiede anche

@@ -1434,6 +1434,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-09 (7) — La novità del battito si sceglie per forza: un pop-up sulla Home che non si chiude, finché non si apre «I tuoi consensi»
 - 2027-01-02 (4) — Su iPhone la verifica di Cloudflare non compariva nell'app: il ponte rifiutava il suo riquadro
 - 2027-01-02 (5) — Per l'App Store: nell'app niente «beta», niente percorso dei tester, un telefono solo per pagina; solo iPhone, versione 1.0, la nostra schermata di avvio
+- 2027-01-02 (10) — L'iscrizione comincia dagli sport, sul sito e nell'app: la schermata della promessa non c'è più
 
 ### Sicurezza, dati e produzione
 
@@ -67944,3 +67945,17 @@ dice («uguale ogni settimana»). Le settimane che cambiano sono del piano. Se u
 restano le schede. Una scheda sola arriva ancora nell'editor, dove si corregge subito. L'editor degli esercizi scorre: è un elenco che cresce.
 
 `TheBuilderShowsEveryCardFirstTest`, `TheGoalComesInScreensTest`, `ThePlansPagesRenderTest`, `PlanCreateWizardTest`.
+
+## 2027-01-02 (10) — L'iscrizione comincia dagli sport, sul sito e nell'app: la schermata della promessa non c'è più
+
+Luca, 02/01, con una cattura dell'app su Android: *«Questa schermata è fuorviante, quando clicco registrati mi deve mandare direttamente sul
+form di registrazione [...] è un passaggio in più inutile»*. Era la prima schermata dell'iscrizione, la promessa con la settimana che si
+sposta e il bottone «Comincia»: nell'app ci si arrivava da «Registrati» della pagina di accesso e tornando indietro dagli sport, dopo aver
+già toccato «Crea account».
+
+**La promessa non è più una schermata, né nell'app né sul sito** (Luca, poco dopo: *«Sì, toglila anche dal sito»*, perché il modulo sia lo
+stesso ovunque): `/register` si apre sugli sport, e con la schermata escono il suo script, le sue regole di stile e le sue frasi. I passi
+sono quattro sul sito e tre nell'app, dove il telefono non si chiede. `?passo=sport` non serve più e i bottoni non lo portano. «Hai già un
+account? Accedi», che stava lì, è sotto «Continua» degli sport. La freccia degli sport torna alla vetrina, o nell'app all'ingresso.
+
+Prova: `TheSignUpReadsLikeTheMockTest`.

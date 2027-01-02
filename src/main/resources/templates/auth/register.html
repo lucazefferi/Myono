@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  The sign-up (31/12, the mock of the light entrance approved by Davide): one form, one screen at a time - the promise, the
+  The sign-up (31/12, the mock of the light entrance approved by Davide): one form, one screen at a time - the
   sports, the account, the phone, the conditions - and at the end one is in.
 
   ONE FORM AND ONE PAGE: nothing is written until «Attiva il mio account», and nothing typed is kept anywhere. steps.js would keep
@@ -24,79 +24,14 @@
           th:attr="data-email-differs=#{registration.failed.email-mismatch},
                    data-password-differs=#{registration.failed.password-mismatch},
                    data-no-sport=#{onboarding.sports.error.none}"
-          th:with="asksPhone=${nativeApp != true}, steps=${nativeApp == true ? 4 : 5}">
+          th:with="asksPhone=${nativeApp != true}, steps=${nativeApp == true ? 3 : 4}">
 
-        <!--/* 1. What Myono does, tried: the week moves when it is told yes. */-->
-        <section class="signup-step onboarding" data-signup-step="promessa" data-quiet
-                 th:classappend="${openStep == 'promessa'} ? 'is-open'">
-            <div class="brand auth-mark">
-                <a th:href="@{/}" th:attr="aria-label=#{auth.markLabel}"><span th:replace="~{fragments/brand :: mark}"></span></a>
-            </div>
-            <header class="page-top">
-                <h1 class="page-title" th:text="#{signup.promise.heading}">Can't make Thursday? The week rearranges itself.</h1>
-                <p class="page-top-meta" th:text="#{signup.promise.line}">All your sports in one plan.</p>
-            </header>
-            <div class="step-body">
-                <div class="signup-photo" role="img" th:attr="aria-label=#{signup.promise.photo}"></div>
-                <div class="signup-chat" data-signup-demo>
-                    <div class="bubble bubble-athlete"><div class="bubble-text" th:text="#{signup.promise.said}">Something came up on Thursday.</div></div>
-                    <div class="bubble bubble-coach">
-                        <p class="bubble-who">Myono</p>
-                        <div class="bubble-text"><p th:text="#{signup.promise.answer}">I move the gym to Friday. All right?</p></div>
-                        <div class="adapt-card proposal-week signup-week" data-signup-week hidden role="img"
-                             th:attr="aria-label=#{signup.week.label}" th:with="letters=#{signup.week.letters}">
-                            <p class="adapt-row-name" th:text="#{signup.week.before}">Before</p>
-                            <div class="adapt-week adapt-week-letters"><span class="adapt-l" th:each="d : ${#numbers.sequence(0, 6)}"
-                                    th:text="${#strings.substring(letters, d, d + 1)}">M</span></div>
-                            <div class="adapt-week adapt-week-plan">
-                                <span class="adapt-mini is-set"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
-                                <span class="adapt-mini is-set"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
-                                <span class="adapt-mini"></span>
-                                <span class="adapt-mini is-set is-left is-c0"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
-                                <span class="adapt-mini"></span>
-                                <span class="adapt-mini is-set is-left is-c1"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
-                                <span class="adapt-mini"></span>
-                            </div>
-                            <div class="adapt-links"><svg class="adapt-svg" viewBox="0 0 700 48" preserveAspectRatio="none" focusable="false">
-                                <path class="adapt-arc is-c0" d="M350 2 C 350 30, 450 18, 450 48"/>
-                                <path class="adapt-arc is-c1" d="M550 2 C 550 30, 650 18, 650 48"/>
-                            </svg></div>
-                            <div class="adapt-week">
-                                <span class="adapt-day is-set"><span class="adapt-l" th:text="${#strings.substring(letters, 0, 1)}">M</span><span class="adapt-ico"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span><span class="adapt-t">1h</span></span>
-                                <span class="adapt-day is-set"><span class="adapt-l" th:text="${#strings.substring(letters, 1, 2)}">T</span><span class="adapt-ico"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span><span class="adapt-t">6 km</span></span>
-                                <span class="adapt-day"><span class="adapt-l" th:text="${#strings.substring(letters, 2, 3)}">W</span><span class="adapt-ico"><span class="adapt-off" th:text="#{availability.rest}">rest</span></span></span>
-                                <span class="adapt-day"><span class="adapt-l" th:text="${#strings.substring(letters, 3, 4)}">T</span><span class="adapt-ico"><span class="adapt-off" th:text="#{availability.rest}">rest</span></span></span>
-                                <span class="adapt-day is-set is-landed is-c0"><span class="adapt-l" th:text="${#strings.substring(letters, 4, 5)}">F</span><span class="adapt-ico"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span><span class="adapt-t">1h</span></span>
-                                <span class="adapt-day"><span class="adapt-l" th:text="${#strings.substring(letters, 5, 6)}">S</span><span class="adapt-ico"><span class="adapt-off" th:text="#{availability.rest}">rest</span></span></span>
-                                <span class="adapt-day is-set is-landed is-c1"><span class="adapt-l" th:text="${#strings.substring(letters, 6, 7)}">S</span><span class="adapt-ico"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span><span class="adapt-t">10 km</span></span>
-                            </div>
-                        </div>
-                        <div class="signup-two">
-                            <button type="button" class="btn btn-primary" data-signup-say="yes"
-                                    th:attr="data-said=#{signup.promise.yes.said}"><span th:text="#{signup.promise.yes}">Apply</span><span
-                                    class="signup-hand" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path
-                                    d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0z"/><path
-                                    d="M10 9v2M14 10v1.5M18 11v1.5"/></svg></span></button>
-                            <button type="button" class="btn btn-secondary" data-signup-say="no"
-                                    th:attr="data-said=#{signup.promise.no.said}" th:text="#{signup.promise.no}">Leave it</button>
-                        </div>
-                        <p class="signup-said" role="status" data-signup-said></p>
-                    </div>
-                </div>
-                <button type="button" class="btn btn-primary btn-block onboarding-go" data-signup-next
-                        th:text="${nativeApp == true} ? #{signup.promise.go.app} : #{signup.promise.go}">Join the beta</button>
-                <p class="auth-other"><span th:text="#{signup.free}">Free, no card.</span>
-                    <span th:text="#{register.haveAccount}">Already registered?</span>
-                    <a th:href="@{/login}" th:text="#{register.loginLink}">Sign in</a></p>
-            </div>
-        </section>
-
-        <!--/* 2. The sports. «Altro» asks its name: without one it would say nothing, and is not kept. */-->
+        <!--/* 1. The sports, the first screen since 02/01 (the promise before them is gone: Luca, «un passaggio in più inutile»). «Altro» asks its name: without one it would say nothing, and is not kept. */-->
         <section class="signup-step onboarding" data-signup-step="sport" data-quiet
                  th:classappend="${openStep == 'sport'} ? 'is-open'">
-            <div th:replace="~{auth/register :: stepHead(1, ${steps})}"></div>
+            <div th:replace="~{auth/register :: stepHead(0, ${steps})}"></div>
             <header class="page-top">
-                <h2 class="page-title" id="signup-sport-h" th:text="#{onboarding.sports.heading}">Which sports do you do, or want to start?</h2>
+                <h1 class="page-title" id="signup-sport-h" th:text="#{onboarding.sports.heading}">Which sports do you do, or want to start?</h1>
                 <p class="page-top-meta" th:text="#{onboarding.sports.line}">More than one is fine.</p>
             </header>
             <div class="step-body plan-sports">
@@ -115,13 +50,15 @@
                            th:maxlength="${T(app.myono.dto.TextLimits).OTHER_SPORT_NAME}" th:placeholder="#{goals.other.placeholder}">
                 </label>
                 <th:block th:replace="~{auth/register :: stepNext}"></th:block>
+                <p class="auth-other"><span th:text="#{register.haveAccount}">Already registered?</span>
+                    <a th:href="@{/login}" th:text="#{register.loginLink}">Sign in</a></p>
             </div>
         </section>
 
         <!--/* 3. The account: the address and the password twice, and no confirmation email. A refusal of the server is read here. */-->
         <section class="signup-step onboarding" data-signup-step="account" data-quiet
                  th:classappend="${openStep == 'account'} ? 'is-open'">
-            <div th:replace="~{auth/register :: stepHead(2, ${steps})}"></div>
+            <div th:replace="~{auth/register :: stepHead(1, ${steps})}"></div>
             <header class="page-top">
                 <h2 class="page-title" th:text="#{register.heading}">Create your account</h2>
             </header>
@@ -175,7 +112,7 @@
         <!--/* 4. The phone, to send the right app. The one in hand is already chosen (AuthController.phoneOf). */-->
         <section class="signup-step onboarding" data-signup-step="telefono" data-quiet th:if="${asksPhone}"
                  th:classappend="${openStep == 'telefono'} ? 'is-open'">
-            <div th:replace="~{auth/register :: stepHead(3, ${steps})}"></div>
+            <div th:replace="~{auth/register :: stepHead(2, ${steps})}"></div>
             <header class="page-top">
                 <h2 class="page-title" id="signup-phone-h" th:text="#{signup.phone.heading}">Which phone do you use?</h2>
                 <p class="page-top-meta" th:text="#{signup.phone.line}">So we send you the right app.</p>

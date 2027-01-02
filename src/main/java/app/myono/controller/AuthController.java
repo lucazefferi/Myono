@@ -218,12 +218,12 @@ public class AuthController {
     }
 
     /**
-     * The registration page, one form asked a screen at a time (31/12). {@code passo=sport}, from the buttons of the landing
-     * page, starts past the promise: the landing has just told it. The phone starts from the one in hand, when it says so.
+     * The registration page, one form asked a screen at a time (31/12), from the sports: the screen before them, a promise
+     * to try, is gone since 02/01 (Luca: «è un passaggio in più inutile»), on the site and in the app. The phone starts from
+     * the one in hand, when it says so.
      */
     @GetMapping("/register")
-    public String registerPage(@RequestParam(name = "passo", required = false) String step, HttpServletRequest request,
-            Model model) {
+    public String registerPage(HttpServletRequest request, Model model) {
         if (currentUserProvider.find().isPresent()) {
             return ALREADY_IN;
         }
@@ -231,7 +231,7 @@ public class AuthController {
         SignupPhone inHand = phoneOf(request);
         form.setPhone(inHand == null ? null : inHand.name());
         model.addAttribute("form", form);
-        prepare("sport".equals(step) ? "sport" : "promessa", model);
+        prepare("sport", model);
         return "auth/register";
     }
 
