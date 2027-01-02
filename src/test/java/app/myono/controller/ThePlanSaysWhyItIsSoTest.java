@@ -71,11 +71,15 @@ class ThePlanSaysWhyItIsSoTest {
     void everyReasonOnlyWhenItHolds() {
         PlanWeek first = new PlanWeek(1, 3, false, 200, week(1, MIXED));
         PlanPage.View plain = view(null, null, first, new PlanWeek(2, 3, false, 210, week(2, MIXED)));
-        assertThat(keys(plain)).as("lo stesso ogni settimana, senza scarico").containsExactly("sport", "sport", "legs");
+        assertThat(keys(plain)).as("lo stesso ogni settimana, senza scarico").containsExactly("sport", "sport", "legs.recall");
         PlanPage.View rich = view(SportType.STRENGTH, 20, first, new PlanWeek(2, 3, false, 210, week(2, Map.of(DayOfWeek.TUESDAY, gym(CHEST),
                 DayOfWeek.WEDNESDAY, run(), DayOfWeek.FRIDAY, gym(LEGS)))), new PlanWeek(3, 3, true, 120, week(3, MIXED)));
-        assertThat(keys(rich)).containsExactly("main", "sport.km", "legs", "days", "deloads");
+        assertThat(keys(rich)).containsExactly("main", "sport.km", "legs.recall", "days", "deloads");
         assertThat(rich.legDays()).as("petto con una pressa non è un giorno di gambe").isEqualTo(1);
+        assertThat(rich.legsOnce()).as("«Gambe una volta sola» non si dice con una pressa nella scheda del petto").isFalse();
+        PlanPage.View once = view(null, null, new PlanWeek(1, 2, false, 90, week(1, Map.of(DayOfWeek.MONDAY, gym(LEGS), DayOfWeek.FRIDAY, run()))));
+        assertThat(once.legsOnce()).isTrue();
+        assertThat(keys(once)).contains("legs");
         assertThat(keys(view(SportType.RUNNING, null, first))).as("meno volte dell'altro: non si dice principale").doesNotContain("main");
         assertThat(keys(view(null, null, new PlanWeek(1, 1, false, 9, week(1, Map.of(DayOfWeek.MONDAY, gym(LEGS)))))))
                 .as("senza corse le gambe non hanno un perché").containsExactly("sport");

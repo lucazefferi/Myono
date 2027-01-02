@@ -35,7 +35,9 @@ class TheTwoFoodActionsAreOneSizeTest {
     void oneHeightForBoth() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css")).replaceAll("(?s)/\\*.*?\\*/", "");
 
-        assertThat(rule(css, ".nutrition-actions > .nutrition-fold:not([open]) > .nutrition-fold-sum")).contains("min-height: var(--azione-cibo);");
+        assertThat(rule(css, ".nutrition-actions > .nutrition-fold:not([open]) > .nutrition-fold-sum")).contains("min-height: var(--azione-cibo);")
+                // With the 8 of the tile, 16 from the edge (01/01, Davide: «un po' più staccato dal bordo sinistro»).
+                .contains("padding: 0 8px;").contains("justify-content: space-between;");
         assertThat(rule(css, ".nutrition-actions .nutrition-ask button.box-ask-tile"))
                 .contains("min-height: var(--azione-cibo);").contains("padding: 0;");
         assertThat(rule(css, ".nutrition-actions > .nutrition-ask")).contains("padding: 0 16px;");

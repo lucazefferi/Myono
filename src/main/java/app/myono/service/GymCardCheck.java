@@ -1272,6 +1272,39 @@ public class GymCardCheck {
         return after;
     }
 
+    /**
+     * The cards with one change for what the athlete said ({@code GymDesigner}, 01/01), or the same ones when it does not hold: an
+     * exercise in the place of another, the same one with other numbers or another note, one more, or one less. What they asked for by
+     * name stays, no exercise comes in twice, and the week has no more faults than it had.
+     *
+     * @param out the exercise that leaves, blank to add one
+     * @param in  the one that comes in, null to take one away
+     */
+    public Reading changed(Reading before, int card, String out, Line in, GymCatalogue.Allowed allowed) {
+        if (card < 0 || card >= before.sheets().size()) {
+            return before;
+        }
+        List<Line> lines = new ArrayList<>(before.sheets().get(card).lines());
+        int position = java.util.stream.IntStream.range(0, lines.size()).filter(at -> lines.get(at).id().equals(out)).findFirst().orElse(-1);
+        boolean same = in != null && in.id().equals(out);
+        if (position < 0 && (in == null || !out.isBlank()) || position >= 0 && !same && before.wanted().contains(out)
+                || in != null && !same && (before.has(in.id()) || !allowed.byId().containsKey(in.id()))
+                || in == null && lines.size() <= LEAST_EXERCISES || position < 0 && lines.size() >= MOST_EXERCISES) {
+            return before;
+        }
+        if (in == null) {
+            lines.remove(position);
+        } else if (position < 0) {
+            lines.add(in);
+        } else {
+            lines.set(position, in);
+        }
+        Reading after = before.withLines(card, lines);
+        Map<Reason, Long> had = byReason(faults(before, allowed));
+        return byReason(faults(after, allowed)).entrySet().stream()
+                .anyMatch(fault -> fault.getValue() > had.getOrDefault(fault.getKey(), 0L)) ? before : after;
+    }
+
     private static Map<Reason, Long> byReason(List<Fault> faults) {
         return faults.stream().collect(java.util.stream.Collectors.groupingBy(Fault::reason,
                 java.util.stream.Collectors.counting()));

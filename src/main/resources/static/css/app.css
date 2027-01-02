@@ -1902,7 +1902,30 @@ button.pp-bar[class] { position: relative; flex: 1; min-width: 0; height: 100%; 
 .pp-track { flex: 1; display: flex; margin: 0; padding: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; list-style: none; }
 .pp-track::-webkit-scrollbar { display: none; }
 .pp-track > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.pp-weeks .pp-track > li { display: grid; }
+/* The week is its own size and the room left is air around it (01/01, Davide: «ora è davvero tanto satura la schermata»). */
+.pp-weeks .pp-track > li { display: grid; align-items: center; }
+/* The next week shows at the edge, so the swipe is seen before it is tried. */
+.pp-weeks .pp-track { gap: 16px; margin-inline: 8px; }
+.pp-weeks .pp-track > li:not(:last-child) > .pp-week::after { content: ""; position: absolute; inset: 16px -9px 0 auto;
+  border-right: 2px dashed color-mix(in srgb, var(--accent-2) 60%, transparent); }
+.pp-weeks .pp-row, .pp-weeks button.pp-row[class] { min-height: 32px; font-size: 15px; }
+.pp-weeks .pp-row > .pp-ico { width: 24px; height: 24px; border-radius: 8px; }
+.pp-weeks .pp-ico .ico { width: 16px; height: 16px; }
+.pp-weeks .pp-days > .pp-row.is-rest { min-height: 28px; }
+.pp-weeks .pp-track > li:not(:only-child) { flex-basis: calc(100% - 60px); }
+/* Between this week and the next, a dashed line and a curved arrow that jumps it (01/01, Davide: «a cavallo della riga»). */
+.pp-week { position: relative; min-width: 0; padding-top: 24px; }
+.pp-hop { position: absolute; top: 0; right: -8px; width: 64px; height: 24px; margin-right: -32px; overflow: visible; }
+.pp-weeks .pp-track > li:not(.is-now) .pp-hop { visibility: hidden; }
+.pp-hop-line { fill: none; stroke: url(#pp-hop-ink); stroke-width: 3; stroke-linecap: round; }
+.pp-hop-head { fill: var(--accent-2); stroke: var(--accent-2); stroke-width: 1.5; stroke-linejoin: round; }
+.pp-hop-ink { position: absolute; }
+#pp-hop-ink stop { stop-color: var(--accent-2); }
+#pp-hop-ink stop:first-child { stop-opacity: 0; }
+.pp-weeks .pp-step > .pp-arrow { margin-block: -12px; }
+.pp-weeks .pp-line { white-space: nowrap; }
+/* No room beside the dates: the green bar and its legend say it. */
+@media (max-width: 380px) { .pp-weeks .pp-light { display: none; } }
 .pp-days { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .pp-days > li { display: grid; min-width: 0; }
 .pp-row, button.pp-row[class] { display: grid; grid-template-columns: 32px 32px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%;
@@ -1914,13 +1937,13 @@ button.pp-bar[class] { position: relative; flex: 1; min-width: 0; height: 100%; 
 .pp-row > .pp-what { grid-column: 3; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pp-row > .pp-what small { display: block; font-size: 13px; line-height: 14px; color: var(--ink-2); }
 .pp-row > .pp-much { grid-column: 4; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.pp-days > .pp-row.is-rest { background: none; color: var(--mut); }
+.pp-days > .pp-row.is-rest { min-height: 28px; background: none; color: var(--mut); }
 .pp-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--ink);
   background: color-mix(in srgb, var(--tint, var(--tint-other)) 45%, transparent); }
 .pp-ico .ico { width: 20px; height: 20px; color: inherit; }
 .pp-step { display: flex; align-items: center; margin-left: -12px; }
 .pp-step > button.pp-arrow[class] { display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0;
-  background: none; box-shadow: none; color: var(--ink); }
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 14px, transparent 14.5px); box-shadow: none; color: var(--ink); }
 .pp-step > button:disabled { opacity: .35; }
 .pp-step .ico { width: 16px; height: 16px; }
 .pp-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 16px; grid-auto-rows: minmax(40px, 1fr); gap: 4px; }
@@ -1947,19 +1970,53 @@ button.pp-cell[class][aria-pressed="true"] { outline: 2px solid var(--ink); outl
 .pp-when { font-size: 16px; color: var(--ink-2); }
 .typical-how { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink); }
 
+/* «Le tue schede» under the week: three fill the line, and with more the fourth peeks. */
+.pp-cards { display: grid; gap: 8px; min-width: 0; }
+.pp-cards-title { margin: 0; font-size: 16px; font-weight: 400; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink); }
+/* Small, with air between them and from the edges (02/01, Davide). */
+.pp-cards-row { display: flex; gap: 16px; min-width: 0; margin: 0 8px 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.pp-cards-row::-webkit-scrollbar { display: none; }
+button.pp-card[class] { display: grid; grid-template-rows: 48px 1fr auto; gap: 4px; flex: 1 0 calc((100% - 32px) / 3); min-width: 0; min-height: 0; padding: 8px 4px;
+  border: 1.5px solid color-mix(in srgb, var(--tint-gym) 60%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--tint-gym) 22%, transparent);
+  box-shadow: none; scroll-snap-align: start; font-family: inherit; font-size: 15px; font-weight: 400; line-height: 16px; letter-spacing: 0;
+  text-align: center; text-transform: none; color: var(--ink); }
+.pp-cards-row:has(> :nth-child(4)) > button.pp-card[class] { flex-basis: calc((100% - 48px) / 3.4); }
+.pp-card-body { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.pp-card-body > svg { display: block; width: auto; height: 48px; }
+.pp-card-body > .ico { width: 32px; height: 32px; }
+.pp-card-name { align-self: center; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.pp-card-open { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; white-space: nowrap; color: var(--ink-2); }
+.pp-card-open > .ico { flex: none; width: 12px; height: 12px; color: var(--ink); }
+
 .step-body.pp .plan-change-field textarea { border: 1.5px solid var(--accent-2); background: color-mix(in srgb, var(--accent-2) 12%, transparent); }
 /* A page with nothing under its command: the room kept for the bar goes to the week. */
 .onboarding:has(> .pp) { min-height: calc(100dvh - 96px - var(--safe-top, 0px)); margin-bottom: -40px; }
-@media (max-height: 700px) {
+/* Every phone but the tallest: the week gives its height to the cards under it (01/01, Davide: «abbassa un pelo tutta la settimana»). */
+@media (max-height: 860px) {
   button.pp-why[class] { min-height: 44px; padding: 4px 16px; line-height: 18px; }
   .pp-weeks { gap: 4px; }
   .pp-bars { height: 24px; }
-  .pp-row, button.pp-row[class] { min-height: 32px; }
-  .pp-row > .pp-ico { width: 28px; height: 28px; border-radius: 8px; }
+  .pp-weeks .pp-row, .pp-weeks button.pp-row[class] { min-height: 28px; }
+  .pp-weeks .pp-days > .pp-row.is-rest { min-height: 20px; }
   .pp-month { grid-auto-rows: minmax(36px, 1fr); }
   .pp-cell, button.pp-cell[class] { min-height: 36px; gap: 0; }
+  button.pp-card[class] { grid-template-rows: 40px 1fr auto; padding: 4px; }
+  .pp-card-body > svg { height: 40px; }
   .step-body.pp .plan-change-field textarea { min-height: 44px; padding-block: 8px; }
   .step-body.pp .plan-change-field.replan-field .replan-mic { bottom: 0; }
+}
+@media (max-height: 760px) {
+  .step-body.pp { gap: 4px; }
+  .pp-bars { height: 16px; }
+  .onboarding:has(> .pp) { min-height: calc(100dvh - 80px - var(--safe-top, 0px)); margin-top: -16px; }
+  .pp-weeks .pp-row, .pp-weeks button.pp-row[class] { min-height: 24px; font-size: 14px; line-height: 16px; }
+  .pp-weeks .pp-row > .pp-ico { width: 20px; height: 20px; border-radius: 4px; }
+  .pp-weeks .pp-row small { line-height: 12px; }
+  .pp-days.is-chosen .pp-row { min-height: 28px; }
+  .pp-days.is-chosen .pp-ico { width: 24px; height: 24px; }
+  .pp-month { grid-auto-rows: minmax(32px, 1fr); }
+  .pp-cell, button.pp-cell[class] { min-height: 32px; }
+  .pp-days.is-chosen { min-height: 28px; }
 }
 
 /* ---------- «Le tue schede» (01/01, fragments/gym-cards) ----------
@@ -19526,26 +19583,27 @@ html[data-writing-meal="3"] .macro-rings { display: none; }
 .nutrition-details > .card-head { cursor: default; }
 .nutrition-actions > .nutrition-fold { padding: 0 8px; }
 /* Chiusa, dal 07/12 la tessera sta accanto a «Come sto andando?», alta quanto lei, con la scritta della domanda: 15 punti. */
-.nutrition-actions > .nutrition-fold:not([open]) > .nutrition-fold-sum { min-height: var(--azione-cibo); font-size: 15px; line-height: 1.25; }
+.nutrition-actions > .nutrition-fold:not([open]) > .nutrition-fold-sum { justify-content: space-between; min-height: var(--azione-cibo); padding: 0 8px; font-size: 15px; line-height: 1.25; }
 /* APERTA INGLOBA «COME STO ANDANDO?» (07/12, Luca con il riquadro sulla cattura: «Dettagli alimentazione si apre così inglobando
    il bottone del parere, rimanendo scritto come nel bottone»). La tessera prende tutta la riga dei due e la domanda le sta sopra,
-   nella stessa cella, otto punti dentro al suo filo; la scritta della tessera resta nella metà destra, dov'era da chiusa, e
+   nella stessa cella, otto punti dentro al suo filo; la scritta della tessera resta nella metà sinistra (dal 01/01, scambiate), dov'era da chiusa, e
    alta quanto la domanda. La riga e' scritta: la seconda dopo la casella del pasto, la prima senza. Il parere, quando c'e',
    viene dopo. */
 .nutrition-actions:has(> .nutrition-fold[open]) > :is(.nutrition-ask, .nutrition-fold) { grid-row: 1; }
 /* La colonna scritta anche lei: con la riga scritta e la colonna libera la griglia non trova una cella vuota e ne apre una terza
    (vista nel banco: la tessera stretta in una colonna, la domanda in una nuova). */
 .nutrition-actions:has(> .nutrition-fold[open]) > .nutrition-ask {
-  grid-column: 1;
+  grid-column: 2;
   position: relative;
   z-index: 1;
   align-self: start;
-  margin: 8px 0 0 8px;
+  margin: 8px 8px 0 0;
 }
 .nutrition-actions > .nutrition-fold[open] > .nutrition-fold-sum {
   justify-content: space-between;
   min-height: var(--azione-cibo);
-  margin: 8px 0 16px calc((100% + 16px) / 2 + 8px);
+  margin: 8px calc((100% + 16px) / 2 + 8px) 16px 0;
+  padding: 0 8px;
   font-size: 15px;
   line-height: 1.25;
 }

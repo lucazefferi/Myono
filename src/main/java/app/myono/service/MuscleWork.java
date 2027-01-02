@@ -462,6 +462,26 @@ public class MuscleWork {
                 : catalog.find(exercise.catalogId()).or(() -> catalog.recognised(exercise.name())), female);
     }
 
+    /**
+     * The maps of the gym cards of a proposal (01/01), in their order, on the figure of the athlete's sex: null where a card draws
+     * nothing. No query without cards.
+     */
+    @Transactional(readOnly = true)
+    public List<MuscleMap> ofProposed(UUID userId, List<app.myono.dto.GymCard> cards) {
+        if (cards.isEmpty()) {
+            return List.of();
+        }
+        boolean female = users.findById(userId).map(UserAccount::getSex).orElse(null) == Sex.FEMALE;
+        return cards.stream().map(card -> ofPlan(card.exercises().stream().map(MuscleWork::line).toList(),
+                one -> catalog.find(one.catalogId()).or(() -> catalog.recognised(one.name())), female).orElse(null)).toList();
+    }
+
+    private static app.myono.dto.PlanExerciseView line(app.myono.dto.ScannedSchedule.ScannedExercise one) {
+        return new app.myono.dto.PlanExerciseView(null, one.name(), null, one.sets() == null ? List.of() : one.sets().stream()
+                .map(set -> new app.myono.dto.PlanSetView(null, (short) 0, set.reps(), set.weightKg(), null)).toList(),
+                one.catalogId(), one.muscle(), one.singleLimb());
+    }
+
     /** The maps of these cards of the athlete, by card id, on the figure of their sex; a card that draws nothing is not there. */
     @Transactional(readOnly = true)
     public Map<UUID, MuscleMap> ofPlans(UUID userId, List<app.myono.dto.TrainingPlanView> cards) {

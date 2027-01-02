@@ -28,10 +28,10 @@ class TheFoodDetailsComeFirstTest {
         // Dal 01/12 sotto i due comandi, come nel mock approvato (Luca: «I bottoni portalo sopra e dettagli alimentazione
         // portalo sotto»); dal 02/11 stavano sopra («riportalo sopra i bottoni»). Dal 07/12 fra i comandi, accanto a «Come
         // sto andando?» e sotto la casella del pasto (Luca: «"dettagli alimentazione" che prende il posto di "registra un
-        // pasto" di prima»).
+        // pasto" di prima»). Since 01/01 the first of the two, on the left (Davide: «Inverti questi due»).
         String actions = TemplatePages.element(page, "<div class=\"nutrition-actions\"");
-        assertThat(actions.indexOf("<details class=\"nutrition-fold\"")).as("i dettagli fra i comandi, dopo la domanda")
-                .isGreaterThan(actions.indexOf("class=\"nutrition-ask\""));
+        assertThat(actions.indexOf("<details class=\"nutrition-fold\"")).as("i dettagli fra i comandi, prima della domanda").isPositive()
+                .isLessThan(actions.indexOf("class=\"nutrition-ask\""));
         // Since 29/12 the box of the meal closes the view that ends above the bar, and the commands come after it.
         String view = TemplatePages.element(page, "<div class=\"nutrition-frame\"");
         assertThat(view.indexOf("<div class=\"meal-log\" id=\"pasto\"")).as("la casella sotto gli anelli, nella stessa inquadratura")

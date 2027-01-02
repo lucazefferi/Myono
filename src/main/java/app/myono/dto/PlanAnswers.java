@@ -125,7 +125,15 @@ public record PlanAnswers(UUID userId, PlanReason reason, RaceAnswer race, UUID 
 
     /** What the athlete asked under the proposal, after what they had asked before: the last word wins. */
     public PlanAnswers then(String words, PlanWishes rules, PlanChange asked) {
-        String gym = !asked.gym() ? gymWords : gymWords == null ? words : gymWords + "\n" + words;
+        return then(words, rules, asked, asked.gym());
+    }
+
+    /**
+     * @param forTheCards whether who writes the gym cards reads these words: always when the plan is made (01/01), because whoever sorts
+     *                    them first leaves something out
+     */
+    public PlanAnswers then(String words, PlanWishes rules, PlanChange asked, boolean forTheCards) {
+        String gym = !forTheCards ? gymWords : gymWords == null ? words : gymWords + "\n" + words;
         int most = 2 * TextLimits.GYM_PREFERENCES;
         String kept = gym == null || gym.length() <= most ? gym : gym.substring(gym.length() - most);
         PlanAnswers both = with(kept, wishes.then(rules, asked.on()), change.then(asked, rules.off()));

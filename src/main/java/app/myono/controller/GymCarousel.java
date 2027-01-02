@@ -38,8 +38,9 @@ public class GymCarousel {
      * @param minutes how long it is, or null
      * @param zones   the keys of the one or two parts of the body it trains most; empty when its exercises are not ours
      * @param legs    whether it is a day for the legs
+     * @param recall  whether it is not, and has a little work for them
      */
-    public record Item(GymCard card, String day, Integer minutes, List<String> zones, boolean legs) {
+    public record Item(GymCard card, String day, Integer minutes, List<String> zones, boolean legs, boolean recall) {
         public Item {
             zones = List.copyOf(zones);
         }
@@ -63,6 +64,6 @@ public class GymCarousel {
         }
         List<String> most = new ArrayList<>(sets.entrySet().stream().sorted(Map.Entry.<Zone, Integer>comparingByValue(Comparator.reverseOrder()))
                 .limit(2).map(found -> "catalog.zone." + found.getKey().name()).toList());
-        return new Item(card, day, minutes, most, forTheLegs >= LEG_DAY);
+        return new Item(card, day, minutes, most, forTheLegs >= LEG_DAY, forTheLegs > 0 && forTheLegs < LEG_DAY);
     }
 }

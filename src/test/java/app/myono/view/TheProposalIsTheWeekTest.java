@@ -148,6 +148,23 @@ class TheProposalIsTheWeekTest {
                 .contains("Squat con bilanciere").contains("data-gc-day>Lun</b>");
     }
 
+    /** Davide, 01/01: <i>«è cruciale vedere le schede prima di approvarle [...] con l'anteprima della silhouette»</i>. */
+    @Test
+    @DisplayName("le schede stanno in vista fra la settimana e il sì: i muscoli, il nome, quanti esercizi, e si aprono")
+    void theCardsAreInSight() {
+        Map<String, Object> model = model(proposal(36, 0, PlanProposals.Beside.NONE, only(WEEK)));
+        model.put("cardMuscles", List.of(new app.myono.dto.MuscleMap(false, 0, List.of())));
+        String page = page(model);
+        String cards = TemplatePages.element(page, "<section class=\"pp-cards\"");
+        assertThat(cards).contains(">Le tue schede</h2>")
+                .containsPattern("(?s)<button class=\"pp-card\"[^>]*data-pp-card=\"0\"(?:(?!</button>).)*<image (?:(?!</button>).)*>Parte alta<"
+                        + "(?:(?!</button>).)*1 esercizio<");
+        assertThat(page.indexOf(cards)).isGreaterThan(page.indexOf("class=\"pp-weeks\"")).isLessThan(page.indexOf("class=\"plan-go\""));
+        assertThat(TemplatePages.element(page(), "<section class=\"pp-cards\"")).as("senza una figura, l'icona").doesNotContain("<image ")
+                .contains("<svg");
+        assertThat(pageOf(week(Map.of(1, List.of(run()))))).as("senza palestra, nessuna tessera").doesNotContain("pp-cards");
+    }
+
     /** A row with nothing in it is a tap that does nothing. */
     @Test
     @DisplayName("una seduta senza niente da aprire non si apre")
@@ -203,6 +220,12 @@ class TheProposalIsTheWeekTest {
                 .contains("aria-label=\"Settimana 3 di 3, scarico\"").contains(">Settimane di scarico</p>")
                 .as("la politica di sicurezza rifiuta uno style: le altezze sono classi").contains("line-100").doesNotContain("style=");
         assertThat(section.split("class=\"pp-bar is-light\"", -1)).hasSize(2);
+        // Davide, 01/01: «non è evidente che sia un carosello scorribile».
+        assertThat(section).as("le frecce, e dalla prima non si torna indietro")
+                .containsPattern("data-pp-week-step=\"-1\" disabled[^>]*aria-label=\"Settimana prima\"")
+                .containsPattern("data-pp-week-step=\"1\"\\s+aria-label=\"Settimana dopo\"");
+        assertThat(section).as("la freccia curva verso la settimana dopo").contains("class=\"pp-hop\"");
+        assertThat(page()).as("una settimana sola non scorre").doesNotContain("data-pp-week-step").doesNotContain("class=\"pp-hop\"");
         assertThat(section.split("carichi più leggeri", -1)).as("solo la palestra della settimana di scarico").hasSize(2);
         assertThat(page()).as("senza una settimana di scarico non si nomina").doesNotContain("Settimane di scarico").doesNotContain("barre verdi");
     }
