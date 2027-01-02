@@ -52,3 +52,12 @@ Il testo sui Pro che partono a 3:43 è scartato: «se tu dici stai rovinando il 
 - `arena.py` è lo sfondo: via case e palazzi, dentro due file di pubblico che tifa e le transenne a grata, che scorrono quando l'atleta avanza. Davide lo voleva nero, «ma nero su nero non si vede un cazzo»: nero ai bordi e un faro grigio dietro l'atleta. Nessun marchio Hyrox nel disegno.
 - `foglio.py` stampa i ritagli in fila, per cercare scarpe bucate e macchie prima di montare.
 - Nelle pose 45, 49 e 51 degli affondi la scarpa bianca si confondeva col grigio della clip: il contorno è ripassato a mano in `muse2.py`.
+
+## Testo controverso: dove ti ammazzi e dove guadagni (Davide, 02/01/2027)
+Davide voleva «qualcosa di controverso», con tutti gli esercizi: quelli su cui perdono tempo tutti, e quelli leggeri come controparte «su cui davvero si guadagna». Sostituisce il testo «minuti, non secondi».
+
+- Voce: «Stai rovinando il tuo Hyrox e ti spiego perché. Ti ammazzi sulla slitta come tutti, ma la spinta vale un minuto e mezzo. Ti ammazzi sul vogatore, ma tra chi chiude sotto l'ora e gli altri ballano trentotto secondi. I minuti veri stanno dove il peso sembra leggero. Wall ball: più di tre. Gli affondi: più di due. E la corsa, a peso zero: dieci. È lì che si guadagna davvero. Mandalo al tuo compagno di Hyrox. Myono è in beta gratuita, link in bio.»
+- Barre: slitta e vogatore in ciano, wall ball, affondi e corsa in magenta.
+- Limiti, da dire nella caption: la tirata della slitta vale 2:57, più degli affondi, quindi si dice sempre «la spinta»; anche lo SkiErg, leggero, conta poco (28 secondi). Lo studio misura distacchi medi, non dice che allenare la corsa li recuperi. «Sembra leggero» e non «è leggero»: negli affondi il sacco pesa.
+- «Come tutti» è una provocazione, non un dato.
+- `giro_slitta.py`: la clip della slitta dura 5 secondi e la scena quasi 8, quindi si ripete fra due pose uguali.
