@@ -69,3 +69,12 @@ Da un reel di @iamchrischung sui «5 modi per farsi guardare di più»: smentire
 - «Più che in tutti questi messi insieme» è vero per le quattro stazioni mostrate: 1:29 + 0:38 + 2:16 + 3:24 = 7:47, la corsa 10:12. Non è vero per tutte e otto.
 - La tabella c'è dall'inizio, vuota; l'ultima riga è «???» e diventa CORSA quando la voce lo dice. Fino a lì il runner è in controluce.
 - Gli ultimi 0,34 secondi scorrono sulla prima immagine: il video riparte senza stacco.
+
+## Nomi ufficiali, beta a metà, il «come» (Davide, 02/01/2027)
+Sostituisce il testo di sopra.
+
+- Voce: «Stai rovinando il tuo Hyrox, e non è colpa dello Sled Push. Chi chiude un Hyrox sotto l'ora, in media stacca gli altri di un minuto e mezzo sullo Sled Push. Trentotto secondi sul Rowing. Più di due minuti sui Sandbag Lunges. Più di tre sui Wall Balls. Myono è in beta gratuita, link in bio. Ma c'è un punto dove il distacco è più grande di tutti questi messi insieme. La corsa: dieci minuti. Ma correre di più non basta: devi saper correre con le gambe già cotte. Mandalo a chi si allena solo sullo Sled Push.»
+- Le stazioni hanno il nome ufficiale. «Gli altri» e non «un amatore»: i dati sono della sola categoria Pro.
+- La beta sta prima del rilancio, con la tabella ancora aperta e i «???» accesi.
+- «Con le gambe già cotte» è un consiglio di allenamento, non un dato dello studio: le gambe si arroventano, la tabella e la fonte spariscono.
+- Dalla beta alla fine è una corsa sola: l'inquadratura si stringe due volte, senza stacchi, e l'atleta cresce. Dopo l'ultima parola resta mezzo secondo.
